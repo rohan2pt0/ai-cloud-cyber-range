@@ -3,10 +3,11 @@
    Marathi and Hindi with voices nearby; it says so before the first time. Nothing of the sound is kept here. Threat model `speak-and-type`. */
 (function () {
   "use strict";
-  var LANGS = [["mr", "\u092e\u0930\u093e\u0920\u0940", "Marathi"], ["hi", "\u0939\u093f\u0928\u094d\u0926\u0940", "Hindi"], ["en", "English", "English"], ["", "Other", ""]], MAX_S = 150, RATE = 16000, now = null;
+  // the name the model is told, by code; the app hands over each language's own name (GM_TONGUES in ops.js), so a new one is added in one place
+  var NAMES = { en: "English", hi: "Hindi", mr: "Marathi", gu: "Gujarati", bn: "Bengali", ta: "Tamil", te: "Telugu", kn: "Kannada", ml: "Malayalam", pa: "Punjabi", ur: "Urdu", or: "Odia", de: "German", es: "Spanish", fr: "French", pt: "Portuguese", id: "Indonesian", ru: "Russian", ja: "Japanese", zh: "Chinese" }, MAX_S = 150, RATE = 16000, now = null;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   function ask(lang) {
-    var name = (LANGS.filter(function (l) { return l[0] === lang; })[0] || LANGS[3])[2];
+    var name = Object.prototype.hasOwnProperty.call(NAMES, lang) ? NAMES[lang] : "";
     return "Write down exactly what the nearest, main speaker says, " + (name ? "in " + name + ", in its own script" : "in the language they speak and its own script") + ". Other voices may be heard behind: leave them out. Put in the punctuation. Do not translate, answer, shorten or add. If nobody speaks, answer with one dash. Answer with the words only.";
   }
   // 16-bit mono at 16,000 a second: what speech needs and no more (a minute is under 2 MB). Pure.
@@ -27,6 +28,11 @@
   function hello(o) {
     bar('<p><b>Speak, and it is typed.</b> Your voice goes through your own machine to Google\u2019s model, only while you speak. SecuRAX keeps no recording.</p><div class="sx-sp-row"><button type="button" class="btn btn-p" data-sp="ok">Start</button><button type="button" class="btn btn-s" data-sp="x">Not now</button></div>');
   }
+  // The person's own languages, and the rest one tap away. "Any": the model finds it out by itself.
+  function chips(o, all) {
+    var on = o.lang(), mine = o.mine(), l = o.langs().filter(function (t) { return NAMES[t[0]] && (all || mine.indexOf(t[0]) >= 0 || t[0] === on); }).sort(function (a, b) { var x = mine.indexOf(a[0]), y = mine.indexOf(b[0]); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+    return l.concat([["", "Any"]]).map(function (t) { return '<button type="button" class="sx-sp-l" lang="' + (t[0] || "en") + '" data-sp="l" data-l="' + t[0] + '" aria-pressed="' + (t[0] === on) + '">' + esc(t[1]) + '</button>'; }).join("") + (all ? "" : '<button type="button" class="sx-sp-l" data-sp="all">More languages</button>');
+  }
   function listen() {
     var o = now.o; if (!navigator.mediaDevices || !window.AudioContext) return fail("This browser does not let a page listen. The microphone on your keyboard does the same.");
     bar('<p role="status">Starting</p>');
@@ -35,7 +41,7 @@
       now.stream = st; now.parts = []; now.n = 0; now.loud = 0; var c = now.ctx = new AudioContext(), src = c.createMediaStreamSource(st), an = c.createAnalyser(), rec = c.createScriptProcessor(4096, 1, 1), t0 = Date.now(), d = new Uint8Array(256);
       an.fftSize = 512; src.connect(an); src.connect(rec); rec.connect(c.destination); if (c.state === "suspended") c.resume();
       rec.onaudioprocess = function (e) { if (now && now.stream) { var x = e.inputBuffer.getChannelData(0); now.parts.push(new Float32Array(x)); now.n += x.length; } };
-      bar('<div class="sx-sp-live"><i id="sxSpDot" aria-hidden="true"></i><span role="status">Listening <b id="sxSpT">0:00</b></span></div><div class="sx-sp-row" role="group" aria-label="Language">' + LANGS.map(function (l) { return '<button type="button" class="sx-sp-l" data-sp="l" data-l="' + l[0] + '" aria-pressed="' + (l[0] === o.lang()) + '">' + l[1] + '</button>'; }).join("") + '</div><div class="sx-sp-row"><button type="button" class="btn btn-p" data-sp="done">Type it</button><button type="button" class="btn btn-s" data-sp="x">Cancel</button></div>');
+      bar('<div class="sx-sp-live"><i id="sxSpDot" aria-hidden="true"></i><span role="status">Listening <b id="sxSpT">0:00</b></span></div><div class="sx-sp-row" role="group" aria-label="Language">' + chips(o, false) + '</div><div class="sx-sp-row"><button type="button" class="btn btn-p" data-sp="done">Type it</button><button type="button" class="btn btn-s" data-sp="x">Cancel</button></div>');
       now.tick = setInterval(function () {
         if (!now || !now.stream) return; an.getByteTimeDomainData(d); var m = 0, i; for (i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i] - 128)); now.loud = Math.max(now.loud, m); var s = Math.floor((Date.now() - t0) / 1000), e = document.getElementById("sxSpT"), dot = document.getElementById("sxSpDot");
         if (e) e.textContent = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); if (dot) dot.style.transform = "scale(" + (1 + Math.min(1, m / 40)) + ")"; if (s >= MAX_S) done();
@@ -56,11 +62,11 @@
   }
   window.SXSpeak = {
     wav: wav, words: words, into: into, ask: ask, close: close,
-    // o: { at: the element the bar goes before, lang(), setLang(l), ok(), say(), send(body) -> Response, put(words) }
+    // o: { at: the element the bar goes before, langs() [[code, own name]], mine() codes, lang(), setLang(l), ok(), say(), send(body) -> Response, put(words) }
     open: function (o) {
       if (now) return close(); now = { o: o }; var p = document.createElement("div"); p.id = "sxSpeak"; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Speak"); o.at.parentNode.insertBefore(p, o.at);
       if (!document.getElementById("sxSpeakCss")) { var s = document.createElement("style"); s.id = "sxSpeakCss"; s.textContent = "#sxSpeak{flex:0 0 auto;padding:14px 16px;border-radius:18px;background:var(--cardAlt);border:1px solid var(--border);display:grid;gap:12px;font-size:16px}#sxSpeak p{margin:0;line-height:1.45}.sx-sp-row{display:flex;flex-wrap:wrap;gap:8px}.sx-sp-row .btn{flex:1 1 auto;min-height:48px}.sx-sp-live{display:flex;align-items:center;gap:16px;min-height:36px;padding-left:8px}.sx-sp-live i{width:14px;height:14px;border-radius:50%;background:#e5484d;transition:transform .1s}.sx-sp-l{min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;cursor:pointer}.sx-sp-l[aria-pressed=true]{background:var(--sx-sel,rgba(138,180,248,.28));border-color:transparent;font-weight:600}@media(prefers-reduced-motion:reduce){.sx-sp-live i{transition:none}}"; document.head.appendChild(s); }
-      p.addEventListener("click", function (e) { var b = e.target.closest("[data-sp]"), k = b && b.getAttribute("data-sp"); if (!k || !now) return; if (k === "x") close(); else if (k === "ok") { o.say(); listen(); } else if (k === "go") listen(); else if (k === "done") done(); else if (k === "l") { o.setLang(b.getAttribute("data-l")); [].forEach.call(p.querySelectorAll(".sx-sp-l"), function (x) { x.setAttribute("aria-pressed", x === b); }); } });
+      p.addEventListener("click", function (e) { var b = e.target.closest("[data-sp]"), k = b && b.getAttribute("data-sp"); if (!k || !now) return; if (k === "x") close(); else if (k === "ok") { o.say(); listen(); } else if (k === "go") listen(); else if (k === "done") done(); else if (k === "all") { b.parentNode.innerHTML = chips(o, true); } else if (k === "l") { o.setLang(b.getAttribute("data-l")); [].forEach.call(p.querySelectorAll(".sx-sp-l"), function (x) { x.setAttribute("aria-pressed", x === b); }); } });
       if (o.ok()) listen(); else hello();
     }
   };

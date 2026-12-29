@@ -11073,6 +11073,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "#gmNoteEditor.gm-ne-kb{padding-bottom:8px}.gm-ne-page{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}.gm-ne-gap{flex:1}"
       + "#gmNoteMic[hidden]{display:none}.gm-ne-ic,.gm-ne-tool.gm-ne-ic{flex:0 0 48px;width:48px;height:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:24px;background:var(--cardAlt);color:var(--text);cursor:pointer}.gm-ne-ic svg{width:22px;height:22px}.gm-ne-ic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + ".gm-ne-pop{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.gm-ne-row{flex:1 1 45%;min-height:48px;border:0;border-radius:14px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer}.gm-ne-del{color:var(--red)}.gm-ne-soft{background:none;color:var(--muted)}.gm-ne-say{flex:1 1 100%;margin:0 4px;font-size:16px;line-height:1.45}"
+      + ".gm-ocr-ask{position:fixed;inset:0;z-index:100000;display:grid;place-items:end center;background:rgba(0,0,0,.5);padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom))}.gm-ocr-ask>div{width:min(560px,100%);max-height:80vh;overflow:auto;background:var(--card);color:var(--text);border-radius:24px;padding:20px}.gm-ocr-ask p{margin:0 0 14px;font-size:18px}.gm-ocr-l{display:flex;flex-wrap:wrap;gap:8px}.gm-ocr-ask button{min-height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer}.gm-ocr-ask .gm-ocr-no{margin-top:12px;background:none;color:var(--muted)}"
       + ".gm-ne-help{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}.gm-ne-word{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer;white-space:nowrap}.gm-ne-slip{background:rgba(66,133,244,.16)}.gm-ne-slip s{color:var(--muted);margin-inline-end:4px}"
       + ".gm-ne-dot{width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:var(--card);cursor:pointer}.gm-ne-dot[aria-pressed=true]{outline:3px solid #4285f4;outline-offset:2px}"
       + "html body .gm-nc1{--nc:#e8a33d}html body .gm-nc2{--nc:#e5647a}html body .gm-nc3{--nc:#4a90e2}html body .gm-nc4{--nc:#2fa37c}html body .gm-nc5{--nc:#9268d6}#gmNoteEditor:is(.gm-nc1,.gm-nc2,.gm-nc3,.gm-nc4,.gm-nc5){background:color-mix(in srgb,var(--nc) 11%,var(--bg))}html body :is(.gm-ne-dot,.gm-nb-card):is(.gm-nc1,.gm-nc2,.gm-nc3,.gm-nc4,.gm-nc5){background:color-mix(in srgb,var(--nc) 16%,var(--card))!important}"
@@ -16119,7 +16120,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var tools = document.querySelector("#gmNoteEditor .gm-ne-tools"), bd = document.getElementById("gmNoteBody"); if (!tools || !bd || askSealed()) return; if (_cl) { gmToast("Turn the list off to speak into the note"); return; } var at = [bd.selectionStart, bd.selectionEnd];
     var go = function () {
       if (!document.getElementById("sxSpeak")) try { bd.blur(); } catch (e) {}
-      window.SXSpeak.open({ at: tools, lang: function () { var l = G("gm_voice_lang", null); if (typeof l === "string") return l; l = window.gmLang ? gmLang() : "en"; return /^(mr|hi|en)$/.test(l) ? l : ""; }, setLang: function (l) { S_("gm_voice_lang", l); }, ok: function () { return !!G("gm_voice_ok", 0); }, say: function () { S_("gm_voice_ok", 1); },
+      window.SXSpeak.open({ at: tools, langs: function () { return window.GM_TONGUES; }, mine: function () { return window.gmTongues(G("gm_voice_lang", "")).concat("en").filter(function (c, i, a) { return a.indexOf(c) === i; }).slice(0, 4); }, lang: function () { var l = G("gm_voice_lang", null); return typeof l === "string" ? l : window.gmTongues("")[0] || ""; }, setLang: function (l) { S_("gm_voice_lang", l); }, ok: function () { return !!G("gm_voice_ok", 0); }, say: function () { S_("gm_voice_ok", 1); },
         send: function (b) { gmTouch("Your voice went to be written down", "your own gateway, then Google\u2019s model"); return fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(false), body: JSON.stringify(b) }); },
         put: function (w) { var x = document.getElementById("gmNoteBody"); if (!x) return; var r = window.SXSpeak.into(x.value, at[0], at[1], w); x.value = r.text.slice(0, NOTE_MAX); x.setSelectionRange(r.at, r.at); x.dispatchEvent(new Event("input", { bubbles: true })); gmToast(/\[[A-Z_-]*(REDACTED|MASKED)[^\]]*\]/i.test(w) ? "Typed. A private number was left out: type it yourself" : "Typed. Read it once"); } });
     };
@@ -16553,12 +16554,26 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     [/\b(lottery|jackpot|prize|you\s+(have\s+)?won|reward|cashback|refund\s+of|lucky\s+draw)\b/i, "promises a prize, refund or reward"],
     [/\b(collect\s+request|requests?\s+(you\s+)?(₹|rs\.?|inr|money|payment)|request\s+money|pay\s+to\s+receive)\b/i, "a request for money sent TO you — approving it pays them, it does not pay you"]
   ];
-  // Marathi and Hindi words the same checks must know: digits as 0 to 9, and the English word they look for added at the end. The person's own words are never changed.
-  var IN_WORDS = [["bill", /(^|[^\u0900-\u097f])(बिल(?!कु|्)|देयक|वीजबिल|पाणीपट्टी|घरपट्टी)/], ["policy", /विमा|बीमा/], ["aadhaar", /आधार\s*(कार्ड|क्रमांक|संख्या|नंबर)/], ["otp", /ओटीपी/], ["kyc update", /(केवायसी|केवाईसी).{0,40}(अपडेट|अद्ययावत|बंद|बाकी)/],
-    ["account block", /(खात|अकाउंट|सिम|कार्ड).{0,40}(बंद|ब्लॉक|गोठव|फ्रीज)/], ["urgent", /तात्काळ|ताबडतोब|तुरंत|फौरन|लगेच/], ["lottery", /लॉटरी|बक्षीस|इनाम/], ["pay to receive", /(पैसे|रक्कम|राशि).{0,20}(मिळवण्यासाठी|पाने के लिए|प्राप्त करने के लिए)/]];
+  // The words the same checks must know in the app's languages, each led by the English word they look for, which is added at the end of what is checked. The person's own
+  // words are never changed. A word that also lives inside others is held to its own edges by W().
+  var W = function (w) { return "(?:^|[^\\p{L}\\p{M}])(?:" + w + ")(?![\\p{L}\\p{M}])"; };
+  var IN_WORDS = [
+    ["bill", "(?:^|[^\\p{L}\\p{M}])बिल(?!कु|्)|देयक|वीजबिल|पाणीपट्टी|घरपट्टी|" + W("বিল|বিলের|બિલ|બિલની|ਬਿੱਲ|بل|ବିଲ|ବିଲ୍") + "|மின்சார கட்டண|மின் கட்டண|(?:^|[^\\p{L}\\p{M}])பில்|బిల్లు|ಬಿಲ್|ബിൽ|ബില്ല|rechnung|factura|facture|fatura|tagihan|сч[её]т[а-я]* за |請求書|账单|帳單"],
+    ["policy", "विमा|बीमा|বীমা|বিমা|વીમા|વીમો|காப்பீ|బీమా|భీమా|ವಿಮೆ|ಇನ್ಶೂರೆನ್ಸ್|ഇൻഷുറൻസ്|ਬੀਮਾ|بیمہ|ବୀମା|versicherung|p[óo]liza|assurance (?:auto|vie|habitation|maladie|sant[ée])|ap[óo]lice|asuransi|страхов|保険|保险"],
+    ["aadhaar", "आधार\\s*(?:कार्ड|क्रमांक|संख्या|नंबर)|আধার\\s*(?:কার্ড|নম্বর)|આધાર\\s*(?:કાર્ડ|નંબર)|ஆதார்|ఆధార్|ಆಧಾರ್|ആധാർ|ਆਧਾਰ\\s*(?:ਕਾਰਡ|ਨੰਬਰ)|آدھار|ଆଧାର\\s*(?:କାର୍ଡ|ନମ୍ବର)"],
+    ["otp", "ओटीपी|ওটিপি|ઓટીપી|ஓடிபி|ஓ\\.டி\\.பி|ఓటీపీ|ఓటిపి|ಒಟಿಪಿ|ഒടിപി|ഒ\\.ടി\\.പി|ਓਟੀਪੀ|ਓ\\.ਟੀ\\.ਪੀ|او\\s?ٹی\\s?پی|ଓଟିପି|\\btan-?code|c[óo]digo (?:de verificaci[óo]n|de verifica[çc][ãa]o|sms)|code de v[ée]rification|kode (?:otp|verifikasi)|код (?:из|подтверждения)|認証コード|認証番号|ワンタイムパスワード|验证码|動態密碼"],
+    ["kyc update", "(?:केवायसी|केवाईसी|কেওয়াইসি|কেওয়াইসি|કેવાયસી|கேஒய்சி|కేవైసీ|ಕೆವೈಸಿ|കെവൈസി|ਕੇਵਾਈਸੀ|کے\\s?وائی\\s?سی|କେୱାଇସି|\\bkyc\\b).{0,40}(?:अपडेट|अद्ययावत|बंद|बाकी|আপডেট|বন্ধ|અપડેટ|બંધ|புதுப்பி|அப்டேட்|అప్డేట్|అప్‌డేట్|ನವೀಕರಿಸ|ಅಪ್ಡೇಟ್|ಅಪ್‌ಡೇಟ್|അപ്ഡേറ്റ്|പുതുക്ക|ਅੱਪਡੇਟ|ਅਪਡੇਟ|ਬੰਦ|اپ\\s?ڈیٹ|بند|ଅପଡେଟ|ବନ୍ଦ)"],
+    ["account block", "(?:खात[ाेी्]|अकाउंट|सिम|कार्ड|অ্যাকাউন্ট|একাউন্ট|সিম|કાર્ડ|ખાત[ુાે]|એકાઉન્ટ|સિમ|கணக்கு|సిమ్|ఖాతా|అకౌంట్|ಖಾತೆ|ಸಿಮ್|അക്കൗണ്ട|സിം|ਖਾਤ[ਾੇ]|ਅਕਾਊਂਟ|ਸਿਮ|اکاؤنٹ|کھات|سم کارڈ|ଆକାଉଣ୍ଟ|ଖାତା|konto|karte|cuenta|tarjeta|compte|\\bcarte\\b|\\bconta\\b|cart[ãa]o|rekening|akun|сч[её]т|карт|口座|アカウント|カード|账户|账号|帳戶|银行卡)[^.!?।॥۔。]{0,40}(?:बंद|ब्लॉक|गोठव|फ्रीज|বন্ধ|ব্লক|બંધ|બ્લોક|முடக்க|தடை|பிளாக்|நிறுத்த|బ్లాక్|నిలిపి|మూసి|ಬ್ಲಾಕ್|ನಿರ್ಬಂಧ|ಸ್ಥಗಿತ|ബ്ലോക്ക്|മരവിപ്പി|തടയ|ਬੰਦ|ਬਲਾਕ|بند|بلاک|ବନ୍ଦ|ବ୍ଲକ|gesperrt|bloquead|bloqu[ée]|suspendid|suspendu|suspens|diblokir|blokir|заблокир|停止|凍結|冻结|锁定)"],
+    ["urgent", "तात्काळ|ताबडतोब|तुरंत|फौरन|लगेच|জরুরি|এখনই|তাড়াতাড়ি|তাড়াতাড়ি|તાત્કાલિક|તરત|உடனடி|உடனே|వెంటనే|తక్షణ|ತಕ್ಷಣ|ಕೂಡಲೇ|ഉടൻ|അടിയന്തര|ਤੁਰੰਤ|ਫੌਰਨ|فوری|فوراً|ତୁରନ୍ତ|dringend|sofort|urgente|imm[ée]diatement|inmediatamente|imediatamente|segera|срочно|немедленно|至急|今すぐ|立即|马上|馬上"],
+    ["lottery", "लॉटरी|बक्षीस|इनाम|লটারি|পুরস্কার|લોટરી|ઇનામ|ઈનામ|லாட்டரி|பரிசு|లాటరీ|బహుమతి|ಲಾಟರಿ|ಬಹುಮಾನ|ലോട്ടറി|സമ്മാനം|ਲਾਟਰੀ|ਇਨਾਮ|لاٹری|انعام|ଲଟେରୀ|ପୁରସ୍କାର|lotterie|loter[íi]a|loterie|gewonnen|undian|лотере|выиграли|当選|中奖|中獎"],
+    ["pay to receive", "(?:पैसे|रक्कम|राशि).{0,20}(?:मिळवण्यासाठी|पाने के लिए|प्राप्त करने के लिए)"]
+  ].map(function (w) { return [w[0], new RegExp(w[1].normalize("NFC").replace(/[\u200c\u200d]/g, ""), "iu")]; });
+  var IN_ZERO = [0x660, 0x6f0, 0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66, 0xff10];   // where each script's 0 to 9 begin
   function inWords(text) {
-    text = String(text || ""); if (!/[\u0900-\u097f]/.test(text)) return text;
-    var t = text.replace(/[\u0966-\u096f]/g, function (c) { return c.charCodeAt(0) - 0x966; }).replace(/(^|[^\u0900-\u097f])(?:रु|रू|रुपये|रुपए|रुपयांची)\.?\s*(?=\d)/g, "$1 Rs ");
+    text = String(text || ""); if (!/[^\u0000-\u007f]/.test(text) && !/konto|cuenta|compte|conta|rekening|akun|factura|facture|fatura|rechnung|tagihan|c[o\u00f3]digo|kode |sofort|dringend|urgente|segera/i.test(text)) return text;
+    var t = chillu(text.normalize("NFC")).replace(/[\u200c\u200d]/g, "").replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0a66-\u0a6f\u0ae6-\u0aef\u0b66-\u0b6f\u0be6-\u0bef\u0c66-\u0c6f\u0ce6-\u0cef\u0d66-\u0d6f\uff10-\uff19]/g, function (c) { var n = c.charCodeAt(0), z = IN_ZERO.filter(function (x) { return n >= x && n < x + 10; })[0]; return n - z; })
+      .replace(/(^|[^\p{L}\p{M}])(?:रु|रू|रुपये|रुपए|रुपयांची|টাকা|রু|રૂ|રુ|રૂપિયા|ரூ|ரூபாய்|రూ|రూపాయలు|ರೂ|ರೂಪಾಯಿ|രൂ|രൂപ|ਰੁ|ਰੁਪਏ|روپے|ଟଙ୍କା)\s*[.:]?\s*(?=\d)/gu, "$1 Rs ").replace(/(\d[\d,]*(?:\.\d\d?)?)\s*(?:রুপি|টাকা|રૂપિયા|ரூபாய்|రూపాయలు|ರೂಪಾಯಿ|രൂപ|ਰੁਪਏ|रुपये|रुपए|روپے|ଟଙ୍କା)/g, "Rs $1 ")
+      .replace(/(20\d\d)\s*[\/.\-年]\s*(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})\s*日?/g, " $3/$2/$1 ");
     return t + IN_WORDS.filter(function (w) { return w[1].test(t); }).map(function (w) { return " . " + w[0]; }).join("");
   }
   window.gmRiskScan = function (text) {
@@ -16683,15 +16698,42 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     });
     return _ocrLoading;
   }
-  // Read a picture's words here. English first; when that reads poorly and the person is in India or uses Hindi or Marathi, once more with the Marathi letters, which
-  // read printed Hindi too (2026-12-29, made-up pages: English alone 71 to 74% of letters wrong, this 1%). That file, 2 MB, is fetched only then. The surer reading is kept.
-  window.gmOcr = function (b, tick) {
-    var read = function (T, l) { return T.recognize(b, l, { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr", logger: function (m) { if (tick && m && m.status === "recognizing text") tick(m.progress || 0); } }).then(function (r) { return r && r.data || {}; }); };
-    return loadTesseract().then(function (T) { return read(T, "eng").then(function (a) {
-      if (!(a.confidence < 65) || !(sysLocal() || [window.gmLang()].concat(navigator.languages || []).some(function (l) { return /^(hi|mr)\b/.test(l); }))) return a;
-      return read(T, "mar+eng").then(function (c) { return c.confidence > a.confidence ? c : a; }, function () { return a; });
-    }); }).then(function (d) { return String(d.text || "").replace(/\u0915\u094d\u200d/g, "\u0915\u094d"); });
+  // The languages the app can hear and read, by their own names (owner 2026-12-29: "Don't confine yourself just with marathi"). Third: the reader's file; Marathi's reads
+  // printed Hindi better than Hindi's own did. Fourth: written in Latin letters.
+  window.GM_TONGUES = [["en", "English", "eng", 1], ["hi", "हिन्दी", "mar"], ["mr", "मराठी", "mar"], ["gu", "ગુજરાતી", "guj"], ["bn", "বাংলা", "ben"], ["ta", "தமிழ்", "tam"], ["te", "తెలుగు", "tel"], ["kn", "ಕನ್ನಡ", "kan"], ["ml", "മലയാളം", "mal"], ["pa", "ਪੰਜਾਬੀ", "pan"], ["ur", "اردو", "urd"], ["or", "ଓଡ଼ିଆ", "ori"],
+    ["de", "Deutsch", "deu", 1], ["es", "Español", "spa", 1], ["fr", "Français", "fra", 1], ["pt", "Português", "por", 1], ["id", "Bahasa Indonesia", "ind", 1], ["ru", "Русский", "rus"], ["ja", "日本語", "jpn"], ["zh", "中文", "chi_sim"]];
+  // The person's own languages, likeliest first: the last one chosen for this, the app's, the device's, and Hindi in India.
+  window.gmTongues = function (last) {
+    var ok = function (c) { return window.GM_TONGUES.some(function (t) { return t[0] === c; }); }, l = [last, window.gmLang && window.gmLang()].concat(navigator.languages || [navigator.language], sysLocal() ? ["hi", "en"] : ["en"]);
+    return l.map(function (c) { return String(c || "").slice(0, 2).toLowerCase(); }).filter(function (c, i, a) { return ok(c) && a.indexOf(c) === i; });
   };
+  // Read a picture's words here, on the device. A reading in the wrong letters always knows it (measured 2026-12-29 in 18 languages on made-up pages: 22 to 61 sure in the wrong
+  // letters, 88 to 96 in the right ones), so the person's own languages are tried first, and only when none fits is one question asked. Each language's file, 1 to 4 MB, is fetched the first time.
+  var OCR_SURE = 75, OCR_WRONG = 65;
+  window.gmOcr = function (b, tick) {
+    var row = function (c) { return window.GM_TONGUES.filter(function (t) { return t[0] === c; })[0]; }, mine = window.gmTongues(G("gm_read_lang", "")), best = { confidence: -1, text: "" }, done = {};
+    var read = function (T, f) { if (done[f]) return Promise.resolve(best); done[f] = 1; return T.recognize(b, f === "eng" ? f : f + "+eng", { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr", logger: function (m) { if (tick && m && m.status === "recognizing text") tick(m.progress || 0); } }).then(function (r) { var d = r && r.data || {}; if (d.confidence > best.confidence) best = d; return best; }); };
+    return loadTesseract().then(function (T) {
+      var first = row(mine.filter(function (c) { return row(c)[3]; })[0] || "en")[2], rest = mine.map(function (c) { return row(c)[2]; }).filter(function (f, i, a) { return f !== first && f !== "eng" && a.indexOf(f) === i; }).slice(0, 2);
+      return read(T, first).then(function step(d) {
+        if (d.confidence >= OCR_SURE) return d; var f = rest.shift(); if (f) return read(T, f).then(step, function () { return step(best); });
+        if (d.confidence >= OCR_WRONG || !String(d.text || "").trim()) return d;
+        return ocrAsk(d).then(function (c) { if (!c) return best; S_("gm_read_lang", c); var x = row(c)[2]; if (done[x]) return best; best = { confidence: -1, text: "" }; return read(T, x).then(function (y) { if (y.confidence < 60) gmToast("That was hard to read. Check every word."); return y; }, function () { gmToast("That language could not be fetched. Connect once and try again."); return { text: "" }; }); });
+      });
+    }).then(function (d) { return ocrTidy(d.text); });
+  };
+  // What the reader writes its own way, put the way people type it: no space between Chinese or Japanese letters, today's Malayalam end letters, a plain Marathi half k.
+  function chillu(t) { return t.replace(/([\u0d23\u0d28\u0d30\u0d32\u0d33])\u0d4d\u200d/g, function (m, c) { return { "\u0d23": "\u0d7a", "\u0d28": "\u0d7b", "\u0d30": "\u0d7c", "\u0d32": "\u0d7d", "\u0d33": "\u0d7e" }[c]; }); }
+  function ocrTidy(t) { t = chillu(String(t || "").replace(/\u0915\u094d\u200d/g, "\u0915\u094d")); return t.replace(/([\u3000-\u30ff\u3400-\u9fff\uff00-\uffef])[ \t]+(?=[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef])/g, "$1"); }
+  // The one question, asked only when no language of the person's fits. "It is only unclear" keeps what was read.
+  function ocrAsk() {
+    return new Promise(function (yes) {
+      var old = document.getElementById("gmOcrAsk"); if (old) old.remove(); var o = document.createElement("div"), at = document.activeElement; o.id = "gmOcrAsk"; o.className = "gm-ocr-ask"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Which language is this paper in?");
+      o.innerHTML = '<div><p><b>Which language is this paper in?</b></p><div class="gm-ocr-l">' + window.GM_TONGUES.map(function (t) { return '<button type="button" lang="' + t[0] + '" data-l="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '</div><button type="button" class="gm-ocr-no" data-l="">It is only unclear</button></div>';
+      var end = function (c) { document.removeEventListener("keydown", key, true); o.remove(); try { at && at.focus(); } catch (e) {} yes(c); }, key = function (e) { if (e.key === "Escape") { e.stopPropagation(); end(""); } };
+      o.addEventListener("click", function (e) { var k = e.target.closest("[data-l]"); if (k) end(k.getAttribute("data-l")); else if (e.target === o) end(""); }); document.addEventListener("keydown", key, true); document.body.appendChild(o); o.querySelector("button").focus();
+    });
+  }
   /* ── One screenshot fills the money numbers (owner 2026-12-26: "many apps in my mobile like indmoney ... see if we can do some tricks to
      do it automatically"). The person takes a screenshot of any money app's net-worth screen and picks it here. It is read on this
      device by the same reader as a photographed paper, never uploaded, and no other app's sign-in is ever asked for. The rupee sign can
