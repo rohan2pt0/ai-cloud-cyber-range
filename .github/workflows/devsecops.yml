@@ -72,7 +72,12 @@ jobs:
     # then run the jsdom behaviour suite (boot, every tab renders, XSS-escaping,
     # no NaN/Infinity, undo, habit EMA, drift alarms, dynamic playbook).
     # (PII/secret gating of these files runs in the python `app-tests` job.)
+    # Four parts side by side (tests/run.js, SX_PART): every test still runs once, in a quarter of the time.
+    name: guiding-map (${{ matrix.part }}/4)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2, 3, 4] }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
       # Private repository, and the change touches nothing these tests read: the 25 minutes are saved. In doubt, the tests run.
@@ -104,6 +109,7 @@ jobs:
       - name: "Behaviour suite (jsdom): every test file, the same list as npm test"
         if: steps.need.outputs.app != 'no'
         working-directory: guiding-map
+        env: { SX_PART: "${{ matrix.part }}/4" }
         run: npm test
 
   sast-and-secrets:

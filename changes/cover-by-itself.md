@@ -1,0 +1,1 @@
+**The scanner finds a card or ID number by itself.** Before a scan leaves, it says "Page 1 shows a card or ID number" and one tap shows the cover already drawn over all but the last four digits; you check it and cover for good. It reads on your device and sends nothing. A screenshot or a downloaded card is now kept whole instead of being cropped as if it lay on a table.

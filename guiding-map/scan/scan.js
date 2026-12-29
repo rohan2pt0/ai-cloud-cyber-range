@@ -59,8 +59,10 @@ async function render(p) {
   if (p.corners) { const r = await extractDocument(im, p.corners, { output: "canvas" }); c = r && r.output; }
   c = small(c || im, 2600); clean(c, p.look); cover(c, p.cover); c = turned(c, p.turn); const b = await blobOf(c, 0.9); if (p.url) URL.revokeObjectURL(p.url); p.out = b; p.w = c.width; p.h = c.height; p.url = URL.createObjectURL(b); return p;
 }
+// A picture that is already a page (a screenshot, a downloaded card): its whole edge is one plain light colour, as no photo of a table is. It is kept whole.
+const whole = c => { const W = c.width, H = c.height, d = c.getContext("2d").getImageData(0, 0, W, H).data, at = (x, y) => { const k = (y * W + x) * 4; return d[k] * 0.3 + d[k + 1] * 0.59 + d[k + 2] * 0.11; }, e = []; for (let x = 0; x < W; x += 3) e.push(at(x, 1), at(x, H - 2)); for (let y = 0; y < H; y += 3) e.push(at(1, y), at(W - 2, y)); e.sort((p, q) => p - q); const n = e.length; return e[n >> 1] > 232 && e[Math.floor(n * 0.98)] - e[Math.floor(n * 0.02)] < 5; };
 async function add(im) {   // a picture in, a finished page out
-  const c = small(im, 4000), s = small(c, 900), f = await corners(s), q = f && await closer(c, scale(f, c.width / s.width)), p = { src: await blobOf(c, 0.94), corners: q, found: !!q, look: q ? "clean" : "asis", turn: 0, cover: [] };
+  const c = small(im, 4000), s = small(c, 900), f = whole(s) ? null : await corners(s), q = f && await closer(c, scale(f, c.width / s.width)), p = { src: await blobOf(c, 0.94), corners: q, found: !!q, look: q ? "clean" : "asis", turn: 0, cover: [] };
   await render(p); pages.push(p); saved = false; count(); return p;
 }
 
@@ -122,7 +124,7 @@ const chips = (el, rows, on, go) => { el.replaceChildren(...rows.map(([v, t]) =>
 function list() {
   const none = !pages.length; ["save", "share", "safe", "read", "bin"].forEach(k => { $(k).disabled = none; }); $("t").textContent = none ? "No pages yet" : pages.length === 1 ? "1 page" : pages.length + " pages"; $("out").textContent = ""; $("read").textContent = pages.length > 1 ? "Read page 1" : "Read the words";
   $("pages").replaceChildren(...pages.map((p, i) => { const b = document.createElement("button"), im = new Image(), n = document.createElement("b"); b.type = "button"; b.setAttribute("aria-label", "Page " + (i + 1) + ", open"); im.src = p.url; im.alt = ""; n.textContent = i + 1; b.append(im, n); b.onclick = () => { at = i; show("edit"); }; return b; }));
-  chips($("size"), SIZES, limit, v => { limit = v; made = null; list(); });
+  chips($("size"), SIZES, limit, v => { limit = v; made = null; list(); }); warn();
 }
 function one() {
   const p = pages[at]; $("et").textContent = "Page " + (at + 1); const im = new Image(); im.src = p.url; im.alt = "Page " + (at + 1); $("stage").replaceChildren(im); $("up").hidden = !at; $("crop").textContent = "Move the corners"; $("ok").textContent = "Done"; $("look").hidden = $("turn").hidden = $("hide").hidden = false; $("crop").hidden = p.cover.length > 0; $("tip").textContent = ""; $("hide").textContent = p.cover.length ? "Covered: change" : "Cover a number";   // moving the corners would move what lies under a cover: take the covers off first
@@ -138,15 +140,58 @@ let hiding = null;
 function hide() {
   const p = pages[at], box = document.createElement("div"), im = new Image(), st = $("stage"), k = Math.min((st.clientWidth - 32) / p.w, (st.clientHeight - 16) / p.h), turn = p.turn, back = (4 - turn) % 4;
   hiding = p.cover.map(b => unturn(b, back)); box.className = "hide"; box.style.width = p.w * k + "px"; box.style.height = p.h * k + "px"; im.src = p.url; im.alt = "Page " + (at + 1); im.draggable = false; st.replaceChildren(box);
-  $("look").hidden = $("turn").hidden = $("up").hidden = $("crop").hidden = $("hide").hidden = true; $("ok").textContent = "Cover for good"; $("tip").textContent = "Drag over what nobody else needs, such as an ID or account number." + (/Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? " On an Aadhaar card: the first eight digits and the square code." : "") + " Tap a cover to take it off.";
+  $("look").hidden = $("turn").hidden = $("up").hidden = $("crop").hidden = $("hide").hidden = true; $("ok").textContent = "Cover for good"; $("tip").textContent = "Drag over what nobody else needs, such as an ID or account number." + (/Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? " On an Aadhaar card: the first eight digits and the square code." : "") + " Tap a cover to take it off."; const byHand = $("tip").textContent, mine = hiding;
   const paint = extra => box.replaceChildren(im, ...hiding.concat(extra || []).map((b, i) => { const e = document.createElement("button"); e.type = "button"; e.className = "cov"; e.setAttribute("aria-label", "Cover " + (i + 1) + ": take it off"); e.style.cssText = `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%`; if (!extra) e.onclick = () => { hiding.splice(i, 1); paint(); }; return e; }));
   const where = e => { const r = box.getBoundingClientRect(), f = v => Math.min(1, Math.max(0, v)); return [f((e.clientX - r.left) / r.width), f((e.clientY - r.top) / r.height)]; }; let from = null, now = null;
   box.onpointerdown = e => { if (e.target.className === "cov" || from) return; from = where(e); now = null; try { box.setPointerCapture(e.pointerId); } catch (x) { /* a finger that is already gone */ } };
   box.onpointermove = e => { if (!from) return; const [x, y] = where(e); now = { x: Math.min(x, from[0]), y: Math.min(y, from[1]), w: Math.abs(x - from[0]), h: Math.abs(y - from[1]) }; paint(now); };
   box.onpointerup = box.onpointercancel = () => { if (!from) return; if (now && now.w > 0.015 && now.h > 0.006) hiding.push(now); from = now = null; paint(); }; paint();
+  $("tip").textContent = "Looking for card and ID numbers. " + byHand;
+  seek(p).then(found => { if (hiding !== mine) return; const more = (found || []).filter(b => !mine.some(o => over(o, b))); mine.push(...more); if (!from) paint(); $("tip").textContent = more.length ? "Found and covered for you. Check that nothing is missed" + (window.BarcodeDetector ? "" : ", the square code too") + ", then Cover for good. Drag to add one, tap one to take it off." : byHand; rest(); });
 }
 async function useCovers() { const p = pages[at]; p.cover = hiding.map(b => unturn(b, p.turn)); hiding = null; await redo(p); $("tip").textContent = p.cover.length ? "Covered. It is gone from the PDF, not only hidden." : ""; }
 async function useCorners(whole) { const p = pages[at]; p.corners = whole ? null : editor.getCorners(); editor.destroy(); editor = null; await redo(p); }
+
+// It looks for the numbers itself (owner 2026-12-29, queue share-safely-everywhere): the app's own reader, on this device. It only proposes; the person covers.
+// words: [{ t, x, y, w, h }], one line at a time, as parts of the picture. An ID in 4-4-4 keeps its last four, a long card or ID number that adds up keeps its last four.
+const numbers = lines => {
+  const D = "0123456789 1234067895 2340178956 3401289567 4012395678 5987604321 6598710432 7659821043 8765932104 9876543210".split(" "), T = "0123456789 1576283094 5803796142 8916043527 9453126870 4286573901 2793806415 7046913258".split(" ");
+  const verhoeff = n => { let c = 0; [...n].reverse().forEach((d, i) => { c = +D[c][+T[i % 8][+d]]; }); return c === 0; }, luhn = n => [...n].reverse().reduce((a, d, i) => a + (i % 2 ? (d * 2 > 9 ? d * 2 - 9 : d * 2) : +d), 0) % 10 === 0;
+  const out = [], put = (run, hide) => {   // cover the first so many digits of a run of words, with a little air around them
+    let left = hide; for (const w of run) { if (left <= 0) break; const n = Math.min(1, left / w.t.length), a = w.h * 0.22; out.push({ x: Math.max(0, w.x - a), y: Math.max(0, w.y - a), w: w.w * n + (n < 1 ? a : a * 2), h: w.h + a * 2 }); left -= w.t.length; } };
+  for (const line of lines) {
+    const w = line.map(e => ({ ...e, t: e.t.replace(/^[^0-9A-Za-z]+|[^0-9A-Za-z]+$/g, "") })); let i = 0;
+    while (i < w.length) {
+      let j = i; while (j < w.length && /^\d+$/.test(w[j].t) && (j === i || w[j].x - w[j - 1].x - w[j - 1].w < w[j].h * 2.5)) j++;
+      const run = w.slice(i, j), n = run.map(e => e.t).join(""), four = run.length && run.every(e => e.t.length === 4);
+      if (n.length === 12 && /^[2-9]/.test(n) && (four || verhoeff(n))) put(run, 8);
+      else if (n.length === 16 && (four || luhn(n) || verhoeff(n)) || n.length >= 13 && n.length <= 19 && run.every(e => e.t.length > 2) && luhn(n)) put(run, n.length - 4);
+      i = Math.max(j, i + 1);
+    }
+  }
+  return out;
+};
+const over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+let reader = null, turnOf = Promise.resolve();
+const ocr = f => new URL("../ocr/" + f, import.meta.url).href;
+async function words(b) {
+  if (!window.Tesseract) await new Promise((yes, no) => { const s = document.createElement("script"); s.src = ocr("tesseract.min.js"); s.onload = yes; s.onerror = () => { s.remove(); no(new Error("absent")); }; document.head.appendChild(s); });
+  reader = reader || window.Tesseract.createWorker("eng", 1, { workerPath: ocr("worker.min.js"), corePath: ocr("tesseract-core-simd-lstm.wasm.js"), langPath: ocr("").replace(/\/$/, "") }).then(async w => { await w.setParameters({ tessedit_pageseg_mode: "11" }); return w; });
+  const w = await reader.catch(e => { reader = null; throw e; }), c = small(await imageOf(b), 2000), d = (await w.recognize(c, {}, { blocks: true })).data, lines = [];
+  (d.blocks || []).forEach(k => k.paragraphs.forEach(q => q.lines.forEach(l => lines.push(l.words.map(e => ({ t: e.text, x: e.bbox.x0 / c.width, y: e.bbox.y0 / c.height, w: (e.bbox.x1 - e.bbox.x0) / c.width, h: (e.bbox.y1 - e.bbox.y0) / c.height })))))); return lines;
+}
+function seek(p) {   // one page at a time, once for each picture of it; null: it could not look
+  if (p.seen && p.seen.of === p.out) return p.seen.got; const of = p.out;
+  const got = turnOf.then(async () => { const n = numbers(await words(of)); if (n.length && window.BarcodeDetector) try { const c = small(await imageOf(of), 2000); for (const q of await new window.BarcodeDetector({ formats: ["qr_code"] }).detect(c)) { const r = q.boundingBox; n.push({ x: r.x / c.width, y: r.y / c.height, w: r.width / c.width, h: r.height / c.height }); } } catch (e) { /* this browser cannot find square codes: the tip still says so */ } return n; }).catch(() => null);
+  turnOf = got; p.seen = { of, got }; got.then(n => { if (!n && p.seen && p.seen.of === of) p.seen = null; }); return got;
+}
+const rest = () => { const last = turnOf; last.then(() => { if (last !== turnOf || !reader) return; const r = reader; reader = null; r.then(w => w.terminate(), () => {}); }); };   // its memory goes back when nothing is waiting to be looked at
+let looking = 0;
+async function warn() {   // on the pages screen: say it once, where the paper is about to leave
+  const me = ++looking; for (const p of pages.slice(0, 6)) { if (p.cover.length) continue; const n = await seek(p); if (me !== looking) return; if (!n) break; if (!n.length || $("rev").hidden || !pages.includes(p) || $("out").textContent) continue;
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "Cover it"; b.onclick = () => { at = pages.indexOf(p); if (at < 0) return; show("edit"); hide(); }; $("out").replaceChildren("Page " + (pages.indexOf(p) + 1) + " shows a card or ID number. ", b); break; }
+  rest();
+}
 
 // ---- the file ----
 let made = null;
@@ -188,5 +233,5 @@ $("read").hidden = !(navigator.serviceWorker && navigator.serviceWorker.controll
 $("name").placeholder = "Scan " + new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date());
 try { $("share").hidden = !(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch (e) { /* no share sheet here: Save is enough */ }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!$("cam").hidden && $("no").hidden) start(); });
-window.SXScan = { cover, unturn, turned, add, closer, clean, pages, corners, small, make, imageOf, show };   // for the test
+window.SXScan = { numbers, whole, seek, hide, cover, unturn, turned, add, closer, clean, pages, corners, small, make, imageOf, show };   // for the test
 start();
