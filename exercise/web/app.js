@@ -1,6 +1,7 @@
 // Exercise portal. Every value from the server is put on the page with textContent, never as HTML.
 "use strict";
-const S = { token: "", me: null, view: "overview", team: null };
+const BASE = location.pathname.replace(/[^/]*$/, "");   // "/" at the machine, "/range/" through the front door
+const S = { token: "", door: false, me: null, view: "overview", team: null };
 const CAT = { availability: "Availability", solve_task: "Solve task", abandon_task: "Abandon task", use_hint: "Use hint",
   attack_reports: "Attack reports", incident_reports: "Incident reports", situation_reports: "Situation reports",
   restore_from_backup: "Restore from backup", rule_breaches: "Rule breaches", special: "Special", total: "Total" };
@@ -36,7 +37,7 @@ function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(
 
 async function api(path, body) {
   const q = S.team && S.me && S.me.role !== "blue" ? (path.includes("?") ? "&" : "?") + "team=" + S.team : "";
-  const r = await fetch(path + q, { method: body ? "POST" : "GET", headers: { Authorization: "Bearer " + S.token, ...(body ? { "Content-Type": "application/json" } : {}) },
+  const r = await fetch(BASE + path.slice(1) + q, { method: body ? "POST" : "GET", headers: { ...(S.door ? { "X-Range-Role": S.token } : { Authorization: "Bearer " + S.token }), ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined });
   const d = await r.json().catch(() => ({ error: "unreadable reply" }));
   if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
@@ -379,7 +380,18 @@ document.addEventListener("DOMContentLoaded", () => {
     ev.preventDefault();
     try { await signin($("token").value.trim()); } catch (e) { S.token = ""; $("loginerr").textContent = e.message; }
   });
-  const saved = store("token");
-  if (saved) signin(saved).catch(() => store("token", null));
+  const start = () => { const saved = store("token"); if (saved) signin(saved).catch(() => { store("token", null); if (S.door) location.reload(); }); };
+  fetch(BASE + "api/door").then((r) => r.json()).then((d) => {
+    S.door = !!d.door; if (!S.door) return;
+    $("login").hidden = true; $("roles").hidden = false; $("signout").textContent = "Change part";
+    for (const b of document.querySelectorAll("#roles [data-role]")) b.addEventListener("click", () => play(b.dataset.role).catch((e) => { $("roleserr").textContent = e.message; }));
+    $("again").hidden = d.phase !== "Finished";
+    $("again").addEventListener("click", async () => { try { S.token = "white"; await api("/api/again", {}); await play("blue"); } catch (e) { $("roleserr").textContent = e.message; } });
+    // One person at home is every part: choosing to defend starts the clock, and lands on the work, not on "nobody has started it yet".
+    async function play(role) {
+      if (role === "blue") { S.token = "white"; const o = await api("/api/overview"); if (o.phase && o.phase.minute === null) await api("/api/start", {}); store("view", "missions"); }
+      await signin(role);
+    }
+  }).catch(() => {}).then(start);
   setInterval(() => { if (S.me && !document.querySelector("main form textarea:focus, main form input:focus") && !["incident", "sitrep", "creds", "restore", "attack", "control", "tracks", "frameworks"].includes(S.view) && !S.view.startsWith("judge")) render(); }, 30000);
 });

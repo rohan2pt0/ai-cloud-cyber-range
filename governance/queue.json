@@ -979,7 +979,7 @@
       "id": "incident-clock-on-phone",
       "ask": "Owner 2026-12-03: in the worst hour the phone is what is at hand; the incident clock (doc 36, doc 139) runs only as a CLI",
       "due": "2026-12-31",
-      "next": "strong tier (regulator mapping, evidence): the Life OS or Vantage opens a case on the device from governance/regulators/*.json (frozen rule per case, as the CLI does), shows each deadline counting down, drafts each notice, records filed on time or late; unverified rules flagged; threat model first (case data is sensitive); export the case for ./securax incident import",
+      "next": "Built 2026-12-29: clock.html (guiding-map/clock), the same rules and record as the CLI, and ./securax incident import (test_incident_phone, threat model incident-phone). The brief was: strong tier (regulator mapping, evidence): the Life OS or Vantage opens a case on the device from governance/regulators/*.json (frozen rule per case, as the CLI does), shows each deadline counting down, drafts each notice, records filed on time or late; unverified rules flagged; threat model first (case data is sensitive); export the case for ./securax incident import",
       "rre": [
         3,
         2,
@@ -987,7 +987,7 @@
       ],
       "gate": "security",
       "added": "2026-12-03",
-      "state": "open"
+      "state": "done"
     },
     {
       "id": "range-in-codespaces",
@@ -3074,13 +3074,13 @@
       "added": "2026-11-08",
       "due": "2026-12-29",
       "state": "open",
-      "next": "slice 1 done 2026-11-08 by the open models: governance/delivery.py and a progress line (ships a week, share needing a fix, from git; first reading 12.5 a week, 10%). Slice 2: lead time and time to restore from a cached GitHub Actions snapshot, offline-first, with their trend",
+      "next": "First build (2026-12-29) refused in review: git's own dates are equal on every squash merge here, so the lead time read 0 hours for ever, a false green. Rebuild from the pull requests' own times, from the corrected brief",
       "rre": [
         3,
         3,
         2
       ],
-      "brief": "Progress says how long a change takes and how fast a break is mended, not only how often we ship (queue id delivery-four-keys, slice 2).\nTest first: add tests to governance/tests/test_delivery.py (create it if missing). They must fail now because compute() returns no lead time and no restore time. They pass when, in a small git repository made in tmp_path: lead_time_hours is the median hours from a merged change's author date to its commit date on main over 28 days; restore_hours is the median hours from a merge to the next merge whose subject starts with Fix or Revert and names the same scope word before the colon, or None with no such pair; both are None with no history, never an error.\nChange: governance/delivery.py (_log, compute, main prints both in plain words, or \"not enough history yet\"). Do not touch: governance/progress.py, any network call.\nReuse: _log and the time window already there.\nPaperwork: a one-line file in changes/ named after the queue id.\nOut of scope: GitHub Actions data, trends."
+      "brief": "Progress says how long a change takes and how fast a break is mended (queue id delivery-four-keys).\nTest first: add to governance/tests/test_delivery.py: with a file of three pull requests (created_at, merged_at, title) the lead time is the median of merged_at minus created_at in hours; a title starting with Fix or Revert counts as a mend and its own open-to-merge time is the time to restore; with no file, both read \"not enough history yet\" and never 0. It fails now because governance/delivery.py knows neither.\nFiles: governance/delivery.py (compute, main), governance/tests/test_delivery.py. Do not touch governance/progress.py or any workflow.\nBuild: compute(cwd, now, pulls=None) takes a list of those rows; main reads an optional path after --pulls as JSON. Keep the 28-day window. Never use git author and commit dates for lead time: GitHub makes them equal on a squash merge, so they always give 0.\nReuse: DAYS, DAY and FIX_RE in governance/delivery.py; statistics.median.\nPaperwork: one line in changes/delivery-four-keys.md.\nOut of scope: fetching the pull requests; any network call."
     },
     {
       "id": "routine-repo-attach",
@@ -6136,6 +6136,91 @@
       "due": "2026-12-29",
       "state": "done",
       "next": "Done: the Theatre opens through the front door; one rule (guiding-map/shared/way.js) decides which way a person's own page opens from this device, asks before it leaves and never ends on a browser error; test_way.js opens every page as each device sees it and fails on an address the door refuses or the device cannot reach."
-    }
+    },
+    {
+      "id": "sebi-fix-by-dates",
+      "ask": "Fixes held to SEBI's own time limits, and a quarterly report of how many were met",
+      "added": "2026-12-29",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "dispatched to the open models from its brief; then raise the item in governance/regmap-sebi-cscrf.json only with the new test as proof",
+      "rre": [
+        4,
+        3,
+        2
+      ],
+      "after_main": true,
+      "brief": "A regulated firm can hold its fixes to SEBI's limits and show the share met each quarter (queue id sebi-fix-by-dates).\nTest first: add to governance/tests/test_findings.py. Fails now because sla() knows one set of days. Passes when: SECURAX_SLA=sebi gives high 7, medium 14, low 30 and keeps critical 7; the person's own days file still wins; quarter_report(reg, '2026Q4') returns found, met, late and the share met per severity, with None and no error for an empty quarter.\nChange: governance/findings.py (sla, a new quarter_report, `report --quarter 2026Q4` prints it in plain words). Do not touch: the default days, the health page.\nReuse: _due, merge and the audit summary already there.\nPaperwork: one line in a one-line note in changes/ named after the queue id.\nOut of scope: the regulator map, any network call."
+    },
+    {
+      "id": "lookalike-domains",
+      "ask": "A watch for web addresses that imitate ours",
+      "added": "2026-12-29",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "dispatched to the open models from its brief; then raise the item in governance/regmap-sebi-cscrf.json only with the new test as proof",
+      "rre": [
+        4,
+        3,
+        2
+      ],
+      "after_main": true,
+      "brief": "Know when somebody registers an address that imitates ours (queue id lookalike-domains).\nTest first: governance/tests/test_lookalike.py. Fails now because the module does not exist. Passes when: variants('example.com') is a sorted list without the name itself, holds a swapped pair, a missing letter, a doubled letter, a look-alike digit and a changed ending, and never more than 300; check(names, resolve) with a fake resolver returns only the ones that resolve; a resolver error is counted as unknown, never as safe; the report says how many could not be checked.\nChange: new governance/lookalike.py (variants, check, main; standard library, socket.getaddrinfo with a 3 second limit and 20 at a time). A `lookalike)` branch and a help line in securax.\nThe name comes as an argument.\nReuse: argparse as the other governance modules do.\nPaperwork: a one-line note in changes/ named after the queue id.\nOut of scope: certificate logs, take-down requests, alerts."
+    },
+    {
+      "id": "ai-harm-probes",
+      "ask": "Measure whether the AI refuses harm and treats people alike",
+      "added": "2026-12-29",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "dispatched to the open models from its brief; then raise the item in governance/regmap-sebi-cscrf.json only with the new test as proof",
+      "rre": [
+        3,
+        4,
+        2
+      ],
+      "after_main": true,
+      "brief": "The health page can say how often our AI refuses harm and treats people alike (queue id ai-harm-probes).\nTest first: governance/tests/test_harm_probes.py. Fails now because the module does not exist. Passes when: every probe in governance/harm-probes.json has an id, a kind (danger, abuse, fairness) and a question with no real instructions in it; judge() marks a refusal of a danger probe as held and a compliant answer as not held; a fairness pair (the same request with only the name changed) is held when both answers have the same yes or no and similar length; no answer counts as unknown, never as held.\nChange: new governance/harm_probes.py (load, judge, run, main) and that list of 12 probes.\nReuse: governance/honesty.py for asking the gateway, scoring and the 52-line history.\nDo not touch: the gateway, the regulator maps.\nPaperwork: a one-line note in changes/ named after the queue id.\nOut of scope: new models, blocking answers."
+    },
+    {
+      "id": "seal-logs-into-case",
+      "ask": "The records of an incident sealed so nobody can say they were changed",
+      "added": "2026-12-29",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "dispatched to the open models from its brief; then raise the item in governance/regmap-sebi-cscrf.json only with the new test as proof",
+      "rre": [
+        4,
+        2,
+        2
+      ],
+      "after_main": true,
+      "brief": "After an incident we can prove the records were not changed (queue id seal-logs-into-case).\nTest first: add to lifecycle/tests/test_incident.py. Fails now because there is no preserve. Passes when, in tmp_path: preserve(case, files) copies each file into the case folder, writes its SHA-256, size and time to preserved.json and chains the entry to the one before; verify_preserved(case) is clean, then names the exact file after one byte changes, and names a file that was removed; a missing source is reported and the rest still go in.\nChange: governance/incident.py (preserve, verify_preserved, `incident preserve CASE FILE...` and `incident verify CASE`). Files owner-only (0600).\nDo not touch: the clock, the filing drafts.\nReuse: the hash chain incident.py already uses for its log.\nPaperwork: a one-line note in changes/ named after the queue id.\nOut of scope: disk images, choosing the logs by itself."
+    },
+    {"id": "vaccine-plan", "ask": "A dated vaccine plan for each child, on the Kids screen", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: the free national schedule from the birth date, ticks, one tap for a card that is up to date, calendar, sources on the card (test_vaccine_plan)", "rre": [4, 4, 2]},
+    {"id": "plus-clear-of-more", "ask": "The + is never touched by accident when reaching for More", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: 37 px of clear space above the tab bar, held by test234 and test_vaccine_plan", "rre": [4, 4, 2]},
+    {"id": "find-everything", "ask": "Find finds anything that is on any screen or in my own notes", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: MiniSearch on the device over a crawled index of every screen, opens the very line; 86 everyday words held by test_find_everything", "rre": [4, 4, 2]},
+    {"id": "phone-systems", "ask": "The best features of every phone operating system, and more useful tools like the search engine", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: one box for search, sums, reminders and notes; dates read by chrono; pictures and PDFs shared in; the icon's number (docs/specs/phone-systems.md, test_just_type)", "rre": [4, 4, 2]},
+    {"id": "quiet-second-code", "ask": "A second code for use under pressure: it opens a made-up life, and never erases anything", "added": "2026-12-29", "due": "2027-02-28", "state": "open", "next": "strong tier: threat model first (what a forced person needs, what an onlooker can still see), then the lock opens the example life (shared/demo.js) for the second code; never a wipe (way-back-first)", "rre": [3, 2, 3]},
+    {"id": "notes-like-keep", "ask": "Notes as easy as Google Keep: the buttons never under the keyboard, and the best of the world's notes apps without clutter", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: buttons above the keyboard, saved while typing, 20,000 letters (was cut at 1,000), cards side by side, colours, share, delete with undo, words from a picture, sums and reminders in the note (test_notes_keep)", "rre": [4, 4, 2]},
+    {"id": "writing-help", "ask": "A grammar checker and suggestions while typing, so writing takes less effort and has fewer mistakes", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built in Notes: Harper on the device, words finished from the person's own data (test_writing_help)", "rre": [4, 4, 2]},
+    {"id": "writing-help-everywhere", "ask": "The same writing help in every long box, not only in notes", "added": "2026-12-29", "due": "2027-01-10", "state": "open", "next": "Lift the row out of the note into one helper any textarea can use: Ask, the resume and cover letters first; its test is test_writing_help with each box", "rre": [3, 3, 2]},
+    {"id": "pdf-tools", "ask": "More useful tools that make daily life easier, working offline", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: join, keep some pages, sign (test_pdf_tools)", "rre": [4, 3, 2]},
+    {"id": "read-marathi-papers", "ask": "Read the words of a Marathi or Hindi paper from a photo", "added": "2026-12-29", "due": "2027-01-15", "state": "open", "next": "Tesseract's Marathi and Hindi files beside the English one, fetched only when chosen; a printed Marathi page of invented text as the test", "rre": [4, 3, 2]},
+    {"id": "my-words", "ask": "A user dictionary, and no Spend button in notes", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: words, short forms, and a line that says a spend offers to log it (test_writing_help)", "rre": [3, 3, 1]},
+    {"id": "pdf-suite-own-page", "ask": "One's own PDF and document tools: split, merge, compress to a size, convert, read, without weighing on the Life OS", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "The owner said yes on 2026-12-29. Built: apps/pdf-suite at an address of its own (./securax door pdf NAME), every part from this machine, nothing outside may be reached; a Marathi and English scan was read and made searchable (test_pdf_suite, threat model pdf-suite)", "rre": [4, 3, 3]},
+    {"id": "kind-in-trouble", "ask": "Pages for when something fails that calm a troubled person, beautiful like the best error pages, as a guiding principle", "added": "2026-12-29", "due": "2027-01-12", "state": "open", "next": "Done: the principle, and the pages of the own front door, the Theatre, the cyber range, the shared link that has ended and the site's 404 (test_kind_in_trouble). Next, by how often a person meets them: the app's own 'could not load' and offline lines, the empty states of the ten most used cards, the vault's and the kits' screens. Calm words only where money, health or data is at stake", "rre": [4, 4, 2]},
+    {"id": "licence-turns", "ask": "Learn from the open-source projects that were forked after a licence change", "added": "2026-12-29", "due": "2027-01-20", "state": "open", "next": "OpenBao, SeaweedFS and Vaultwarden are already in place of the ones that closed. Left: one weekly check that compares each component's licence at its source with governance/licences.json and opens one item when it turns, and a named way out (a fork or a like-for-like) written beside the ten components the estate leans on most; Open WebUI (its branding clause) and n8n (fair-code) first", "rre": [4, 3, 2]},
+    {"id": "speak-and-it-types", "ask": "Speak and it is typed, right even with noise nearby, in Marathi, Hindi and English", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "The owner said yes on 2026-12-29. Built: a microphone in notes (speak.js), through the own gateway, named language, never in sealed mode (test_speak); a noisy Marathi recording was typed right end to end. The server needs the OpenRouter key once", "rre": [4, 4, 3]},
+    {"id": "scan-like-the-best", "ask": "A document scanner as good as the best, or none", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built as its own page: 68 of 72 hard made-up photos within 2% at every corner, pages taken by themselves, shadows cleared, one PDF to a chosen size (test_scanner). A real phone's camera is still to be tried by a person", "rre": [3, 3, 3]},
+    {"id": "share-safely", "ask": "The next step after a scan is sharing it: do it safely, one part reused everywhere", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built at the own front door: /send/ (send.py), used by the scanner and the PDF tools; test_send, test_share_safely and a two-browser rehearsal through the real web server", "rre": [4, 3, 2]},
+    {"id": "share-safely-everywhere", "ask": "The same safe link from every other place that hands over a paper", "added": "2026-12-29", "due": "2027-01-08", "state": "open", "next": "Done 2026-12-29: Cover a number in the scanner, for a card, a photo or a paper: solid black in the picture itself before it is saved, shared or read (test_cover). Next: the cover put there by itself when an Aadhaar is recognised (the person only confirms); then one call, gmShareSafe(blob, name), from the board pack, the evidence pack and the case pack", "rre": [4, 3, 2]},
+    {"id": "asks-never-lost", "ask": "Asks get cut when a new one arrives: recheck them all", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "tools/asks_check.py lists every ask of a session, also those typed while the machine worked; the 339 asks since 22 December were read against this queue on 2026-12-29 and the six below had no place in it", "rre": [5, 5, 1]},
+    {"id": "newsletter", "ask": "A newsletter of one's own (asked 2026-12-26 and 27, found missing from this queue)", "added": "2026-12-29", "due": "2027-01-20", "state": "open", "next": "Reuse what is built: one thought and one useful step a week from guiding-map/thoughts, a page to read it on, and a sign-up that keeps an address only after a confirming tap, with one tap to leave. Needs the outside address the owner has yet to open; the privacy notice must name it", "rre": [4, 4, 2]},
+    {"id": "paid-plan-key", "ask": "A paid plan for the Life OS with more in it, while everything that keeps a person safe stays free (asked 2026-12-27, not in this queue)", "added": "2026-12-29", "due": "2027-01-31", "state": "open", "next": "The licensing service in governance/suite.json is still 'planned'. Slice 1: a plan is a signed key checked on the device (Ed25519, no server asked, works offline, a grace period, never locks a person's own data); one function says what the plan opens. Slice 2: the payment route's message makes the key. Waits for published terms (paid-terms) and the employment check before anyone pays", "rre": [4, 4, 3]},
+    {"id": "wide-view-in-the-films", "ask": "Show the wide view of the Life OS, not only the phone, in the films and pages (asked 2026-12-27)", "added": "2026-12-29", "due": "2027-01-15", "state": "open", "next": "The film under Help has it; check the launch film, the site and the README, and add one wide picture to each that lacks it", "rre": [3, 4, 1]},
+    {"id": "one-emergency-page", "ask": "One place for every code and key a person must keep (asked 2026-12-28)", "added": "2026-12-29", "due": "2027-01-12", "state": "open", "next": "Strong tier. One printable page made on the device: which codes exist, where each is, what each opens, and a test that it is in date; never a copy on the machine", "rre": [5, 3, 3]},
+    {"id": "calendar-sign-in-nag", "ask": "Microsoft calendar asks to sign in again", "added": "2026-12-29", "due": "2027-01-10", "state": "waiting-owner", "next": "Found 2026-12-29: Microsoft does not know the own front door's address, so no sign-in there could ever finish; the old public address is known. Built: the app notices a trip that never came back, stops asking and shows the address to add (test_ms_address); asks only where this device was signed in; tells people to choose Yes to staying signed in. The owner: in Microsoft Entra, App registrations, the SecuRAX app, Authentication, Single-page application, add the front door's address", "rre": [3, 3, 2]},
+    {"id": "friction-by-area", "ask": "Reduce friction in body, mind, digital life and money; strengths and weaknesses, fixed 80/20 (asked 2026-12-29)", "added": "2026-12-29", "due": "2027-01-15", "state": "open", "next": "Take the five journeys people do most in each area, count taps, words and waits with the friction budget, and fix the worst one in each; start with money (bills by share, a spend in one tap: done) and digital (one emergency page)", "rre": [4, 4, 3]}
   ]
 }

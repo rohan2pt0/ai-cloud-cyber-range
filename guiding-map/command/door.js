@@ -180,6 +180,7 @@
 
   // Chat and Health open straight from the machine that is up; with none up they wait, and say so.
   function partsCard() {
+    // the cyber range opens through the front door only: without one its row is not shown
     var to = L.pickBest(nodes, state).node || likely(), p = to ? parts(to) : {};   // known but unchecked still opens
     [["go-chat", p.chat], ["go-health", p.health], ["go-vault", p.vault], ["go-theatre", p.theatre]].forEach(function (x) {
       var a = $(x[0]);
@@ -187,6 +188,8 @@
       a.querySelector(".sx-val").textContent = x[1] ? (x[0] === "go-vault" && !(state[to.url] || {}).up && Object.keys(state).length ? "Private network" : "") : "Needs a machine";
     });
   }
+
+  function rangeRow() { var n = nodes.length ? likely() : null, u = n ? parts(n).range : "", a = $("go-range"); a.hidden = !u; if (u) a.href = u; else a.removeAttribute("href"); }
 
   function listCard() {
     var ul = $("list"); ul.textContent = "";
@@ -207,7 +210,7 @@
   }
 
   function welcome(list) { reload(); write(OFF, read(OFF, []).filter(function (u) { return !list.some(function (n) { return n.url === u; }); })); }   // added by hand or by link: wanted again
-  function render() { statusCard(); partsCard(); listCard(); }
+  function render() { statusCard(); partsCard(); rangeRow(); listCard(); }
 
   $("add").addEventListener("submit", function (e) {
     e.preventDefault(); reload();

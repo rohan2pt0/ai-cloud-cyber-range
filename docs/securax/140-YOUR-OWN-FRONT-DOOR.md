@@ -62,3 +62,27 @@ the private network would keep working.
 - The sandbox journey `front_door`: a virtual owner, a virtual tablet and a virtual stranger in real browsers, from the first link to a lost device.
 - `python3 sandbox/door_rehearsal.py`: the real web server gets and renews a certificate from Let's Encrypt's own test authority, in under a minute.
 - The threat model is `front-door` in `governance/threat-models.json`.
+
+## Share a paper safely
+
+At your own front door, **Scan papers** and **PDF tools** have **Share safely**. Write across the copy who it is for, choose when the link ends and how often it
+may be opened, and send it. Under **Out now** you see whether it was opened, and one tap takes it back.
+
+- **What your machine keeps:** a locked file, when it ends and how often it was opened. Not its name, not who it is for, and not the key: that is in the part of the link a browser never sends.
+- **What it cannot do:** take back a copy somebody has already saved. That is why the purpose is written across every page.
+- **Limits:** 24 MB a paper, 100 papers at a time, a month at most. What has ended is deleted.
+
+## More PDF tools, at an address of their own
+
+`./securax door pdf pdf.example.org` (your own name there) starts over a hundred PDF tools: Word to PDF and back, smaller to a set size, reading a scan, repair,
+page numbers. First point that name at your machine (one A record). In the app they are under **PDF tools**, then **More PDF tools**. `./securax door pdf off` takes
+them away.
+
+- Every tool runs in your browser. No paper is sent, not even to your own machine, and the page is not allowed to reach any other address.
+- They live at another address on purpose: a browser then keeps them apart from your app, its data and its sign-in.
+- The program is BentoPDF (AGPL-3.0), a separate open-source project; its page links to its source.
+
+## When something is asleep
+
+If the app, the Theatre or the cyber range is not up, you meet one calm page instead of an error. It says what is safe, tries again by itself, and opens the
+moment the machine is back.

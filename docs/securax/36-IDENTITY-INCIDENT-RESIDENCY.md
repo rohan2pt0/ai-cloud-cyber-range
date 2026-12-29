@@ -33,3 +33,14 @@ Limits: it classifies by patterns, caller class and header; it cannot know that 
 
 ## Effect on the gap assessment
 RBI NBFC 42.6 % → **47.1 %**, SEBI CSCRF 42.7 % → **47.3 %** (software scope). Six high-priority gaps became *partial* (never *supported*: the entity's identity provider, alerting, filing and attestations remain theirs). Remaining largest gaps: encrypted/immutable backups and ≤15-minute RPO, hash-chained audit log and signed evidence packs, the CCI, patch-SLA clock.
+
+## The same clock on your phone
+
+In the Life OS, open **Find** and choose **Incident clock**. Say when it was noticed and who regulates you, and every clock starts. The page then shows one thing at
+a time: the nearest notice, how long is left, and the notice to copy. It works with no signal and keeps the case on that phone only.
+
+- The rules are the same files as the command above uses. A rule not yet confirmed against the official text says so.
+- One CERT-In notice, recorded once, counts for each regulator that asks for it.
+- To continue on your machine, save the case file and run `./securax incident import INC-20261231-pabcde.jsonl` with your file's own name. A file whose record was
+  changed is refused.
+- It is a clock and a draft, not legal advice. You send each notice yourself.

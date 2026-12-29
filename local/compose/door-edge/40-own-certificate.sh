@@ -16,4 +16,6 @@ T="$(mktemp)"
 } > "$T"
 [ "$(grep -c 'acme_certificate' "$T")" = 3 ] || { echo "door: the template has changed and the certificate lines were not found; nothing was changed" >&2; exit 1; }
 cat "$T" > "$F"; rm -f "$T"
+P="${DOOR_PDF_CONF:-/etc/nginx/conf.d/pdf.conf}"          # the PDF tools' own address gets a certificate of its own, in the same way
+if [ -f "$P" ]; then T="$(mktemp)"; sed -e 's|^\( *\)ssl_certificate  *[^;]*;|\1acme_certificate door;\n\1ssl_certificate $acme_certificate;|' -e 's|^\( *\)ssl_certificate_key  *[^;]*;|\1ssl_certificate_key $acme_certificate_key;\n\1ssl_certificate_cache max=2;|' "$P" > "$T"; cat "$T" > "$P"; rm -f "$T"; fi
 grep -q ngx_http_acme_module "$N" || { T="$(mktemp)"; { echo 'load_module modules/ngx_http_acme_module.so;'; cat "$N"; } > "$T"; cat "$T" > "$N"; rm -f "$T"; }      # it is in the official image

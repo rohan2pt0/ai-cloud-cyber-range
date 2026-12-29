@@ -8,6 +8,7 @@ nginx asks `/door/check` about EVERY request before it passes one on; only a sig
 - There is no password, no e-mail and no "forgot": the way back in is the same command, over the private network or SSH.
 - The passkey must prove the person (face, finger or device code), not only the device. The checks are Yubico's fido2 library's, not ours.
 - A signed-in cookie is random, kept here only as a hash, cannot be read by a page, and ends after 12 idle hours, a week, or a removal.
+- A paper shared by a link is locked on the device first and ends by itself (send.py).
 - A request that changes something, or opens a live line, must come from this address's own pages.
 
     DOOR_HOST      the public name, e.g. home.example.org (empty: closed)
@@ -32,6 +33,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fido2.server import Fido2Server
 from fido2.webauthn import AttestedCredentialData, PublicKeyCredentialRpEntity, PublicKeyCredentialUserEntity
 
+from .send import MAX_FILE, Sends, put_on
 from .store import LONGEST_S, MAX_DEVICES, Store, sha
 
 STATIC = pathlib.Path(__file__).with_name("static")
@@ -92,16 +94,17 @@ async def guard(request: Request, call_next):
         if request.method not in SAFE and request.url.path != "/door/check":
             if request.headers.get("origin") != origin():
                 return JSONResponse({"error": "Open this page at its own address."}, 403)
-            if request.headers.get("content-type", "").split(";")[0].strip() != "application/json":
+            paper = request.url.path == "/send/new"          # a locked file, from a signed-in device only (send.py)
+            if request.headers.get("content-type", "").split(";")[0].strip() != ("application/octet-stream" if paper else "application/json"):
                 return JSONResponse({"error": "Send JSON."}, 415)
-            if not (request.headers.get("content-length") or "").isdigit() or int(request.headers["content-length"]) > MAX_BODY:
+            if not (request.headers.get("content-length") or "").isdigit() or int(request.headers["content-length"]) > (MAX_FILE if paper else MAX_BODY):
                 return JSONResponse({"error": "Too much was sent."}, 413)
     resp = await call_next(request)
     seen = resp.status_code == 200 and request.url.path.endswith((".webp", ".png"))       # a picture may be kept a day; nothing else ever is
     resp.headers["Cache-Control"] = "public, max-age=86400" if seen else "no-store"
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "no-referrer"
-    resp.headers["Content-Security-Policy"] = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
+    resp.headers["Content-Security-Policy"] = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'" + (" blob:" if request.url.path.startswith("/send/") else "") + "; connect-src 'self'; "
                                                "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
     resp.headers["Permissions-Policy"] = "publickey-credentials-get=(self), publickey-credentials-create=(self), camera=(), microphone=(), geolocation=()"
     return resp
@@ -158,6 +161,10 @@ def let_in(device: str) -> Response:
     resp.set_cookie(HINT, "1", max_age=LONGEST_S, secure=True, samesite="lax", path="/")      # says only "this app is behind the door"
     resp.delete_cookie(TRY, secure=True, httponly=True, samesite="strict", path="/")
     return resp
+
+
+sends = Sends(os.path.join(os.path.dirname(store.path) or ".", "sends"), lambda: store.clock())
+put_on(app, sends, STATIC, signed_in, tries, body)
 
 
 def tidy(name) -> str:

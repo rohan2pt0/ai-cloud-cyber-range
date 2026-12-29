@@ -1,0 +1,1 @@
+**Find now searches everything: every line on every screen, and your own notes.** It forgives a slip in spelling, opens the very line, keeps its answers above the keyboard and works offline; the index is made by reading the screens, so nothing can be forgotten again.

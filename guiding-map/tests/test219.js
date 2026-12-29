@@ -22,7 +22,7 @@ setTimeout(() => {
   ok(!!doc.getElementById("gmNoteTitle") && !!doc.getElementById("gmNoteBody"), "it has a Title and a Note body");
   const back = doc.getElementById("gmNoteBack");
   ok(!!back && back.getAttribute("aria-label") === "Back", "a top bar has a Back arrow, named Back");
-  ok(doc.querySelectorAll("#gmNoteEditor .gm-ne-tool").length === 3, "a bottom toolbar of three buttons");
+  ok(doc.querySelectorAll("#gmNoteEditor .gm-ne-tool").length === 2, "Pin and Checklist, and no Spend button (owner, 2026-12-29)");
   ok(doc.activeElement === doc.getElementById("gmNoteBody"), "the editor opens with the cursor in the body");
   // 2. an empty title and body save nothing
   back.click();

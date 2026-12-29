@@ -11,6 +11,49 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/naptha/tesseract.js and https://github.com/naptha/tesseract.js-core
 - **Where it is used:** the Life OS text reader (`guiding-map/ocr/`), entirely on the device.
 
+## MiniSearch
+
+- **What:** the full-text search engine behind Find in the Life OS: ranked answers, forgiving of a slip in spelling, on the device.
+- **Files:** `guiding-map/vendor/minisearch.min.js` (built into `guiding-map/index.html`)
+- **Name and version:** MiniSearch 7.3.0 (Luca Ongaro)
+- **Licence:** MIT License; the full text is in `guiding-map/vendor/minisearch-LICENSE.txt`
+- **Upstream:** https://github.com/lucaong/minisearch
+- **Where it is used:** the Life OS, entirely on the device; nothing typed into Find is sent anywhere.
+
+## chrono
+
+- **What:** the reader that turns "next Friday at 5" into a date, in Find, in notes and in what is shared or scanned.
+- **Files:** `guiding-map/vendor/chrono-en.min.js` (English only, bundled from the package; built into `guiding-map/index.html`)
+- **Name and version:** chrono-node 2.10.3 (Wanasit Tanakitrungruang)
+- **Licence:** MIT License; the full text is in `guiding-map/vendor/chrono-LICENSE.txt`
+- **Upstream:** https://github.com/wanasit/chrono
+- **Where it is used:** the Life OS, entirely on the device.
+
+## Harper
+
+- **What:** the spelling and grammar checker for notes, with Indian English.
+- **Files:** `guiding-map/write/harper.worker.js` (bundled from `tools/harper/worker.source.mjs` and the package), `guiding-map/write/harper.wasm.gz`
+- **Name and version:** Harper 3.2.0 (Automattic)
+- **Licence:** Apache License 2.0; the full text is in `guiding-map/write/LICENSE-APACHE-2.0.txt`
+- **Upstream:** https://github.com/Automattic/harper
+- **Where it is used:** the Life OS, entirely on the device, fetched only when the person first asks for a check.
+
+## Scanic and its corner finder
+
+- **Files:** `guiding-map/scan/scanic.js`, `guiding-map/scan/scanic-mlDetector.js`, `guiding-map/scan/scanic-wasm_nn_st_*.js`, `guiding-map/scan/doccornernet_lean.bin`
+- **Name and version:** scanic 2.0.0 and scanic-ml 0.3.0 (marquaye); two small changes: its default address for the model is this folder instead of another site, and an unused blur is taken out; the threaded build is left out
+- **Licence:** MIT License; the full text is in `guiding-map/scan/LICENSE-scanic-MIT.txt`
+- **Upstream:** https://github.com/marquaye/scanic
+
+## pdf-lib
+
+- **What:** joins, picks pages from and signs PDFs.
+- **Files:** `guiding-map/pdf/pdf-lib.min.js`
+- **Name and version:** pdf-lib 1.17.1 (Andrew Dillon)
+- **Licence:** MIT License; the full text is in `guiding-map/pdf/pdf-lib-LICENSE.md`
+- **Upstream:** https://github.com/Hopding/pdf-lib
+- **Where it is used:** the Life OS, entirely on the device.
+
 ## English tessdata language file
 
 - **What:** the English trained language data the text reader needs.
@@ -54,3 +97,16 @@ the MIT licence, with some parts in the public domain or CC0, the Splendid grand
 - **The person** (guiding-map/moves/3d/person.glb) is made with MakeHuman's body, skins, hair, eyes and shoes, all CC0; which muscle lies under each point of him comes
   from the atlas above.
 - **Made by:** `tools/anatomy/`. The credit is also shown in the app, on every muscle's card.
+
+## The bigger PDF tools (apps/pdf-suite)
+
+- **What:** BentoPDF, a separate program served at an address of its own and only linked from the app. Its published image is used as it is, but for where its parts are
+  fetched from (`apps/pdf-suite/prepare.sh`).
+- **Licence:** GNU Affero General Public License 3.0. **Source:** https://github.com/alam00000/bentopdf
+- **Its parts:** `@bentopdf/gs-wasm` (Ghostscript), `@bentopdf/pymupdf-wasm` (MuPDF) and `coherentpdf`, all AGPL-3.0; `@embedpdf/pdfium` (MIT, PDFium BSD-3-Clause);
+  Tesseract.js, its core and its English, Hindi and Marathi data (Apache-2.0); Noto Sans and Noto Sans Devanagari (SIL Open Font License 1.1).
+
+## The photographs a person meets when a page is not there (local/compose/door-edge/kind)
+
+From Unsplash, under its licence (https://unsplash.com/license), resized: the puppy by André Spieker, the fawn by E+N Photographies, the pug in a blanket by Matthew Wiebe
+and the deer at first light by Paul Earle.

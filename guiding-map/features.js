@@ -420,7 +420,7 @@ window.SECURAX_FEATURES = {
    "service": false,
    "added": "2026-10-14",
    "outcome": "No regulator deadline is missed: every clock is counted for you.",
-   "shows": "./securax incident and a phone alert before each deadline",
+   "shows": "on the phone: Find, then Incident clock (it needs no signal); on the machine: ./securax incident, and a phone alert before each deadline",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/36-IDENTITY-INCIDENT-RESIDENCY/"
   },
@@ -1271,6 +1271,54 @@ window.SECURAX_FEATURES = {
    "shows": "your own server's /watch/ page; the Command Center on a phone, once your machine is found",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/139-THE-THEATRE/"
+  },
+  {
+   "id": "scan-papers",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "Scan papers: the camera finds the page and makes a clean PDF",
+   "what": "Point the camera at a page: it finds the edges, waits for a still hand, straightens the page, clears the shadows and goes on to the next. One PDF, to the size a form asks for. Nothing leaves the device.",
+   "cmd": "./securax open",
+   "path": "/scan.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "A paper is ready to send in seconds, without a scanning app that keeps a copy of it.",
+   "shows": "My SecuRAX: Find, or PDF tools, then Scan papers",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/specs/phone-systems/"
+  },
+  {
+   "id": "pdf-suite",
+   "group": "Your own tools",
+   "icon": "key",
+   "name": "More PDF tools: Word, compress, reading scans, on your own machine",
+   "what": "Over a hundred PDF tools at an address of your own: Word to PDF and back, make smaller to a set size, read a scan in English, Hindi and Marathi, repair, page numbers. Each one runs in your browser; no paper is sent, not even to your own machine.",
+   "cmd": "./securax door pdf NAME",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "No bank paper or ID goes to a free PDF website again, and there is no monthly fee.",
+   "shows": "at your own front door: PDF tools, then More PDF tools",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/securax/140-YOUR-OWN-FRONT-DOOR/"
+  },
+  {
+   "id": "share-safely",
+   "group": "Your own tools",
+   "icon": "key",
+   "name": "Share safely: a paper by a link that ends",
+   "what": "Write across the copy who it is for, lock it on your device, and send a link that ends by date or by number of openings, with a code if you like. You see when it was opened and can take it back. Your own machine keeps only a locked file it cannot open.",
+   "cmd": "./securax door try",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "A copy of an ID or a deed given for one purpose is hard to use for another, and does not lie in somebody's chat for ever.",
+   "shows": "at your own front door: Scan papers and PDF tools have Share safely; the page lists what is out now",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/securax/140-YOUR-OWN-FRONT-DOOR/"
   }
  ]
 };

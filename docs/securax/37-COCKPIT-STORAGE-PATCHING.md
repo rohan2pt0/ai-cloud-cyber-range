@@ -73,3 +73,14 @@ sign before a backlog item**, and for backlog items **high before medium**. "Do 
 item of Do now, then Schedule, so this order is the advice; the rest waits under **Later (n)**. A gap reported by two
 regulatory maps appears once.
 Tests: `governance/tests/test_cockpit_priority.py`.
+
+## The board pack
+
+`./securax board` writes `portal/board.html`, and every health check refreshes it. It opens from the health page and from All apps.
+
+- **In one minute:** what is measured, how much of it is proven, and the weakest area, in words a chair can read out.
+- **Three risks and three decisions:** each risk says what it means for the business; you name who answers for it and by when.
+- **SEBI Cyber Capability Index:** the 23 lines, weights and ratings of CSCRF Annexure-K, worked out from your own counts (`governance/cci.json`). SEBI does not say how a part-met target scores; the page gives the share reached, and says so.
+- **Record of the review:** who was present, what was agreed, and two lines to sign. Print it or save it as a PDF.
+
+What you type stays on that device and never syncs. A line nobody counted scores nothing, and no rating shows until all 23 are counted.

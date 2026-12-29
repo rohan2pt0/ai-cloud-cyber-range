@@ -1,0 +1,68 @@
+/* Speak and it is typed (owner 2026-12-29: "I would be more happy to speak then it gets automatically typed even when there is noise nearby"). Fetched only when
+   the microphone is tapped. The voice goes to the person's own gateway, and from there to a hosted model, because that was the only one measured to be right in
+   Marathi and Hindi with voices nearby; it says so before the first time. Nothing of the sound is kept here. Threat model `speak-and-type`. */
+(function () {
+  "use strict";
+  var LANGS = [["mr", "\u092e\u0930\u093e\u0920\u0940", "Marathi"], ["hi", "\u0939\u093f\u0928\u094d\u0926\u0940", "Hindi"], ["en", "English", "English"], ["", "Other", ""]], MAX_S = 150, RATE = 16000, now = null;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function ask(lang) {
+    var name = (LANGS.filter(function (l) { return l[0] === lang; })[0] || LANGS[3])[2];
+    return "Write down exactly what the nearest, main speaker says, " + (name ? "in " + name + ", in its own script" : "in the language they speak and its own script") + ". Other voices may be heard behind: leave them out. Put in the punctuation. Do not translate, answer, shorten or add. If nobody speaks, answer with one dash. Answer with the words only.";
+  }
+  // 16-bit mono at 16,000 a second: what speech needs and no more (a minute is under 2 MB). Pure.
+  function wav(x, rate) {
+    var b = new ArrayBuffer(44 + x.length * 2), v = new DataView(b), s = function (at, t) { for (var i = 0; i < t.length; i++) v.setUint8(at + i, t.charCodeAt(i)); };
+    s(0, "RIFF"); v.setUint32(4, 36 + x.length * 2, true); s(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, x.length * 2, true);
+    for (var i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true); return new Uint8Array(b);
+  }
+  function b64(u) { var o = "", i; for (i = 0; i < u.length; i += 24576) o += btoa(String.fromCharCode.apply(null, u.subarray(i, i + 24576))); return o; }
+  // What came back, made fit to be typed: the words only. Pure.
+  function words(t) { t = String(t || "").replace(/^```\w*\s*|\s*```$/g, "").trim().replace(/^["\u201c]([^"\u201c\u201d]*)["\u201d]$/, "$1").trim(); return /^[-\u2013\u2014.\s]*$/.test(t) ? "" : t; }
+  // Put into the text where the cursor is, with a space where one is missing. Pure.
+  function into(text, at, end, w) { var a = text.slice(0, at), z = text.slice(end), l = a && !/\s$/.test(a) ? " " : "", r = z && !/^[\s.,;:!?\u0964]/.test(z) ? " " : ""; return { text: a + l + w + r + z, at: (a + l + w + r).length }; }
+  function bar(html) { var p = document.getElementById("sxSpeak"); if (p) p.innerHTML = html; return p; }
+  function stop() { if (!now) return; clearInterval(now.tick); if (now.stream) now.stream.getTracks().forEach(function (t) { t.stop(); }); if (now.ctx) now.ctx.close().catch(function () {}); now.stream = now.ctx = null; }
+  function close() { stop(); now = null; var p = document.getElementById("sxSpeak"); if (p) p.remove(); }
+  function fail(t) { stop(); bar('<p role="alert">' + esc(t) + '</p><div class="sx-sp-row"><button type="button" class="btn btn-p" data-sp="go">Try again</button><button type="button" class="btn btn-s" data-sp="x">Close</button></div>'); }
+  function hello(o) {
+    bar('<p><b>Speak, and it is typed.</b> Your voice goes through your own machine to Google\u2019s model, only while you speak. SecuRAX keeps no recording.</p><div class="sx-sp-row"><button type="button" class="btn btn-p" data-sp="ok">Start</button><button type="button" class="btn btn-s" data-sp="x">Not now</button></div>');
+  }
+  function listen() {
+    var o = now.o; if (!navigator.mediaDevices || !window.AudioContext) return fail("This browser does not let a page listen. The microphone on your keyboard does the same.");
+    bar('<p role="status">Starting</p>');
+    navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, echoCancellation: true, autoGainControl: true } }).then(function (st) {
+      if (!now) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      now.stream = st; now.parts = []; now.n = 0; now.loud = 0; var c = now.ctx = new AudioContext(), src = c.createMediaStreamSource(st), an = c.createAnalyser(), rec = c.createScriptProcessor(4096, 1, 1), t0 = Date.now(), d = new Uint8Array(256);
+      an.fftSize = 512; src.connect(an); src.connect(rec); rec.connect(c.destination); if (c.state === "suspended") c.resume();
+      rec.onaudioprocess = function (e) { if (now && now.stream) { var x = e.inputBuffer.getChannelData(0); now.parts.push(new Float32Array(x)); now.n += x.length; } };
+      bar('<div class="sx-sp-live"><i id="sxSpDot" aria-hidden="true"></i><span role="status">Listening <b id="sxSpT">0:00</b></span></div><div class="sx-sp-row" role="group" aria-label="Language">' + LANGS.map(function (l) { return '<button type="button" class="sx-sp-l" data-sp="l" data-l="' + l[0] + '" aria-pressed="' + (l[0] === o.lang()) + '">' + l[1] + '</button>'; }).join("") + '</div><div class="sx-sp-row"><button type="button" class="btn btn-p" data-sp="done">Type it</button><button type="button" class="btn btn-s" data-sp="x">Cancel</button></div>');
+      now.tick = setInterval(function () {
+        if (!now || !now.stream) return; an.getByteTimeDomainData(d); var m = 0, i; for (i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i] - 128)); now.loud = Math.max(now.loud, m); var s = Math.floor((Date.now() - t0) / 1000), e = document.getElementById("sxSpT"), dot = document.getElementById("sxSpDot");
+        if (e) e.textContent = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); if (dot) dot.style.transform = "scale(" + (1 + Math.min(1, m / 40)) + ")"; if (s >= MAX_S) done();
+      }, 100);
+    }).catch(function (e) { if (now) fail(e && e.name === "NotAllowedError" ? "The microphone is off for this page. Allow it in the browser\u2019s site settings, or use the microphone on your keyboard." : "No microphone was found."); });
+  }
+  function to16(parts, n, rate) {
+    var all = new Float32Array(n), at = 0; parts.forEach(function (p) { all.set(p, at); at += p.length; }); if (rate === RATE) return Promise.resolve(all);
+    var c = new OfflineAudioContext(1, Math.max(1, Math.ceil(n * RATE / rate)), RATE), b = c.createBuffer(1, n, rate), s = c.createBufferSource(); b.getChannelData(0).set(all); s.buffer = b; s.connect(c.destination); s.start(); return c.startRendering().then(function (r) { return r.getChannelData(0); });
+  }
+  function done() {
+    var me = now; if (!me || !me.stream) return; var rate = me.ctx.sampleRate, parts = me.parts, n = me.n, quiet = me.loud < 3; stop(); if (quiet || n < rate * 0.3) return fail("Nothing was heard. Hold the phone nearer and try again.");
+    bar('<p role="status">Writing it down</p>');
+    to16(parts, n, rate).then(function (x) { me.parts = null; return me.o.send({ model: "hearing", temperature: 0, max_tokens: 3000, messages: [{ role: "user", content: [{ type: "text", text: ask(me.o.lang()) }, { type: "input_audio", input_audio: { data: b64(wav(x, RATE)), format: "wav" } }] }] }); })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(r.status === 402 || r.status === 429 ? "This month\u2019s limit for paid models is reached. The microphone on your keyboard still works." : (j.error && j.error.type) === "ai_suspended" ? "AI is switched off on your machine." : "It could not be written down just now. Try again in a minute."); return words(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content); }); })
+      .then(function (w) { if (now !== me) return; if (!w) return fail("No words were heard. Try again a little nearer."); close(); me.o.put(w); })
+      .catch(function (e) { if (now === me) fail(navigator.onLine === false ? "There is no connection. What you said was not kept. The microphone on your keyboard may work offline." : /limit|switched|written/.test(e.message) ? e.message : "It could not be written down just now. Try again in a minute."); });
+  }
+  window.SXSpeak = {
+    wav: wav, words: words, into: into, ask: ask, close: close,
+    // o: { at: the element the bar goes before, lang(), setLang(l), ok(), say(), send(body) -> Response, put(words) }
+    open: function (o) {
+      if (now) return close(); now = { o: o }; var p = document.createElement("div"); p.id = "sxSpeak"; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Speak"); o.at.parentNode.insertBefore(p, o.at);
+      if (!document.getElementById("sxSpeakCss")) { var s = document.createElement("style"); s.id = "sxSpeakCss"; s.textContent = "#sxSpeak{flex:0 0 auto;padding:14px 16px;border-radius:18px;background:var(--cardAlt);border:1px solid var(--border);display:grid;gap:12px;font-size:16px}#sxSpeak p{margin:0;line-height:1.45}.sx-sp-row{display:flex;flex-wrap:wrap;gap:8px}.sx-sp-row .btn{flex:1 1 auto;min-height:48px}.sx-sp-live{display:flex;align-items:center;gap:16px;min-height:36px;padding-left:8px}.sx-sp-live i{width:14px;height:14px;border-radius:50%;background:#e5484d;transition:transform .1s}.sx-sp-l{min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;cursor:pointer}.sx-sp-l[aria-pressed=true]{background:var(--sx-sel,rgba(138,180,248,.28));border-color:transparent;font-weight:600}@media(prefers-reduced-motion:reduce){.sx-sp-live i{transition:none}}"; document.head.appendChild(s); }
+      p.addEventListener("click", function (e) { var b = e.target.closest("[data-sp]"), k = b && b.getAttribute("data-sp"); if (!k || !now) return; if (k === "x") close(); else if (k === "ok") { o.say(); listen(); } else if (k === "go") listen(); else if (k === "done") done(); else if (k === "l") { o.setLang(b.getAttribute("data-l")); [].forEach.call(p.querySelectorAll(".sx-sp-l"), function (x) { x.setAttribute("aria-pressed", x === b); }); } });
+      if (o.ok()) listen(); else hello();
+    }
+  };
+  window.addEventListener("pagehide", close); document.addEventListener("visibilitychange", function () { if (document.hidden && now && now.stream) close(); });   // never listening behind the person's back
+})();

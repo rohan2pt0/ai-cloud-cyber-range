@@ -1,0 +1,1 @@
+**My words: your own dictionary.** Words that are never marked wrong and are offered while you type, and short forms that open into full text ("addr" becomes your address). The Spend button is gone from notes; a line such as "250 swiggy" offers to log it instead.

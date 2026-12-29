@@ -7,6 +7,7 @@
     ./securax door signout        sign every device out
     ./securax door on NAME        start it under your own name; it gets and renews its own certificate once its port is open
     ./securax door open           open its one port to the internet (asks first; the name must already point here)
+    ./securax door pdf NAME       the bigger PDF tools at an address of their own, such as pdf.example.org (off: `door pdf off`)
     ./securax door close          close that port again; the door keeps answering this machine
     ./securax door off            stop it (your devices stay on the list)
     ./securax door status         is it running, who can reach it, and how long its certificate lasts
@@ -57,6 +58,8 @@ def own() -> dict[str, str]:
     if e.get("DOOR_ON") != "1" or not e.get("DOOR_HOST"):
         return {}
     out = {"DOOR_HOST": e["DOOR_HOST"], "DOOR_TEST_PORT": "", "DOOR_ACME": e.get("DOOR_ACME", "on"), "DOOR_TLS_DIR": e.get("DOOR_TLS_DIR") or str(TLS)}
+    if e.get("DOOR_PDF_HOST"):
+        out["DOOR_PDF_HOST"] = e["DOOR_PDF_HOST"]
     if e.get("DOOR_PUBLIC_IP") and e["DOOR_PUBLIC_IP"] == public_ip():       # a restored copy on another machine never opens by itself
         out |= {"DOOR_PUBLIC_IP": e["DOOR_PUBLIC_IP"], "COMPOSE_FILE": (e.get("COMPOSE_FILE") or "docker-compose.yml") + ":door-open.yml"}
     return out
@@ -143,7 +146,36 @@ def start() -> int:
     """The web server is made new each time, so a changed setting or a newer version is always the one that runs."""
     THEATRE.mkdir(parents=True, exist_ok=True)          # made here, else Docker makes it as root and the Theatre cannot put its file in it
     THEATRE.chmod(0o711)
+    if own().get("DOOR_PDF_HOST") and compose("--profile", "pdf", "up", "-d", "--build", "pdf-suite"):
+        print("The PDF tools did not start; the door goes on without them. See why:  ./securax doctor")
     return compose("up", "-d", "--build", "front-door") or compose("up", "-d", "--no-deps", "--force-recreate", "door-edge")
+
+
+def pdf_tools(name: str) -> int:
+    """The bigger PDF tools, at an address of their own beside the door's (apps/pdf-suite): never the same one, so they can touch nothing of the app."""
+    door = own().get("DOOR_HOST", "")
+    if name == "off":
+        online.env_set({"DOOR_PDF_HOST": ""}, ENVF)
+        compose("--profile", "pdf", "stop", "pdf-suite")
+        return start() if door else 0
+    if not door:
+        print("Switch the door on under its own name first:  ./securax door on")
+        return 1
+    if not re.fullmatch(r"(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", name) or name == door:
+        print(f"Say the address the PDF tools should have, such as pdf.{door}:  ./securax door pdf pdf.{door}")
+        return 2
+    ip = public_ip()
+    if ip and points_to(name) != {ip}:
+        print("That name does not point to this machine yet, so its certificate could not arrive. Point it here (one A record), then run this again.")
+        return 1
+    online.env_set({"DOOR_PDF_HOST": name}, ENVF)
+    if start():
+        online.env_set({"DOOR_PDF_HOST": ""}, ENVF)
+        start()
+        print("The door did not start with them, so it is back as it was. See why:  ./securax doctor")
+        return 1
+    print("The PDF tools are on. In the app: PDF tools, then More PDF tools. Their certificate arrives within a minute or two.")
+    return 0
 
 
 def main(argv: list[str]) -> int:
@@ -176,6 +208,8 @@ def main(argv: list[str]) -> int:
             return 0
         print("The door is running, for this machine only. Add your first device with the link from:  ./securax door code")
         return 0
+    if what == "pdf":
+        return pdf_tools(argv[1].strip().lower() if len(argv) > 1 else "")
     if what == "open":
         return open_port(ask=(lambda q: "OPEN") if "--yes" in argv else input)
     if what == "close":

@@ -202,6 +202,9 @@ The principles behind it:
   kinds of way back in, each **shown to work**, before the step is allowed; erase last, on request, after a wait, enforced by the machine that holds the
   data; rehearse the worst case (every device gone, the code lost) in a test; say beforehand what stops. No way back possible: bring it to the owner,
   do not build it. Every destructive command is listed in `governance/irreversible.json`; `governance/tests/test_way_back_first.py` fails an unlisted one.
+- **Kind when something goes wrong (`kind-in-trouble`, owner 2026-12-29):** what happened, what is safe, one thing to do, and it tries again by itself.
+  A missing or waking page is a real, calming photograph; where money, health, safety, a lock or data is at stake: no picture, no joke, only calm words and
+  the next step. The pages live in `local/compose/door-edge/kind/`; held by `governance/tests/test_kind_in_trouble.py`.
 - **Small wins, shown:** progress you can see keeps people going.
 - **Least effort for the person:** the estate does the remembering, the checking and the reminding.
 - **Start as an amoeba, carry the DNA (`amoeba`):** ship the simplest living thing that helps today — one person, no
@@ -331,6 +334,7 @@ written down, are then lost. So:
 1. **Push each round** before any long wait (a CI run, an agent): a cloud container is reclaimed when the session ends.
 2. **Write down every ask you have not finished** in `governance/queue.json`, in our own words, with a due date and the next
    step, in the same commit as the work you did finish. Close an item (`"state": "done"`) where it was finished.
+   Before a session ends or changes subject, run `python3 tools/asks_check.py`: every ask is done, or has a queue item with a date.
 3. **Bring back agents' work** before you stop: an agent's scratch copy (`.claude/worktrees/`) lives only in this session.
 4. `./securax backlog` lists what is not finished from every source; the daily `backlog` workflow keeps it in one GitHub
    issue, so the next session (or the owner, on a phone) starts from it rather than from memory.

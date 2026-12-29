@@ -15,7 +15,7 @@ ok(/linear-gradient\(135deg/.test(fab), "the + wears a soft gradient, not a flat
 ok(/rgba\(66,133,244/.test(fab) && /rgba\(155,114,203/.test(fab) && /rgba\(217,101,112/.test(fab), "the gradient is Gemini's blue, violet and rose");
 ok(/border:1px solid rgba\(255,255,255,\.22\)/.test(fab), "a 1 px hairline edges it");
 ok(/width:48px!important/.test(fab) && /height:48px!important/.test(fab) && /border-radius:16px!important/.test(fab), "its size and shape are unchanged (48 px, 16 px)");
-ok(/bottom:calc\(76px \+ env\(safe-area-inset-bottom\)\)/.test(fab), "its place is unchanged");
+ok(/bottom:calc\(112px \+ env\(safe-area-inset-bottom\)\)/.test(fab), "it stands well clear of the tab bar, so a tap meant for More never lands on it (owner, 2026-12-29)");
 ok(/#gmNoteFab\.gm-fab-away\{transform:translateY/.test(html), "it still slips away on scroll");
 ok(/animation:sx-hue 22s/.test(fab), "the gradient drifts slowly");
 const rm = html.match(/@media \(prefers-reduced-motion:reduce\)\{#gmNoteFab\{([^}]*)\}\}/);

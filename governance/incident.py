@@ -14,6 +14,7 @@ filing, keeps a tamper-evident log, and seals the evidence.
     ./securax incident draft ID --regulator ID [--obligation ID]    notification text; missing facts are marked <<MISSING: ...>>
     ./securax incident file ID --regulator ID --obligation ID --reference REF [--at TIME]    you filed it: records it and whether it was on time
     ./securax incident note ID "text"          ./securax incident close ID          ./securax incident verify ID
+    ./securax incident import FILE             a case started on the phone (clock.html): taken in whole, only if its record is unbroken
     ./securax incident seal ID --evidence FILE... [--out DIR]       hash and copy the logs/screenshots you are preserving
     ./securax incident rollup --regulator sebi-cscrf --period 2026Q3    the periodic report's inputs and due date
     ./securax incident runbook [KIND]          the AI incident runbooks (jailbreak, data leak, abuse, poisoned document; doc 105)
@@ -33,6 +34,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import socket
 import sys
@@ -365,6 +367,34 @@ def cmd_runbook(a, now: datetime) -> int:
     return 0
 
 
+def cmd_import(path: str) -> int:
+    """A case file saved on the phone. The record must be whole; a case that is here already is only ever continued, never replaced."""
+    src = pathlib.Path(path).expanduser()
+    try:
+        if src.stat().st_size > 5_000_000:
+            raise ValueError
+        ev = [json.loads(ln) for ln in src.read_text("utf-8").splitlines() if ln.strip()]
+        cid = ev[0]["data"]["id"]
+        if ev[0]["kind"] != "open" or not re.fullmatch(r"INC-\d{8}-p[a-z0-9]{5}", cid) or not all(isinstance(e, dict) and isinstance(e["data"], dict) for e in ev):
+            raise ValueError
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        print(f"That is not a case file from the phone: {src.name}. In the incident clock: Notes, reminders and the case file, then Save the case file.")
+        return 2
+    new = home() / f".{cid}.new"
+    new.write_text("".join(json.dumps(e, sort_keys=True) + "\n" for e in ev), "utf-8")
+    os.chmod(new, 0o600)
+    c, bad = Case(home() / f"{cid}.jsonl"), Case(new).verify()
+    have = c.events()
+    if bad or have != ev[:len(have)]:
+        new.unlink()
+        print("Not taken in: " + ("its record was changed (" + bad[0] + ")." if bad else "this machine has other entries for the same case. Both are kept as they are."))
+        return 1
+    os.replace(new, c.path)
+    _mirror_push(c)
+    print(f"{cid}: {len(ev) - len(have)} new entries, record whole.")
+    return show(c, datetime.now(UTC))
+
+
 def cmd_open(a, now: datetime) -> int:
     regs = load_regulators()
     ids = [x for x in a.regulators.split(",") if x]
@@ -494,6 +524,8 @@ def main(argv: list[str] | None = None, now: datetime | None = None) -> int:
     se.add_argument("id")
     se.add_argument("--evidence", nargs="+", required=True)
     se.add_argument("--out", default="")
+    im = sub.add_parser("import")
+    im.add_argument("path")
     ro = sub.add_parser("rollup")
     ro.add_argument("--regulator", required=True)
     ro.add_argument("--period", required=True, help="e.g. 2026Q3")
@@ -516,6 +548,8 @@ def main(argv: list[str] | None = None, now: datetime | None = None) -> int:
         return cmd_status(a, now)
     if a.cmd == "due":
         return cmd_due(a, now)
+    if a.cmd == "import":
+        return cmd_import(a.path)
     if a.cmd == "rollup":
         regs = load_regulators()
         r = regs.get(a.regulator)

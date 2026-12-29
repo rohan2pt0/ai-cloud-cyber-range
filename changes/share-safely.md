@@ -1,0 +1,1 @@
+**Share safely:** a paper goes out as a link that ends: by date, by number of openings, or when you take it back, with a code if you want one, and with "only for this" written across every page in any language. It is locked on your device first, so your own machine keeps a file it cannot open. One part (`apps/front-door/doorsvc/send.py`), used by the scanner and the PDF tools.

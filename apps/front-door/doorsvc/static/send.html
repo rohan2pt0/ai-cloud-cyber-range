@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>Share safely</title><link rel="icon" href="/door/icon.png"><link rel="stylesheet" href="/send/send.css"></head>
+<body><main><header><a class="ic" href="/" aria-label="Close">✕</a><h1>Share safely</h1></header>
+<section id="make"><label class="pick" id="pl"><span id="pn">Choose a paper</span><small id="ps">PDF or picture, up to 24 MB</small><input type="file" id="file"></label>
+<div id="how" hidden><label id="ml">Write across every page who it is for<input id="mark" type="text" maxlength="60" autocomplete="off" placeholder="For the bank account at …, only"></label>
+<fieldset><legend>The link ends</legend><div class="row" id="days"></div></fieldset><fieldset><legend>It can be opened</legend><div class="row" id="opens"></div></fieldset>
+<label class="tick"><input type="checkbox" id="ask"><span>Ask for a code too<small>Send the code another way, such as by a call</small></span></label><button type="button" class="go" id="go">Make the link</button></div><p id="say" role="status"></p></section>
+<section id="done" hidden><h2 id="dt"></h2><p id="link" class="link"></p><p id="cd" hidden>Code: <b id="cv"></b></p><div class="acts"><button type="button" class="go" id="share">Send the link</button><button type="button" class="go q" id="copy">Copy it</button></div><button type="button" class="quiet" id="again">Share another</button></section>
+<section id="list" hidden><h2>Out now</h2><ul id="mine"></ul><p class="foot">Taking back stops it from being opened again. Someone who has already saved a copy keeps it.</p></section></main><script type="module" src="/send/send.js"></script></body></html>

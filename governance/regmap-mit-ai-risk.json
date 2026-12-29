@@ -66,12 +66,16 @@
    "id": "5",
    "title": "Human-computer interaction (overreliance, loss of agency)",
    "applies": "all",
-   "status": "partial",
-   "note": "Agent write actions need an explicit human approval; answers are first drafts for a human. No calibration or uncertainty indicators.",
+   "status": "supported",
+   "note": "A write or a payment waits for a person, nobody approves their own request, one switch stops all AI, and answers say they are AI and when the model is a small one.",
    "evidence": [
-    "file:agents/web_research/executor.py"
+    "file:agents/web_research/executor.py",
+    "test:apps/llm-gateway/tests/test_approvals.py",
+    "test:apps/llm-gateway/tests/test_no_self_approval.py",
+    "test:apps/llm-gateway/tests/test_human_in_command.py",
+    "test:apps/llm-gateway/tests/test_answering.py"
    ],
-   "next": "Show a confidence/grounding badge on answers in the Command Center; keep approval for every write.",
+   "next": "",
    "priority": "low"
   },
   {

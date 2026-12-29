@@ -33,7 +33,7 @@ setTimeout(() => {
     d.getElementById("gmNoteBack").click();
     w.gmNoteEditor();
     ok("a new note starts plain", !d.getElementById("gmNoteEditor").classList.contains("gm-ne-cl"));
-    tool("Spend").click();
+    w.gmNoteSpend();
     ok("Spend on an empty note opens the form", !!d.getElementById("gmNoteSpendP"));
     ok("with no amount, Log waits", d.getElementById("gmSpGo").disabled === true);
     const amt = d.getElementById("gmSpAmt"); amt.value = "640"; amt.dispatchEvent(new w.Event("input", { bubbles: true }));

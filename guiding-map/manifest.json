@@ -4,7 +4,7 @@
   "description": "One calm place for your day, your goals, your money and your family. It stays on your device.",
   "start_url": "./",
   "scope": "./",
-  "share_target": { "action": "./share-in", "method": "GET", "params": { "title": "st", "text": "sx", "url": "su" } },
+  "share_target": {"action": "./share-in", "method": "POST", "enctype": "multipart/form-data", "params": {"title": "st", "text": "sx", "url": "su", "files": [{"name": "sf", "accept": ["image/*", "application/pdf", "text/plain"]}]}},
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#05070e",

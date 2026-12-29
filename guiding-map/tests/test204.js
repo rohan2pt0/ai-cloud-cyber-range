@@ -39,7 +39,7 @@ setTimeout(() => {
   // 5. Spend opens a small form prefilled from the note; one tap logs it, kept in Money's own store
   doc.getElementById("gmNoteFab").click();
   doc.getElementById("gmNoteBody").value = "250 swiggy";
-  tool("Spend").click();
+  ok(!tool("Spend"), "no Spend button in a note (owner, 2026-12-29)"); w.gmNoteSpend();
   ok(doc.getElementById("gmSpAmt") && doc.getElementById("gmSpAmt").value === "250", "Spend opens a form, prefilled from the note");
   doc.getElementById("gmSpGo").click();
   const spend = JSON.parse(w.localStorage.getItem("gm_spend") || "[]");

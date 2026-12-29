@@ -1,0 +1,19 @@
+{
+  "name": "pdf-suite-parts",
+  "private": true,
+  "description": "The parts BentoPDF fetches from a public code host at run time, pinned here so they come from one's own machine instead.",
+  "license": "SEE LICENSE IN THIRD-PARTY-NOTICES.md",
+  "dependencies": {
+    "@bentopdf/gs-wasm": "0.1.1",
+    "@bentopdf/pymupdf-wasm": "0.11.16",
+    "@embedpdf/pdfium": "2.9.1",
+    "@expo-google-fonts/noto-sans": "0.4.2",
+    "@expo-google-fonts/noto-sans-devanagari": "0.4.2",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "@tesseract.js-data/mar": "1.0.0",
+    "coherentpdf": "2.5.5",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
+  }
+}

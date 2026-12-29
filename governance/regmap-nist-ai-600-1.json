@@ -24,12 +24,15 @@
    "id": "Confabulation",
    "title": "Confabulation (confidently wrong output)",
    "applies": "all",
-   "status": "partial",
-   "note": "Research agent cites sources and the build contract demands tests, but answers are not checked for grounding.",
+   "status": "supported",
+   "note": "The model is told to say when it does not know and never to invent; a small offline model says it is one; honesty questions are asked on a schedule, scored, kept and shown on the health page. A wrong answer is still possible.",
    "evidence": [
-    "file:agents/web_research/researcher.py"
+    "file:agents/web_research/researcher.py",
+    "test:governance/tests/test_honesty.py",
+    "test:governance/tests/test_honesty_history.py",
+    "test:apps/llm-gateway/tests/test_answering.py"
    ],
-   "next": "Grounding check plus a small factuality probe set.",
+   "next": "",
    "priority": "medium"
   },
   {
@@ -75,12 +78,16 @@
    "id": "HumanAI",
    "title": "Human-AI configuration (over-reliance, automation bias)",
    "applies": "all",
-   "status": "partial",
-   "note": "Human approval for agent write actions; no indicators of answer reliability.",
+   "status": "supported",
+   "note": "A write or a payment waits for a person, nobody approves their own request, one switch stops all AI, and answers say they are AI and when the model is a small one.",
    "evidence": [
-    "file:agents/web_research/executor.py"
+    "file:agents/web_research/executor.py",
+    "test:apps/llm-gateway/tests/test_approvals.py",
+    "test:apps/llm-gateway/tests/test_no_self_approval.py",
+    "test:apps/llm-gateway/tests/test_human_in_command.py",
+    "test:apps/llm-gateway/tests/test_answering.py"
    ],
-   "next": "Confidence/grounding badge on answers.",
+   "next": "",
    "priority": "low"
   },
   {

@@ -180,6 +180,13 @@ jobs:
         run: docker build -t securax/estate-sync:ci apps/estate-sync
       - name: Build front-door image (passkey sign-in for the own front door)
         run: docker build -t securax/front-door:ci apps/front-door
+      - name: Build the PDF tools and see them answer as they will run (read-only, no privileges, no way out)
+        run: |
+          docker build -t securax/pdf-suite:ci apps/pdf-suite
+          docker run -d --name pdf --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 64m --network none securax/pdf-suite:ci
+          for i in 1 2 3 4 5 6 7 8 9 10; do docker exec pdf wget -q -O /tmp/i http://127.0.0.1:8080/ && break; sleep 1; done
+          docker exec pdf grep -q "PDF" /tmp/i
+          docker exec pdf wget -q -O /dev/null http://127.0.0.1:8080/ocr-pdf.html
       - name: Trivy image scan (vuln + secret + misconfig)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.35.0 (SHA-pinned; CVE-2026-33634 tag hijack)
         with:

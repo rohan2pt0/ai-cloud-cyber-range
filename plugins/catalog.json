@@ -442,6 +442,19 @@
       }
     },
     {
+      "id": "openrouter_ear",
+      "label": "OpenRouter, speech to text (PAID per use, a few paise a sentence)",
+      "kind": "llm",
+      "alias": "hearing",
+      "key_prefix": "sk-or-",
+      "model": "openrouter/google/gemini-3.8-flash",
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "get_key": "https://openrouter.ai/keys",
+      "note": "Writes down what is said into a note. Same key as 'openrouter'. In no ladder on purpose: a model that cannot hear would invent the words, so when this one does not answer, nothing does. Measured 2026-12-29 on 36 public recordings: words wrong in 100, quiet / four voices behind: Marathi 13 / 21, Hindi 7 / 22. Another model: OPENROUTER_EAR_MODEL=openrouter/<id>."
+    },
+    {
       "id": "openrouter_pro",
       "label": "OpenRouter, a strong open model, PAID per use (the Twin's brain)",
       "kind": "llm",

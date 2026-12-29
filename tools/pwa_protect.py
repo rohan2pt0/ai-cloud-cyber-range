@@ -24,7 +24,7 @@ import pages_csp
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MINIFY_DIR = ROOT / "tools" / "minify"
 APPS = pages_csp.APPS
-THIRD_PARTY = ("ocr",)               # not ours: never minified again, never stamped with our notice
+THIRD_PARTY = ("ocr", "pdf", "write")   # not ours: never minified again, never stamped with our notice
 _KEEP = re.compile(r"@license|@preserve|SPDX|copyright|©|licen[cs]e|^<!--!|^<!--\[if", re.I)
 # a short font or library licence comment is kept although it is not written as /*!
 _FONT = re.compile(r"/\*(?!!)(?:(?!/\*|\*/)[^\n]){0,200}?(?:Open Font License|OFL-1\.1)(?:(?!/\*|\*/)[^\n]){0,200}?\*/")
@@ -91,7 +91,7 @@ def minify(jobs: list[dict]) -> list[str]:
 
 def _files(out: pathlib.Path) -> list[pathlib.Path]:
     return [p for app in APPS for p in sorted((out / app).rglob("*"))
-            if p.is_file() and p.suffix in (".html", ".js", ".css") and p.relative_to(out / app).parts[0] not in THIRD_PARTY]
+            if p.is_file() and p.suffix in (".html", ".js", ".css") and p.relative_to(out / app).parts[0] not in THIRD_PARTY and not p.name.startswith("scanic")]   # scan/ holds our page and its MIT library side by side
 
 
 def _minify_tree(files: list[pathlib.Path], out: pathlib.Path) -> None:
@@ -103,7 +103,8 @@ def _minify_tree(files: list[pathlib.Path], out: pathlib.Path) -> None:
             jobs += [_job(f"{rel}#{i}", kind, m.group(3)) for i, (m, kind) in
                      enumerate((m, k) for m, k in _blocks(text) if k != "comment")]
         else:
-            jobs.append(_job(rel, p.suffix[1:], text))
+            module = p.suffix == ".js" and re.search(r"^(?:import|export)\b", text, re.M)   # a file that imports is a module, and says so itself
+            jobs.append(_job(rel, "module" if module else p.suffix[1:], text))
     done = iter(minify(jobs))   # every file is worked out before any is written
     for p, text in texts.items():
         if p.suffix != ".html":

@@ -441,6 +441,11 @@ def make_server(lib: Library, port: int = PORT, name=private_name) -> ThreadingH
             if getattr(self.server, "front_door", False):       # only the front door's web server can open that file, and only after a passkey
                 host = self.headers.get("Host", "").lower()
                 if self.command not in ("GET", "HEAD") and (not host or self.headers.get("Origin", "").lower() != f"https://{host}"):
+                    try:                                     # hear a short request out: refused with its words still arriving, the answer would be lost
+                        self.connection.settimeout(5)
+                        self.rfile.read(min(64_000, max(0, int(self.headers.get("Content-Length", "0")))))
+                    except (OSError, ValueError):
+                        pass
                     self.close_connection = True
                     self._json(403, {"error": "That did not come from this page."})
                     return ""
@@ -638,6 +643,22 @@ def door_server(handler, sock: pathlib.Path | None = None) -> DoorServer | None:
         return None
 
 
+def range_door(sock: pathlib.Path | None = None) -> DoorServer | None:
+    """The cyber range portal (doc 79) by the same way in: it was only ever open at the machine's own keyboard (owner 2026-12-29). A fault in it
+    never touches the Theatre, and it runs no attack: the practice machines still need ./securax exercise lite up."""
+    try:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from exercise import portal
+        d = door_server(portal.make_handler(portal.door_game(), door=True), sock or SOCK.with_name("range.sock"))
+        if d:
+            threading.Thread(target=d.serve_forever, daemon=True).start()
+        return d
+    except Exception as e:  # noqa: BLE001 - the Theatre opens whatever happens here
+        print(f"(the cyber range did not start: {e})", file=sys.stderr)
+        return None
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="./securax media", description=__doc__.split("\n")[0])
     ap.add_argument("do", nargs="?", default="status", choices=["status", "add", "serve"])
@@ -653,6 +674,7 @@ def main(argv: list[str]) -> int:
         s = make_server(lib)
         if d := door_server(s.handler):
             threading.Thread(target=d.serve_forever, daemon=True).start()
+        range_door()
         s.serve_forever()
     if a.do == "add":
         f = pathlib.Path(a.file or "").expanduser()

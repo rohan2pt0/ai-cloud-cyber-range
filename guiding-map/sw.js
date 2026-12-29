@@ -16,6 +16,7 @@ const SHELL = [
   "./light-512.png",
   "./light-badge.png",
   "./first-light.webp", "./first-night.webp", "./first-glow.webp", "./first-light-phone.mp4", "./first-light-lite.mp4", "./first-light.mp3",
+  "./clock.html", "./clock/clock.js", "./clock/core.js", "./clock/clock.css", "./clock/rules.json",   // the incident clock must open with no signal the first time too
   "./story.html", "./studio/fit.js", "./studio/film.js", "./story/score.mp3", "./story/score-phone.mp3", "./story/today.webp", "./story/goals.webp", "./story/rest.webp", "./story/wide.webp", "./moves/3d/view.js", "./moves/3d/figure.glb", "./moves/3d/athlete-squat.glb"   // the film plays with no signal
 ];
 
@@ -214,8 +215,28 @@ async function opening(href, range) {
 
 // Network-first for the app shell so a redeploy lands immediately;
 // cache is the fallback, so a dead connection still opens the app.
+// Pages that live on the private network only. When it is off they said nothing and the app opened in their place, an old copy without the person's own things
+// (owner 2026-12-29): now a calm page says which switch to turn on.
+const PRIVATE = /^\/(keysafe|keys|watch|films)(\/|$)/;
+const awayPage = () => new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your private network is off</title><body style="margin:0;min-height:100vh;box-sizing:border-box;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui,sans-serif;background:#07090e;color:#e8ecf4;padding:24px"><h1 style="font-size:26px;font-weight:500;margin:0 0 12px">Your private network is off</h1><p style="margin:0;max-width:34ch">This page opens only on it. Open Tailscale on this device and switch it on. Nothing of yours is lost.</p><p style="margin:24px 0 0"><a href="" style="display:inline-block;padding:14px 32px;border-radius:28px;background:#fff;color:#0c1220;font-weight:600;text-decoration:none">Try again</a></p>',
+  { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+
 self.addEventListener("fetch", e => {
   const req = e.request;
+  // A picture, screenshot or PDF shared from another app (threat model lifeos-share-in): taken here, on the device. It never goes to the web host.
+  if (req.method === "POST" && new URL(req.url).origin === location.origin && new URL(req.url).pathname.endsWith("/share-in")) {
+    e.respondWith((async () => {
+      const home = new URL("./#shared", req.url).href;
+      try {
+        const f = await req.formData(), c = await caches.open("gm-share"), t = ["st", "sx", "su"].map(k => f.get(k)).filter(x => typeof x === "string" && x).join("\n").slice(0, 20000);
+        const file = f.getAll("sf").find(x => x && typeof x !== "string" && x.size > 0 && x.size <= 15e6 && /^(image\/|application\/pdf|text\/plain)/.test(x.type));
+        if (t) await c.put("./shared-text", new Response(t));
+        if (file) await c.put("./shared-file", new Response(file, { headers: { "Content-Type": file.type } }));
+      } catch (err) { /* nothing readable was shared: the app simply opens */ }
+      return Response.redirect(home, 303);
+    })());
+    return;
+  }
   if (req.method !== "GET") return;
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
@@ -232,6 +253,11 @@ self.addEventListener("fetch", e => {
     return;
   }
 
+  // The door's own pages, and a paper shared by a link: always the machine's own answer, and nothing of them is ever kept here.
+  if (/^\/(door|send)\//.test(url.pathname)) return;
+
+  if (url.pathname === "/pdf-tools") return;   // it leads to another address, which only the browser itself may follow
+
   // The Theatre's films, songs and answers go straight to the machine: a film kept here would fill the phone.
   if (/^\/(watch|theatre)\/(media|api)\//.test(url.pathname)) return;
 
@@ -245,6 +271,12 @@ self.addEventListener("fetch", e => {
 
   // The workout's athlete: the same, so a workout starts at once and runs with no signal after the first time.
   if (/\/moves\/((hi\/)?[a-z-]+\.webp|3d\/[a-z-]+\.(glb|js))$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
+
+  // The search engine and its index: named by content, so the kept copy is always the right one, with or without a signal.
+  if (/\/find\.js$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
+
+  // The writing checker keeps its own 8 MB in a store that outlives an update (write/harper.worker.js): never a second copy here.
+  if (/\/write\/harper\.wasm\.gz$/.test(url.pathname)) return;
 
   // A language the person chose: from the device first, so the app opens in it at once and with no signal. Each build brings its own copy.
   if (/\/i18n\/more\/[a-z]{2}\.json$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
@@ -280,7 +312,9 @@ self.addEventListener("fetch", e => {
         }
         return res;
       })
-      .catch(async () => {   // this version's own copy first, never the one kept as the way back; the app answers for a page only: a check or a picture that failed must fail
+      .catch(async () => {
+        if (req.mode === "navigate" && PRIVATE.test(url.pathname)) return awayPage();
+        // This version's own copy first, never the one kept as the way back; the app answers for a page only: a check or a picture that failed must fail
         const c = await caches.open(CACHE), r = await c.match(req) || (req.mode === "navigate" ? await c.match("./") : null);
         return r || caches.match(req).then(r => r || (req.mode === "navigate" ? caches.match("./") : Response.error()));
       });

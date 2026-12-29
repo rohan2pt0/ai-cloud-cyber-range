@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exercise Portal</title>
-<link rel="stylesheet" href="/app.css">
-<script src="/app.js" defer></script>
+<title>Cyber range · Exercise portal</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
 </head>
 <body>
 <header class="top">
   <button id="menu" class="icon" aria-label="Menu">☰</button>
-  <strong>Exercise portal</strong>
+  <strong>Cyber range</strong>
   <span id="title" class="muted"></span>
   <span class="grow"></span>
   <span id="phase" class="pill"></span>
@@ -21,6 +21,16 @@
 <div class="layout">
   <nav id="nav" aria-label="Sections"></nav>
   <main id="main">
+    <section id="roles" class="card narrow" hidden>
+      <h1>Cyber range</h1>
+      <p>A made-up company under a made-up attack. Pick your part.</p>
+      <button type="button" data-role="blue"><b>Defend</b><span>Solve tasks, write the reports, keep the company running</span></button>
+      <button type="button" data-role="white"><b>Run and judge</b><span>Start the exercise, mark the reports, see the score</span></button>
+      <button type="button" data-role="red"><b>Attack</b><span>Report the attacks you tried and what they reached</span></button>
+      <button type="button" class="secondary" id="again" hidden>Start a new exercise</button>
+      <p id="roleserr" class="bad" role="alert"></p>
+      <p><a href="/hub.html">All apps</a></p>
+    </section>
     <section id="login" class="card narrow">
       <h1>Sign in</h1>
       <p>Paste the token exercise control gave your team or role.</p>

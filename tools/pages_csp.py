@@ -43,6 +43,9 @@ CONNECT_HOSTS = {
 CONNECT_OWN = ["https:", "wss:", "http://localhost:*", "http://127.0.0.1:*", "http://*.localhost:*",
                "ws://localhost:*", "ws://127.0.0.1:*", "ws://*.localhost:*"]
 
+# Pages that run a compiled part from our own files (the scanner's page finder). This allows WebAssembly only, never eval of text.
+WASM = {"app/scan.html"}
+
 # Pages that may not yet use a strict script-src, why, and the inline-handler ceiling the test holds (only goes down).
 INTERIM = {
     "app/index.html": {
@@ -93,6 +96,8 @@ def policy(rel: str, html: str) -> str:
         script = "'self' 'unsafe-inline' 'unsafe-eval'"
     else:
         script = " ".join(["'self'", *script_hashes(html)])
+        if rel in WASM:
+            script += " 'wasm-unsafe-eval'"
     return "; ".join([
         "default-src 'self'",
         f"script-src {script}",

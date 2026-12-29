@@ -26,6 +26,11 @@ updates:
     schedule: { interval: "weekly" }
     labels: ["dependencies", "javascript"]
     commit-message: { prefix: "deps" }
+  - package-ecosystem: "npm"      # the parts of the PDF tools; a version its pages do not name stops the build, so an update waits for the program's own
+    directory: "/apps/pdf-suite"
+    schedule: { interval: "monthly" }
+    labels: ["dependencies", "javascript"]
+    commit-message: { prefix: "deps" }
   - package-ecosystem: "npm"      # Google Lighthouse, for tools/web_quality.py
     directory: "/tools/lighthouse"
     schedule: { interval: "weekly" }
@@ -51,7 +56,7 @@ updates:
     labels: ["dependencies", "ci"]
     commit-message: { prefix: "ci" }
   - package-ecosystem: "docker"
-    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/apps/front-door"]
+    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/apps/front-door", "/apps/pdf-suite"]
     schedule: { interval: "weekly" }
     groups:                         # one PR a week for the safe bumps; each major stays its own PR (it needs a decision)
       docker-minor-and-patch:

@@ -1,0 +1,56 @@
+{
+ "about": "SEBI's Cyber Capability Index (CSCRF 2024, Annexure-K, table 27; bands in table 24), paraphrased. Weights and targets are SEBI's. The circular does not say how a part-met target scores: we give the share of the target reached, and the page says so. Market infrastructure institutions need a third party every half year; qualified regulated entities assess themselves once a year.",
+ "source": "https://nsearchives.nseindia.com/content/circulars/INSP63502.pdf",
+ "read": "2026-12-29",
+ "bands": [
+  [
+   91,
+   "Exceptional"
+  ],
+  [
+   81,
+   "Optimal"
+  ],
+  [
+   71,
+   "Manageable"
+  ],
+  [
+   61,
+   "Developing"
+  ],
+  [
+   51,
+   "Bare minimum"
+  ],
+  [
+   0,
+   "Fail"
+  ]
+ ],
+ "parameters": [
+  {"n": 1, "clause": "GV.RR.S4", "weight": 8, "target": 10, "better": "up", "name": "Security budget", "have": "Spent on information security", "of": "Whole IT budget"},
+  {"n": 2, "clause": "DE.CM.S5", "weight": 18, "target": 100, "better": "up", "name": "Vulnerabilities fixed in time", "have": "Weaknesses fixed", "of": "Weaknesses found"},
+  {"n": 3, "clause": "PR.AT.S1", "weight": 5, "target": 100, "better": "up", "name": "Security staff trained this year", "have": "Security staff trained in the past year", "of": "All security staff"},
+  {"n": 4, "clause": "PR.AA.S12", "weight": 2, "target": 100, "better": "up", "name": "Remote sign-in with a second factor", "have": "Remote users with a second factor", "of": "All remote users"},
+  {"n": 5, "clause": "DE.CM.S1", "weight": 2, "target": 100, "better": "up", "name": "Critical systems watched", "have": "Critical systems sending logs to the SIEM", "of": "All critical systems"},
+  {"n": 6, "clause": "DE.CM.S5", "weight": 2, "target": 100, "better": "up", "name": "Changes that were approved", "have": "Configuration changes approved and made", "of": "All configuration changes found"},
+  {"n": 7, "clause": "RS.MA.S3", "weight": 4, "target": 100, "better": "up", "name": "Recovery plans tested this year", "have": "Systems whose plan was tested", "of": "All systems"},
+  {"n": 8, "clause": "PR.AA.S7", "weight": 3, "target": 100, "better": "up", "name": "Powerful accounts under control", "have": "Systems reached through privileged access control", "of": "All systems"},
+  {"n": 9, "clause": "RS.CO.S2", "weight": 2, "target": 100, "better": "up", "name": "Incidents reported on time", "have": "Incidents reported in time", "of": "All reported incidents"},
+  {"n": 10, "clause": "PR.MA.S1", "weight": 5, "target": 100, "better": "up", "name": "Maintenance on schedule", "have": "Components maintained on schedule", "of": "All components"},
+  {"n": 11, "clause": "PR.AA.S14", "weight": 2, "target": 100, "better": "up", "name": "Old media wiped properly", "have": "Media that passed the wipe test", "of": "Media disposed of or reused"},
+  {"n": 12, "clause": "PR.AA.S10", "weight": 1, "target": 0, "better": "down", "name": "Break-ins to our premises", "have": "Physical incidents that let someone in", "of": "All physical incidents"},
+  {"n": 13, "clause": "GV.RR.S5", "weight": 1, "target": 100, "better": "up", "name": "Agreements signed before access", "have": "Users who signed first", "of": "All users given access"},
+  {"n": 14, "clause": "PR.AA.S10", "weight": 1, "target": 100, "better": "up", "name": "People screened before access", "have": "People screened", "of": "Everyone with access"},
+  {"n": 15, "clause": "ID.RA.S2", "weight": 5, "target": 100, "better": "up", "name": "Assets with a risk assessment", "have": "Systems and assets assessed", "of": "All systems and assets"},
+  {"n": 16, "clause": "GV.SC.S3", "weight": 3, "target": 100, "better": "up", "name": "Contracts with security terms", "have": "Contracts with security terms", "of": "All service contracts"},
+  {"n": 17, "clause": "PR.DS.S4", "weight": 1, "target": 100, "better": "up", "name": "Mobile devices encrypted", "have": "Mobile devices that encrypt", "of": "All mobile devices"},
+  {"n": 18, "clause": "GV.RM.S1-S2", "weight": 8, "target": 100, "better": "up", "name": "Assets under risk management", "have": "Systems and assets managed for risk", "of": "All systems and assets"},
+  {"n": 19, "clause": "ID.AM.S1-S2", "weight": 9, "target": 50, "better": "up", "name": "Critical systems identified", "have": "Systems named critical", "of": "Systems watched by the security team"},
+  {"n": 20, "clause": "RS.MA.S5", "weight": 4, "target": 100, "better": "up", "name": "CSK alerts closed in 15 days", "have": "CSK alerts closed in 15 days", "of": "All CSK alerts received"},
+  {"n": 21, "clause": "GV.PO.S1", "weight": 4, "target": 100, "better": "done", "name": "Security policy approved and current", "have": "", "of": ""},
+  {"n": 22, "clause": "Annexure-N", "weight": 5, "target": 100, "better": "score", "name": "Security team effectiveness", "have": "SOC efficacy score", "of": ""},
+  {"n": 23, "clause": "Box Item 4", "weight": 5, "target": 100, "better": "up", "name": "Compliance checked automatically", "have": "Standards checked automatically", "of": "All standards"}
+ ]
+}

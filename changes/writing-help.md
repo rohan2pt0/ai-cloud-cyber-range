@@ -1,0 +1,1 @@
+**Help while you write a note, on the device.** The word you are typing is finished in one tap from your own names, goals and notes; spelling and grammar are checked in Indian English, one slip at a time or all at once with a way back; names and the words you keep are left alone. The checker (Harper) is 8 MB, fetched once, only when asked for.

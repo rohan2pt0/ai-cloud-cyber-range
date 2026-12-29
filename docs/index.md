@@ -17,11 +17,11 @@ It brings chat, a digital twin, a life cockpit, private documents and automation
 
 The latest additions, newest first (the Command Center marks each one New for 30 days):
 
+- **2026-12-29** · [Scan papers: the camera finds the page and makes a clean PDF](specs/phone-systems.md): A paper is ready to send in seconds, without a scanning app that keeps a copy of it. `./securax open`
+- **2026-12-29** · [More PDF tools: Word, compress, reading scans, on your own machine](securax/140-YOUR-OWN-FRONT-DOOR.md): No bank paper or ID goes to a free PDF website again, and there is no monthly fee. `./securax door pdf NAME`
+- **2026-12-29** · [Share safely: a paper by a link that ends](securax/140-YOUR-OWN-FRONT-DOOR.md): A copy of an ID or a deed given for one purpose is hard to use for another, and does not lie in somebody's chat for ever. `./securax door try`
 - **2026-12-28** · [The watchman outside](securax/142-THE-HEARTBEAT.md): You hear that your server stopped within minutes, not when you next need it. `./securax watchman`
 - **2026-12-28** · [A lost machine comes back](securax/131-NO-SINGLE-POINT-OF-FAILURE.md): Losing the server costs you minutes, not your data. `./securax rebuild`
-- **2026-12-28** · [Your own front door: one address, a passkey, nothing to install](securax/140-YOUR-OWN-FRONT-DOOR.md): A new device opens your SecuRAX in one touch, and no single company's network stands between you and your data. `./securax door try`
-- **2026-12-27** · [Help after a cyber fraud](securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): A frightened person knows the next step in a minute, keeps every deadline, and pays nobody for a route that is free. `./securax site`
-- **2026-12-27** · [Payment hub](securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): You know what you really earn from each sale, no bill or budget surprises you, and one paused payment account never stops all income unseen. `./securax pay`
 
 Each line names what it does, in plain words, and the one command that opens it. The light is the guide's status (what the lights mean is below).
 
@@ -128,6 +128,9 @@ Each line names what it does, in plain words, and the one command that opens it.
 | 🟡 [Rest and sounds, in the Life OS](specs/body-and-immersive-engine.md) | Rain, sea, a fan or a low hum to sleep or focus, with a timer, and a spoken body scan or a two-minute way to calm down. Made on your device: no other app, no video site, no network, no advert. | `./securax open` |
 | 🟡 [Your own front door: one address, a passkey, nothing to install](securax/140-YOUR-OWN-FRONT-DOOR.md) | A second way into your own machine beside the private network: your own web address, opened with your face, finger or device code. A lost device is shut out with one tap. It runs on your machine only until you choose to open it. | `./securax door try` |
 | 🟢 [The Theatre: your own films, music, photos and books](securax/139-THE-THEATRE.md) | Your own streaming app on your own machine: films with subtitles, chapters and your place kept, music without losses, photos full screen, and podcasts, audiobooks and books on a shelf, on every device of yours. No account, no advert, nobody counting. | `./securax media` |
+| 🟢 [Scan papers: the camera finds the page and makes a clean PDF](specs/phone-systems.md) | Point the camera at a page: it finds the edges, waits for a still hand, straightens the page, clears the shadows and goes on to the next. One PDF, to the size a form asks for. Nothing leaves the device. | `./securax open` |
+| 🟡 [More PDF tools: Word, compress, reading scans, on your own machine](securax/140-YOUR-OWN-FRONT-DOOR.md) | Over a hundred PDF tools at an address of your own: Word to PDF and back, make smaller to a set size, read a scan in English, Hindi and Marathi, repair, page numbers. Each one runs in your browser; no paper is sent, not even to your own machine. | `./securax door pdf NAME` |
+| 🟡 [Share safely: a paper by a link that ends](securax/140-YOUR-OWN-FRONT-DOOR.md) | Write across the copy who it is for, lock it on your device, and send a link that ends by date or by number of openings, with a code if you like. You see when it was opened and can take it back. Your own machine keeps only a locked file it cannot open. | `./securax door try` |
 <!-- features:end -->
 
 <div class="grid cards" markdown>

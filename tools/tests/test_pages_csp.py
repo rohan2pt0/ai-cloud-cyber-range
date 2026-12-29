@@ -111,3 +111,9 @@ def test_a_head_inside_a_comment_is_refused_not_stamped_into_the_comment():
 def test_an_unquoted_handler_is_counted():
     assert pages_csp.HANDLER.search("<img src=x onerror=alert(1)>")
     assert not pages_csp.HANDLER.search("var one = 1, online = true;")
+
+
+def test_only_the_scanner_may_run_a_compiled_part_and_never_eval():
+    assert "'wasm-unsafe-eval'" in pages_csp.policy("app/scan.html", "<html></html>")
+    assert "'unsafe-eval'" not in pages_csp.policy("app/scan.html", "<html></html>").replace("'wasm-unsafe-eval'", "")
+    assert "wasm" not in pages_csp.policy("app/story.html", "<html></html>")

@@ -1,0 +1,1 @@
+**Speak, and it is typed:** a microphone in notes writes down Marathi, Hindi or English where the cursor is, also with voices nearby. The voice goes through your own machine to a hosted model, it says so first, no recording is kept, and it is not there in sealed mode.
