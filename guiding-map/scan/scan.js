@@ -107,10 +107,12 @@ async function photos(input) {
 
 // ---- the pages ----
 function show(id, back) {
-  const now = ["cam", "rev", "edit"].find(k => !$(k).hidden); if (now === id) return; if (editor) { editor.destroy(); editor = null; }
-  ["cam", "rev", "edit"].forEach(k => { $(k).hidden = k !== id; }); if (!back) history.pushState({ s: id }, ""); if (id === "cam") start(); else stop(); if (id === "rev") list(); if (id === "edit") one();
+  const order = ["cam", "rev", "edit"], now = order.find(k => !$(k).hidden), up = order.indexOf(now) - order.indexOf(id); if (now === id) return; if (editor) { editor.destroy(); editor = null; }
+  ["cam", "rev", "edit"].forEach(k => { $(k).hidden = k !== id; }); if (!back && up > 0) { quiet = true; history.go(-up); } else if (!back) history.pushState({ s: id }, "");   // going back is going back: the phone's own Back then leads on up, never down again
+  if (id === "cam") start(); else stop(); if (id === "rev") list(); if (id === "edit") one();
 }
-window.addEventListener("popstate", e => { const s = e.state && e.state.s || "cam"; show(s === "edit" && !pages[at] ? "rev" : s !== "cam" && !pages.length ? "cam" : s, true); });
+let quiet = false;
+window.addEventListener("popstate", e => { if (quiet) { quiet = false; return; } const s = e.state && e.state.s || "cam"; show(s === "edit" && !pages[at] ? "rev" : s !== "cam" && !pages.length ? "cam" : s, true); });
 window.addEventListener("beforeunload", e => { if (!saved) { e.preventDefault(); e.returnValue = ""; } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("edit").hidden) show("rev"); else if (e.key === "Escape" && !$("rev").hidden) show("cam"); });
 const chips = (el, rows, on, go) => { el.replaceChildren(...rows.map(([v, t]) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.setAttribute("aria-pressed", v === on); b.onclick = () => go(v); return b; })); };
@@ -157,7 +159,7 @@ async function out(how) {
 $("take").onclick = () => { taken = was; take(); }; $("done").onclick = () => show("rev"); $("more").onclick = () => show("cam"); $("save").onclick = () => out("save"); $("share").onclick = () => out("share"); $("name").oninput = () => { made = null; };
 $("auto").onclick = () => { auto = !auto; $("auto").setAttribute("aria-pressed", auto); $("auto").textContent = auto ? "Takes it by itself" : "You take it"; };
 $("lamp").onclick = () => { const on = $("lamp").getAttribute("aria-pressed") !== "true", t = stream && stream.getVideoTracks()[0]; if (t) t.applyConstraints({ advanced: [{ torch: on }] }).then(() => $("lamp").setAttribute("aria-pressed", on), () => {}); };
-$("pick").onchange = e => photos(e.target); $("shot").onchange = e => photos(e.target);
+$("pick").onchange = e => photos(e.target); $("shot").onchange = $("pick2").onchange = e => photos(e.target);
 $("eb").onclick = () => { if (editor) { editor.destroy(); editor = null; one(); } else show("rev"); }; $("ok").onclick = () => editor ? useCorners() : show("rev"); $("crop").onclick = () => editor ? useCorners(true) : crop();
 $("turn").onclick = () => { const p = pages[at]; p.turn = (p.turn + 1) % 4; redo(p); }; $("up").onclick = () => { if (!at) return; [pages[at - 1], pages[at]] = [pages[at], pages[at - 1]]; at--; made = null; one(); };
 let gone = null; const undo = (t, back) => { gone = back; $("out").replaceChildren(t + " "); const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "Undo"; b.onclick = () => { back(); gone = null; count(); made = null; list(); }; $("out").append(b); };
