@@ -1798,6 +1798,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmStackDone = function (arg) {
     var m = /^(L\d+):(\d+)$/.exec(String(arg || "")); if (m) window.gmStackTg(m[1], +m[2]);
   };
+  // Presence (presence.html, threat model presence) opens once nothing vital is missing in the two lowest layers. The list is the Stack's own vital few.
+  window.gmPresenceGate = function () {
+    var st = stackState(), left = [];
+    STACK.slice(0, 2).forEach(function (L) { L.items.forEach(function (t, i) { if (isVital(L.id, i) && !(st[L.id] || {})[i] && !autoTicked(L.id, i) && !stackSkip(t)) left.push(t); }); });
+    return { at: Date.now(), left: left };
+  };
+  window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html"; };
   function stackHTML() {
     var h = '<div class="section active">';
     var total = STACK.length ? Math.round(STACK.reduce(function (sum, L) { return sum + layerPct(L); }, 0) / STACK.length) : 0;
@@ -3483,6 +3490,19 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     transfer: "T3", delete: "T3", share: "T3", submit: "T3", sign: "T3", trade: "T3",
     will: "T4", property: "T4", nomination: "T4", vote: "T4"
   };
+  var TKT_PURPOSES = (function () {
+    var rows = [
+      ["money-plan", "Money plan"], ["bills", "Bills"], ["health-booking", "Health booking"], ["travel", "Travel"],
+      ["papers", "Papers"], ["learning", "Learning"], ["family", "Family"], ["other", "Something else"]
+    ];
+    return Object.freeze(rows.map(function (r) {
+      var o = { code: r[0] };
+      Object.defineProperty(o, "label", { enumerable: true, get: function () { return tkcT(r[1]); } });
+      return Object.freeze(o);
+    }));
+  })();
+  var TKT_PURPOSE_CODES = {};
+  TKT_PURPOSES.forEach(function (p) { TKT_PURPOSE_CODES[p.code] = true; });
   var TKT_FIELDS = {
     read: ["type", "target"], view: ["type", "target"], list: ["type", "target"], search: ["type", "query"],
     summarize: ["type", "target"], summary: ["type", "target"],
@@ -3703,7 +3723,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var tier = TKT_TIER[type];
     if (tier === "T4") return "deny";
     var allowed = TKT_FIELDS[type], keys = Object.keys(action);
-    for (var i = 0; i < keys.length; i++) if (allowed.indexOf(keys[i]) < 0) return "deny";
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (allowed.indexOf(k) < 0 && k !== "model" && k !== "purpose") return "deny";
+    }
+    if (action.purpose !== undefined && action.purpose !== ticket.purpose) return "deny";
+    if (Object.prototype.hasOwnProperty.call(ticket, "models")) {
+      if (!Array.isArray(ticket.models)) return "deny";
+      if (typeof action.model !== "string" || !action.model) return "deny";
+      if (ticket.models.length && ticket.models.indexOf(action.model) < 0) return "deny";
+    }
     if (tier === "T0" || tier === "T1") return "allow";
     if (tier === "T3") return tktStepTake(ticket, action);
     var sc = ticket.scopes && ticket.scopes.payments;
@@ -3739,6 +3768,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var b = { purpose: String(t.purpose == null ? "" : t.purpose),
       scopes: t.scopes && typeof t.scopes === "object" ? t.scopes : {},
       expiry: t.expiry == null ? "" : String(t.expiry) };
+    if (Object.prototype.hasOwnProperty.call(t, "models")) b.models = t.models;
     if (Object.prototype.hasOwnProperty.call(t, "payees")) b.payees = t.payees;
     if (Object.prototype.hasOwnProperty.call(t, "used")) b.used = t.used;      // signed too: a reset counter must not verify
     return b;
@@ -3746,6 +3776,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmTicket = {
     T2_MAX_INR: TKT_T2_MAX_INR,
     TIER: TKT_TIER,
+    PURPOSES: TKT_PURPOSES,
     tier: function (action) {
       var t = typeof action === "string" ? action : (action && action.type);
       return Object.prototype.hasOwnProperty.call(TKT_TIER, t) ? TKT_TIER[t] : "T4";
@@ -3754,8 +3785,21 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       input = input && typeof input === "object" ? input : {};
       var expMs = tktTime(input.expiry);
       var exp = isFinite(expMs) ? new Date(expMs).toISOString() : "";
+      var purpose = String(input.purpose == null ? "" : input.purpose);
+      if (/^[a-z][a-z0-9-]*$/.test(purpose) && !Object.prototype.hasOwnProperty.call(TKT_PURPOSE_CODES, purpose)) {
+        throw new Error("unknown ticket purpose: " + purpose);
+      }
+      var models;
+      if (input.models !== undefined) {
+        if (!Array.isArray(input.models)) throw new Error("ticket models must be a list");
+        models = input.models.map(function (m) {
+          if (typeof m !== "string" || !m || m.trim() !== m) throw new Error("ticket model must be a non-empty name");
+          return m;
+        });
+      }
       var scopes = input.scopes && typeof input.scopes === "object" ? tktNorm(input.scopes) : {};
-      var ticket = { purpose: String(input.purpose == null ? "" : input.purpose), scopes: scopes, expiry: exp };
+      var ticket = { purpose: purpose, scopes: scopes, expiry: exp };
+      if (models !== undefined) ticket.models = models;
       if (input.payees !== undefined) {
         ticket.payees = Array.isArray(input.payees) ? input.payees.filter(function (x) { return typeof x === "string"; }) : [];
       }
@@ -8108,6 +8152,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmBkCopy = function () {
     var p = G(BK_PH, ""); try { navigator.clipboard.writeText(p).then(function () { gmToast("Copied. Paste it into your password manager."); }); } catch (e) { gmToast(p); }
   };
+  // My emergency page (ways.js, fetched when opened; threat model emergency-page): where each code is kept and when it was last tried, never the code itself.
+  window.gmWaysOpen = function () {
+    var go = function () { window.SXWays.open({ get: function () { return G("gm_private_ways", {}); }, put: function (v) { S_("gm_private_ways", v); }, dlg: gmDlg, toast: gmToast, today: ymd,
+      have: function () { return { backup: !!G(BK_PH, null), lock: !!(window.gmLockOn && gmLockOn()), sync: !!(window.SXSealSync && SXSealSync.on()), vault: !!G("gm_sync_cfg", null), door: !!(window.gmAtDoor && gmAtDoor()) }; },
+      check: function (what, v) { var n = function (x) { return String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }; return what === "lock" ? gmLockTry(v) : n(v) !== "" && n(v) === n(what === "sync" ? SXSealSync.saved() : G(BK_PH, "")); } }); };
+    if (window.SXWays) return go(); var s = document.createElement("script"); s.src = "ways.js"; s.onload = go; s.onerror = function () { s.remove(); gmToast("That part could not be fetched. Try again when you are connected"); }; document.head.appendChild(s);
+  };
   window.gmBkShow = function () {
     bkAdopt();
     var p = G(BK_PH, null);
@@ -8550,6 +8601,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmExportNow">Save encrypted backup</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmImportNow">Restore from file</button></div>'
       + '<details class="road-col gm-more-backup" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px">More backup options</summary>'
+      + bkOpt("gmWaysOpen()", "My emergency page", "Every code you must keep: where it is, and when you last tried it. It never holds a code.")
       + bkOpt("gmBkShow()", "Backup phrase", "Opens your encrypted backups on a new phone. Keep it in your password manager.")
       + bkOpt("gmExportCsv()", "Export for Excel (CSV)", "For a spreadsheet. Readable by anyone who gets the file.")
       + (fitsFact("spouse-emergency") ? bkOpt("gmEmergencyExport()", "Spouse emergency page", "One page for your spouse if something happens to you. Readable; keep it somewhere safe.") : "")
@@ -9482,6 +9534,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var row = function (k, v) { return v ? "<p><b>" + k + "</b> " + esc(v) + "</p>" : ""; }, exact = String(m.action || ""), does = plainly(exact);
     return "<b>" + esc(m.name) + "</b><p>" + esc(does.charAt(0).toUpperCase() + does.slice(1)) + ".</p><p>" + how + '</p><details><summary>For a physiotherapist</summary>' + (exact !== does ? row("Action", exact) : "") + row("From", m.origin) + row("To", m.insertion) + row("Nerve", m.nerve) + (m.effort && m.effort.from ? row("Measured in", m.effort.from) : "") + "<p>Anatomy: BodyParts3D, \u00a9 The Database Center for Life Science licensed under CC Attribution 4.0 International, adapted by us.</p></details>";
   };
+  // For a clinician: which muscles a nerve, or one root of the spinal cord, supplies, read from the same table the card shows. Pure.
+  var NERVES = ["accessory", "ansa cervicalis", "axillary", "common fibular", "deep fibular", "dorsal rami", "dorsal scapular", "femoral", "inferior gluteal", "intercostal", "lateral pectoral", "long thoracic", "medial pectoral", "median", "musculocutaneous", "obturator", "plantar", "posterior interosseous", "radial", "sacral plexus", "subscapular", "superficial fibular", "superior gluteal", "suprascapular", "thoracodorsal", "tibial", "ulnar"], CORD = [["C", 8], ["T", 12], ["L", 5], ["S", 5]].reduce(function (a, x) { for (var i = 1; i <= x[1]; i++) a.push(x[0] + i); return a; }, []);
+  window.gmNerveOf = function (s) {
+    s = String(s || "").replace("medial and lateral pectoral", "medial pectoral and lateral pectoral"); var r = [], m, re = /([CTLS])(\d+)(?:-([CTLS])?(\d+))?/g;
+    while ((m = re.exec(s))) { var a = CORD.indexOf(m[1] + m[2]), b = m[4] ? CORD.indexOf((m[3] || m[1]) + m[4]) : a; if (a >= 0 && b >= a) CORD.slice(a, b + 1).forEach(function (x) { if (r.indexOf(x) < 0) r.push(x); }); }
+    return { nerves: NERVES.filter(function (n) { return new RegExp("(^|[^a-z])" + n + "([^a-z]|$)").test(s); }), roots: r };
+  };
+  window.gmNerveMap = function (M) {
+    var n = {}, r = {}; (M || []).forEach(function (m) { var x = gmNerveOf(m.nerve); x.nerves.forEach(function (k) { (n[k] = n[k] || []).push(m.id); }); x.roots.forEach(function (k) { (r[k] = r[k] || []).push(m.id); }); });
+    return { nerves: NERVES.filter(function (k) { return n[k]; }).map(function (k) { return { k: k, ids: n[k] }; }), roots: CORD.filter(function (k) { return r[k]; }).map(function (k) { return { k: k, ids: r[k] }; }) };
+  };
   // Where the body is at t seconds: 0 at the start pose, 1 at the end pose, and what the counter says. Pure.
   window.gmMoveAt = function (id, t) {
     var T = TEMPO[id], per = T.down + T.up + 2 * T.hold, p = t % per, u;
@@ -9792,7 +9855,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       else { if (tier === "lite") { var d0 = dims(id, "std"); s.w = d0.w; s.h = d0.h; } plain(url(id, v, tier)); } return s;
     }
 
-    var IC = { cube: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5", x: "M6 6l12 12M18 6L6 18", pause: "M8 5v14M16 5v14", play: "M8 5l11 7-11 7z", next: "M6 5l9 7-9 7zM18 5v14", prev: "M18 5l-9 7 9 7zM6 5v14", turn: "M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-9 4M14 13l-3 3 3 3", voice: "M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6", tones: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", off: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" };
+    var IC = { suit: "M9 3.5c.6 1.8 5.4 1.8 6 0l5 2.5-2 5-2-.8V20.5H8V10.2l-2 .8-2-5z", cube: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5", x: "M6 6l12 12M18 6L6 18", pause: "M8 5v14M16 5v14", play: "M8 5l11 7-11 7z", next: "M6 5l9 7-9 7zM18 5v14", prev: "M18 5l-9 7 9 7zM6 5v14", turn: "M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-9 4M14 13l-3 3 3 3", voice: "M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6", tones: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", off: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" };
     function ic(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="' + (k === "play" || k === "next" || k === "prev" ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + IC[k] + '"/></svg>'; }
     var SND = { voice: "Voice", tones: "Tones", off: "Silent" }, KIND = { two: ["One move", "The smallest version. It counts."], one: ["One round", "All five moves"], full: ["Three rounds", "The whole workout"] };
     function css() {
@@ -9800,7 +9863,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       st.textContent = "#gmCoach{position:fixed;inset:0;z-index:9998;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);background:radial-gradient(90% 55% at 50% 34%,#4d5a73 0%,#262d3d 48%,#0f131c 100%);color:#fff;font-family:var(--font-ui,inherit);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}"
         + "#gmCoach *{box-sizing:border-box}#gmCoach [hidden]{display:none!important}#gmCoach button{font:inherit;color:#fff;box-shadow:none;background:rgba(255,255,255,.13);border:0;border-radius:28px;min-height:52px;min-width:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}#gmCoach button:active{background:rgba(255,255,255,.26)}#gmCoach button:focus-visible{outline:3px solid #fff;outline-offset:2px}"
         + "#gmCoach .co-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}#gmCoach .co-ttl{text-align:center;min-width:0}#gmCoach .co-ttl b{display:block;font-size:20px;font-weight:600;line-height:1.2}#gmCoach .co-ttl span{font-size:15px;color:rgba(255,255,255,.8)}#gmCoach .co-bars{grid-column:1/-1;display:flex;gap:4px;height:5px}#gmCoach .co-bars i{flex:1;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}#gmCoach .co-bars i::after{content:'';display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:#fff}[dir=rtl] #gmCoach .co-bars i::after{transform-origin:100% 50%}"
-        + "#gmCoach .co-st{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}#gmCoach canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}#gmCoach .co-say{position:relative}#gmCoach .co-mus{position:absolute;z-index:2;inset:0 0 108px;box-sizing:border-box;margin:0 auto;max-width:520px;overflow:auto;padding:14px 18px;border-radius:20px;background:#1b2130;color:#fff;text-align:start;font-size:16px;line-height:1.45;touch-action:pan-y}#gmCoach .co-mus>b{font-size:19px}#gmCoach .co-mus p{margin:4px 0 0}#gmCoach .co-mus summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#gmCoach .co-turn,#gmCoach .co-more{position:absolute;z-index:1;top:12px;font-size:15px;padding:0 16px;min-height:48px}#gmCoach .co-turn{inset-inline-end:0}#gmCoach .co-more{inset-inline-start:0}#gmCoach .co-do{background:#fff;color:#141924;font-weight:600}#gmCoach canvas.co-live{position:absolute;inset:0 -14px;width:calc(100% + 28px);height:100%;max-width:none;max-height:none;touch-action:none}#gmCoach .co-place{position:absolute;z-index:1;top:68px;inset-inline-end:0;padding:0 16px;font-size:15px;min-height:48px}#gmCoach .co-note{position:absolute;z-index:1;bottom:0;left:8px;right:8px;margin:auto;width:fit-content;max-width:min(420px,calc(100% - 16px));background:rgba(15,19,28,.86);border-radius:18px;padding:12px 18px;font-size:16px;line-height:1.4;text-align:center}#gmCoach .co-load{position:absolute;max-width:260px;text-align:center;font-size:16px;color:rgba(255,255,255,.8)}"
+        + "#gmCoach .co-st{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}#gmCoach canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}#gmCoach .co-say{position:relative}#gmCoach .co-mus{position:absolute;z-index:2;inset:0 0 108px;box-sizing:border-box;margin:0 auto;max-width:520px;overflow:auto;padding:14px 18px;border-radius:20px;background:#1b2130;color:#fff;text-align:start;font-size:16px;line-height:1.45;touch-action:pan-y}#gmCoach .co-mus>b{font-size:19px}#gmCoach .co-mus p{margin:4px 0 0}#gmCoach .co-mus summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#gmCoach .co-turn,#gmCoach .co-more{position:absolute;z-index:1;top:12px;font-size:15px;padding:0 16px;min-height:48px}#gmCoach .co-turn{inset-inline-end:0}#gmCoach .co-more{inset-inline-start:0}#gmCoach .co-do{background:#fff;color:#141924;font-weight:600}#gmCoach canvas.co-live{position:absolute;inset:0 -14px;width:calc(100% + 28px);height:100%;max-width:none;max-height:none;touch-action:none}#gmCoach .co-place{position:absolute;z-index:1;top:68px;inset-inline-end:0;padding:0 16px;font-size:15px;min-height:48px}#gmCoach .co-suit{position:absolute;z-index:1;top:124px;inset-inline-end:0;padding:0 16px;font-size:15px;min-height:48px}#gmCoach .co-place[hidden]+.co-suit{top:68px}#gmCoach .co-find{display:grid;gap:6px;margin-top:12px}#gmCoach .co-find select{min-height:48px;font-size:16px;width:100%;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid #5b6578;background:#141924;color:#fff}#gmCoach .co-note{position:absolute;z-index:1;bottom:0;left:8px;right:8px;margin:auto;width:fit-content;max-width:min(420px,calc(100% - 16px));background:rgba(15,19,28,.86);border-radius:18px;padding:12px 18px;font-size:16px;line-height:1.4;text-align:center}#gmCoach .co-load{position:absolute;max-width:260px;text-align:center;font-size:16px;color:rgba(255,255,255,.8)}"
         + "#gmCoach .co-say{text-align:center;min-height:216px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}#gmCoach .co-cue{font-size:clamp(26px,7.4vw,40px);font-weight:600;line-height:1.15}#gmCoach .co-big{font-size:clamp(68px,21vw,120px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}#gmCoach .co-big small{font-size:22px;font-weight:500;color:rgba(255,255,255,.8);margin-inline-start:8px}#gmCoach .co-tip{font-size:18px;line-height:1.35;color:rgba(255,255,255,.9);min-height:49px;display:flex;align-items:center}"
         + "#gmCoach .co-ph{width:min(260px,62vw);height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin:6px 0}#gmCoach .co-ph i{display:block;height:100%;background:#ff9a4d;transform-origin:0 50%;transform:scaleX(0)}"
         + "#gmCoach .co-ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:12px}#gmCoach .co-ctl button{min-width:60px;min-height:60px;border-radius:50%}#gmCoach .co-ctl .co-main{min-width:84px;min-height:84px;background:#fff;color:#141924}"
@@ -9811,7 +9874,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + "#gmCoach.co-room{background:none}#gmCoach.co-room canvas{visibility:hidden!important}#gmCoach.co-room .co-top,#gmCoach.co-room .co-say{background:rgba(15,19,28,.62);border-radius:24px;padding:8px 12px}#gmCoach.co-room .co-say{min-height:0}#gmCoach.co-room .co-big{font-size:56px}#gmCoach.co-room .co-tip{display:none}#gmCoach.co-room .co-st button:not(.co-do){background:rgba(15,19,28,.72)}#gmCoach.co-room .co-do,#gmCoach.co-room .co-turn{display:none}#gmCoach.co-room .co-place{top:12px}#gmCoach.co-room .co-note{background:rgba(15,19,28,.92)}"
         + "@media (orientation:landscape){#gmCoach canvas.co-live{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}"
         + "@media (orientation:portrait) and (max-width:600px){#gmCoach canvas.co-wide{transform:scale(1.16)}}"
-      + "@media (max-width:379px){#gmCoach .co-turn span,#gmCoach .co-place span{display:none}}"
+      + "@media (max-width:379px){#gmCoach .co-turn span,#gmCoach .co-place span,#gmCoach .co-suit span{display:none}}"
       + "@media (max-height:640px){#gmCoach .co-home .co-st{display:none}#gmCoach .co-say{min-height:0}#gmCoach .co-ctl .co-main{min-width:72px;min-height:72px}}"
       + "@media (min-width:700px) and (orientation:portrait){#gmCoach .co-cue{font-size:44px}#gmCoach .co-big{font-size:140px}#gmCoach .co-tip{font-size:22px}}"
       + "@media (orientation:landscape){#gmCoach{grid-template-columns:1.5fr 1fr;column-gap:24px}#gmCoach .co-top{grid-column:1/-1}#gmCoach .co-st{grid-row:2/4}#gmCoach .co-say{grid-row:2/4;justify-content:center}#gmCoach .co-cue{font-size:clamp(26px,3.4vw,52px)}#gmCoach .co-big{font-size:clamp(64px,10vw,160px)}#gmCoach .co-home{grid-column:1/-1}#gmCoach .co-home .co-st{grid-row:auto}}"
@@ -9834,8 +9897,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var o = document.createElement("div"); o.id = "gmCoach"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Workout"); o.tabIndex = -1; document.body.appendChild(o);
       var back = document.activeElement, P = null, t = 0, evi = 0, run = false, raf = 0, last = 0, view = "a", drag = null, turnAt = 0, lock = null, pushed = false, slow = 0, stage = document.createElement("canvas"), q = function (s) { return o.querySelector(s); }, seen = {}, cv = null, cx = null;
       stage.className = "co-live"; stage.hidden = true; stage.setAttribute("aria-hidden", "true");
+      var suit = !w.pro && !!w.suit, shows = "";   // his muscles drawn on a training suit: clothed and calm, for anyone
       var pro = !!w.pro;   // the professional view: muscles and bones without skin. Off until a person has read what it shows and said yes
-      function keep() { var tu = w.turned; w = G(KEY, {}); if (tu) w.turned = 1; w.pro = pro ? 1 : 0; w.kind = kind; w.snd = snd.mode; w.adj = adj; put(KEY, w); }
+      function keep() { var tu = w.turned; w = G(KEY, {}); if (tu) w.turned = 1; w.pro = pro ? 1 : 0; w.suit = suit ? 1 : 0; w.kind = kind; w.snd = snd.mode; w.adj = adj; put(KEY, w); }
       function awake(on) { try { if (!on) { if (lock) lock.release(); lock = null; } else if (navigator.wakeLock && !lock && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { if (!run) { l.release(); return; } lock = l; l.addEventListener("release", function () { if (lock === l) lock = null; }); }, function () {}); } catch (e) {} }
       function opts() { return { ids: have.length ? SXBody.allowed(have, scr.avoid) : ORDER.filter(function (x) { return (scr.avoid || []).indexOf(x) < 0; }), kase: SXBody.pick(w.n, scr.gentle) }; }
       function planOf(k) { return gmCoachPlan(k, adj, day, opts()); }
@@ -9844,7 +9908,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         run = false; P = null;
         o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"></div><span style="width:52px"></span></div><div class="co-home"><div class="co-st"><canvas aria-hidden="true"></canvas></div><h2>Follow along</h2><p>Stand your phone where you can hear it. The voice tells you what to do. Stop if something hurts. This is general guidance, not medical advice.' + (/iPhone/.test(navigator.userAgent) ? ' No sound? Turn off silent mode.' : '') + '</p>'
           + '<div class="co-pick" role="radiogroup" aria-label="How long">' + Object.keys(KIND).map(function (k) { return '<button type="button" role="radio" data-kind="' + k + '" aria-checked="' + (k === kind) + '"><span>' + KIND[k][0] + '<small>' + KIND[k][1] + '</small></span><span>' + mins(k) + ' min</span></button>'; }).join("") + '</div>'
-          + '<div class="co-seg" role="radiogroup" aria-label="Sound">' + Object.keys(SND).map(function (k) { return '<button type="button" role="radio" data-snd="' + k + '" aria-checked="' + (k === snd.mode) + '">' + ic(k) + SND[k] + '</button>'; }).join("") + '</div>' + (no3d ? "" : '<div class="co-seg co-two" role="radiogroup" aria-label="Who shows the moves">' + [["", "Person"], ["1", "Muscle view"]].map(function (x) { return '<button type="button" role="radio" data-fig="' + x[0] + '" aria-checked="' + (!!x[0] === pro) + '">' + x[1] + '</button>'; }).join("") + '</div>') + '<button type="button" class="co-go" data-co="start">Start</button></div>';
+          + '<div class="co-seg" role="radiogroup" aria-label="Sound">' + Object.keys(SND).map(function (k) { return '<button type="button" role="radio" data-snd="' + k + '" aria-checked="' + (k === snd.mode) + '">' + ic(k) + SND[k] + '</button>'; }).join("") + '</div>' + (no3d ? "" : '<div class="co-seg" role="radiogroup" aria-label="Who shows the moves">' + [["", "Person"], ["suit", "Muscles"], ["1", "Anatomy"]].map(function (x) { return '<button type="button" role="radio" data-fig="' + x[0] + '" aria-checked="' + (x[0] === fig()) + '">' + x[1] + '</button>'; }).join("") + '</div>') + '<button type="button" class="co-go" data-co="start">Start</button></div>';
         cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; cv.after(stage); use(planOf(kind).steps[1].id); bring(planOf(kind).steps[1].id, "squat"); loop();
       }
       // Before the first workout and every 90 days: five plain questions. The answers stay on this device (gm_private_), never synced.
@@ -9874,18 +9938,21 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         h.innerHTML = '<h2>Stop and sit down</h2><p>' + esc(SXBody.STOP.replace("Stop and sit down. ", "")) + '</p>' + call() + '<button type="button" data-co="skipmove">Only a muscle or joint: leave this move out</button><button type="button" data-co="close">End the workout</button>'; o.appendChild(h); var f = h.querySelector("a,button"); if (f) f.focus();
       }
       // Two bodies, one motion. Anyone sees a person; the body without skin is for those who work with bodies, and says so before it shows itself
+      function fig() { return pro ? "1" : suit ? "suit" : ""; }
+      function tell() { o.querySelectorAll("[data-fig]").forEach(function (x) { if (x.getAttribute("role") === "radio") x.setAttribute("aria-checked", String(x.getAttribute("data-fig") === fig())); }); var b = q(".co-suit"); if (b) { b.hidden = pro || !live; b.setAttribute("data-fig", suit ? "" : "suit"); b.innerHTML = ic("suit") + "<span>" + (suit ? "Clothes" : "Muscles") + "</span>"; b.setAttribute("aria-label", suit ? "Clothes: show him as before" : "Muscles: show them on a training suit"); } }
+      function wear(on) { suit = on; if (pro) return body(false); keep(); tell(); var m = q(".co-mus"); if (m) m.remove(); if (view3) { view3.body(on ? "suit" : "person"); view3.calm(); } if (P && !run) paint(); }
       function body(on) {
-        pro = on; layer = "all"; keep(); var n = q(".co-notice"), m = q(".co-mus"); if (n) n.remove(); if (m) m.remove(); o.querySelectorAll("[data-fig]").forEach(function (x) { x.setAttribute("aria-checked", String((x.getAttribute("data-fig") === "1") === on)); });
-        if (view3) { view3.body(on ? "figure" : "person"); view3.calm(); if (live) { var id = live.id; note("One moment\u2026"); getting = "body"; fetch3(id).then(function (m) { if (getting !== "body" || !m || !view3) return; getting = ""; view3.show(m); live = m; note(""); if (P && !run) paint(); }, function () { if (getting !== "body") return; getting = ""; note("It could not be fetched. Try again when you are online.", 5000); if (on) body(false); }); } } o.focus();
+        pro = on; layer = "all"; shows = ""; keep(); var n = q(".co-notice"), m = q(".co-mus"); if (n) n.remove(); if (m) m.remove(); tell();
+        if (view3) { view3.body(on ? "figure" : suit ? "suit" : "person"); view3.calm(); if (live) { var id = live.id; note("One moment\u2026"); getting = "body"; fetch3(id).then(function (m) { if (getting !== "body" || !m || !view3) return; getting = ""; view3.show(m); live = m; note(""); if (P && !run) paint(); }, function () { if (getting !== "body") return; getting = ""; note("It could not be fetched. Try again when you are online.", 5000); if (on) body(false); }); } } o.focus();
       }
       function notice() {
         if (run) go(false); var h = document.createElement("div"); h.className = "co-hurt co-notice"; h.setAttribute("role", "alertdialog"); h.setAttribute("aria-label", "Shows the body without skin");
-        h.innerHTML = '<h2>Shows the body without skin</h2><p>Muscles, tendons and bones, as in an anatomy book. Made for medical and sports professionals. Some people find it unsettling, and it is not for children.</p><button type="button" class="co-go" data-co="ordinary">Keep the person</button><button type="button" data-co="prof">Show the muscle view</button>'; o.appendChild(h); h.querySelector("button").focus();
+        h.innerHTML = '<h2>Shows the body without skin</h2><p>Muscles, tendons and bones, as in an anatomy book. Made for medical and sports professionals. Some people find it unsettling, and it is not for children. To see which muscles work, choose Muscles: the same person, in a training suit.</p><button type="button" class="co-go" data-co="ordinary">Keep the person</button><button type="button" data-co="prof">Show the anatomy</button>'; o.appendChild(h); h.querySelector("button").focus();
       }
       function start() {
         snd.wake(); snd.say(only ? MV[only].name + "." : "Get ready."); /* said inside the tap: an iPhone lets the voice speak later only then */ keep(); P = only ? gmCoachDemo(only) : planOf(kind); if (!P) return; began = Date.now(); gone = {}; t = 0; evi = 0; seen = {}; view = "a";
         o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"><b></b><span></span></div><button type="button" data-co="snd"></button><div class="co-bars" aria-hidden="true">' + P.steps.filter(function (s) { return s.k === "work"; }).map(function () { return "<i></i>"; }).join("") + '</div></div>'
-          + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-place" data-co="place" aria-label="Place him in my room" hidden>' + ic("cube") + '<span>In my room</span></button><span class="co-note" role="status" hidden></span>' + (only ? '<button type="button" class="co-more co-do" data-co="do">Do it with me</button>' : "") + '<button type="button" class="co-more" data-co="more" hidden>+15 s rest</button><button type="button" class="co-more" data-co="hurt" hidden>It hurts</button></div>'
+          + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-place" data-co="place" aria-label="Place him in my room" hidden>' + ic("cube") + '<span>In my room</span></button><button type="button" class="co-suit" data-fig="suit" hidden></button><span class="co-note" role="status" hidden></span>' + (only ? '<button type="button" class="co-more co-do" data-co="do">Do it with me</button>' : "") + '<button type="button" class="co-more" data-co="more" hidden>+15 s rest</button><button type="button" class="co-more" data-co="hurt" hidden>It hurts</button></div>'
           + '<div class="co-say"><div class="co-cue"></div><div class="co-big"></div><div class="co-ph" aria-hidden="true"><i></i></div><div class="co-tip"></div><div class="co-ctl"><button type="button" data-co="prev" aria-label="Back to the start of this move">' + ic("prev") + '</button><button type="button" class="co-main" data-co="pause"></button><button type="button" data-co="next" aria-label="Skip to the next">' + ic("next") + '</button></div><div class="sr-only" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div></div>';
         cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; live = null; getting = ""; stage.hidden = true; cv.after(stage); sndBtn(); if (only) { t = P.steps[1].at + 0.01; while (evi < P.events.length && P.events[evi].t < t) evi++; } go(true); o.focus(); if (in3d) { in3d = false; room(); }
         // A remote, a mirror or a home hub may do these, and only these: starting and the safety ticks stay with the person (shared/things.js)
@@ -9922,18 +9989,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // ── The athlete himself: a live 3D figure, worked out afresh for every frame the screen shows. The pictures stand in only where 3D cannot run ──
       var view3 = null, live = null, inRoom = null, putDown = false, no3d = driven || !SXImmersive.can3D(), getting = "", two = {}, spread = 0, held = 0, orbit = 0, hinted = false, layer = "all";
       function note(t, ms) { var n = q(".co-note"); if (n) { n.textContent = t || ""; n.hidden = !t; clearTimeout(note.off); if (ms) note.off = setTimeout(note, ms); } }
-      function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) { b.hidden = !(A && SXImmersive.canPlace(A.id)); b.querySelector("span").textContent = inRoom ? "Move him" : "In my room"; b.setAttribute("aria-label", inRoom ? "Put him somewhere else" : "Place him in my room"); } }
+      function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) { b.hidden = !(A && SXImmersive.canPlace(A.id)); b.querySelector("span").textContent = inRoom ? "Move him" : "In my room"; b.setAttribute("aria-label", inRoom ? "Put him somewhere else" : "Place him in my room"); } tell(); }
       function plain() { no3d = true; live = null; getting = ""; held = 0; if (view3) { try { view3.end(); } catch (e) {} } view3 = null; stage.hidden = true; if (cv) cv.style.visibility = ""; if (P) { seen.step = undefined; paint(); } }
       // Bring a move on to the stage; the next one is made ready while this one plays, so there is no wait between them
       function bring(id, next) {
         if (no3d || !cv) return; if (live && live.id === id) { if (next && next !== id) fetch3(next).catch(function () {}); return; } if (getting === id) return; getting = id; if (!live) stage.style.opacity = 0;
         fetch3(id).then(function (m) {
-          if (getting !== id || !view3 || !m || !o.isConnected) return; getting = ""; view3.show(m); live = m; orbit = 0; stage.hidden = false; cv.style.visibility = "hidden"; Object.keys(shots).forEach(free); var ld = q(".co-load"); if (ld) ld.hidden = true;
+          if (getting !== id || !view3 || !m || !o.isConnected) return; getting = ""; view3.show(m); live = m; tell(); orbit = 0; stage.hidden = false; cv.style.visibility = "hidden"; Object.keys(shots).forEach(free); var ld = q(".co-load"); if (ld) ld.hidden = true;
           if (figure(P ? gmCoachAt(P, t) : { id: id, u: 0, k: "home" }) && !still) { stage.style.transition = "none"; stage.style.opacity = 0; void stage.offsetWidth; stage.style.transition = "opacity .35s"; } stage.style.opacity = 1;
           if (P && !hinted && !w.turned) { hinted = true; note("Drag to turn him", 4500); } if (next && next !== id) fetch3(next).catch(function () {});
         }, function () { if (getting === id || !live) plain(); });
       }
-      function fetch3(id) { return SXImmersive.stage(stage, tier).then(function (v) { if (!v) throw new Error("no 3D"); if (no3d || !o.isConnected) { v.end(); throw new Error("closed"); } view3 = v; v.body(pro ? "figure" : "person"); return v.load(id, SXImmersive.MODELS[id] + ".glb"); }); }
+      function fetch3(id) { return SXImmersive.stage(stage, tier).then(function (v) { if (!v) throw new Error("no 3D"); if (no3d || !o.isConnected) { v.end(); throw new Error("closed"); } view3 = v; v.body(pro ? "figure" : suit ? "suit" : "person"); return v.load(id, SXImmersive.MODELS[id] + ".glb"); }); }
       function figure(A) {
         if (live && view3) {
           if (live.id !== A.id) return true;   // the move before stays in view until the next one is ready
@@ -10012,7 +10079,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       o.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return; var hv = b.getAttribute("data-have"), as = b.getAttribute("data-ask");
         if (hv || as) { var on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); if (hv) { have = have.filter(function (x) { return x !== hv; }); if (on) have.push(hv); today(); } else q('[data-co="asked"]').textContent = q('[data-ask][aria-checked="true"]') ? "Continue" : "None of these"; return; }
-        if (b.hasAttribute("data-fig")) { if (b.getAttribute("data-fig") === "1") { if (!pro) notice(); } else if (pro) body(false); return; } if (b.hasAttribute("data-layer")) { view3.layer(b.getAttribute("data-layer")); b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); layer = b.getAttribute("data-layer"); if (P) paint(); return; }
+        if (b.hasAttribute("data-fig")) { var fg = b.getAttribute("data-fig"); if (fg === "1") { if (!pro) notice(); } else wear(fg === "suit"); return; } if (b.hasAttribute("data-layer")) { view3.layer(b.getAttribute("data-layer")); b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); layer = b.getAttribute("data-layer"); shows = ""; var fs = q("[data-find]"); if (fs) fs.value = ""; if (P) paint(); return; }
         var a = b.getAttribute("data-co"), k = b.getAttribute("data-kind"), s = b.getAttribute("data-snd"), f = b.getAttribute("data-feel");
         if (k) { kind = k; keep(); o.querySelectorAll("[data-kind]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); use(planOf(kind).steps[1].id); bring(planOf(kind).steps[1].id); return; }
         if (s) { snd.mode = s; keep(); o.querySelectorAll("[data-snd]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); snd.wake(); if (s === "voice") snd.say("I will tell you what to do."); else if (s === "tones") snd.play("up", 1.2); return; }
@@ -10028,8 +10095,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var box = q(".co-mus"), st = q(".co-say"), h = null, r; if (!live || !view3.touch || !st) return false; r = stage.getBoundingClientRect(); try { h = view3.touch((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height); } catch (e) { return false; }
         if (!h || h.kind !== "muscle" || (box && box.getAttribute("data-m") === h.id)) { if (box) box.remove(); view3.calm(); if (!run) paint(); return false; }
         if (run) go(false); if (!box) { box = document.createElement("div"); box.className = "co-mus"; box.setAttribute("role", "status"); st.appendChild(box); } box.setAttribute("data-m", h.id); box.innerHTML = window.gmMuscleHTML(h);
-        var dt = box.querySelector("details"); if (dt) dt.insertAdjacentHTML("beforeend", pro ? '<div class="co-seg" role="radiogroup" aria-label="How deep">' + [["all", "Surface"], ["deep", "Deep"], ["bone", "Bones"]].map(function (x) { return '<button type="button" role="radio" data-layer="' + x[0] + '" aria-checked="' + (x[0] === layer) + '">' + x[1] + '</button>'; }).join("") + '</div><button type="button" data-co="ordinary">Back to the person</button>' : '<button type="button" data-co="notice">Muscle view</button>'); paint(); return true;
+        var dt = box.querySelector("details"); if (dt) dt.insertAdjacentHTML("beforeend", pro ? '<div class="co-seg" role="radiogroup" aria-label="How deep">' + [["all", "Surface"], ["deep", "Deep"], ["bone", "Bones"]].map(function (x) { return '<button type="button" role="radio" data-layer="' + x[0] + '" aria-checked="' + (x[0] === layer) + '">' + x[1] + '</button>'; }).join("") + '</div><label class="co-find">Show the muscles of<select data-find><option value="">every nerve</option><option value="only"' + (shows === "only" ? " selected" : "") + '>this muscle alone</option>' + (function (N) { var g = function (t, l) { return '<optgroup label="' + t + '">' + l.map(function (x) { return '<option' + (shows === x.k ? " selected" : "") + ' value="' + esc(x.k) + '">' + esc(x.k) + " (" + x.ids.length + ")</option>"; }).join("") + "</optgroup>"; }; return g("Nerve", N.nerves) + g("Root", N.roots); })(gmNerveMap(view3.muscles())) + '</select></label><p>Nerve supply from standard textbooks; not yet reviewed by a clinician here.</p><button type="button" data-co="ordinary">Back to the person</button>' : '<button type="button" data-co="notice">Anatomy, for professionals</button>'); paint(); return true;
       }
+      o.addEventListener("change", function (e) {
+        if (!e.target.matches("[data-find]") || !live) return; shows = e.target.value; var box = q(".co-mus"), N = gmNerveMap(view3.muscles()), hit = N.nerves.concat(N.roots).filter(function (x) { return x.k === shows; })[0];
+        view3.only(shows === "only" && box ? [box.getAttribute("data-m")] : hit ? hit.ids : []); paint();
+      });
       o.addEventListener("pointerdown", function (e) { if (!P || !e.target.closest(".co-st") || e.target.closest("button,.co-mus")) return; two[e.pointerId] = [e.clientX, e.clientY]; if (Object.keys(two).length > 1) { drag = null; spread = 0; return; } var b = view === "b" ? 1 : 0; drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, from: b, at: b, id: e.pointerId }; try { e.target.setPointerCapture(e.pointerId); } catch (x) {} });
       o.addEventListener("pointermove", function (e) {
         if (!two[e.pointerId]) return; two[e.pointerId] = [e.clientX, e.clientY]; var ks = Object.keys(two);
@@ -16068,11 +16139,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     window.gmProof(bd.value).then(function (out) { if (first) S_(WR_K, true); _chk = out; neCheckShow(); }, function () { neSay("The checker could not be fetched. Connect once and try again; your note is safe."); });
   };
   function neSay(t) { var p = document.querySelector("#gmNotePop[data-p=gmNoteCheck]"); if (p) p.innerHTML = '<p class="gm-ne-say" role="status">' + esc(t) + '</p>'; }
+  function slipHTML(text, list, fn) {
+    var x = list[0]; return '<p class="gm-ne-say"><b>' + esc(text.slice(x.a, x.b)) + '</b><br>' + esc(String(x.say).replace(/`/g, "\u201d").replace(/\u201d([^\u201d]*)\u201d/g, "\u201c$1\u201d")) + '</p>' + x.fix.map(function (f, i) { return '<button type="button" class="gm-ne-row" data-gm="' + fn + '" data-arg="' + i + '">' + (f ? esc(f) : "Remove it") + '</button>'; }).join("")
+      + '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="' + fn + '" data-arg="keep">Keep mine</button>' + (list.length > 1 ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="' + fn + '" data-arg="all">Put all ' + list.length + ' right</button>' : "");
+  }
+  function keepWord(w) { var l = G(WR_W, []); l = Array.isArray(l) ? l : []; if (l.indexOf(w.toLowerCase()) < 0) S_(WR_W, l.concat(w.toLowerCase()).slice(-500)); }
   function neCheckShow() {
     var p = document.querySelector("#gmNotePop[data-p=gmNoteCheck]"), bd = document.getElementById("gmNoteBody"), x = _chk[0]; if (!p || !bd) return;
     if (!x) return void (p.innerHTML = '<p class="gm-ne-say" role="status">Nothing to put right. It reads spelling and common grammar, and can miss things.</p><button type="button" class="gm-ne-row" data-gm="gmWriteLive">' + (G(WR_K, false) ? "Stop checking as I type" : "Check as I type") + '</button>');
-    p.innerHTML = '<p class="gm-ne-say"><b>' + esc(bd.value.slice(x.a, x.b)) + '</b><br>' + esc(String(x.say).replace(/`/g, "\u201d").replace(/\u201d([^\u201d]*)\u201d/g, "\u201c$1\u201d")) + '</p>' + x.fix.map(function (f, i) { return '<button type="button" class="gm-ne-row" data-gm="gmNoteFix" data-arg="' + i + '">' + (f ? esc(f) : "Remove it") + '</button>'; }).join("")
-      + '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmNoteFix" data-arg="keep">Keep mine</button>' + (_chk.length > 1 ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmNoteFix" data-arg="all">Put all ' + _chk.length + ' right</button>' : "");
+    p.innerHTML = slipHTML(bd.value, _chk, "gmNoteFix");
     try { bd.setSelectionRange(x.a, x.b); } catch (e) {}
   }
   window.gmWriteLive = function () { S_(WR_K, !G(WR_K, false)); neCheckShow(); };
@@ -16080,11 +16155,42 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var _fixWas = null;
   window.gmNoteFix = function (how) {
     var bd = document.getElementById("gmNoteBody"), x = _chk[0]; if (!bd || !x) return;
-    if (how === "keep") { var w = bd.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { var l = G(WR_W, []); l = Array.isArray(l) ? l : []; if (l.indexOf(w.toLowerCase()) < 0) S_(WR_W, l.concat(w.toLowerCase()).slice(-500)); _chk = _chk.filter(function (y) { return bd.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _chk.shift(); return neCheckShow(); }
+    if (how === "keep") { var w = bd.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { keepWord(w); _chk = _chk.filter(function (y) { return bd.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _chk.shift(); return neCheckShow(); }
     if (how === "all") { _fixWas = bd.value; _chk.slice().reverse().forEach(function (y) { bd.setRangeText(y.fix[0], y.a, y.b, "preserve"); }); _chk = []; neGrow(); neNow(); neCheckShow(); document.getElementById("gmNotePop").insertAdjacentHTML("beforeend", '<button type="button" class="gm-ne-row" data-gm="gmNoteUnfix">Put it back as I wrote it</button>'); return; }
     var f = x.fix[+how], by = f.length - (x.b - x.a); bd.setRangeText(f, x.a, x.b, "end"); _chk.shift(); _chk.forEach(function (y) { y.a += by; y.b += by; }); neGrow(); neNow(); neCheckShow();
   };
   window.gmNoteUnfix = function () { var bd = document.getElementById("gmNoteBody"); if (bd && _fixWas !== null) { bd.value = _fixWas; _fixWas = null; neGrow(); neNow(); window.gmNoteCheck(); } };
+  /* The same help in the other boxes where a person writes for someone to read (owner 2026-12-29, queue writing-help-everywhere): the letter to the family, a line of the
+     resume, a review. Nothing is there until a few words are written; then one quiet button under the box. Ask is left out on purpose: a question needs no spelling. */
+  var WR_BOX = /^(gmLegT|gmCvFx-.+|aar[1-4]|rv_.+)$/, _bx = null, _bxChk = [], _bxWas = null;
+  function bxSay(h) { var p = document.getElementById("gmBoxHelp"); if (p) p.innerHTML = h; }
+  function bxLine(t) { return '<p class="gm-ne-say" role="status">' + esc(t) + '</p>'; }
+  function bxOffer(el) {
+    var p = document.getElementById("gmBoxHelp"), on = el && el.isConnected && !el.readOnly && WR_BOX.test(el.id) && el.value.trim().split(/\s+/).length > 3; if (p && (!on || _bx !== el)) { p.remove(); p = null; } if (!on) { _bx = null; return; }
+    if (p && !_bxChk.length && p.querySelector('[data-gm="gmBoxCheck"]')) return;
+    _bx = el; _bxChk = []; _bxWas = null; if (!p) { p = document.createElement("div"); p.id = "gmBoxHelp"; p.className = "gm-ne-pop"; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Check my writing"); (el.closest("label") || el).insertAdjacentElement("afterend", p); }
+    bxSay('<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmBoxCheck">Check my writing</button>');
+  }
+  function bxShow() {
+    if (!_bx || !_bx.isConnected) return; if (_bxChk.length) return bxSay(slipHTML(_bx.value, _bxChk, "gmBoxFix"));
+    bxSay(bxLine("Nothing more to put right. It reads spelling and common grammar, and can miss things.") + (_bxWas !== null ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmBoxUnfix">Put it back as I wrote it</button>' : ""));
+  }
+  function bxTell() { _bxOwn = true; try { _bx.dispatchEvent(new Event("input", { bubbles: true })); } finally { _bxOwn = false; } }
+  var _bxOwn = false;
+  document.addEventListener("input", function (e) { if (!_bxOwn && e.target && e.target.tagName === "TEXTAREA" && WR_BOX.test(e.target.id)) bxOffer(e.target); });
+  document.addEventListener("focusin", function (e) { if (e.target && e.target.tagName === "TEXTAREA" && WR_BOX.test(e.target.id) && e.target !== _bx) bxOffer(e.target); });
+  window.gmBoxCheck = function () {
+    var el = _bx; if (!el || !el.isConnected) return; var first = !G(WR_K, false), text = el.value; bxSay(bxLine(first ? "Fetching the checker once, about 8 MB. After that it works with no signal\u2026" : "Reading\u2026"));
+    window.gmProof(text).then(function (out) { if (first) S_(WR_K, true); if (_bx !== el || el.value !== text) return bxOffer(_bx); _bxChk = out; bxShow(); }, function () { bxSay(bxLine("The checker could not be fetched. Connect once and try again; your words are safe.")); });
+  };
+  window.gmBoxFix = function (how) {
+    var el = _bx, x = _bxChk[0]; if (!el || !el.isConnected || !x) return; if (_bxWas === null) _bxWas = el.value;
+    if (how === "keep") { var w = el.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { keepWord(w); _bxChk = _bxChk.filter(function (y) { return el.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _bxChk.shift(); if (_bxWas === el.value) _bxWas = null; return bxShow(); }
+    if (how === "all") { _bxChk.slice().reverse().forEach(function (y) { el.setRangeText(y.fix[0], y.a, y.b, "preserve"); }); _bxChk = []; }
+    else { var f = x.fix[+how], by = f.length - (x.b - x.a); el.setRangeText(f, x.a, x.b, "end"); _bxChk.shift(); _bxChk.forEach(function (y) { y.a += by; y.b += by; }); }
+    bxTell(); bxShow();
+  };
+  window.gmBoxUnfix = function () { if (!_bx || _bxWas === null) return; _bx.value = _bxWas; _bxWas = null; bxTell(); bxOffer(_bx); };
   function neLater() { clearTimeout(_neT); _neT = setTimeout(neNow, 700); }
   function neNow() { clearTimeout(_neT); _neT = null; if (neEl()) neSave(); }
   document.addEventListener("visibilitychange", function () { if (document.hidden) neNow(); });
@@ -16447,8 +16553,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     [/\b(lottery|jackpot|prize|you\s+(have\s+)?won|reward|cashback|refund\s+of|lucky\s+draw)\b/i, "promises a prize, refund or reward"],
     [/\b(collect\s+request|requests?\s+(you\s+)?(₹|rs\.?|inr|money|payment)|request\s+money|pay\s+to\s+receive)\b/i, "a request for money sent TO you — approving it pays them, it does not pay you"]
   ];
+  // Marathi and Hindi words the same checks must know: digits as 0 to 9, and the English word they look for added at the end. The person's own words are never changed.
+  var IN_WORDS = [["bill", /(^|[^\u0900-\u097f])(बिल(?!कु|्)|देयक|वीजबिल|पाणीपट्टी|घरपट्टी)/], ["policy", /विमा|बीमा/], ["aadhaar", /आधार\s*(कार्ड|क्रमांक|संख्या|नंबर)/], ["otp", /ओटीपी/], ["kyc update", /(केवायसी|केवाईसी).{0,40}(अपडेट|अद्ययावत|बंद|बाकी)/],
+    ["account block", /(खात|अकाउंट|सिम|कार्ड).{0,40}(बंद|ब्लॉक|गोठव|फ्रीज)/], ["urgent", /तात्काळ|ताबडतोब|तुरंत|फौरन|लगेच/], ["lottery", /लॉटरी|बक्षीस|इनाम/], ["pay to receive", /(पैसे|रक्कम|राशि).{0,20}(मिळवण्यासाठी|पाने के लिए|प्राप्त करने के लिए)/]];
+  function inWords(text) {
+    text = String(text || ""); if (!/[\u0900-\u097f]/.test(text)) return text;
+    var t = text.replace(/[\u0966-\u096f]/g, function (c) { return c.charCodeAt(0) - 0x966; }).replace(/(^|[^\u0900-\u097f])(?:रु|रू|रुपये|रुपए|रुपयांची)\.?\s*(?=\d)/g, "$1 Rs ");
+    return t + IN_WORDS.filter(function (w) { return w[1].test(t); }).map(function (w) { return " . " + w[0]; }).join("");
+  }
   window.gmRiskScan = function (text) {
-    text = String(text || ""); var reasons = [], score = 0, strong = false;
+    text = inWords(text); var reasons = [], score = 0, strong = false;
     RISK_MARKERS.forEach(function (r, i) { if (r[0].test(text)) { reasons.push(r[1]); score += 1; if (i < 2) strong = true; } });
     var m = lensModel(), toks = lensTokens(text), risky = 0, safe = 0;                 // what you have taught it, on this device
     toks.forEach(function (w) { risky += (m.risk.risky[w] || 0); safe += (m.risk.safe[w] || 0); });
@@ -16474,7 +16588,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return { type: "note", kind: "action", area: "" };
   };
   window.gmLensRead = function (text) {
-    text = String(text || "").trim();
+    text = inWords(String(text || "").trim());
     if (!text) return null;
     var hit = null, hs = 0;                                            // a registered future sense wins if it is sure
     LENSES.forEach(function (l) { var s = 0; try { s = +l.test(text) || 0; } catch (e) { s = 0; } if (s > hs) { hs = s; hit = l; } });
@@ -16569,6 +16683,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     });
     return _ocrLoading;
   }
+  // Read a picture's words here. English first; when that reads poorly and the person is in India or uses Hindi or Marathi, once more with the Marathi letters, which
+  // read printed Hindi too (2026-12-29, made-up pages: English alone 71 to 74% of letters wrong, this 1%). That file, 2 MB, is fetched only then. The surer reading is kept.
+  window.gmOcr = function (b, tick) {
+    var read = function (T, l) { return T.recognize(b, l, { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr", logger: function (m) { if (tick && m && m.status === "recognizing text") tick(m.progress || 0); } }).then(function (r) { return r && r.data || {}; }); };
+    return loadTesseract().then(function (T) { return read(T, "eng").then(function (a) {
+      if (!(a.confidence < 65) || !(sysLocal() || [window.gmLang()].concat(navigator.languages || []).some(function (l) { return /^(hi|mr)\b/.test(l); }))) return a;
+      return read(T, "mar+eng").then(function (c) { return c.confidence > a.confidence ? c : a; }, function () { return a; });
+    }); }).then(function (d) { return String(d.text || "").replace(/\u0915\u094d\u200d/g, "\u0915\u094d"); });
+  };
   /* ── One screenshot fills the money numbers (owner 2026-12-26: "many apps in my mobile like indmoney ... see if we can do some tricks to
      do it automatically"). The person takes a screenshot of any money app's net-worth screen and picks it here. It is read on this
      device by the same reader as a photographed paper, never uploaded, and no other app's sign-in is ever asked for. The rupee sign can
@@ -16688,7 +16811,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   // A picture, screenshot or PDF shared from any app (as Mind Space keeps a screenshot): its words are read here and offered with the date they name.
   window.gmReadFile = function (b) {
-    return /^text\//.test(b.type) ? b.text() : /pdf/.test(b.type) ? b.arrayBuffer().then(window.gmPdfText) : loadTesseract().then(function (T) { return T.recognize(b, "eng", { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr" }); }).then(function (r) { return r && r.data && r.data.text; });
+    return /^text\//.test(b.type) ? b.text() : /pdf/.test(b.type) ? b.arrayBuffer().then(window.gmPdfText) : window.gmOcr(b);
   };
   window.gmSharedFile = function (b) {
     if (!/pdf|^text\/|^image\//.test(b.type)) return;
@@ -16705,13 +16828,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var btn = document.getElementById("ibScan"), label = btn && btn.textContent;
     if (btn) { btn.disabled = true; btn.textContent = "📷 Reading…"; }
     function done() { if (btn) { btn.disabled = false; btn.textContent = label; } input.value = ""; }
-    loadTesseract().then(function (T) {
-      return T.recognize(f, "eng", {
-        workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr",
-        logger: function (m) { if (btn && m && m.status === "recognizing text") btn.textContent = "📷 Reading… " + Math.round((m.progress || 0) * 100) + "%"; }
-      });
-    }).then(function (r) {
-      gmScanFill(r && r.data && r.data.text);
+    window.gmOcr(f, function (n) { if (btn) btn.textContent = "📷 Reading… " + Math.round(n * 100) + "%"; }).then(function (t) {
+      gmScanFill(t);
       done();
     }).catch(function () {
       done();
@@ -19585,6 +19703,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       opened(); return true;
     });
   };
+  window.gmLockTry = function (code) { var r = rec(); return r ? hashCode(code, unb64(r.salt)).then(function (h) { return h === r.hash; }) : Promise.resolve(false); };   // read back from its saved copy; opens nothing
   window.gmLockNow = function () { if (!rec()) return; locked = true; paint(); if (vOpen()) V.lock(); };
   function makeCred(psalt) {
     return navigator.credentials.create({ publicKey: { extensions: psalt ? { prf: { eval: { first: psalt } } } : undefined,
@@ -21944,6 +22063,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Sync and your devices", "Connect them, add one, or seal your sync", "gmSyncOpen", "sync seal sealed sealing encrypt connect pair phone ipad laptop tablet second device same everywhere cloud private");
       act("Bring my life here", "Open the file from your old phone", "gmMoveIn", "new phone receive import transfer move data device");
       act("Restore from a backup", "Pick a copy from your OneDrive", "gmMsRestore", "lost stolen broken phone recover recovery get back data restore onedrive deleted");
+      act("My emergency page", "Every code you must keep: where it is, and does it work", "gmWaysOpen", "emergency codes recovery backup lost phone stolen locked out key password safe locker print");
       act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");
       act("Log a spend", "Amount, kind, done", "gmSpendQuick", "expense spent spending paid bought money cost record");
       act("Rest and sounds", "Rain, sea or a fan to sleep or focus, and a spoken body scan", "gmRest", "white noise sleep sound rain sea fan yoga nidra nsdr body scan relax calm anxiety grounding meditation neend");
@@ -21952,6 +22072,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
+      act("Presence", "How you look, speak, write and carry yourself: two minutes a day", "gmPresence", "personality development grooming etiquette manners speaking voice posture walk communication presentation interview skin glow face dress clothes confidence table dining diplomatic listening soft skills");
       act("Incident clock", "A cyber incident at work: who must be told, and by when", "gmClockPage", "incident breach hacked ransomware cert-in rbi sebi irdai dpdp daksh regulator report deadline six hours notify attack");
       act("Scan papers", "The camera finds the page and makes a PDF", "gmScanPage", "scan scanner camera document photo page adobe camscanner lens receipt bill certificate pdf");
       if (gmAtDoor()) act("Share safely", "A paper by a link that ends, locked on this device", "gmShareSafe", "share send paper document link secure private aadhaar pan kyc copy watermark expire password encrypted");
@@ -25402,6 +25523,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
      rules give to people it is true for. A false certificate loses the seat and can be a crime: the screen says so.
    - Next year moves. Every figure is dated, and the answer is a range, never a promise.
    Stored in gm_odds. Held by tests/test_best_odds.js. */
+/* sx-part:odds gmOddsHTML */
 (function () {
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -25479,6 +25601,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // ── The plan: one route and one net for each person. Facts are dated; each has its source. ──
   // facts of 2026: IIT and NIT ranks counted from JoSAA's round 5 list (B.Tech seats, gender-neutral unless said)
   window.GM_IIT = { year: 2026, src: "https://josaa.nic.in", seats: 18160, sat: 179694, open: [15934, 18637], girls: 29824, vnit: { home: 53933, other: 45437 } };
+  // Where an engineering rank stands on those figures. Pure: rank and true claims in, one honest band out.
+  window.gmOddsJee = function (f) {
+    var D = window.GM_IIT, is = f && f.is || {}, rank = Math.round(num(f && f.rank));
+    var st = !rank ? "" : rank <= D.open[0] ? "in" : rank <= D.open[1] ? "edge" : is.girl && rank <= D.girls ? "girl" : is.home && rank <= D.vnit.home ? "home" : rank <= D.vnit.other ? "nit" : "out";
+    var top = Math.max(D.open[1], D.vnit.other, is.girl ? D.girls : 0, is.home ? D.vnit.home : 0);
+    return { rank: rank, need: D.open[1], top: top, st: st };
+  };
   var WHO = [["school", "Class 8 to 10"], ["plus", "Class 11 or 12, or a repeat year"], ["grad", "In college, or just finished"], ["work", "Working"]];
   var PULL = [["build", "Maths, machines, computers"], ["heal", "Biology and healing people"], ["serve", "Serving the public"], ["earn", "Earning soon"], ["unsure", "Not sure yet"]];
   var PLANS = {
@@ -25563,10 +25692,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmOddsSet = function (k, v) {
     var s = state(); if (k === "score") { var n = num(v); s.marks = n > 0 && n <= 720 ? n : 0; s.rank = n > 720 ? Math.min(2500000, n) : 0; }
     else if (k === "mocks") s.mocks = String(v).split(/[^\d]+/).map(Number).filter(function (x) { return x > 0 && x <= 720; }).slice(-30);
-    else if (k === "weeks") s.weeks = Math.min(150, num(v)); else if (k === "age") s.age = Math.min(25, num(v)); else if (k === "budget") s.budget = Math.min(1e6, num(v)); else return; save(s);
+    else if (k === "weeks") s.weeks = Math.min(150, num(v)); else if (k === "age") s.age = Math.min(25, num(v)); else if (k === "budget") s.budget = Math.min(1e6, num(v)); else if (k === "jeerank") s.jeerank = num(v) > 0 ? Math.min(2500000, Math.round(num(v))) : 0; else return; save(s);
   };
   document.addEventListener("change", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-odds"); if (k) window.gmOddsSet(k, e.target.value); });
-  var FACTS = [["girl", "The candidate is a girl"], ["ews", "Family income under \u20b98 lakh, no other category"], ["d1", "A parent is ex-defence"], ["d2", "A parent is serving in defence"], ["hilly", "A parent\u2019s home village is on the hilly list"], ["mkb", "From a listed village on the Karnataka border"]];
+  var FACTS = [["girl", "The candidate is a girl"], ["home", "Home state is Maharashtra"], ["ews", "Family income under \u20b98 lakh, no other category"], ["d1", "A parent is ex-defence"], ["d2", "A parent is serving in defence"], ["hilly", "A parent\u2019s home village is on the hilly list"], ["mkb", "From a listed village on the Karnataka border"]];
 
   // ── The screen ──
   var chip = function (gm, arg, label, on) { return '<button type="button" class="gm-chip-q" aria-pressed="' + !!on + '" data-gm="' + gm + '" data-arg="' + esc(arg) + '">' + esc(label) + '</button>'; };
@@ -25587,7 +25716,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       out: ["Not this year\u2019s MBBS on these figures", "About " + Math.max(1, gap) + " marks short. Decide between one well-planned repeat year and a health course you would be glad to do."] }[r.st];
     h += card(r.st ? "Where you stand in Maharashtra, on 2026 figures" : "Your marks against Maharashtra, 2026", say[0], say[1], scale(r) + '<label class="gm-wk-l">NEET marks, or your all-India rank<input inputmode="numeric" data-odds="score" value="' + esc(s.marks || s.rank || "") + '" placeholder="for example 505"></label>');
     h += '<div class="gm-wk-l">Category on the certificate</div><div class="gm-wk-row" role="group" aria-label="Category">' + CATS.map(function (c) { return chip("gmOddsCat", c[0], c[1], (s.cat || "OPEN") === c[0]); }).join("") + '</div>';
-    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] !== "ews" || (s.cat || "OPEN") === "OPEN"; }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
+    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] !== "home" && (x[0] !== "ews" || (s.cat || "OPEN") === "OPEN"); }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
     if (r.routes.length) h += '<h4>Your extra routes, the strongest first</h4>' + r.routes.map(function (x) { return '<div class="gm-od-r"><b>' + esc(x.t) + '</b><span class="gm-od-g">worth about ' + x.gain + (x.gain === 1 ? " mark" : " marks") + '</span><p>' + esc(x.why) + '</p><p class="gm-wk-m">Papers: ' + esc(x.papers) + ' In 2026: ' + x.seats + ' seats, last rank ' + n0(x.last) + '. <a href="' + esc(x.src) + '" target="_blank" rel="noopener noreferrer">Official page</a></p></div>'; }).join("");
     else if (s.is.hilly || s.is.mkb) h += '<p class="gm-wk-m">What you ticked did not close later than your own category in 2026, so it adds a second chance but no marks. Still claim it.</p>';
     h += '<p class="gm-wk-warn"><b>Use only what is true.</b> These are rights the rules give to the people they are meant for. A false domicile, caste or income paper loses the seat, even years later, and can be a crime.</p>';
@@ -25597,6 +25726,25 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (T ? '<div class="gm-wk-st" data-st="' + (T.lo >= r.needTop ? "yes" : T.hi < r.needTop ? "no" : "ask") + '"><b>' + (T.lo >= r.needTop ? "On course" : T.hi < r.needTop ? "Not yet: change something now" : "It could go either way") + '</b><br>You are near ' + T.now + ', moving ' + (T.pace >= 0 ? "up " : "down ") + Math.abs(T.pace) + ' a test. At half that pace you reach ' + T.lo + ' to ' + T.hi + '. You need about ' + r.needTop + '.</div>' : '<p class="gm-wk-m">Four scores or more draw the line.</p>') + '<p class="gm-wk-m">The cheapest marks are the ones you lose twice. After each mock, list every wrong answer by chapter and redo the top three chapters before the next one.</p>');
     h += fold("Which classes to join", "how to choose, without the hoardings", '<ol class="gm-wk-ul"><li>Try free first: NCERT for Biology, and the government\u2019s <a href="https://sathee.prutor.ai" target="_blank" rel="noopener noreferrer">SATHEE</a> lessons and tests from IIT Kanpur.</li><li>Join a class only for the subject where your mocks lose the most.</li><li>Ask for the middle score of last year\u2019s whole batch, not the toppers on the poster.</li><li>Sit in on three classes with the teacher you will really have.</li><li>Get the refund rule in writing. The central guidelines of 2024 ask for a part refund on leaving, no rank promises, and no enrolment under 16.</li></ol><p class="gm-wk-m">We name no coaching brand: we found no honest, checked results to compare them by.</p>');
     return h + '<p class="gm-wk-m">Counted on this device from the State CET Cell\u2019s 2026 allotment lists. Marks beside ranks are estimates. Next year will differ: use this to plan, and the new brochure to decide. <a href="' + esc(D.src) + '" target="_blank" rel="noopener noreferrer">Official lists</a></p>';
+  }
+  function jeeScale(r) {
+    var hi = 60000, at = function (x) { return Math.max(0, Math.min(100, x / hi * 100)).toFixed(1); }, a = at(r.need), b = at(r.top);
+    return '<div class="gm-od-sc" role="img" aria-label="' + esc("Your IIT seats closed at about rank " + n0(r.need) + ", and at about " + n0(r.top) + " with the NIT seats we counted" + (r.rank ? ". You are at rank " + n0(r.rank) : "") + ".") + '"><div class="gm-od-b"><i style="inset-inline-start:0%;width:' + a + '%" data-k="in"></i><i style="inset-inline-start:' + a + '%;width:' + (b - a).toFixed(1) + '%" data-k="mid"></i>' + (r.rank ? '<b style="inset-inline-start:' + at(r.rank) + '%"></b>' : "") + '</div><div class="gm-od-l"><span>rank 1</span><span>' + (r.rank ? "you: rank " + n0(r.rank) : "all-India rank") + '</span><span>' + n0(hi) + '</span></div></div>';
+  }
+  function jeeHTML(s) {
+    var D = window.GM_IIT, r = window.gmOddsJee({ rank: s.jeerank, is: s.is }), gap = r.st === "out" ? Math.max(1, r.rank - r.top) : 0, h = "";
+    var say = { "": ["Add a JEE rank to see where you stand", "In 2026 the last IIT B.Tech seat on the general list went at rank " + n0(D.open[1]) + ", and at " + n0(D.girls) + " for girls."],
+      in: ["Inside the IIT seats from round 1", "Your rank is inside last year\u2019s first list (" + n0(D.open[0]) + "). List the branches you truly want and stay for every round."],
+      edge: ["Inside the IIT seats after round 5", "The last IIT seat moved from rank " + n0(D.open[0]) + " to " + n0(D.open[1]) + " by round 5. Stay registered to the last round."],
+      girl: ["Inside the girls\u2019 IIT list", "The girls\u2019 list went to rank " + n0(D.girls) + ", beyond the general list\u2019s " + n0(D.open[1]) + "."],
+      home: ["Inside the home-state NIT seats we counted", "At NIT Nagpur the last open seat went at rank " + n0(D.vnit.home) + " for Maharashtra and " + n0(D.vnit.other) + " for other states. State seats are separate."],
+      nit: ["Inside the NIT seats we counted", "At NIT Nagpur the last open seat went at rank " + n0(D.vnit.other) + " for other states and " + n0(D.vnit.home) + " for Maharashtra. State seats are separate."],
+      out: ["Past the IIT and NIT seats we counted", "About " + n0(gap) + " ranks past the last seat we counted. Put the state exam first; the same preparation still serves it."] }[r.st];
+    h += card(r.st ? "Where you stand in engineering, on 2026 figures" : "Your JEE rank against 2026", say[0], say[1], jeeScale(r) + '<label class="gm-wk-l">JEE rank (all-India)<input inputmode="numeric" data-odds="jeerank" value="' + esc(s.jeerank || "") + '" placeholder="for example 18500"></label>');
+    h += '<p class="gm-wk-m">In 2026, the last general IIT seat went at rank ' + n0(D.open[1]) + ' (' + n0(D.open[0]) + ' in round 1), the girls\u2019 IIT list at ' + n0(D.girls) + ', and at NIT Nagpur ' + n0(D.vnit.home) + ' for Maharashtra and ' + n0(D.vnit.other) + ' for other states.</p>';
+    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] === "girl" || x[0] === "home"; }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
+    h += fold("What works for everyone", "the same preparation, more than one door", '<ol class="gm-wk-ul"><li><b>Register for JEE Main, JEE Advanced and the state exam.</b> One preparation serves all three.</li><li><b>Stay for every round.</b> In 2026 the last IIT seat moved from rank ' + n0(D.open[0]) + ' to ' + n0(D.open[1]) + ' by round 5.</li><li><b>Get papers before the result.</b> Category, income and home-state certificates take weeks. A missing paper can cost the seat.</li></ol>');
+    return h + '<p class="gm-wk-m">Counted on this device from JoSAA\u2019s 2026 round 5 list (B.Tech seats, gender-neutral unless said). Ranks only: the list gives ranks, not marks. Next year will differ: use this to plan, and the new list to decide. <a href="' + esc(D.src) + '" target="_blank" rel="noopener noreferrer">Official list</a></p>';
   }
   function sportHTML(s) {
     var kids = (window.P && !window.P.example && Array.isArray(window.P.kids) ? window.P.kids : []).map(function (k) { return ageOf(k.dob); }).filter(function (a) { return a !== null && a < 18; }).sort(function (a, b) { return a - b; });
@@ -25618,6 +25766,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (news.length) h += '<h4>New on the official pages</h4>' + news.map(function (n) { return '<div class="gm-od-r"><a href="' + esc(n.link) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + '</a><p class="gm-wk-m">' + esc(n.from) + '</p></div>'; }).join("");
     h += '<h4>The smart moves most people miss</h4><ol class="gm-wk-ul">' + p.edge.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + '</ol>';
     if (r.id === "med") h += seatHTML(s);
+    if (r.id === "eng") h += jeeHTML(s);
     h += fold("If it goes badly, or very well", "decided while calm", '<p><b>The early sign:</b> ' + esc(p.worst[0]) + '</p><p><b>What to do that day:</b> ' + esc(p.worst[1]) + '</p><p><b>If it goes better than planned:</b> ' + esc(p.best) + '</p>' + (["med", "eng", "civ"].indexOf(r.id) >= 0 ? '<p class="gm-wk-m">If the pressure ever feels like too much, call Tele-MANAS on 14416, free, day and night.</p>' : ""));
     h += fold("Why this and not the others", "the short answer", '<p>' + esc(whyNot(s, r.id)) + '</p>') + fold("Where the facts come from", "official pages", p.src.map(function (x) { return '<p><a href="' + esc(x[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(x[0]) + '</a></p>'; }).join("") + '<p class="gm-wk-m">Figures are for 2024 to 2026 and will move. Read the new notice before you act. Nobody can promise a seat or a post; this only puts your effort where it counts most. ' + (new Date().toISOString().slice(0, 10) > p.review ? '<b>These figures are due for a fresh look: check the official page first.</b>' : 'We look at this plan again by ' + esc(p.review) + '.') + '</p>');
     return h;
@@ -25640,4 +25789,5 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     document.head.appendChild(st);
   } catch (e) {}
 })();
+/* sx-part:end */
 if (window.gmFold) window.gmFold.wrap();   // smart folds: the outermost part of every redraw in this file

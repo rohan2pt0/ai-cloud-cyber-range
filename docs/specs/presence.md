@@ -1,0 +1,43 @@
+# Presence: what it teaches, why in this order, and what it refuses to say
+
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟢 Built.** Slice 1 built: twelve skills in the order of evidence, twelve hard moments, a voice mirror and the lock (test_presence); tried on recorded speech, not yet on people's own phones and rooms. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
+Owner, 2026-12-29: how a person looks, speaks, walks, dresses, eats, writes and answers decides much of a career, and the places that teach it are closed to most
+people. So it is taught here, one skill at a time, two minutes a day.
+
+## Closed until the foundations hold
+
+It opens when nothing in the Stack's own vital few for the two lowest layers is missing (`gmPresenceGate`: passwords, a second sign-in step, health cover, life
+cover, nominations). There is one honest way in before that: an interview, a talk, a dinner or a meeting within two weeks opens only what that day needs, because
+a better job is itself a way out of risk.
+
+## The order: evidence × reach ÷ effort
+
+| Skill | What the evidence says | Source |
+|---|---|---|
+| Care | Grooming explained all of the extra pay linked to looks for women and about half for men in a large US study; short sleep shows on a face, a small effect | [UCI on Wong and Penner 2016](https://news.uci.edu/2016/06/24/beauty-is-as-beauty-does/), [Sundelin 2017](https://www.researchgate.net/publication/317024735_Negative_effects_of_restricted_sleep_on_facial_appearance_and_social_appeal) |
+| Skin | Daily sunscreen: 24% less skin ageing in a randomised trial | [Hughes 2013](https://pubmed.ncbi.nlm.nih.gov/23732711/) |
+| Clothes | The same faces judged more competent in better-looking clothes in nine studies; a fitted suit rated higher within seconds (one model, one study) | [Oh 2020](https://collaborate.princeton.edu/en/publications/economic-status-cues-from-clothes-affect-perceived-competence-fro/), [Howlett 2013](https://researchprofiles.herts.ac.uk/en/publications/the-influence-of-clothing-on-first-impressions-rapid-and-positive/) |
+| The first minute | First impressions went with interview scores (r = .42) and offers (r = .22): modest | [Barrick 2010](https://homepages.se.edu/cvonbergen/files/2012/12/Initial-Evaluations-in-the-Interview_Relationships-with-Subsequent-Interviewer-Evaluations-and-Employment-Offers.pdf) |
+| Listening | People who ask follow-up questions are liked more; debated and defended since | [Huang 2017](https://www.hbs.edu/ris/Publication%20Files/Huang%20et%20al%202017_6945bc5e-3b3e-4c0a-addd-254c9e603c60.pdf) |
+| Hard replies | Seeing a poor and a good example, then trying: strong effect on skill, modest on the job, best with both examples | [Taylor 2005](https://eric.ed.gov/?id=EJ936609) |
+| Speaking | Treatment of the fear of speaking: g = 0.74 over 62 interventions, and it lasts | [Ebrahimi 2019](https://pubmed.ncbi.nlm.nih.gov/30930813/) |
+| Posture | Slumping makes people feel worse; power poses change a feeling, not what people do | [BPS, a decade of power posing](https://www.bps.org.uk/psychologist/decade-power-posing-where-do-we-stand) |
+
+Letters, table manners and being easy to work with are custom, and the page says so. LBSNAA names the growth of personality among the aims of its
+[Foundation Course](https://www.lbsnaa.gov.in/course_listing/foundation-course). SecuRAX has no link with it.
+
+## What it refuses to say
+
+- Nothing about lighter skin. Creams sold for fairness often hide a steroid: in twelve Indian centres none of the 126 people who used one that way had it from a
+  doctor ([IJDVL](https://ijdvl.com/topical-corticosteroid-abuse-on-the-face-a-prospective-multicenter-study-of-dermatology-outpatients/)).
+- Nothing about being born good-looking, no score for a face, no photo of a face asked for.
+- No accent to lose, and no "93% is body language".
+
+## The voice mirror
+
+A known text is read aloud. The device measures the pace, the pauses at the full stops and whether the last words fade, and gives one thing to change. The
+recording lives in memory until the page is left. Only the pace and the pauses are remembered. Tried on recorded speech in English, Hindi and Marathi; people's own
+phones and rooms are still to be tried.

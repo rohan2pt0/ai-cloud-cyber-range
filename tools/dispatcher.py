@@ -149,15 +149,32 @@ def provider_use(runs: list[dict], today: dt.date) -> dict[str, int]:
     return out
 
 
-def pick_provider(rung: int, budget: dict, health: dict | None, used: dict[str, int]) -> tuple[str | None, str]:
-    """The first provider on this rung that answers and is under its daily cap; None when all are out."""
+def provider_month_use(runs: list[dict], today: dt.date) -> dict[str, int]:
+    """Builds started this calendar month per provider, from the run names (the dispatcher names the provider it chose)."""
+    out: dict[str, int] = {}
+    month = today.strftime("%Y-%m")
+    for r in runs:
+        m = RUN_NAME.match(r.get("name") or r.get("display_title") or "")
+        if m and m["provider"] and str(r.get("created_at", ""))[:7] == month:
+            out[m["provider"]] = out.get(m["provider"], 0) + 1
+    return out
+
+
+def pick_provider(rung: int, budget: dict, health: dict | None, used: dict[str, int],
+                  month_used: dict[str, int] | None = None) -> tuple[str | None, str]:
+    """The first provider on this rung that answers and is under its daily and monthly caps; None when all are out."""
     caps = budget.get("provider_daily_runs", {})
+    monthly = budget.get("provider_monthly_usd", {})
+    costs = budget.get("cost_per_run_usd", {})
+    month_used = month_used or {}
     why = []
     for p in budget.get("rung_providers", {}).get(str(rung), []):
         if health is not None and not health.get(p, False):
             why.append(f"{p} down or out of allowance")
         elif used.get(p, 0) >= caps.get(p, 10 ** 6):
             why.append(f"{p} at its daily cap ({caps[p]})")
+        elif p in monthly and month_used.get(p, 0) * costs.get(p, 0) >= monthly[p]:
+            why.append(f"{p} at its monthly cap ({monthly[p]} USD)")
         else:
             return p, "; ".join(why + [f"{p} has room"])
     return None, "; ".join(why) or "no provider on this rung"
@@ -193,6 +210,7 @@ def plan(queue: dict, budget: dict, state: dict, today: dt.date, decide=None, br
     # ...but its result is not final yet, so its item waits for the next round instead of being built twice
     just_ended = {m["item"] for r in freed if (m := RUN_NAME.match(r.get("name") or r.get("display_title") or ""))}
     used = provider_use(runs, today)
+    month_used = provider_month_use(runs, today)
     in_flight = [r for r in runs if r.get("status") in IN_FLIGHT]
     open_refs = [p.get("head", {}).get("ref", "") for p in state.get("prs", [])]
     in_review = {b[0] for ref in open_refs if (b := branch_item(ref))}
@@ -236,7 +254,7 @@ def plan(queue: dict, budget: dict, state: dict, today: dt.date, decide=None, br
             continue
         if len(p["builds"]) >= slots:
             continue                                   # ranked order: the first that fits takes the slot
-        prov, pwhy = pick_provider(rung, budget, state.get("health"), used)
+        prov, pwhy = pick_provider(rung, budget, state.get("health"), used, month_used)
         if prov is None:
             p["held"].append(row | {"why": f"rung {rung}: {pwhy}; rung-0 jobs still run"})
             continue
@@ -402,7 +420,14 @@ class GitHub:
         return self.call("GET", path)
 
     def runs(self) -> list[dict]:
-        return self.get("actions/workflows/autobuild.yml/runs?per_page=100").get("workflow_runs", [])
+        """Newest first, back to the first of this month: the monthly money cap counts them all, not only the last hundred."""
+        month, out = f"{dt.datetime.now(dt.timezone.utc):%Y-%m}", []
+        for page in range(1, 11):
+            got = self.get(f"actions/workflows/autobuild.yml/runs?per_page=100&page={page}").get("workflow_runs", [])
+            out += got
+            if len(got) < 100 or str(got[-1].get("created_at", ""))[:7] < month:
+                break
+        return out
 
     def prs(self) -> list[dict]:
         return self.get("pulls?state=open&per_page=100")

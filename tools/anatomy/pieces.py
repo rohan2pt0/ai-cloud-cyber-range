@@ -178,7 +178,16 @@ def lat():
 
 
 def head(path):
-    """The calm sculpted head of the figure before (MakeHuman, CC0), fitted to this skull."""
+    """The person's own head (MakeHuman, CC0), eyes open, as a sculptor would show it, fitted to this skull. path: man.npz from natural.py."""
+    if path.endswith(".npz"):                                                   # eyes shut on a body without skin looked like a death mask (owner 2026-12-29)
+        K = np.load(path)
+        on = np.isin(K["kind"], (0, 1)) & (K["v"][:, 2] > K["v"][:, 2].max() - 0.42) & (np.abs(K["v"][:, 0]) < 0.14)
+        u, inv = np.unique(np.round(K["v"][on] * 1e5), axis=0, return_inverse=True)
+        to = np.full(len(on), -1)
+        to[on] = inv
+        f = to[K["f"]]
+        v, f = (u / 1e5).astype("f4"), f[(f >= 0).all(1)].astype("i4")
+        return fitted(v, f)
     bpy.ops.import_scene.gltf(filepath=path)
     m = next(o for o in bpy.context.selected_objects if o.type == "MESH" and len(o.data.vertices) > 4000)
     arm = next(o for o in bpy.context.selected_objects if o.type == "ARMATURE")
@@ -186,6 +195,10 @@ def head(path):
     bpy.context.view_layer.update()
     v = np.array([(m.matrix_world @ x.co)[:] for x in m.data.vertices], "f4")
     f = np.array([p.vertices[:] for p in m.data.polygons if len(p.vertices) == 3], "i4")
+    return fitted(v, f)
+
+
+def fitted(v, f):
     skull = out["b:skull"][0]
     # the head alone, down to the jaw in front and the hairline behind, so the muscles of the neck come out from under it
     top = v[:, 2].max()

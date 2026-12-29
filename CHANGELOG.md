@@ -22,6 +22,9 @@ for the versioning and release policy.
 - `./securax backup status` answers, instead of making a backup in a folder called status.
 - The setup link works when the page is already open, and the Life OS's film player loads again on your own machine.
 ### Added
+- **The dispatcher stops before a paid builder plan is run past its monthly cap.** Each paid provider has a monthly dollar cap and an estimated cost per run in `governance/budget.json`; once this month's runs reach the cap, builds move to another provider.
+- **A ticket now says its purpose in plain words and which AI models may act under it.** `gmTicket.PURPOSES` lists the short purpose codes, an unknown one is refused, and an action from another model or purpose is denied.
+- **Beat the odds now places a JEE rank on its own 2026 line.** One rank shows whether you are inside the IIT seats, the girls' list, the home-state NIT seats or past the seats counted, using only the JoSAA round 5 figures and no invented marks.
 - **A job link shared from any app lands in Find work.** Share a job from LinkedIn or any job site and it waits as one To-apply card with the title, employer and link; other shared text still goes to the message reader.
 - **A version that will not start gives way to the last one that did**, by itself, and an update downloads only what changed (about 1 MB instead of 7).
 - **New versions can reach devices in turn**, one in a hundred first, with one switch to hold them (`governance/rollout.json`; off until launch).
@@ -32,6 +35,7 @@ for the versioning and release policy.
 - **A legal step needs you present.** A T3 action (a signature, an identity record change) asks your finger or face once, and that proof lets exactly that one action through within two minutes — never a second, never a different one, and never on a phone with no lock.
 - **Pending agent tickets wait as one calm yes/no card at the top of Notes.** Each card is drawn only from its own purpose, cap, count, expiry and tier, riskiest first; Allow refuses if the ticket changed since it was shown, Not now leaves nothing allowed, and a T4 ticket cannot be handed to an agent (owner 2026-12-22; queue ticket-card, slice 2 of 5). test376 holds it.
 ### Changed
+- Strong-tier autobuilds try Gemini 4 Neon first on opencode's native Google provider, while ordinary builds keep the cheap chain; `GEMINI_STRONG_MODELS` overrides or turns it off.
 - Changelog fragments are folded during the release cut, and fitness `changelog-fragments` counts waiting fragments and fails invalid ones.
 
 ### Changed

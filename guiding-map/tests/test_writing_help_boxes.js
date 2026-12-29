@@ -1,0 +1,25 @@
+// The note's writing help in the other boxes a person writes for someone to read (owner 2026-12-29, queue writing-help-everywhere): one quiet button once there
+// are a few words, one slip at a time or all with a way back, the box's own saving still hears it, and nothing is fetched before the tap. Fake data only.
+const fs = require("fs"), path = require("path"), { JSDOM, VirtualConsole } = require("jsdom"), root = path.join(__dirname, "..");
+let P = 0, F = 0; const ok = (n, c, d) => { if (c) P++; else { F++; console.log("FAIL " + n + (d !== undefined ? " :: " + String(d).slice(0, 300) : "")); } };
+const made = [], RULES = [["recieve", "Spelling", "receive"], ["I has", "Agreement", "I have"], ["blorp", "Spelling", "blurb"]];
+class W { constructor() { made.push(this); } terminate() {} postMessage(m) { const out = []; for (const [w, kind, t] of RULES) { let i = -1; while ((i = m.text.indexOf(w, i + 1)) >= 0) out.push({ a: i, b: i + w.length, kind, say: "Is it `" + t + "`?", fix: [{ how: 0, t }] }); } out.sort((x, y) => x.a - y.a); setTimeout(() => W.fail ? this.onerror({}) : this.onmessage({ data: { id: m.id, out } }), 5); } }
+const w = new JSDOM(fs.readFileSync(path.join(root, "index.html"), "utf8"), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/", virtualConsole: new VirtualConsole(), beforeParse(w) {
+  w.localStorage.setItem("gm_mine_done", "true"); w.localStorage.setItem("gm_intro_seen", "true"); w.Worker = W; w.fetch = () => Promise.reject(new Error("offline")); w.scrollTo = () => {}; w.matchMedia = () => ({ matches: false, addListener() {}, addEventListener() {}, removeEventListener() {} }); w.Element.prototype.scrollIntoView = () => {};
+} }).window, d = w.document, wait = ms => new Promise(r => setTimeout(r, ms)), help = () => d.getElementById("gmBoxHelp"), tap = s => help().querySelector(s).click();
+const type = (el, t) => { el.value = t; el.dispatchEvent(new w.Event("input", { bubbles: true })); };
+(async () => {
+  await wait(1300); w.gmLegacyLetter(); const el = d.getElementById("gmLegT"); let heard = 0; el.addEventListener("input", () => heard++);
+  type(el, "Dear all"); ok("a word or two: nothing is there", !help()); type(el, "I has much to say and you will recieve it. blorp"); ok("a few words: one quiet button under the box", help() && help().previousElementSibling === el && help().querySelectorAll("button").length === 1);
+  await wait(60); ok("nothing is fetched before the tap", made.length === 0); tap("button"); ok("the first time it says what it fetches", /about 8 MB/.test(help().textContent)); await wait(40);
+  ok("one slip at a time", /I has/.test(help().textContent) && /Put all 3 right/.test(help().textContent), help().textContent); heard = 0; tap('[data-arg="0"]'); ok("a tap puts it right, and the box's own saving hears it", el.value.startsWith("I have much") && heard === 1, el.value + heard);
+  tap('[data-arg="0"]'); ok("the next, at its new place", /you will receive it/.test(el.value), el.value); tap('[data-arg="keep"]'); ok("Keep mine remembers the word everywhere", JSON.parse(w.localStorage.getItem("gm_words")).includes("blorp")); ok("it does not claim to be perfect", /can miss things/.test(help().textContent));
+  tap('[data-gm="gmBoxUnfix"]'); ok("and back as it was written", el.value === "I has much to say and you will recieve it. blorp", el.value); tap("button"); await wait(40); ok("a kept word is not raised again", /Put all 2 right/.test(help().textContent), help().textContent); tap('[data-arg="all"]'); ok("all at once", el.value === "I have much to say and you will receive it. blorp", el.value);
+  tap('[data-gm="gmBoxUnfix"]'); tap("button"); type(el, "I has changed it while it was reading"); await wait(40); ok("words changed meanwhile: old answers are dropped", !/Put all|Keep mine/.test(help().textContent) && el.value === "I has changed it while it was reading", help().textContent);
+  W.fail = true; tap("button"); await wait(40); ok("no signal: said plainly, the words are safe", /could not be fetched/.test(help().textContent) && /I has changed/.test(el.value)); W.fail = false;
+  const host = d.createElement("div"); host.innerHTML = '<label id="lab">Your new words<textarea id="gmCvFx-x1"></textarea></label><textarea id="gmSpendIn"></textarea><textarea id="gmLegT2" readonly></textarea>'; d.body.appendChild(host);
+  const cv = d.getElementById("gmCvFx-x1"); type(cv, "Led a team that recieve awards"); ok("a resume line: under its label, and only one at a time", d.querySelectorAll("#gmBoxHelp").length === 1 && help().previousElementSibling.id === "lab");
+  type(d.getElementById("gmSpendIn"), "paid 200 to the shop today"); ok("a box for pasted messages is left alone", help().previousElementSibling.id === "lab"); type(cv, ""); ok("emptied: gone", !help());
+  const src = fs.readFileSync(path.join(root, "ops.js"), "utf8"); ok("the question box is left alone on purpose", !/WR_BOX = [^;]*askQ/.test(src));
+  console.log("test_writing_help_boxes: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
+})().catch(e => { console.log("FAIL threw " + e.stack); process.exit(1); });

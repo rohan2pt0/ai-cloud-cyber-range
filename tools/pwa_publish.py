@@ -38,8 +38,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 GM = ROOT / "guiding-map"
 
 # What each app needs at run time (an allowlist: tests, node_modules and build sources are never published).
-LIFE_OS_FILES = ["index.html", "find.js", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "story.html", "scan.html", "clock.html", "speak.js", "studio/fit.js", "studio/film.js", "icon-192.png", "icon-512.png", "light-192.png", "light-512.png", "light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm", "first-light-phone.webm", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3", "calendar.ics"]
-LIFE_OS_DIRS = ["fonts", "ocr", "scan", "clock", "pdf", "write", "moves", "story", "i18n/more"]                  # the font licence travels with the embedded font; ocr/ is the on-device document reader
+LIFE_OS_FILES = ["index.html", "find.js", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "story.html", "scan.html", "clock.html", "presence.html", "speak.js", "ways.js", "studio/fit.js", "studio/film.js", "icon-192.png", "icon-512.png", "light-192.png", "light-512.png", "light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm", "first-light-phone.webm", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3", "calendar.ics"]
+LIFE_OS_DIRS = ["fonts", "ocr", "scan", "clock", "presence", "pdf", "write", "moves", "story", "i18n/more"]                  # the font licence travels with the embedded font; ocr/ is the on-device document reader
 VANTAGE_FILES = ["index.html", "manifest.json", "sw.js", "icon-192.png", "icon-512.png"]
 COMMAND_FILES = ["index.html", "lux.css", "sans.woff2", "door.css", "guard.js", "way.js", "door-logic.js", "door.js", "health.js", "manifest.json", "sw.js"]   # its icons are the Life OS's: one copy in the repo
 COMMAND_ICONS = ["icon-192.png", "icon-512.png"]
@@ -102,6 +102,40 @@ def _words_apart(code: str, folder: pathlib.Path) -> str:
         (folder / f"{lang}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), "utf-8")
     code = code[:more.start(1)] + json.dumps(sorted({*json.loads(more.group(1)), *words})) + code[more.end(1):]
     return code[:m.end()] + "{}" + code[len(code[:end].rstrip().rstrip(";,")):]
+
+
+PART = re.compile(r"/\* sx-part:([a-z]+) (\w+) \*/\n(.*?)/\* sx-part:end \*/\n", re.S)
+# Until a part is here, its one door says so, fetches it and draws the screen again. It is kept for offline use with the program.
+PART_JS = """window.gmPart=function(src){var asked;return function(){if(!asked){asked=1;var s=document.createElement("script");s.src=src;
+s.onload=function(){if(window.renderAll)renderAll()};s.onerror=function(){asked=0;s.remove();var p=document.getElementById("gmPartSay");
+if(p)p.textContent="This part is not on this device yet. Connect once and open it again."};document.head.appendChild(s)}
+return '<div class="section active"><p id="gmPartSay" role="status">One moment\\u2026</p></div>'}};
+"""
+
+
+def _parts(app: pathlib.Path) -> list[str]:
+    """A screen few people open every day goes out as a file of its own, fetched when it is opened, so the first download keeps its size limit
+    (governance/web_quality.json). In ops.js it stands between `sx-part:NAME DOOR` and `sx-part:end`; the rest of the app may call only DOOR."""
+    page, worker, names = app / "index.html", app / "sw.js", []
+    if not page.is_file():
+        return names
+    html = page.read_text("utf-8")
+
+    def out(m: re.Match) -> str:
+        name, door, code = m.groups()
+        code = code.replace("<\\/script", "</script")
+        names.append(f"part-{name}.{hashlib.sha256(code.encode()).hexdigest()[:12]}.js")
+        (app / names[-1]).write_text(code, "utf-8", newline="\n")
+        return ("" if names[1:] else PART_JS) + f'window.{door}=window.gmPart("{names[-1]}");\n'
+
+    html = PART.sub(out, html)
+    assert "sx-part:" not in html, "an sx-part mark in ops.js has no matching end"
+    if names:
+        page.write_text(html, "utf-8", newline="\n")
+        w = worker.read_text("utf-8")
+        assert w.count('"./hub.html"') == 1, "sw.js no longer lists ./hub.html: the parts would not be kept for offline use"
+        worker.write_text(w.replace('"./hub.html"', "".join(f'"./{n}",' for n in names) + '"./hub.html"'), "utf-8", newline="\n")
+    return names
 
 
 def split(out: pathlib.Path) -> str:
@@ -225,6 +259,7 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
         page = out / "app" / "index.html"
         if page.is_file():                                # before the minifier, which writes the words in its own way
             page.write_text(_words_apart(page.read_text("utf-8"), out / "app" / "i18n" / "more"), "utf-8", newline="\n")
+        result["parts"] = _parts(out / "app")             # before it too: the minifier takes the marks away
         result["protect"] = pwa_protect.protect(out, info, strict)
         result["program"] = split(out)
     result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)

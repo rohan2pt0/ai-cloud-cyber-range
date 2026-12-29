@@ -24,6 +24,9 @@ function photo(q, table, paper, dark) {
   const split = d => { const paper = [], ink = []; for (let i = 0; i < was.length; i += 4) { const x = i / 4 % 480, y = Math.floor(i / 4 / 480), near = Math.abs(x + y * 0.5 - 330) < 6, k = x + y * 0.5 > 330 ? 0.45 : 1, l = was[i] / k; if (near) continue; if (l > 220) paper.push(d[i]); else if (l < 80) ink.push(d[i]); } const s = a => a.sort((x, y) => x - y); return [s(paper), s(ink)]; };
   for (const look of ["clean", "ink"]) { const [a, b] = split(run(look)); ok(look + ": the paper is white in the shadow too", a[Math.floor(a.length * 0.03)] > 235, a[Math.floor(a.length * 0.03)]); ok(look + ": the letters stay dark", b[Math.floor(b.length * 0.97)] < 110, b[Math.floor(b.length * 0.97)]); }
   ok("as it is: not a dot is changed", Buffer.compare(Buffer.from(run("asis")), Buffer.from(was)) === 0);
+  const whole = new Function("return " + js.slice(js.indexOf("const whole = ") + 14, js.indexOf(";\n", js.indexOf("const whole = "))))(), pic = q => ({ width: q.width, height: q.height, getContext: () => ({ getImageData: () => q }) });
+  const shot = photo([[-9, -9], [489, -9], [489, 649], [-9, 649]], [0, 0, 0], [250, 250, 250], false); ok("a screenshot or a downloaded card is kept whole", whole(pic(shot)) === true);
+  for (const [n, table, paper, dark] of T) ok("a photo is still straightened: " + n, whole(pic(photo(Q[0], table, paper, dark))) === false);
   const safe = new Function("title", "return (" + js.slice(js.indexOf("fileName = ") + 11, js.indexOf(";\n", js.indexOf("fileName = "))) + ")()"); ok("a name cannot leave the downloads", safe(() => "../../a<b>:c") === ".. .. a b c.pdf", safe(() => "../../a<b>:c"));
   // no other address, one page with the camera, and the app stays light
   ok("the page and its files name no other site", !/https?:\/\//.test(js + rd("scan.html").replace(/xmlns="[^"]*"/g, "")) && /modelUrl: new URL\("doccornernet_lean\.bin"/.test(js));

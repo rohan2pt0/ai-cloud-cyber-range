@@ -16,7 +16,7 @@ async function ready(url, look) {
 }
 window.SXBench = {
   async shot(o) {
-    await ready(o.url || "figure.glb", o.look); r.setPixelRatio(1); r.setSize(o.w, o.h, false); fig.move(o.move); if (o.effort) fig.effort(o.effort); fig.layer(o.layer || "all"); if (o.only) fig.only(...o.only); fig.swell(o.swell === undefined ? 1 : o.swell); fig.time(o.t || 0); if (fig.blink) fig.blink(o.blink === undefined ? 1 : o.blink); fig.root.updateMatrixWorld(true); floor.visible = o.floor !== false;
+    await ready(o.url || "figure.glb", o.look); r.setPixelRatio(1); r.setSize(o.w, o.h, false); fig.move(o.move); if (o.effort) fig.effort(o.effort); fig.layer(o.layer || "all"); if (o.only) fig.only(...o.only); fig.swell(o.swell === undefined ? 1 : o.swell); fig.time(o.t || 0); if (fig.suit) fig.suit(!!o.suit); if (fig.blink) fig.blink(o.blink === undefined ? 1 : o.blink); fig.root.updateMatrixWorld(true); floor.visible = o.floor !== false;
     const f = new Vector3(...o.from), t = new Vector3(...o.to), d = f.clone().sub(t).setY(0).normalize();                 // the light stands beside the camera, wherever that is
     key.position.set(t.x + d.x * 2.4 - d.z * 1.4, 4, t.z + d.z * 2.4 + d.x * 1.4); key.target.position.copy(t).setY(0.5); scene.add(key.target); side.position.set(t.x - d.x * 3, 2.6, t.z - d.z * 3 - 1);
     const cam = new PerspectiveCamera(o.fov || 26, o.w / o.h, 0.05, 40); cam.position.copy(f); cam.lookAt(t); r.render(scene, cam); return true;

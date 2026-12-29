@@ -1,0 +1,1 @@
+**Check my writing, in more places.** The letter to your family, each line of your resume and your reviews now offer the same spelling and grammar help as notes: one slip at a time or all at once, with a way back. It works on your device.
