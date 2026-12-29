@@ -142,6 +142,14 @@
    "queue": null
   },
   {
+   "id": "rehearsal-room",
+   "speaks": "WebGL on any screen; WebXR immersive-ar with hit-test and dom-overlay for the person's own table",
+   "now": "live: Face the room (guiding-map/moves/3d/room.js, made by tools/figures/room3d.js from the natural person's shape), on phones, tablets and computers; at the person's own table where Android offers it",
+   "needs": "a try on a real phone at a real table, and a headset for the version you stand in",
+   "when": "now",
+   "queue": "face-the-room-next"
+  },
+  {
    "id": "headset",
    "speaks": "WebXR",
    "now": "SXImmersive.frame gives any 3D scene the same clock, words and safety rules; SXImmersive.xr asks the browser",
