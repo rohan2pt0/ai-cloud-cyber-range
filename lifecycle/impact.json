@@ -106,7 +106,7 @@
   "hub-and-pwa": {
    "paths": [
     "guiding-map/**",
-    "tools/figures/**", "tools/anatomy/**", "tools/globe/**",
+    "tools/figures/**", "tools/anatomy/**", "tools/globe/**", "tools/stories_to_rooms.py",
     "tools/bake_diamond.js",
     "tools/tab_shots.js",
     "portal/**"

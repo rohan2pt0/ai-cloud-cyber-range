@@ -3,6 +3,8 @@
 import { SKILLS, PATHS, REPLIES, WRITE, READ, MYTHS, SRC } from "./skills.js";
 import * as C from "./core.js";
 import { open as faceRoom } from "./room.js";
+import { ROOMS } from "./room-core.js";
+import { STORIES } from "./stories.js";
 const KEY = "sx-presence", GATE = "sx-presence-gate", $ = id => document.getElementById(id), rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const IN = /Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone), get = () => ({ path: "everyday", who: "", did: {}, ...rd(KEY, {}) }), put = m => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) { say("This device has no room left to remember it."); } };
 const say = t => { $("out").textContent = t; }, by = id => SKILLS.find(s => s.id === id); let trail = [], now = home, busy = null, mic = null;
@@ -13,12 +15,14 @@ const link = k => { const a = el("a", "", SRC[k][0]); a.href = SRC[k][1]; a.targ
 const dots = n => { const b = el("div", "bar"); b.setAttribute("role", "img"); b.setAttribute("aria-label", n + " of " + C.SETTLED + " days"); for (let i = 0; i < C.SETTLED; i++) b.append(el("i", i < n ? "on" : "")); return b; };
 
 // The room is open to everyone, lock or no lock: a hard meeting does not wait until the foundations hold
-function room() {
-  let out = null; const me = { page, end() { if (out) out(); busy = null; if (location.hash === "#room") history.replaceState(null, "", location.pathname); trail = []; now = home; home(); }, again: room,
+const MEET = { ...ROOMS, ...STORIES }, asked = () => { const k = (/^#room=([a-z-]+)$/.exec(location.hash) || [])[1]; return MEET[k] ? k : "breach"; };
+function room(k = asked()) {
+  let out = null; const me = { page, end() { if (out) out(); busy = null; if (/^#room/.test(location.hash)) history.replaceState(null, "", location.pathname); trail = []; now = home; home(); }, again: () => room(k),
+    others(R) { const g = el("div", "group"); Object.keys(MEET).filter(i => MEET[i] !== R).forEach(i => g.append(el("button", "row", MEET[i].name, () => { history.replaceState(null, "", "#room=" + i); now = () => room(i); room(i); }))); const d = el("div"); d.append(el("h2", "", "Another meeting"), g); return d; },
     done(...parts) { const m = get(), d = new Date().toLocaleDateString("en-CA"); put({ ...m, room: [...(m.room || []).filter(x => x !== d), d].slice(-60) }); page(...parts); } };
-  out = faceRoom(me); busy = out;
+  out = faceRoom(me, MEET[k]); busy = out;
 }
-const roomRow = () => { const n = (get().room || []).length, b = el("button", "row", "Face the room", () => go(room)), g = el("div", "group"); b.append(el("small", "", n ? "The board, the morning after a breach. Faced on " + n + (n === 1 ? " day" : " days") : "The board, the morning after a breach. Three people of light, five hard questions")); g.append(b); return g; };
+const roomRow = () => { const n = (get().room || []).length, b = el("button", "row", "Face the room", () => go(() => room())), g = el("div", "group"); b.append(el("small", "", n ? "The board, the morning after a breach. Faced on " + n + (n === 1 ? " day" : " days") : "The board, the morning after a breach. Three people of light, five hard questions")); g.append(b); return g; };
 
 function home() {
   trail = []; const me = get(), d = C.door(rd(GATE, null), me, Date.now()); if (!d.open) return shut(d);
@@ -83,4 +87,4 @@ async function heard(id, blob, text) {
   page(el("p", "", "One thing to change"), el("h1", "", C.advice(v, n)), au, v.ok && was ? el("p", "", "Last time: " + was.w + " words a minute, " + was.p + " pauses.") : null, el("p", "", "Listen once as if it were someone else. Most talks are easy to follow at 120 to 150 words a minute; that is a speaker’s rule of thumb, not a law."), v.ok ? el("button", "b", "Done", () => done(id, "Each time you listen, the gap closes.")) : null, el("button", v.ok ? "b q" : "b", "Once more", () => DO.voice(id))); busy = () => URL.revokeObjectURL(url);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden && mic) { mic(); DO.voice("voice"); } else if (document.hidden && document.querySelector(".room")) { busy(); busy = null; room(); } });   // put away in the middle of a meeting: the microphone goes, and the meeting starts afresh
-if (location.hash === "#room") { now = room; room(); } else home();
+if (/^#room/.test(location.hash)) { now = () => room(); room(); } else home();

@@ -48,6 +48,9 @@ A hard meeting before the real one, open to everyone, lock or no lock (`presence
 morning after a breach: three people of light, five questions, and two of them break in while you speak. After each answer: one thing to change, what a strong
 answer holds, and one good way to say it.
 
+Two more meetings are the cyber range's own crises, the ransom note and the missing money. They come from the range's one story file
+(`governance/wargames.json`, through `tools/stories_to_rooms.py`), and the range offers them when a crisis there is over.
+
 - **Why this one.** Of everything people do with VR and AR, rehearsing a feared moment has the best evidence we found. Self-guided practice in virtual reality
   lowered the fear of public speaking by a large amount across a few trials (SMD −1.47, 95% interval −2.56 to −0.37; the authors rate the certainty low):
   [review of 13 trials, 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13785570/). Most used a headset or a phone in a holder. **We found no trial of a phone
