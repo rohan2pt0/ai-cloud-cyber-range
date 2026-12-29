@@ -122,6 +122,11 @@ def read_env(path: pathlib.Path = ENVF) -> dict:
     return out
 
 
+def stale_page(page: pathlib.Path, maker: pathlib.Path, now: float) -> bool:
+    """Draw it again when it is missing, a day old, or older than the code that draws it: an update shows at once, not tomorrow (2026-12-29)."""
+    return not page.exists() or now - page.stat().st_mtime > 86400 or page.stat().st_mtime < maker.stat().st_mtime
+
+
 def atomic_write(path: pathlib.Path, text: str) -> None:
     """Write to a unique temporary file beside `path`, then rename it into place. A reader never sees a half-written file, and two
     writers at once (the background refresh after `up`, the 15-minute andon, you running it by hand) cannot leave a mixed file:
@@ -1354,7 +1359,7 @@ def main(argv: list[str] | None = None) -> int:
     if out == OUT:                         # two doors led nowhere on a server, where nobody types the command that draws them (2026-12-28): a day old or missing, drawn again
         for page_, argv_ in (("navigator.html", ["governance/controls.py", "navigator"]), ("estate-map.html", ["tools/estate_map.py"])):
             f = out.parent / page_
-            if not f.exists() or time.time() - f.stat().st_mtime > 86400:
+            if stale_page(f, ROOT / argv_[0], time.time()):
                 try:
                     subprocess.run([sys.executable, *argv_], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
                 except (OSError, subprocess.SubprocessError):
