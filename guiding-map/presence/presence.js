@@ -6,6 +6,7 @@ import { open as faceRoom } from "./room.js";
 import { ROOMS } from "./room-core.js";
 import { STORIES } from "./stories.js";
 import { open as meet } from "./people.js";
+import { open as dress } from "./atelier.js";
 const KEY = "sx-presence", GATE = "sx-presence-gate", $ = id => document.getElementById(id), rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const IN = /Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone), get = () => ({ path: "everyday", who: "", did: {}, ...rd(KEY, {}) }), put = m => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) { say("This device has no room left to remember it."); } };
 const say = t => { $("out").textContent = t; }, by = id => SKILLS.find(s => s.id === id); let trail = [], now = home, busy = null, mic = null;
@@ -26,8 +27,8 @@ function room(k = asked()) {
 const roomRow = () => { const n = (get().room || []).length, b = el("button", "row", "Face the room", () => go(() => room())), g = el("div", "group"); b.append(el("small", "", n ? "The board, the morning after a breach. Faced on " + n + (n === 1 ? " day" : " days") : "The board, the morning after a breach. Three people, five hard questions, never the same room twice")); g.append(b); return g; };
 
 // People who answer: a council on a decision, a hard talk said here first, and you at eighty. Open to everyone too
-const WITH = { council: ["Your council", "A real decision, argued aloud by three people who see it differently"], talk: ["The hard talk", "Say it here first, to someone who reacts"], eighty: ["You, at eighty", "Ten quiet minutes with an older you"] };
-function company(k) { const kind = k === "eighty" ? "elder" : k; let out = null; out = meet({ page: (...p) => { busy = null; page(...p); busy = () => out && out(); }, end() { if (out) out(); busy = null; history.replaceState(null, "", location.pathname); trail = []; now = home; home(); } }, kind); busy = () => out && out(); }
+const WITH = { council: ["Your council", "A real decision, argued aloud by three people who see it differently"], talk: ["The hard talk", "Say it here first, to someone who reacts"], eighty: ["You, at eighty", "Ten quiet minutes with an older you"], atelier: ["The atelier", "Dress someone in your own colours, cloths and patterns"] };
+function company(k) { const kind = k === "eighty" ? "elder" : k; let out = null; out = (k === "atelier" ? dress : meet)({ page: (...p) => { busy = null; page(...p); busy = () => out && out(); }, end() { if (out) out(); busy = null; history.replaceState(null, "", location.pathname); trail = []; now = home; home(); } }, kind); busy = () => out && out(); }
 const withRows = () => { const g = el("div", "group"); Object.keys(WITH).forEach(k => { const b = el("button", "row", WITH[k][0], () => go(() => company(k))); b.append(el("small", "", WITH[k][1])); g.append(b); }); return g; };
 
 function home() {
@@ -93,4 +94,4 @@ async function heard(id, blob, text) {
   page(el("p", "", "One thing to change"), el("h1", "", C.advice(v, n)), au, v.ok && was ? el("p", "", "Last time: " + was.w + " words a minute, " + was.p + " pauses.") : null, el("p", "", "Listen once as if it were someone else. Most talks are easy to follow at 120 to 150 words a minute; that is a speaker’s rule of thumb, not a law."), v.ok ? el("button", "b", "Done", () => done(id, "Each time you listen, the gap closes.")) : null, el("button", v.ok ? "b q" : "b", "Once more", () => DO.voice(id))); busy = () => URL.revokeObjectURL(url);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden && mic) { mic(); DO.voice("voice"); } else if (document.hidden && document.querySelector(".room")) { busy(); busy = null; room(); } });   // put away in the middle of a meeting: the microphone goes, and the meeting starts afresh
-const first = (/^#(council|talk|eighty)$/.exec(location.hash) || [])[1]; if (first) { now = () => company(first); company(first); } else if (/^#room/.test(location.hash)) { now = () => room(); room(); } else home();
+const first = (/^#(council|talk|eighty|atelier)$/.exec(location.hash) || [])[1]; if (first) { now = () => company(first); company(first); } else if (/^#room/.test(location.hash)) { now = () => room(); room(); } else home();

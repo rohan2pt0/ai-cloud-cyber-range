@@ -19,7 +19,7 @@ QUIET = {   # image -> what must be said to it (read in its own documentation, 2
 # No usage report that is on by default is known to us. LiteLLM was read (docs.litellm.ai/docs/proxy/telemetry: off when self-hosted); the others are not all read
 # to the bottom, so this list is what to check again when one of them changes hands or licence (queue licence-turns).
 KNOWN = {"chrislusf/seaweedfs", "cloudflare/cloudflared", "ghcr.io/berriai/litellm", "ghcr.io/dani-garcia/vaultwarden", "ghcr.io/openbao/openbao", "nginx", "ollama/ollama",
-         "postgres", "prom/alertmanager", "prom/prometheus", "quay.io/keycloak/keycloak", "universonic/stable-diffusion-webui", "securax/estate-sync", "securax/front-door", "securax/pdf-suite", "vulnbank/llm-gateway"}
+         "postgres", "prom/alertmanager", "prom/prometheus", "quay.io/keycloak/keycloak", "universonic/stable-diffusion-webui", "securax/estate-sync", "securax/front-door", "securax/pdf-suite", "securax/voice", "vulnbank/llm-gateway"}
 
 
 def services():
