@@ -2646,6 +2646,94 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<button type="button" class="btn-sm gm-aar-ok" style="margin-top:8px" data-gm="gmMonthAARSeen">Got it</button></div>';
   };
 
+  /* Your year, in review (pattern year-in-review, owner 2026-12-10): in the last days of December and the first
+     ten days of January, one calm card tells the year from what is already on this device — the days the daily three were kept
+     and their longest run, goals that moved, threats rehearsed, and the share of income kept. It hands a plain line to Share
+     with no money sign, no percentage and no health word. No data, no line and no card; "Got it" folds it for the year (kept
+     in gm_year_seen). Outside the window nothing shows and the last month's review keeps its place. */
+  var YEAR_SEEN_K = "gm_year_seen";
+  function yrYear(now) {
+    now = now || new Date();
+    var m = now.getMonth(), day = now.getDate();
+    if (m === 11 && day >= 26) return now.getFullYear();
+    if (m === 0 && day <= 10) return now.getFullYear() - 1;
+    return null;
+  }
+  window.gmYearReview = function (now) {
+    now = now || new Date();
+    var year = yrYear(now); if (year === null) return [];
+    var ys = String(year), lines = [];
+    // the days the daily three were kept, and the longest run of days in a row
+    if (typeof S !== "undefined" && S.daily && typeof DAILY3 !== "undefined") {
+      var ids = DAILY3.map(function (x) { return x.id; }), kept = [], i;
+      Object.keys(S.daily).forEach(function (k) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k.slice(0, 4) !== ys) return;
+        if ((S.daily[k] || []).some(function (x) { return ids.indexOf(x) >= 0; })) kept.push(k);
+      });
+      kept.sort();
+      if (kept.length) {
+        var longest = 1, run = 1;
+        for (i = 1; i < kept.length; i++) {
+          var p = new Date(kept[i - 1] + "T00:00:00"), q = new Date(kept[i] + "T00:00:00");
+          if (Math.round((q - p) / 864e5) === 1) run++; else run = 1;
+          if (run > longest) longest = run;
+        }
+        lines.push("The daily three were kept on " + kept.length + (kept.length === 1 ? " day" : " days") + (longest > 1 ? ", longest run " + longest + " days" : ""));
+      }
+    }
+    // goals that moved this year (a key result stamped in the year, on a goal with some progress)
+    var total = (typeof S !== "undefined" && S.okrs) ? S.okrs.length : 0;
+    if (total) {
+      var a0 = +new Date(year, 0, 1), a1 = +new Date(year + 1, 0, 1), moved = 0;
+      S.okrs.forEach(function (o, oi) { if ((o.krs || []).some(function (k) { return k.at >= a0 && k.at < a1; }) && okrGrade(oi) > 0) moved++; });
+      if (moved) lines.push(moved + " of " + total + (total === 1 ? " goal moved" : " goals moved"));
+    }
+    // threats rehearsed this year (distinct drills stamped in the year)
+    var drills = G("gm_threat_drills", {}), th = {};
+    if (drills && typeof drills === "object" && !Array.isArray(drills)) Object.keys(drills).forEach(function (k) {
+      var id = k.split(":")[0], stamp = String(drills[k] || "");
+      if (id && stamp.slice(0, 4) === ys) th[id] = 1;
+    });
+    var nTh = Object.keys(th).length;
+    if (nTh) lines.push(nTh + (nTh === 1 ? " threat rehearsed" : " threats rehearsed"));
+    // the share of income kept, averaged over the check-ins of the year
+    var M = profOK() ? gmMoney() : null;
+    if (M && M.income > 0) {
+      var rates = [];
+      scSeries().forEach(function (x) { if (String(x.key).slice(0, 4) === ys) rates.push(Math.round((M.income - x.f - x.v) / M.income * 100)); });
+      var kept1 = rates.length ? Math.round(rates.reduce(function (a, b) { return a + b; }, 0) / rates.length) : 0;
+      if (kept1 > 0) lines.push("You kept about " + kept1 + "% of your income");   // a hard year is not read back as a score
+    }
+    return lines.slice(0, 4);
+  };
+  window.gmYearReviewShareText = function (now) {
+    now = now || new Date();
+    var year = yrYear(now); if (year === null) return "";
+    var plain = window.gmYearReview(now).filter(function (x) { return !/%|\u20b9|\b(sav(e|ed|ing)|health|medical)\b/i.test(x); });
+    return plain.length ? "My year, " + year + ". " + plain.join(". ") + "." : "";
+  };
+  window.gmYearReviewShare = function () {
+    var t = window.gmYearReviewShareText(); if (!t) return;
+    if (navigator.share) { navigator.share({ text: t }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { if (typeof gmToast === "function") gmToast("Copied"); }, function () {});
+  };
+  window.gmYearReviewSeen = function () {
+    var year = yrYear(); if (year === null) return;
+    var s = G(YEAR_SEEN_K, {}); if (!s || typeof s !== "object" || Array.isArray(s)) s = {};
+    s[String(year)] = "seen"; S_(YEAR_SEEN_K, s); renderAll();
+  };
+  window.gmYearReviewHTML = function (now) {
+    now = now || new Date();
+    var year = yrYear(now); if (year === null) return "";
+    if (typeof P !== "undefined" && P && P.example) return "";
+    var lines = window.gmYearReview(now); if (!lines.length) return "";
+    var s = G(YEAR_SEEN_K, {}); if (s && typeof s === "object" && !Array.isArray(s) && s[String(year)]) return "";
+    return '<div class="road-col gm-away gm-year" style="margin:10px 0"><div style="font-weight:800">Your year, in review</div>'
+      + '<ul style="margin:6px 0 0;padding-inline-start:18px">' + lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>'
+      + '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn-sm gm-year-ok" data-gm="gmYearReviewSeen">Got it</button>'
+      + (window.gmYearReviewShareText(now) ? '<button type="button" class="btn-sm gm-year-share" data-gm="gmYearReviewShare">Share it, without money</button>' : "") + '</div></div>';
+  };
+
   /* Your own wind on the summit flag (immersive-real, owner 2026-11-23): with one tap of consent the app asks the device for a rough
      location once (rounded to about 10 km), reads the current wind there from Open-Meteo (no account, no key), and keeps it on this
      device. The flag then flies with that speed and direction; it refreshes at most every 3 hours when online, otherwise uses the
@@ -17775,7 +17863,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     add(gmNextFactHTML(), "fact", "A fact about you"); add(interruptHTML(), "heavy", "A heavy week"); add(window.gmStillWorthLine ? gmStillWorthLine() : "");
     var ask = window.gmAskOneHTML ? gmAskOneHTML() : "";
     if (ask.indexOf("gm-ask-done") >= 0) add(ask); else add(ask, "ask", "Today’s question");
-    add(window.gmAwayHTML ? gmAwayHTML() : "", "away", "While you were away"); add(window.gmMonthAARHTML ? gmMonthAARHTML() : "", "month", "Last month");
+    add(window.gmAwayHTML ? gmAwayHTML() : "", "away", "While you were away");
+    var yrev = window.gmYearReviewHTML ? gmYearReviewHTML() : "";
+    if (yrev) add(yrev, "year", "Your year"); else add(window.gmMonthAARHTML ? gmMonthAARHTML() : "", "month", "Last month");
     add(window.gmComingUpHTML ? gmComingUpHTML() : "", "coming", "Coming up"); add(window.gmUsTodayHTML ? gmUsTodayHTML() : "", "us", "You two");
     add(window.gmWhatIfHTML ? gmWhatIfHTML() : "", "whatif", "What if");
     add(window.gmMatrixHTML ? gmMatrixHTML() : "", "matrix", "What to do first"); add(t2EnergyHTML(), "energy", "Energy today");

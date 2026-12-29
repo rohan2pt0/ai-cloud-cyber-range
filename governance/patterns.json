@@ -153,14 +153,14 @@
    "from": "Spotify Wrapped; Strava Year in Sport",
    "evidence": "Wrapped 2025 reached 200 million engaged users in about 24 hours (+19%) with about 500 million shares on day one (Spotify, via Music Business Worldwide).",
    "source": "https://www.musicbusinessworldwide.com/spotify-wrapped-campaign-hit-200m-engaged-users-in-24-hours-a-19-yoy-increase/",
-   "life_os": "Your year, in December: goals moved, risks closed, habits kept, told as a short story of cards; a shareable card that shows no private numbers.",
+   "life_os": "Your year, in review: one calm card on Today in late December and early January tells the year from this device (days the daily three were kept and their longest run, goals moved, threats rehearsed, the share of income kept), with a plain Share line (guiding-map/tests/test_year_review.js).",
    "guardrail": "Private by default; the shared card carries no money or health figures.",
    "score": {
     "evidence": 2,
     "reach": 2,
     "effort": 2
    },
-   "state": "todo"
+   "state": "held"
   },
   {
    "id": "kudos",
