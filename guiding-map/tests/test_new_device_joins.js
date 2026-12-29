@@ -19,7 +19,7 @@ async function device(srv, o = {}) {
   const w = dom.window; w.gmFreshPage = () => { seen.reloads++; }; await sleep(1300);
   return { w, seen, get: k => { try { return JSON.parse(w.localStorage.getItem(k)); } catch (e) { return w.localStorage.getItem(k); } }, sync: async () => { w.gmSyncInit(true); await sleep(80); } };
 }
-const DOORS = [{ name: "server-1", url: HOST + "/", role: "primary" }], LINK = "#sync=" + b64({ url: HOST + "/sync", key: "fake", user: "me", doors: DOORS });
+const DOORS = [{ name: "server-1", url: HOST + "/", role: "primary" }], LINK = "#sync=" + b64({ url: HOST + "/sync", key: "fake", user: "me", doors: DOORS }), LINK2 = "#sync=" + b64({ url: HOST + "/sync", key: "fake", user: "me" });
 // a real profile: the app's own, filled in, with things only this person would have
 const real = async (d, name, n) => { const w = d.w; w.P.example = false; w.P.name = name; w.store("sovP", w.P); w.S.okrs = Array.from({ length: n }, (_, i) => ({ id: name + i, o: "Fake goal " + name + i, krs: [] })); w.store("sovS", w.S); w.localStorage.setItem("gm_fake_" + name, JSON.stringify(Array.from({ length: n * 5 }, (_, i) => ({ id: i, t: name + " entry " + i })))); await sleep(20); };
 const store = d => { const o = {}; for (let i = 0; i < d.w.localStorage.length; i++) { const k = d.w.localStorage.key(i); o[k] = d.w.localStorage.getItem(k); } return o; };
@@ -30,8 +30,9 @@ const store = d => { const o = {}; for (let i = 0; i < d.w.localStorage.length; 
   const srv = machine(); let ph = await device(srv, { store: PHONE, hash: LINK }); await ph.sync();
   ok("the phone's life reaches the machine", srv.payload.sovP && JSON.parse(srv.payload.sovP).name === "phone", Object.keys(srv.payload).length);
   ok("the link asks once before it keeps anything, and leaves the address bar", ph.seen.confirms.length === 1 && !ph.w.location.hash); ok("the machines come with the link", (ph.get("securax-door-v1") || []).some(x => x.url === HOST + "/"));
-  await sleep(30); const before = srv.payload.sovS; let tb = await device(srv, { hash: LINK }); await tb.sync(); await sleep(1700);
+  await sleep(30); const before = srv.payload.sovS; let tb = await device(srv, { hash: LINK2 }); await tb.sync(); await sleep(1700);
   ok("the tablet has the phone's name", tb.get("sovP").name === "phone" && !tb.get("sovP").example, tb.get("sovP").name); ok("and its goals", tb.get("sovS").okrs.length === 12, tb.get("sovS").okrs.length); ok("and its records", (tb.get("gm_fake_phone") || []).length === 60);
+  ok("the machines travel with sync, with no link of their own", (tb.get("securax-door-v1") || []).some(x => x.url === HOST + "/"), tb.get("securax-door-v1"));
   ok("the tablet draws itself again with them", tb.seen.reloads === 1); ok("and the machine's copy is untouched", srv.payload.sovS === before && JSON.parse(srv.payload.sovP).name === "phone");
   ok("nothing of the worked example was sent", srv.puts.every(p => !(p.sovP && JSON.parse(p.sovP).example) && !/Example \u2014 /.test(p.gm_props || ""))); ok("the join happens once", tb.get("gm_sync_joining") === null);
   // ── afterwards both are equal: an edit on the tablet reaches the phone

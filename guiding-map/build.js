@@ -105,7 +105,8 @@ const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createEle
 const SHARED_DIR = require("path").join(__dirname, "shared");
 const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && !["seal.js", "keep.js", "egress.js"].includes(f)).sort()   // seal.js is already in the head
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
-const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ops + "\n</script>\n" + tail;
+const DOOR_JS = ["door-logic.js", "door.js"].map(f => fs.readFileSync(require("path").join(__dirname, "command", f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
+const built = before + SX_JS + SKY_JS + DOOR_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ops + "\n</script>\n" + tail;
 
 // Stamp the visible version badge from the repo's single source of truth (../VERSION) so the app can
 // never show a version the product doesn't have. (It once said "v13.0.2" — a hardcoded legacy string.)
