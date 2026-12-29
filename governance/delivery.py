@@ -91,6 +91,32 @@ def _pull_metrics(pulls: list[dict] | None, now: float) -> dict:
     return _pull_fields(statistics.median(leads) if leads else None, statistics.median(fixes) if fixes else None)
 
 
+# What a merge can break. The rest (a copy, a note, a translation) failing says nothing about the change.
+CHECKS = {"devsecops", "e2e-sandbox", "webkit", "lifecycle-genome", "docs"}
+
+
+def run_metrics(runs: list[dict] | None, now: float) -> dict:
+    """From the checks that ran on main after each merge: the share of merges after which one was red, and the median time from
+    the first red to the next green of that same check. A title rarely says "Fix", so counting titles read 0% for ever."""
+    cut, shas, red, mended = now - DAYS * DAY, set(), set(), []
+    rows = [(w, r) for r in runs or [] if isinstance(r, dict) and r.get("name") in CHECKS
+            and r.get("conclusion") in ("success", "failure") and (w := _when(r.get("created_at"))) and w.timestamp() >= cut]
+    broke: dict[str, dt.datetime] = {}
+    for when, r in sorted(rows, key=lambda x: x[0]):
+        shas.add(r.get("head_sha"))
+        if r["conclusion"] == "failure":
+            red.add(r.get("head_sha"))
+            broke.setdefault(r["name"], when)
+        elif r["name"] in broke:
+            mended.append((when - broke.pop(r["name"])).total_seconds() / 3600)
+    return {"checked": len(shas), "red_rate": len(red) / len(shas) if shas else None,
+            "mend_hours": statistics.median(mended) if mended else None, "still_red": sorted(broke)}
+
+
+def _hours(h: float) -> str:
+    return f"{round(h * 60)} minutes" if h < 2 else f"{h:.1f} hours"
+
+
 def compute(cwd: pathlib.Path | None = None, now: float | None = None, pulls: list[dict] | None = None) -> dict:
     now = now if now is not None else time.time()
     keys = _pull_metrics(pulls, now)
@@ -108,6 +134,7 @@ def compute(cwd: pathlib.Path | None = None, now: float | None = None, pulls: li
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="delivery", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pulls", help="a JSON file of pull requests (created_at, merged_at, title) for lead time and restore")
+    ap.add_argument("--runs", help="a JSON file of the checks on main (name, conclusion, created_at, head_sha) for red merges and mending")
     a = ap.parse_args(argv)
     pulls = None
     if a.pulls:
@@ -117,6 +144,17 @@ def main(argv: list[str] | None = None) -> int:
             pulls = None
     d = compute(pulls=pulls)
     print(f"{d['ships_per_week']:g} ships a week (last 4 weeks)")
+    if a.runs:
+        try:
+            m = run_metrics(json.loads(pathlib.Path(a.runs).read_text("utf-8")), time.time())
+        except (OSError, ValueError):
+            m = run_metrics(None, time.time())
+        print(f"{round(m['red_rate'] * 100)}% of {m['checked']} merges turned a check red" if m["checked"] else f"Red merges: {NOT_ENOUGH}")
+        print(f"Lead time: {_hours(d['lead_time_hours']) if d['lead_time_hours'] is not None else NOT_ENOUGH}")
+        print(f"Back to green in: {_hours(m['mend_hours']) if m['mend_hours'] is not None else NOT_ENOUGH}")
+        if m["still_red"]:
+            print("Still red now: " + ", ".join(m["still_red"]))
+        return 0
     print(f"{round(d['change_fail_rate'] * 100)}% of merges needed a fix")
     print(f"Lead time: {d['lead_time']}")
     print(f"Time to restore: {d['restore']}")

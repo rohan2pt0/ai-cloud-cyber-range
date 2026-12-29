@@ -3073,8 +3073,8 @@
       "ask": "Measure delivery by outcomes: how often we ship, how long a change takes, how often a change fails, how fast we restore",
       "added": "2026-11-08",
       "due": "2027-01-10",
-      "state": "open",
-      "next": "Built 2026-12-29: governance/delivery.py --pulls reads lead time and time to restore from the pull requests' own times. Next: a daily job saves that file and progress shows the four numbers",
+      "state": "done",
+      "next": "Done 2026-12-29: the daily Backlog note shows ships a week, merges that turned a check red, lead time and time back to green, from GitHub's own records",
       "rre": [
         3,
         3,
@@ -4630,7 +4630,7 @@
       "added": "2026-12-03",
       "due": "2026-12-24",
       "state": "open",
-      "next": "opencode tier (delegate): one delegated listener reading data-act names from a fixed action table, converting a tab at a time; lower INTERIM max_handlers in tools/pages_csp.py each round; at 0 remove app/index.html from INTERIM so it gets hashes like the others",
+      "next": "Measured 2026-12-29: 325 inline handlers, 285 of one simple shape. Plan: a build step turns them into data attributes read by one listener with a fixed table of allowed actions, 40 by hand, then the strict policy. It touches 85 lines in 61 existing tests that name the old attributes, so it waits for the owner's yes",
       "gate": "security"
     },
     {

@@ -156,3 +156,26 @@ def test_the_report_line_shows_zero_ships_when_git_is_present_but_nothing_merged
     g("init", "-q"), g("branch", "-M", "main")
     _commit(g, "plain commit", 1)
     assert _progress().delivery_line(cwd=tmp_path) == "Delivery: 0 ships a week, 0% needed a fix (last 4 weeks)"
+
+
+def test_red_merges_and_mending_come_from_the_checks_on_main(tmp_path, capsys):
+    """2026-12-29: 327 merged pulls, not one titled "Fix", read as 0% needed a fix while one check in six was red on main."""
+    now = dt.datetime.now(dt.timezone.utc)
+
+    def run(name, end, hours_ago, sha):
+        return {"name": name, "conclusion": end, "created_at": (now - dt.timedelta(hours=hours_ago)).isoformat(), "head_sha": sha}
+    runs = [run("devsecops", "success", 50, "a"), run("e2e-sandbox", "failure", 40, "b"), run("devsecops", "success", 40, "b"),
+            run("e2e-sandbox", "failure", 38, "c"), run("e2e-sandbox", "success", 36, "d"), run("webkit", "failure", 5, "e"),
+            run("mirror", "failure", 30, "f"), run("devsecops", "cancelled", 20, "g"), run("devsecops", "failure", 24 * 40, "old"), "not a run"]
+    m = dlv.run_metrics(runs, now.timestamp())
+    assert m["checked"] == 5 and m["red_rate"] == 3 / 5            # b, c and e; a copy job, a cancelled run and last month do not count
+    assert round(m["mend_hours"], 3) == 4.0                        # from the first red to the next green, not from the last red
+    assert m["still_red"] == ["webkit"]
+    assert dlv.run_metrics(None, now.timestamp())["red_rate"] is None
+    import json
+    (tmp_path / "r.json").write_text(json.dumps(runs), "utf-8")
+    assert dlv.main(["--runs", str(tmp_path / "r.json")]) == 0
+    out = capsys.readouterr().out
+    assert "60% of 5 merges turned a check red" in out and "Back to green in: 4.0 hours" in out and "Still red now: webkit" in out
+    assert dlv.main(["--runs", str(tmp_path / "none.json")]) == 0
+    assert "Red merges: not enough history yet" in capsys.readouterr().out and " 0% of" not in out
