@@ -5771,7 +5771,7 @@
       "added": "2026-12-25",
       "due": "2027-01-31",
       "state": "open",
-      "next": "Slice 1 built 2026-12-25 (branch claude/best-odds, tests/test_best_odds.js; numbers counted from the State CET Cell's 2026 allotment lists). Next: (1) done 2026-12-25 from a report of the published order; read the order itself when it is found on gr.maharashtra.gov.in; (2) done 2026-12-25: MahaDBT lists 100% tuition and exam fees for girls in MBBS, private unaided colleges included; the income limit is blank on its page; (3) a score line for engineering like the medical one; (4) a small tool that recounts the medical and JoSAA tables after the 2027 rounds; (5) count entries at the fencing and swimming nationals",
+      "next": "Slice 1 built 2026-12-25 (branch claude/best-odds, tests/test_best_odds.js; numbers counted from the State CET Cell's 2026 allotment lists). Next: (1) done 2026-12-25 from a report of the published order; read the order itself when it is found on gr.maharashtra.gov.in; (2) done 2026-12-25: MahaDBT lists 100% tuition and exam fees for girls in MBBS, private unaided colleges included; the income limit is blank on its page; (3) done 2026-12-29: a score line for engineering like the medical one (JoSAA 2026 round 5 ranks only, girl and Maharashtra home claims); (4) a small tool that recounts the medical and JoSAA tables after the 2027 rounds; (5) count entries at the fencing and swimming nationals",
       "rre": [
         3,
         4,

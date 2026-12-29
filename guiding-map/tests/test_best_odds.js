@@ -38,16 +38,30 @@ const open = (store, zone) => new Promise((yes) => { const dom = new JSDOM(page,
   // the daily word can add a link, never change a plan
   const N = w.gmOddsNews({ goals: { eng: [{ title: "Round 2 schedule <img src=x>", link: "https://josaa.nic.in/a.pdf", from: "JoSAA" }, { title: "Fake result today", link: "https://josaa.nic.in.evil.com/a" }, { title: "Another fake", link: "javascript:alert(1)" }, { title: "Round 3 schedule", link: "https://josaa.nic.in/b.pdf" }, { title: "Round 4 schedule", link: "https://josaa.nic.in/c.pdf" }] } }, "eng");
   ok(N.length === 2 && N.every((x) => /^https:\/\/josaa\.nic\.in\//.test(x.link)) && !w.gmOddsNews({ goals: { eng: "x" } }, "eng").length && !w.gmOddsNews(null, "eng").length, "only links on official hosts are shown, two at most");
+  const J = w.gmOddsJee, I = w.GM_IIT;
+  ok(typeof J === "function" && J({ rank: I.open[0], is: {} }).st === "in" && J({ rank: I.open[1], is: {} }).st === "edge" && J({ rank: 25000, is: {} }).st === "nit" && J({ rank: I.vnit.other + 1, is: {} }).st === "out" && J({ rank: 25000, is: { girl: 1 } }).st === "girl" && J({ rank: I.girls + 1, is: { girl: 1 } }).st === "nit" && J({ rank: 50000, is: { home: 1 } }).st === "home" && J({ rank: I.vnit.home + 1, is: { home: 1 } }).st === "out" && J({ rank: 60000, is: { girl: 1, home: 1 } }).st === "out" && J({ is: {} }).st === "", "the JEE rank falls into its own band against last year's closing ranks");
 
   // the screen
   w.goTab("odds"); ok(/Who is this for/.test(q("#sections").textContent) && !q("#sections input"), "one question first");
   q('[data-gm="gmOddsWho"][data-arg="plus"]').click(); ok(/What pulls you most/.test(q("#sections").textContent), "then one more");
   q('[data-gm="gmOddsPull"][data-arg="build"]').click(); let t = q("#sections").textContent;
   ok(/Your best route/.test(t) && /JEE Advanced/.test(t) && /Safety net/.test(t) && !/NEET/.test(t.replace(/Why this and not[\s\S]*/, "")) && d.querySelectorAll("#sections .gm-od .btn-p").length === 1, "one route, one net, one button");
+  const er = q('[data-odds="jeerank"]');
+  ok(!!er && !q('[data-odds="score"]') && /JoSAA/.test(t) && /round 5/i.test(t) && !/NEET|MBBS/.test(t) && !!q('[data-gm="gmOddsIs"][data-arg="girl"]') && !!q('[data-gm="gmOddsIs"][data-arg="home"]') && !q('[data-gm="gmOddsIs"][data-arg="ews"]') && !q('[data-gm="gmOddsIs"][data-arg="hilly"]') && !q('[data-gm="gmOddsIs"][data-arg="d1"]') && !q('[data-gm="gmOddsIs"][data-arg="mkb"]') && d.querySelectorAll("#sections .gm-od .btn-p").length === 1 && [...d.querySelectorAll("#sections .gm-od a")].every((a) => /^https:/.test(a.href) && /noopener/.test(a.rel)) && !/ on(change|click|toggle)=/.test(w.gmOddsHTML()), "the engineering plan asks for a JEE rank, draws its own bar and offers only its own facts");
+  if (er) {
+    er.value = "18000"; er.dispatchEvent(new w.Event("change", { bubbles: true }));
+    const et0 = q("#sections").textContent;
+    ok(JSON.parse(w.localStorage.getItem("gm_odds")).jeerank === 18000 && d.querySelectorAll("#sections .gm-od-sc .gm-od-b").length === 1 && /15,934/.test(et0) && /18,637/.test(et0) && !/NEET|MBBS/.test(et0), "the JEE rank is kept in gm_odds, drawn on the same bar, with last year's closing ranks");
+    q('[data-gm="gmOddsIs"][data-arg="home"]').click(); const et1 = q("#sections").textContent;
+    ok(/53,933/.test(et1) && /45,437/.test(et1) && /NIT/i.test(et1), "ticking home-state shows the NIT home and other-state closing ranks");
+    q('[data-gm="gmOddsIs"][data-arg="girl"]').click(); const et2 = q("#sections").textContent;
+    ok(/29,824/.test(et2) && /girl/i.test(et2), "ticking girl shows the 2026 girls' IIT closing rank");
+  }
   w.gmOddsPull("heal"); const box = q('[data-odds="score"]'); box.value = "520"; box.dispatchEvent(new w.Event("change", { bubbles: true })); q('[data-gm="gmOddsIs"][data-arg="ews"]').click();
   t = q("#sections").textContent; ok(/at the edge/.test(t) && /Claim the EWS seats/.test(t) && /Use only what is true/.test(t) && /can be a crime/.test(t), "for medicine it adds your marks, the routes, the papers and the warning");
   ok(/nothing for SEBC, NT-B and NT-C/.test(t), "the hilly-area note names who gains nothing: " + (t.match(/on 27 seats, and .{0,40}/) || [""])[0]);
   ok([...d.querySelectorAll("#sections .gm-od a")].every((a) => /^https:/.test(a.href) && /noopener/.test(a.rel)) && !/ on(change|click|toggle)=/.test(w.gmOddsHTML()), "links are safe and no script sits in the markup");
+  ok(!!q('[data-odds="score"]') && !q('[data-odds="jeerank"]') && !q('[data-gm="gmOddsIs"][data-arg="home"]') && d.querySelectorAll("#sections .gm-od-sc .gm-od-b").length === 1 && /NEET/.test(q("#sections").textContent), "medicine keeps its marks line and never gets engineering's home chip or a second bar");
   q('[data-gm="gmOddsAgain"]').click(); q('[data-gm="gmOddsWho"][data-arg="kid"]').click(); const a = q('[data-odds="age"]'); a.value = "4.5"; a.dispatchEvent(new w.Event("change", { bubbles: true }));
   const u = q("#sections").textContent; ok(/The best plan at 4/.test(u) && /under-17 ones do not/.test(u) && /Did you have fun/.test(u), "the child\u2019s plan, the job rule and what parents can do");
   // elsewhere in the world: no Indian rule is shown

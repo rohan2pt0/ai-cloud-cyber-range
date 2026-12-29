@@ -25554,6 +25554,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // ── The plan: one route and one net for each person. Facts are dated; each has its source. ──
   // facts of 2026: IIT and NIT ranks counted from JoSAA's round 5 list (B.Tech seats, gender-neutral unless said)
   window.GM_IIT = { year: 2026, src: "https://josaa.nic.in", seats: 18160, sat: 179694, open: [15934, 18637], girls: 29824, vnit: { home: 53933, other: 45437 } };
+  // Where an engineering rank stands on those figures. Pure: rank and true claims in, one honest band out.
+  window.gmOddsJee = function (f) {
+    var D = window.GM_IIT, is = f && f.is || {}, rank = Math.round(num(f && f.rank));
+    var st = !rank ? "" : rank <= D.open[0] ? "in" : rank <= D.open[1] ? "edge" : is.girl && rank <= D.girls ? "girl" : is.home && rank <= D.vnit.home ? "home" : rank <= D.vnit.other ? "nit" : "out";
+    var top = Math.max(D.open[1], D.vnit.other, is.girl ? D.girls : 0, is.home ? D.vnit.home : 0);
+    return { rank: rank, need: D.open[1], top: top, st: st };
+  };
   var WHO = [["school", "Class 8 to 10"], ["plus", "Class 11 or 12, or a repeat year"], ["grad", "In college, or just finished"], ["work", "Working"]];
   var PULL = [["build", "Maths, machines, computers"], ["heal", "Biology and healing people"], ["serve", "Serving the public"], ["earn", "Earning soon"], ["unsure", "Not sure yet"]];
   var PLANS = {
@@ -25638,10 +25645,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmOddsSet = function (k, v) {
     var s = state(); if (k === "score") { var n = num(v); s.marks = n > 0 && n <= 720 ? n : 0; s.rank = n > 720 ? Math.min(2500000, n) : 0; }
     else if (k === "mocks") s.mocks = String(v).split(/[^\d]+/).map(Number).filter(function (x) { return x > 0 && x <= 720; }).slice(-30);
-    else if (k === "weeks") s.weeks = Math.min(150, num(v)); else if (k === "age") s.age = Math.min(25, num(v)); else if (k === "budget") s.budget = Math.min(1e6, num(v)); else return; save(s);
+    else if (k === "weeks") s.weeks = Math.min(150, num(v)); else if (k === "age") s.age = Math.min(25, num(v)); else if (k === "budget") s.budget = Math.min(1e6, num(v)); else if (k === "jeerank") s.jeerank = num(v) > 0 ? Math.min(2500000, Math.round(num(v))) : 0; else return; save(s);
   };
   document.addEventListener("change", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-odds"); if (k) window.gmOddsSet(k, e.target.value); });
-  var FACTS = [["girl", "The candidate is a girl"], ["ews", "Family income under \u20b98 lakh, no other category"], ["d1", "A parent is ex-defence"], ["d2", "A parent is serving in defence"], ["hilly", "A parent\u2019s home village is on the hilly list"], ["mkb", "From a listed village on the Karnataka border"]];
+  var FACTS = [["girl", "The candidate is a girl"], ["home", "Home state is Maharashtra"], ["ews", "Family income under \u20b98 lakh, no other category"], ["d1", "A parent is ex-defence"], ["d2", "A parent is serving in defence"], ["hilly", "A parent\u2019s home village is on the hilly list"], ["mkb", "From a listed village on the Karnataka border"]];
 
   // ── The screen ──
   var chip = function (gm, arg, label, on) { return '<button type="button" class="gm-chip-q" aria-pressed="' + !!on + '" data-gm="' + gm + '" data-arg="' + esc(arg) + '">' + esc(label) + '</button>'; };
@@ -25662,7 +25669,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       out: ["Not this year\u2019s MBBS on these figures", "About " + Math.max(1, gap) + " marks short. Decide between one well-planned repeat year and a health course you would be glad to do."] }[r.st];
     h += card(r.st ? "Where you stand in Maharashtra, on 2026 figures" : "Your marks against Maharashtra, 2026", say[0], say[1], scale(r) + '<label class="gm-wk-l">NEET marks, or your all-India rank<input inputmode="numeric" data-odds="score" value="' + esc(s.marks || s.rank || "") + '" placeholder="for example 505"></label>');
     h += '<div class="gm-wk-l">Category on the certificate</div><div class="gm-wk-row" role="group" aria-label="Category">' + CATS.map(function (c) { return chip("gmOddsCat", c[0], c[1], (s.cat || "OPEN") === c[0]); }).join("") + '</div>';
-    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] !== "ews" || (s.cat || "OPEN") === "OPEN"; }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
+    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] !== "home" && (x[0] !== "ews" || (s.cat || "OPEN") === "OPEN"); }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
     if (r.routes.length) h += '<h4>Your extra routes, the strongest first</h4>' + r.routes.map(function (x) { return '<div class="gm-od-r"><b>' + esc(x.t) + '</b><span class="gm-od-g">worth about ' + x.gain + (x.gain === 1 ? " mark" : " marks") + '</span><p>' + esc(x.why) + '</p><p class="gm-wk-m">Papers: ' + esc(x.papers) + ' In 2026: ' + x.seats + ' seats, last rank ' + n0(x.last) + '. <a href="' + esc(x.src) + '" target="_blank" rel="noopener noreferrer">Official page</a></p></div>'; }).join("");
     else if (s.is.hilly || s.is.mkb) h += '<p class="gm-wk-m">What you ticked did not close later than your own category in 2026, so it adds a second chance but no marks. Still claim it.</p>';
     h += '<p class="gm-wk-warn"><b>Use only what is true.</b> These are rights the rules give to the people they are meant for. A false domicile, caste or income paper loses the seat, even years later, and can be a crime.</p>';
@@ -25672,6 +25679,25 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (T ? '<div class="gm-wk-st" data-st="' + (T.lo >= r.needTop ? "yes" : T.hi < r.needTop ? "no" : "ask") + '"><b>' + (T.lo >= r.needTop ? "On course" : T.hi < r.needTop ? "Not yet: change something now" : "It could go either way") + '</b><br>You are near ' + T.now + ', moving ' + (T.pace >= 0 ? "up " : "down ") + Math.abs(T.pace) + ' a test. At half that pace you reach ' + T.lo + ' to ' + T.hi + '. You need about ' + r.needTop + '.</div>' : '<p class="gm-wk-m">Four scores or more draw the line.</p>') + '<p class="gm-wk-m">The cheapest marks are the ones you lose twice. After each mock, list every wrong answer by chapter and redo the top three chapters before the next one.</p>');
     h += fold("Which classes to join", "how to choose, without the hoardings", '<ol class="gm-wk-ul"><li>Try free first: NCERT for Biology, and the government\u2019s <a href="https://sathee.prutor.ai" target="_blank" rel="noopener noreferrer">SATHEE</a> lessons and tests from IIT Kanpur.</li><li>Join a class only for the subject where your mocks lose the most.</li><li>Ask for the middle score of last year\u2019s whole batch, not the toppers on the poster.</li><li>Sit in on three classes with the teacher you will really have.</li><li>Get the refund rule in writing. The central guidelines of 2024 ask for a part refund on leaving, no rank promises, and no enrolment under 16.</li></ol><p class="gm-wk-m">We name no coaching brand: we found no honest, checked results to compare them by.</p>');
     return h + '<p class="gm-wk-m">Counted on this device from the State CET Cell\u2019s 2026 allotment lists. Marks beside ranks are estimates. Next year will differ: use this to plan, and the new brochure to decide. <a href="' + esc(D.src) + '" target="_blank" rel="noopener noreferrer">Official lists</a></p>';
+  }
+  function jeeScale(r) {
+    var hi = 60000, at = function (x) { return Math.max(0, Math.min(100, x / hi * 100)).toFixed(1); }, a = at(r.need), b = at(r.top);
+    return '<div class="gm-od-sc" role="img" aria-label="' + esc("Your IIT seats closed at about rank " + n0(r.need) + ", and at about " + n0(r.top) + " with the NIT seats we counted" + (r.rank ? ". You are at rank " + n0(r.rank) : "") + ".") + '"><div class="gm-od-b"><i style="inset-inline-start:0%;width:' + a + '%" data-k="in"></i><i style="inset-inline-start:' + a + '%;width:' + (b - a).toFixed(1) + '%" data-k="mid"></i>' + (r.rank ? '<b style="inset-inline-start:' + at(r.rank) + '%"></b>' : "") + '</div><div class="gm-od-l"><span>rank 1</span><span>' + (r.rank ? "you: rank " + n0(r.rank) : "all-India rank") + '</span><span>' + n0(hi) + '</span></div></div>';
+  }
+  function jeeHTML(s) {
+    var D = window.GM_IIT, r = window.gmOddsJee({ rank: s.jeerank, is: s.is }), gap = r.st === "out" ? Math.max(1, r.rank - r.top) : 0, h = "";
+    var say = { "": ["Add a JEE rank to see where you stand", "In 2026 the last IIT B.Tech seat on the general list went at rank " + n0(D.open[1]) + ", and at " + n0(D.girls) + " for girls."],
+      in: ["Inside the IIT seats from round 1", "Your rank is inside last year\u2019s first list (" + n0(D.open[0]) + "). List the branches you truly want and stay for every round."],
+      edge: ["Inside the IIT seats after round 5", "The last IIT seat moved from rank " + n0(D.open[0]) + " to " + n0(D.open[1]) + " by round 5. Stay registered to the last round."],
+      girl: ["Inside the girls\u2019 IIT list", "The girls\u2019 list went to rank " + n0(D.girls) + ", beyond the general list\u2019s " + n0(D.open[1]) + "."],
+      home: ["Inside the home-state NIT seats we counted", "At NIT Nagpur the last open seat went at rank " + n0(D.vnit.home) + " for Maharashtra and " + n0(D.vnit.other) + " for other states. State seats are separate."],
+      nit: ["Inside the NIT seats we counted", "At NIT Nagpur the last open seat went at rank " + n0(D.vnit.other) + " for other states and " + n0(D.vnit.home) + " for Maharashtra. State seats are separate."],
+      out: ["Past the IIT and NIT seats we counted", "About " + n0(gap) + " ranks past the last seat we counted. Put the state exam first; the same preparation still serves it."] }[r.st];
+    h += card(r.st ? "Where you stand in engineering, on 2026 figures" : "Your JEE rank against 2026", say[0], say[1], jeeScale(r) + '<label class="gm-wk-l">JEE rank (all-India)<input inputmode="numeric" data-odds="jeerank" value="' + esc(s.jeerank || "") + '" placeholder="for example 18500"></label>');
+    h += '<p class="gm-wk-m">In 2026, the last general IIT seat went at rank ' + n0(D.open[1]) + ' (' + n0(D.open[0]) + ' in round 1), the girls\u2019 IIT list at ' + n0(D.girls) + ', and at NIT Nagpur ' + n0(D.vnit.home) + ' for Maharashtra and ' + n0(D.vnit.other) + ' for other states.</p>';
+    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] === "girl" || x[0] === "home"; }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
+    h += fold("What works for everyone", "the same preparation, more than one door", '<ol class="gm-wk-ul"><li><b>Register for JEE Main, JEE Advanced and the state exam.</b> One preparation serves all three.</li><li><b>Stay for every round.</b> In 2026 the last IIT seat moved from rank ' + n0(D.open[0]) + ' to ' + n0(D.open[1]) + ' by round 5.</li><li><b>Get papers before the result.</b> Category, income and home-state certificates take weeks. A missing paper can cost the seat.</li></ol>');
+    return h + '<p class="gm-wk-m">Counted on this device from JoSAA\u2019s 2026 round 5 list (B.Tech seats, gender-neutral unless said). Ranks only: the list gives ranks, not marks. Next year will differ: use this to plan, and the new list to decide. <a href="' + esc(D.src) + '" target="_blank" rel="noopener noreferrer">Official list</a></p>';
   }
   function sportHTML(s) {
     var kids = (window.P && !window.P.example && Array.isArray(window.P.kids) ? window.P.kids : []).map(function (k) { return ageOf(k.dob); }).filter(function (a) { return a !== null && a < 18; }).sort(function (a, b) { return a - b; });
@@ -25693,6 +25719,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (news.length) h += '<h4>New on the official pages</h4>' + news.map(function (n) { return '<div class="gm-od-r"><a href="' + esc(n.link) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + '</a><p class="gm-wk-m">' + esc(n.from) + '</p></div>'; }).join("");
     h += '<h4>The smart moves most people miss</h4><ol class="gm-wk-ul">' + p.edge.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + '</ol>';
     if (r.id === "med") h += seatHTML(s);
+    if (r.id === "eng") h += jeeHTML(s);
     h += fold("If it goes badly, or very well", "decided while calm", '<p><b>The early sign:</b> ' + esc(p.worst[0]) + '</p><p><b>What to do that day:</b> ' + esc(p.worst[1]) + '</p><p><b>If it goes better than planned:</b> ' + esc(p.best) + '</p>' + (["med", "eng", "civ"].indexOf(r.id) >= 0 ? '<p class="gm-wk-m">If the pressure ever feels like too much, call Tele-MANAS on 14416, free, day and night.</p>' : ""));
     h += fold("Why this and not the others", "the short answer", '<p>' + esc(whyNot(s, r.id)) + '</p>') + fold("Where the facts come from", "official pages", p.src.map(function (x) { return '<p><a href="' + esc(x[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(x[0]) + '</a></p>'; }).join("") + '<p class="gm-wk-m">Figures are for 2024 to 2026 and will move. Read the new notice before you act. Nobody can promise a seat or a post; this only puts your effort where it counts most. ' + (new Date().toISOString().slice(0, 10) > p.review ? '<b>These figures are due for a fresh look: check the official page first.</b>' : 'We look at this plan again by ' + esc(p.review) + '.') + '</p>');
     return h;
