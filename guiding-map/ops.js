@@ -655,7 +655,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmNoRoom = gmNoRoom;
   // Once there is a life in it, ask the browser never to clear it by itself; and take the week's size reading.
   setTimeout(function () { try { if (window.SXKeep && !SXKeep.blocked && ((window.P && !P.example) || Object.keys((S && S.daily) || {}).length)) { SXKeep.protect(); SXKeep.view(); } } catch (e) {} }, 8000);
-  var pushTimer = null, odTimer = null;
+  var pushTimer = null, odTimer = null, rounds = [];
+  // Only the person's own data starts a round, never sync's own notes. And whatever goes wrong, never a storm: after eight rounds by themselves in
+  // a minute it waits a minute (owner 2026-12-29: "blinking automatically"; the phone saved every two seconds and drew itself again each time).
+  function syncRest() { var n = Date.now(); rounds = rounds.filter(function (x) { return n - x < 60000; }); return rounds.length >= 8 ? 60000 : 1200; }
   // Every save passes here. Hook the prototype, never localStorage.setItem itself: by the web standard that assignment only
   // stores a key named "setItem" in some browsers, so there sync would stop without a word (2026-12-24).
   try {
@@ -668,7 +671,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       _set(k, v);
       if (k.indexOf("gm_meta") !== 0 && k.indexOf("gm_sync") !== 0) { try { touch(k); } catch (e) {} }
       bustDerived();
-      if (cfg()) { clearTimeout(pushTimer); pushTimer = setTimeout(function () { gmSyncInit(true); }, 1200); }   // read, merge, then write: never over what another device wrote meanwhile
+      if (cfg() && (syncs(k) || k === "securax-door-v1")) { clearTimeout(pushTimer); pushTimer = setTimeout(function () { rounds.push(Date.now()); gmSyncInit(true); }, syncRest()); }   // read, merge, then write: never over what another device wrote meanwhile
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_meta") !== 0 && k.indexOf("gm_ms_") !== 0 && odOn()) { clearTimeout(odTimer); odTimer = setTimeout(gmOdSync, 4000); }
     };
     if (_store.getItem("setItem") !== null) _store.removeItem("setItem");   // the stray key the old way left behind
@@ -697,7 +700,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
-  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "sx_water_2d" || k === "gm_thoughts" || k === "gm_blocked_out"; };   // the lock, and this device's own drawing speed
+  window.gmStaysHere = function (k) { return /^sx[-_]/.test(k) || k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "gm_thoughts" || k === "gm_blocked_out"; };   // the lock, and what a page notes about this device (sx-): its heartbeat went round and round and redrew the screen (owner 2026-12-29)
   // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
   var BASE = "gm_sync_base", baseNow = null;
   function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
@@ -6567,7 +6570,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!why) return false;
     gmDlg('<div style="font-size:16px;line-height:1.55;margin-bottom:14px">' + esc(why) + '</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;min-height:44px" onclick="gmClose();editProfile()">Correct my numbers</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);min-height:44px" onclick="gmClose()">Leave it unticked</button></div>');
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);min-height:44px" data-gm="gmClose">Leave it unticked</button></div>');
     return true;
   };
   var _gmStackTg = window.gmStackTg;
@@ -8025,23 +8028,43 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       });
     });
   };
+  // Erase: hard to reach, impossible by accident, and it really erases (owner 2026-12-29: "accidently anyone could click it and everything is
+  // gone without second thoughts"). A closed fold, a cover, a typed word, then ten seconds in which one tap, Back or closing the app keeps it all.
+  var ERASE_WAIT = 10;
   window.gmEraseAsk = function () {
     gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px;color:var(--red)">Erase all data on this device?</div>'
       + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px">Every value of this app on this device goes: goals, inbox, money, career, the backup phrase. Synced copies and backup files are not touched. This cannot be undone.</div>'
+      + '<button class="btn-sm" data-gm="gmExportNow" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px;min-height:44px;margin-bottom:12px">Save an encrypted backup first</button>'
       + '<label class="f-label" for="gmEraseIn">Type ERASE to confirm</label><input type="text" id="gmEraseIn" autocomplete="off" autocapitalize="characters">'
       + '<div style="display:flex;gap:8px"><button class="btn-sm" id="gmEraseGo" disabled style="background:transparent;color:var(--red);border:1px solid var(--red);font-weight:800;padding:9px 18px">Erase</button>'
-      + '<button class="btn-sm" onclick="gmClose()" style="background:var(--cardAlt);color:var(--text);padding:9px 14px">Keep my data</button></div>');
-    var inp = document.getElementById("gmEraseIn"), go = document.getElementById("gmEraseGo");
-    inp.addEventListener("input", function () { go.disabled = inp.value !== "ERASE"; });
-    go.addEventListener("click", function () {
-      if (inp.value !== "ERASE") return;
-      gmClose();
-      var ks = [];
-      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^(gm_|sov)/.test(k)) ks.push(k); }
-      ks.forEach(function (k) { localStorage.removeItem(k); });
-      wipe(); location.reload();
-    });
+      + '<button class="btn-sm" data-gm="gmClose" style="background:var(--cardAlt);color:var(--text);padding:9px 14px">Keep my data</button></div>');
+    var inp = document.getElementById("gmEraseIn"), go = document.getElementById("gmEraseGo"), typed = function () { return inp.value.trim() === "ERASE"; };   // a phone's keyboard adds a space
+    inp.addEventListener("input", function () { go.disabled = !typed(); });
+    go.addEventListener("click", function () { if (typed()) eraseCount(); });
   };
+  function eraseCount() {
+    gmDlg('<div id="gmEraseCount" role="alert" style="font-weight:800;font-size:18px;margin-bottom:8px;color:var(--red)">Erasing in ' + ERASE_WAIT + ' seconds</div>'
+      + '<div style="font-size:16px;line-height:1.5;margin-bottom:14px">Nothing is gone yet.</div>'
+      + '<button class="btn btn-p" id="gmEraseKeep" data-gm="gmClose" style="min-height:52px;width:100%">Keep my data</button>');
+    var say = document.getElementById("gmEraseCount"), end = Date.now() + ERASE_WAIT * 1000;
+    var t = setInterval(function () {
+      if (!say.isConnected || document.hidden) { clearInterval(t); if (say.isConnected) gmClose(); gmToast("Nothing was erased."); return; }   // closed, Back, or another app: that is a no
+      var left = Math.ceil((end - Date.now()) / 1000);
+      if (left > 0) { say.textContent = "Erasing in " + left + (left === 1 ? " second" : " seconds"); return; }
+      clearInterval(t); eraseNow();
+    }, 250);
+  }
+  function eraseNow() {
+    var ks = [], i, k;
+    for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (/^(gm_|sov)/.test(k)) ks.push(k); }
+    ks.forEach(function (x) { localStorage.removeItem(x); });
+    wipe(); P = null;
+    try { sessionStorage.setItem("sx_erased", "1"); localStorage.setItem("sx_erase", String(Date.now())); localStorage.removeItem("sx_erase"); localStorage.removeItem("gm_meta"); } catch (e) { /* the values are gone all the same */ }
+    location.reload();
+  }
+  // Another window of the app still holds the old life in memory and would write it back: it starts anew, empty too.
+  window.addEventListener("storage", function (e) { if (e.key === "sx_erase" && e.newValue) { window.save = function () {}; location.reload(); } });
+  try { if (sessionStorage.getItem("sx_erased")) { sessionStorage.removeItem("sx_erased"); setTimeout(function () { gmToast("Erased. This app holds nothing on this device."); }, 1200); } } catch (e) { /* no message, still empty */ }
   // "I have saved it" is believed only when the person can type the phrase's last four characters (they saved it somewhere)
   window.gmBkConfirm = function () {
     var p = String(G(BK_PH, "")).replace(/[^A-Z0-9]/gi, "").toUpperCase(), t = String((document.getElementById("gmBkLast") || {}).value || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
@@ -8062,7 +8085,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!p) { gmToast("No backup phrase yet: it is made with your first backup."); return; }
     gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Your backup phrase</div><div style="font-family:monospace;font-size:16px;font-weight:800;padding:10px;border:1px solid var(--border);border-radius:10px;text-align:center;margin-bottom:12px;user-select:all">'
       + esc(p) + '</div><div style="display:flex;gap:8px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px" data-gm="gmBkCopy">Copy</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);padding:9px 14px" onclick="gmClose()">Close</button></div>');
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);padding:9px 14px" data-gm="gmClose">Close</button></div>');
   };
   // a plain, readable file only when asked for by name (to move data into another tool), and the log says so
   window.gmExportPlain = function () {
@@ -8410,7 +8433,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       else if (fails && lastfail === "blocked") row(false, "This browser is blocking your own machine",
         "Your data is safe on this device, but it cannot reach your machine. Tap the icon beside the address, then Permissions, and allow Local network access. Then open the app again.");
       else if (fails >= 3) row(null, "Working offline \u2014 will sync when your estate is reachable",
-        "Your SecuRAX estate isn't reachable right now (it may be off, or this device isn't on its Tailscale network). Changes are saved on this device and sync automatically the next time you are on its network. Nothing is lost.");
+        "Your changes are saved on this device. " + (window.SXWay && SXWay.front() && !SXWay.atDoor() ? "This copy of the app sends them when it is on your private network. The app at your front door sends them from anywhere." : "They go by themselves when your machine answers again.") + " Nothing is lost.");
       else if (idle >= 5) row(false, "No sync push for " + idle + " days",
         "No successful push in a while. Open the app on each device while the estate gateway is up to re-sync. "
         + "Opening the app on any synced device counts as activity, so the clock resets when the next push lands.");
@@ -8787,7 +8810,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (_gmWalk.i >= _gmWalk.list.length) {
       return '<div class="sx-sheet-t">All done</div>'
         + '<div style="font-size:12.5px;color:var(--muted);line-height:1.55;margin:6px 0 14px">Every fact has a value now. Your screens use them straight away.</div>'
-        + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmClose()">Done</button>';
+        + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmClose">Done</button>';
     }
     var f = _gmWalk.list[_gmWalk.i], n = _gmWalk.i + 1, total = _gmWalk.list.length;
     var type = f.kind === "date" ? "date" : f.kind === "text" ? "text" : "number";
@@ -10342,7 +10365,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (TS_ORIGIN && name === "chat") return "https://" + location.hostname + ":10000" + (path || "");
     return SECURE_ORIGIN ? "https://" + name + "." + ESTATE_DOM + (path || "") : "http://localhost:" + plain + (path || "");
   }
-  function askGw() { var u = G("gm_ask_gw", ""), here = estateUrl("api", 8080); return typeof u === "string" && u && !gmAtHomeOnly(u) ? u : here; }
+  function askGw() { var u = G("gm_ask_gw", ""), here = estateUrl("api", 8080); return !DOOR_ORIGIN && typeof u === "string" && u && !gmAtHomeOnly(u) ? u : here; }
   // Only needed when the estate turned authentication on (./securax gateway-auth enable): a gateway key, kept on THIS device only.
   // "Nothing leaves your machines" is kept by the gateway, not by a hope: a question marked `local` is refused by every cloud model (residency.py),
   // and the local model is asked by name. Found 2026-12-28: the first model on the ladder was a cloud one.
@@ -10387,7 +10410,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02); the Connection fold below.
     h += '<div id="askOff" style="display:none;margin-top:12px">'
       + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button>' + '</div>';
+    if (DOOR_ORIGIN) h = h.replace(/<button type="button" class="gm-quiet" data-gm="gmAskShowConn">[^<]*<\/button>/, '<div class="info">Your AI is resting. It wakes by itself.</div>');
     h += askHistHTML() + '</div></details>';
+    if (DOOR_ORIGIN) return h + '</div>';   // signed in at the front door: no address to type and no key to remember (owner 2026-12-29)
     h += '<details class="sx-fold gm-ask-more" id="askConn"><summary class="sx-row"><div><b>Connection (set once)</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
     if (!HOSTED_ORIGIN && !DOOR_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
       + 'With the estate running on your laptop (double-click START-HERE): '
@@ -11606,7 +11631,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function qDlg(step, total, title, body, extra) {
     gmDlg('<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Quarterly check-in \u00b7 step ' + step + ' of ' + total + '</div>'
       + '<div style="font-weight:800;font-size:15.5px;margin:6px 0 10px;line-height:1.45">' + title + '</div>' + body
-      + '<div style="display:flex;gap:8px;margin-top:12px">' + (extra || "") + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:9px 12px" onclick="gmClose()">Stop (progress is saved)</button></div>');
+      + '<div style="display:flex;gap:8px;margin-top:12px">' + (extra || "") + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:9px 12px" data-gm="gmClose">Stop (progress is saved)</button></div>');
   }
   window.gmQuarter = function (opts) {
     opts = opts || {};
@@ -11663,7 +11688,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + (picks.length ? gmN(picks.length, "goal") + " set. Update progress once a month with one tap per result (Today \u2192 Due now, or the OKRs tab)." : "Wheel saved; your goals stay as they were.")
           + '<br><br>Make it a system: put the whole rhythm in your calendar once (quarterly, monthly, weekly).</div>'
           + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" style="flex:1;background:var(--gold);color:#0d1f35;font-weight:800;padding:10px" onclick="gmCalendar();gmClose()">Add to my calendar</button>'
-          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:10px" onclick="gmClose()">Close</button></div>');
+          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:10px" data-gm="gmClose">Close</button></div>');
       });
     }
     if (krs.length && !G("gm_quarter_done", {})[qKeyNow()]) grade(); else if (opts.gradeOnly) { if (krs.length) grade(); else gmToast("No goals yet: start the quarterly check-in."); } else wheel();
@@ -13604,6 +13629,24 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmToggleAmbient = function () { S_("gm_ambient", G("gm_ambient", true) === false); premiumCSS(); gmMenu(); };
   window.gmToggleStill = function () { S_("gm_still", !G("gm_still", false)); premiumCSS(); gmMenu(); };
+  // Text size (owner 2026-12-05): set once, every screen follows. The words grow and the page lays itself out again; nothing scrolls sideways.
+  var TEXTS = [["Normal", 1], ["Large", 1.12], ["Larger", 1.25]];
+  function textAt() { var n = G("gm_text_size", 0); return n === 1 || n === 2 ? n : 0; }
+  function textShow() {
+    var n = textAt(), st = document.getElementById("gmTextCss");
+    if (n) document.documentElement.setAttribute("data-text", TEXTS[n][0].toLowerCase()); else document.documentElement.removeAttribute("data-text");
+    if (!st) { st = document.createElement("style"); st.id = "gmTextCss"; document.head.appendChild(st); }
+    st.textContent = n ? "#sections,.sx-sheet{zoom:" + TEXTS[n][1] + ";overflow-wrap:anywhere}#sections .section>*{max-width:100%;min-width:0}#sections :is(.gm-scale,[style*='flex']){flex-wrap:wrap;max-width:100%}" : "";
+  }
+  window.gmTextSize = function () { S_("gm_text_size", (textAt() + 1) % TEXTS.length); textShow(); gmMenu(); };
+  textShow();
+  // What a person may hold us to (owner 2026-11-30): five lines, each true today and held by a test, and the one tap that proves the last.
+  window.gmPromise = function () {
+    gmSheet('<div class="sx-sheet-t">Our promise to you</div><ul class="gm-promise" style="list-style:none;margin:0 0 16px;padding:0">'
+      + ["It works with no internet.", "It works if our website closes for good.", "Your data stays on your devices and your own machine.", "No account, no tracking, and nothing about you is sold.", "You can take everything away in one tap."].map(function (x) {
+        return '<li style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--sx-hair);font-size:17px;line-height:1.4"><span aria-hidden="true" style="color:var(--green)">\u2713</span><span>' + x + '</span></li>'; }).join("")
+      + '</ul><button type="button" class="sx-b-fill" style="width:100%;min-height:48px" onclick="gmClose();gmExportNow()">Export everything</button>', { label: "Our promise to you" });
+  };
   window.gmToggleSmart = function () { S_("gm_smart_off", !G("gm_smart_off", false)); gmMenu(); };
   // The rings explain themselves on a tap: what each one measures, where it stands, and the one place to go next.
   window.gmRingsInfo = function () {
@@ -13832,7 +13875,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (v === "wait") {
       var c = cfg(), host = ""; try { host = new URL(c.url).hostname; } catch (e) {}
       return head(_fromLate ? "Your machine did not answer" : "Bringing your data here") + '<div role="status">'
-        + p(_fromLate ? "This device is paired, but " + esc(host || "your machine") + " did not answer. If you reach it through Tailscale, turn Tailscale on here. Nothing is lost." : "From " + esc(host || "your own machine") + ". This takes a few seconds.") + '</div>'
+        + p(_fromLate ? "This device is paired, but " + esc(host || "your machine") + " did not answer. Nothing is lost. If its address ends in ts.net, turn Tailscale on here." : "From " + esc(host || "your own machine") + ". This takes a few seconds.") + '</div>'
         + foot + (_fromLate ? btn("gm-mine-done", "gmFromAgain", "Try again") : "") + btn("gm-mine-skip", "gmFromLater", "Look around first") + '</div></div>';
     }
     return head("Bring your data here")
@@ -15070,6 +15113,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
+      + row(SXI.gear, "Text size", TEXTS[textAt()][0], "gmTextSize()")
       + (cfg() ? row(SXI.apps, "Sync", window.SXSealSync && SXSealSync.on() ? "sealed" : "", "gmClose();gmSyncOpen()") : "")
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
       + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
@@ -15082,19 +15126,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + row(SXI.person, "I need help now", "", "gmClose();gmHelpNow()")
       + row(SXI.report, "Report a problem", "", "gmClose();gmReport()")
       + '</div>'
-      // Irreversible last, away from the safe rows (friction-by-consequence): a door to the Danger zone, never the erase
-      // itself, which still asks for the typed word there (test46).
-      + '<div class="sx-head">Danger zone</div><div class="sx-rows sx-group">'
-      + row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>', "Erase this device", "", "gmClose();gmMenuDanger()", "sx-danger")
-      + '</div><div class="sx-foot">SecuRAX ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
+      // No erase here (owner 2026-12-29): the Menu is opened many times a day. It waits in Settings, Rarely needed, or by its name in Find.
+      + '<div class="sx-foot">SecuRAX ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
   };
 
 
-  // The Menu's Danger zone row opens the Ops screen at its closed Danger zone; the erase there keeps its typed word.
+  // Find opens the Ops screen at its closed Danger zone; the erase there keeps its typed word.
   window.gmMenuDanger = function () {
     if (typeof goTab === "function") goTab("ops");
     var d = document.querySelector("#sections details.gm-danger"); if (!d) return;
-    d.open = true;
+    for (var up = d; up && up.id !== "sections"; up = up.parentNode) if (up.tagName === "DETAILS") up.open = true;   // it sits inside another fold: open that too, or nothing shows
     if (d.scrollIntoView) { try { d.scrollIntoView({ block: "center" }); } catch (e) { d.scrollIntoView(); } }
   };
   function gmSecondOk() {
@@ -15188,7 +15229,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + (url ? '<a class="btn-sm" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--cardAlt);color:var(--text)" target="_blank" rel="noopener" href="' + esc(url) + '">Open a bug report (needs a free GitHub account)</a>' : '')
         + '<div style="font-size:12px;color:var(--muted)">' + (url ? "Ideas go the same way: pick “Feature request” on that page. " : "")
         + "Security problems: never in a public report. Use the private advisory form, or tell the estate owner.</div>"
-        + '<button class="btn-sm" style="background:none;color:var(--muted)" onclick="gmClose()">Close</button></div>');
+        + '<button class="btn-sm" style="background:none;color:var(--muted)" data-gm="gmClose">Close</button></div>');
     });
   };
   window.gmCopyDiag = function () {
@@ -15396,7 +15437,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var o = document.createElement("div"); o.id = "gmOverlay"; o.className = "sx-scrim";
     var sh = document.createElement("div"); sh.className = "sx-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
     if (opts.label) sh.setAttribute("aria-label", opts.label);
-    sh.innerHTML = '<button type="button" class="sx-handle" aria-label="Close" onclick="gmClose()"></button>' + inner;
+    sh.innerHTML = '<button type="button" class="sx-handle" aria-label="Close" data-gm="gmClose"></button>' + inner;
     o.appendChild(sh);
     // the rise plays once; after it the sheet holds still, so a touch can never replay it (owner 2026-12-01: Menu items did
     // nothing, because each tap replayed the rise from the bottom and the click landed on the scrim)
@@ -16519,7 +16560,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:6px">Keep or let go</div>'
       + '<div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px">These have waited over three weeks. Keeping one asks again in three weeks; letting it go keeps it restorable for 30 days.</div>'
       + rows
-      + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:9px 14px;min-height:44px" onclick="gmClose()">Close</button></div>');
+      + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:9px 14px;min-height:44px" data-gm="gmClose">Close</button></div>');
   };
   window.gmStillWorthKeep = function (id) {
     var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) x.kept = Date.now(); });
@@ -19052,7 +19093,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (locked || !rec() || typeof gmDlg !== "function") return;
     gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Make a new recovery code?</div>'
       + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px">Still have the code you saved? Keep it: there is nothing to do. A new code makes the old one stop working, for good, and you will need to save the new one.</div>'
-      + '<button class="btn-sm" onclick="gmClose()" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px;margin-bottom:12px">Keep my current code</button>'
+      + '<button class="btn-sm" data-gm="gmClose" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px;margin-bottom:12px">Keep my current code</button>'
       + '<label class="f-label" for="gmLockNewIn">Type NEW CODE to confirm</label><input type="text" id="gmLockNewIn" autocomplete="off" autocapitalize="characters" spellcheck="false">'
       + '<button class="btn-sm" id="gmLockNewGo" disabled style="background:transparent;color:var(--text);border:1px solid var(--muted);padding:9px 14px">Make a new code</button>');
     var inp = document.getElementById("gmLockNewIn"), go = document.getElementById("gmLockNewGo");
@@ -19568,6 +19609,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var t = Array.isArray(m.ticks[id]) ? m.ticks[id] : []; t[i] = !t[i]; m.ticks[id] = t; S_("gm_preflight", m); renderAll();
   };
   window.gmPfReset = function (id) { var m = pfState(); if (m.ticks) delete m.ticks[id]; S_("gm_preflight", m); renderAll(); };
+  // Before a device leaves for good (queue old-device-hygiene): the same ticks in a sheet of its own, opened from Find anything, so no screen grows.
+  window.gmOldDevice = function (i) {
+    var c = (window.GM_COUNCIL || {}).device; if (!c) return; pfStyle();
+    if (/^\d+$/.test(String(i))) window.gmPfTick(c.id, +i);
+    var t = (pfState().ticks || {})[c.id] || [];
+    gmSheet('<div class="sx-sheet-t">' + esc(c.moment) + '</div><p style="margin:0 0 8px;font-size:16px;line-height:1.5">In this order, before it leaves your hands.</p><ol style="list-style:none;margin:0;padding:0">'
+      + c.items.map(function (x, n) { return '<li><button type="button" class="gm-pf-row' + (t[n] ? " on" : "") + '" aria-pressed="' + !!t[n] + '" data-gm="gmOldDevice" data-arg="' + n + '"><span class="gm-pf-chk" aria-hidden="true">' + (t[n] ? "\u2713" : "") + '</span><span class="gm-pf-t" style="font-size:16px;line-height:1.45">' + esc(x) + '</span></button></li>'; }).join("")
+      + '</ol>' + (t.some(Boolean) ? '<button type="button" class="gm-quiet" style="min-height:44px" onclick="gmPfReset(\'' + esc(c.id) + '\');gmOldDevice()">Start again (for the next one)</button>' : ""), { label: c.moment });
+  };
   window.gmPreflightHTML = function () {
     var list = pfList(); if (!list.length) return "";
     pfStyle();
@@ -19750,7 +19800,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (DIGITS.test(String(text || "").replace(/(?:₹|rs\.?|inr)\s*[\d,]+(?:\.\d+)?/gi, ""))) body += '<p class="gm-card-note">This message holds a long number (an account or card number). Nothing but the amount below is kept.</p>';
     if (r.amount == null) body += '<p>No balance or amount found. Share a balance or bill message from your bank, EPFO, NPS or fund registrar.</p>';
     else body += '<p>' + esc(r.label) + ': <b>' + inr(r.amount) + '</b></p><button type="button" class="btn-sm" onclick="gmAssetSave(\'' + r.kind + '\',' + r.amount + ')">Save it</button> ';
-    body += '<button type="button" class="btn-sm" onclick="gmClose()">Not now</button>';
+    body += '<button type="button" class="btn-sm" data-gm="gmClose">Not now</button>';
     gmDlg(body);
   };
   window.gmReaderHTML = function () {
@@ -21250,6 +21300,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
+      act("Our promise to you", "Five things you may hold us to", "gmPromise", "promise trust privacy sold tracking offline export everything");
+      act("Erase this device", "Opens its guarded place in Settings. Nothing goes yet", "gmMenuDanger", "erase wipe delete remove all data reset");
+      act("Selling or giving away a device", "Six steps before it leaves your hands", "gmOldDevice", "sell sold old phone laptop tablet watch erase wipe repair give away");
       act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");
       add(0, "Lock the app", "Keep SecuRAX behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
       add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); });

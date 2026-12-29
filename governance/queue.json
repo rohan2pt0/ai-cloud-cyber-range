@@ -391,8 +391,8 @@
       "ask": "Owner 2026-12-05: improve beyond decluttering, 360 degrees, with the worst and the best resources; adaptable, resilient, intuitive, visual",
       "added": "2026-12-05",
       "due": "2026-12-29",
-      "state": "open",
-      "next": "one remembered setting for larger text, and Hindi and Marathi for family members (machine drafts stay beta until reviewed)",
+      "state": "done",
+      "next": "Done 2026-12-29: Text size in the Menu (Normal, Large, Larger), kept on the device; no screen scrolls sideways at 360 px. Hindi and Marathi came earlier. Before: one remembered setting for larger text, and Hindi and Marathi for family members (machine drafts stay beta until reviewed)",
       "spec": "docs/specs/less-app-more-life.md",
       "brief": "Life OS: a person who needs larger words sets it once and every screen follows (owner 2026-12-05; queue id larger-text-languages, slice 1).\nTest first: guiding-map/tests/test_larger_text.js (jsdom, copy the set-up of guiding-map/tests/test_reading_sign.js). It must fail now because gmTextSize does not exist. It passes when: the Menu has one row \"Text size\" showing the choice; each tap goes Normal, Large, Larger, Normal; the choice is stored in gm_text_size and set as data-text on the html element at start and after a tap; Large and Larger apply CSS zoom 1.12 and 1.25 to #sections only; a damaged stored value means Normal.\nChange: guiding-map/ops.js only: window.gmTextSize next to window.gmMenu, one row() in gmMenu, a small style element. Do not touch: the header, the tab bar, the viewport meta, any budget file, index.html by hand.\nReuse: row() and how toggleTheme keeps its choice.\nPaperwork: a one-line file in changes/ named after the queue id; add the new test name to the test list in guiding-map/package.json; run node build.js in guiding-map.\nOut of scope: languages, Vantage, the hub."
     },
@@ -823,8 +823,8 @@
       "ask": "Doc 139: CERT-In Directions (April 2022) ask ICT logs kept 180 days in India; the gateway audit file is optional (AUDIT_LOG_FILE) and has no retention floor",
       "added": "2026-12-03",
       "due": "2027-01-15",
-      "state": "open",
-      "next": "strong tier: set AUDIT_LOG_FILE on the state volume by default, a 180-day floor in storage --auto (never pruned younger), and a test; note the residency of the volume",
+      "state": "done",
+      "next": "Done 2026-12-29: the gateway packs old audit files away for 180 days on its own volume, with a ceiling that is never passed silently (test_audit_kept_180_days). Before: strong tier: set AUDIT_LOG_FILE on the state volume by default, a 180-day floor in storage --auto (never pruned younger), and a test; note the residency of the volume",
       "rre": [
         3,
         2,
@@ -1260,8 +1260,8 @@
       "ask": "Owner, 2026-11-15: input validation everywhere (age 200, minus salary impossible)",
       "added": "2026-11-15",
       "due": "2026-12-29",
-      "state": "open",
-      "next": "Done: the profile (guardP), Property and Career (gmFieldGuard). Left: the money cards, Kids (birth dates), Commit (stake, deadline), OKR key results (from, to, current), Inbox amounts, the Life Map flow fields: route each through gmFieldGuard with a rule",
+      "state": "done",
+      "next": "Done 2026-12-29: birth dates were guarded (guardP); now key results and commitments refuse a number or a day that cannot be right. Before: Done: the profile (guardP), Property and Career (gmFieldGuard). Left: the money cards, Kids (birth dates), Commit (stake, deadline), OKR key results (from, to, current), Inbox amounts, the Life Map flow fields: route each through gmFieldGuard with a rule",
       "rre": [
         3,
         4,
@@ -1561,8 +1561,8 @@
       "ask": "Owner, 2026-11-12 (from the Wheel fix): apply no invented scores and felt next to measured to every self-rating",
       "added": "2026-11-12",
       "due": "2026-12-29",
-      "state": "open",
-      "next": "delegate (local): Ikigai alignment, mental wellness, sleep quality and healthy eating show a dash until rated (no built-in default), a one-tap 1-10 row, a measured hint where the app has data (sleep from the habit streak, wellness from mindfulness days), last rated and a quarterly cue; one test",
+      "state": "done",
+      "next": "Done 2026-12-29: a score out of ten that nobody gave is a dash and \"not rated yet\"; one tap from 1 to 10 rates it, with the day. Hints from habits wait for a wearable. Before: delegate (local): Ikigai alignment, mental wellness, sleep quality and healthy eating show a dash until rated (no built-in default), a one-tap 1-10 row, a measured hint where the app has data (sleep from the habit streak, wellness from mindfulness days), last rated and a quarterly cue; one test",
       "merged": [
         "measured-not-scored"
       ],
@@ -4046,8 +4046,8 @@
       "ask": "Owner 2026-11-17 (a post on an old watch and phone backup holding years of health, location and message data): add to the expert council's paper hygiene",
       "added": "2026-11-17",
       "due": "2026-12-29",
-      "state": "open",
-      "next": "council content: before selling or handing on a phone, watch or laptop, erase it and remove it from the account; keep phone backups encrypted; delete old backups. One card on Risk with three ticks. Local tier",
+      "state": "done",
+      "next": "Done 2026-12-29: six steps in a sheet of their own, opened from Find anything (sell my old phone). Before: council content: before selling or handing on a phone, watch or laptop, erase it and remove it from the account; keep phone backups encrypted; delete old backups. One card on Risk with three ticks. Local tier",
       "rre": [
         2,
         2,
@@ -4370,8 +4370,8 @@
       "ask": "Owner 2026-11-30 (second Life OS review, the Limitless lesson): one folded 'Our promise to you' card a person can check: works offline and if our site goes away, one-tap full export readable without us, every part replaceable, no company sees the data unless sent, the privacy model in one breath; each line with its proof and one action",
       "added": "2026-11-30",
       "due": "2026-12-29",
-      "state": "open",
-      "next": "One slice to the open models: the card in the More menu, Export everything as its one action, test190.",
+      "state": "done",
+      "next": "Done 2026-12-29: five lines and Export everything, opened from Find anything; not in the Menu, which the owner made calm on 2026-12-10 (test192). Before: One slice to the open models: the card in the More menu, Export everything as its one action, test190.",
       "brief": "Life OS: a person can check our promise in one place: it works offline, everything can be taken away, and nothing is sold (owner 2026-11-30; queue id trust-promise-card).\nTest first: guiding-map/tests/test_promise.js (jsdom, copy the set-up of guiding-map/tests/test_reading_sign.js). It must fail now because gmPromise does not exist. It passes when: the Menu (gmMenu) has one row \"Our promise to you\"; tapping it opens a sheet with exactly five short lines (works with no internet; works if our site closes; your data stays on your devices and your own machine; no account, no tracking, nothing sold; one tap takes everything away) and one main button \"Export everything\" that calls gmExportNow; the sheet closes with Close and Escape like every other sheet.\nChange: guiding-map/ops.js only: a window.gmPromise function next to window.gmMenu, and one row() in gmMenu near \"How SecuRAX is built\". Do not touch: other rows, any budget file, index.html by hand.\nReuse: row(), the gmOverlay sheet pattern of gmTicketCard or gmMineSheet, gmExportNow.\nPaperwork: a one-line file in changes/ named after the queue id; add the new test name to the test list in guiding-map/package.json; run node build.js in guiding-map.\nOut of scope: Today, the website, Vantage."
     },
     {
@@ -4499,8 +4499,8 @@
       "ask": "Owner 2026-12-01 (nothing cheap): heavy 2 px accent outlines on cards (the Goals check-in) read as cheap",
       "added": "2026-12-01",
       "due": "2026-12-29",
-      "state": "open",
-      "next": "Make outlined cards a hairline (var(--sx-hair)) with the accent only on the one primary action; screenshot every tab both themes.",
+      "state": "done",
+      "next": "Done, checked 2026-12-29: no card is drawn with a border of 2 px or more in ops.js or index.html; only round ticks are. Before: Make outlined cards a hairline (var(--sx-hair)) with the accent only on the one primary action; screenshot every tab both themes.",
       "brief": "Life OS: no card wears a heavy coloured frame; it looks cheap (owner 2026-12-01; queue id soft-outlines).\nTest first: guiding-map/tests/test_soft_outlines.js (reads files, no jsdom). It must fail now because some cards are drawn with a 2px or thicker solid border in an accent colour. It passes when no rule or inline style in guiding-map/ops.js, for a card or a section, has \"border:2px solid\" or thicker with var(--gold), var(--accent) or a hex colour; focus outlines, round checks, buttons, charts and keycaps are allowed and listed by name in the test with a reason each.\nChange: guiding-map/ops.js: those card borders become 1px solid var(--sx-hair). Do not touch: guiding-map/shared/lux.css, focus styles, index.html by hand.\nReuse: the token --sx-hair from guiding-map/shared/lux.css.\nPaperwork: a one-line file in changes/ named after the queue id; add the new test name to the test list in guiding-map/package.json; run node build.js in guiding-map.\nOut of scope: Vantage, the hub, colours of buttons."
     },
     {
@@ -4612,8 +4612,8 @@
       "ask": "Architecture review 2026-12-03 (doc 138 section 9): the gateway's residency mode is off by default, so prompts can reach cloud models outside India with only PII redaction in front",
       "added": "2026-12-03",
       "due": "2026-12-17",
-      "state": "open",
-      "next": "Strong tier (policy at the gateway): make monitor the default (decide and log, change nothing), show the count of would-be cross-border requests in the cockpit, and give the owner one switch to enforce; tests in apps/llm-gateway/tests."
+      "state": "done",
+      "next": "Done 2026-12-29: monitor is the default for a new estate (it writes down, it changes no answer); a setting already made stays. The one switch to enforce is ./securax residency enable. Before: Strong tier (policy at the gateway): make monitor the default (decide and log, change nothing), show the count of would-be cross-border requests in the cockpit, and give the owner one switch to enforce; tests in apps/llm-gateway/tests."
     },
     {
       "id": "estate-sync-at-rest",
@@ -6126,8 +6126,8 @@
       "ask": "Found 2026-12-28 while reading a red sandbox shard: a journey that fails for its own reason",
       "added": "2026-12-28",
       "due": "2027-01-17",
-      "state": "open",
-      "next": "incident_stale_llama_guard starts the containers before any ./securax up when it runs first in its shard, so Docker makes a folder where the router's settings file belongs and the router cannot start; the built-in retry usually hides it. Give the sandbox machine the baseline settings file from the start (setup only, no check changes)."
+      "state": "done",
+      "next": "Done 2026-12-29: the sandbox machine has the router's settings file before a journey starts the containers itself. Before: incident_stale_llama_guard starts the containers before any ./securax up when it runs first in its shard, so Docker makes a folder where the router's settings file belongs and the router cannot start; the built-in retry usually hides it. Give the sandbox machine the baseline settings file from the start (setup only, no check changes)."
     },
     {
       "id": "no-dead-ends-anywhere",

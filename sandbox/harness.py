@@ -214,6 +214,11 @@ class Sandbox:
         return sh(["bash", "./securax", *args], cwd=cwd or self.clone, timeout=timeout)
 
     def compose(self, *args: str, timeout: int = 600) -> tuple[int, str]:
+        # A machine that ever ran `./securax up` has the router's settings file. Without it Docker makes a FOLDER of that name and the router
+        # can never start, so a journey that starts the containers itself failed whenever it went first.
+        made = self.clone / "local" / "compose" / "litellm-config.generated.yaml"
+        if "up" in args and not made.exists():
+            shutil.copyfile(made.with_name("litellm-config.yaml"), made)
         return sh(["docker", "compose", *args], cwd=self.clone / "local" / "compose", timeout=timeout)
 
     def down(self) -> None:

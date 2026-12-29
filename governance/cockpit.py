@@ -310,7 +310,7 @@ class Collector:
                  "Regulators expect every user to be identified, with roles and MFA for privileged access." if regulated else "Fine for one laptop. Turn on before others use it.",
                  "Turn on authentication" if st != "green" else "", "./securax gateway-auth enable", urgent=regulated and mode == "off", importance=3 if regulated else 1)
         rmode = self.env.get("RESIDENCY_MODE", "off")
-        st = "green" if rmode == "enforce" else ("red" if regulated else ("amber" if rmode == "monitor" else "unknown"))
+        st = "green" if rmode == "enforce" else ("red" if regulated else "unknown")
         self.add("residency", "Where sensitive data may be processed", "KRI", "Protect", {"enforce": "kept in allowed zones", "monitor": "watching only", "off": "no restriction"}.get(rmode, rmode), st,
                  "Regulated data must stay inside your jurisdiction; this routes or refuses before it leaves." if regulated else "Optional on a personal setup.",
                  "Start in monitor mode, then enforce" if st != "green" else "", "./securax residency enable --jurisdiction IN --monitor", urgent=False, importance=3 if regulated else 1)
@@ -1166,7 +1166,7 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
              "<li>Compliance numbers are the share of <i>software-addressable</i> requirements that are demonstrated or partly met. Board, people, contracts and sites are the organisation’s and are never counted.</li>"
              "<li>Nothing on this page can be clicked to change the system: it adds no service, port, script or login. Actions are commands you run.</li>"
              "<li>Thresholds live in <code>governance/cockpit.json</code>; set <code>SECURAX_PROFILE=regulated</code> in <code>local/compose/.env</code> to make open authentication and residency count as red.</li></ul></details></div>")
-    h.append("</main>" + ("".join(f"<script src='../command/{f}'></script>" for f in ("door-logic.js", "door.js", "health.js")) if static else "") + "</body></html>")
+    h.append("</main>" + ("".join(f"<script src='../command/{f}'></script>" for f in ("way.js", "door-logic.js", "door.js", "health.js")) if static else "") + "</body></html>")
     data = {"ts": int(now), "overall": overall, "profile": c.profile, "metrics": ms, "radar": rows, "pareto": par,
             "eisenhower": {k: [i["title"] for i in v] for k, v in eis.items()}, "coverage": {k: v["pct"] for k, v in c.facts.get("coverage", {}).items()}}
     return "".join(h), data

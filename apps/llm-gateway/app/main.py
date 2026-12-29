@@ -9,6 +9,7 @@ Fluent Bit to Loki/Wazuh/Sentinel), retained >=180 days per CERT-In Directions 2
 from __future__ import annotations
 
 import asyncio
+import gzip
 import hashlib
 import json
 import logging
@@ -17,6 +18,7 @@ import os
 import pathlib
 import re
 import secrets
+import shutil
 import sys
 import threading
 import time
@@ -198,16 +200,59 @@ AUDIT_HEAD = pathlib.Path(os.getenv("AUDIT_HEAD_FILE", "/var/lib/securax/audit-h
 AUDIT_LOG_FILE = os.getenv("AUDIT_LOG_FILE", "")
 
 
+class _KeptAudit(logging.handlers.RotatingFileHandler):
+    """Rotation that forgets nothing too early (CERT-In Directions of April 2022: logs kept 180 days, in India). Before the oldest file would be
+    dropped it is packed away as audit-<last write>.log.gz beside the log; a pack goes only when it is older than `keep_days`. The room is
+    bounded too: past `ceiling` bytes the oldest pack goes early, and an audit line says so, never silently."""
+    keep_days, ceiling = 0, 1 << 30
+
+    def doRollover(self) -> None:
+        old = pathlib.Path(f"{self.baseFilename}.{self.backupCount}")
+        if self.keep_days > 0 and self.backupCount > 0 and old.is_file():
+            try:
+                self._pack(old)
+            except OSError:
+                pass                                  # a full disk must not stop the gateway: the stdout log still carries every event
+        super().doRollover()
+
+    def _pack(self, old: pathlib.Path) -> None:
+        last = old.stat().st_mtime
+        name = time.strftime("audit-%Y%m%dT%H%M%S", time.gmtime(last))
+        out, n = old.with_name(name + ".log.gz"), 1
+        while out.exists():
+            out, n = old.with_name(f"{name}-{n}.log.gz"), n + 1
+        part = out.with_suffix(".part")
+        with old.open("rb") as r, gzip.open(part, "wb") as w:
+            shutil.copyfileobj(r, w)
+        os.utime(part, (last, last))
+        part.replace(out)
+        packs = sorted(old.parent.glob("audit-*.log.gz"), key=lambda p: p.stat().st_mtime)
+        size, early = sum(p.stat().st_size for p in packs), 0
+        for p in packs[:-1]:
+            aged = time.time() - p.stat().st_mtime > self.keep_days * 86400
+            if not aged and size <= self.ceiling:
+                break
+            size -= p.stat().st_size
+            early += not aged
+            p.unlink()
+        if early:
+            logging.getLogger("gateway").warning("audit log: %d pack(s) younger than %d days were dropped, the room for them is full (AUDIT_CEILING_BYTES)", early, self.keep_days)
+
+
 def _audit_file_handler(path: str) -> logging.Handler:
     """The on-volume audit file is bounded so it cannot grow without limit: it rotates at AUDIT_LOG_MAX_BYTES (default
-    20 MB) and keeps AUDIT_LOG_BACKUPS (default 3) old files. A rotated file begins mid-chain, so verify one with
-    `python3 governance/auditchain.py --rotated`."""
+    20 MB) and keeps AUDIT_LOG_BACKUPS (default 3) old files. AUDIT_KEEP_DAYS (the estate sets 180) packs older ones away until they
+    are that old. A rotated file begins mid-chain, so verify one with `python3 governance/auditchain.py --rotated`."""
     try:
         max_bytes = int(os.getenv("AUDIT_LOG_MAX_BYTES", "20000000"))
         backups = int(os.getenv("AUDIT_LOG_BACKUPS", "3"))
     except ValueError:                                # a mistyped cap must not stop the gateway or lose the log
         max_bytes, backups = 20_000_000, 3
-    h = logging.handlers.RotatingFileHandler(path, maxBytes=max_bytes, backupCount=backups, encoding="utf-8")
+    h = _KeptAudit(path, maxBytes=max_bytes, backupCount=backups, encoding="utf-8")
+    try:
+        h.keep_days, h.ceiling = int(os.getenv("AUDIT_KEEP_DAYS", "0")), int(os.getenv("AUDIT_CEILING_BYTES", str(1 << 30)))
+    except ValueError:                                # a mistyped number never means "forget sooner"
+        h.keep_days, h.ceiling = 180, 1 << 30
     h.setFormatter(logging.Formatter("%(message)s"))
     return h
 

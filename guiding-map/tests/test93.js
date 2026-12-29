@@ -93,6 +93,7 @@ setTimeout(async () => {
     fresh.gmEraseAsk();
     const ei = fresh.document.getElementById("gmEraseIn"); ei.value = "ERASE"; ei.dispatchEvent(new fresh.Event("input"));
     try { fresh.document.getElementById("gmEraseGo").click(); } catch (e) {}
+    await new Promise(r => setTimeout(r, 11000));   // ten seconds in which it can still be stopped
     ok(fresh.localStorage.getItem("gm_lock") === null, "Erase removes the lock record, code hash and credential id included");
   } catch (e) { fail++; console.log("FAIL threw " + e.message); }
   console.log("test93 privacy lock: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

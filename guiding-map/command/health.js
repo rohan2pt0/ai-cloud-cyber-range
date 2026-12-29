@@ -14,13 +14,22 @@
   function tryIt(n) {
     box.textContent = ""; box.className = "card head unknown"; box.hidden = false;
     ["snapshot", "no-machine"].forEach(function (i) { var e = document.getElementById(i); if (e) e.hidden = true; });
-    box.appendChild(el("h1", null, n.name + " did not answer a check from this page."));
-    box.appendChild(el("p", null, "Your browser may have blocked the check. Opening the page itself still works while the machine is on and Tailscale is on."));
+    box.appendChild(el("h1", null, n.name + " is out of reach right now."));
+    box.appendChild(el("p", null, "Its live health is read on the machine itself. This page keeps looking, and shows it when it answers."));
     box.appendChild(link(M.parts(n).health, "Open " + n.name + " now"));
   }
   function link(href, words) { var a = el("a", null, words); a.href = href; a.rel = "noopener"; a.style.cssText = "display:inline-block;min-height:44px;line-height:44px;font-weight:700"; return a; }
-  function draw(best, told) {
+  // Behind the front door it is up, but its health is read only after a sign-in: said so, and never shown as a green nobody measured.
+  function atDoor(n, h) {
+    box.textContent = ""; box.className = "card head unknown"; box.hidden = false;
+    ["snapshot", "no-machine"].forEach(function (i) { var e = document.getElementById(i); if (e) e.hidden = true; });
+    box.appendChild(el("h1", null, n.name + " is up."));
+    box.appendChild(el("p", null, (h ? "When last read, " + ago(h.at) + ": " + h.say.toLowerCase() + ". " : "") + "Its live health opens through your front door."));
+    box.appendChild(link(M.parts(n).health, "Open the live health"));
+  }
+  function draw(best, told, door) {
     var h = M.last(); box.textContent = "";
+    if (door) return atDoor(best, h);
     if (!h) { if (told && !best) tryIt(told); else box.hidden = true; return; }
     var up = !!best, st = up ? h.overall : "unknown", top = el("div", "topbar");
     box.className = "card head " + st; box.hidden = false;
@@ -28,7 +37,7 @@
     if (snap) snap.hidden = true;
     if (nm) nm.hidden = true;
     top.appendChild(el("span", "master " + st, up ? WORD[st] : "LAST SEEN"));
-    top.appendChild(el("h1", null, up ? h.say + "." : h.name + " is not answering. When last seen: " + h.say.toLowerCase() + "."));
+    top.appendChild(el("h1", null, up ? h.say + "." : h.name + " is out of reach right now. When last seen: " + h.say.toLowerCase() + "."));
     top.appendChild(el("span", "muted meta", h.name + " \u00b7 " + ago(h.at)));
     box.appendChild(top);
     var ul = el("ul");
@@ -41,8 +50,8 @@
   function look() {
     if (document.hidden || gone) return;
     M.find().then(function (r) {
-      draw(r.best, r.nodes[0]);
-      if (r.best && !gone) { gone = true; location.replace(M.parts(r.best).health); }
+      draw(r.best, r.nodes[0], r.door);
+      if (r.best && !r.door && !gone) { gone = true; location.replace(r.best.url + "portal/cockpit.html"); }
     }).catch(function () { draw(null); });
   }
   draw(null); look(); setInterval(look, 30000);

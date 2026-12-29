@@ -398,7 +398,7 @@ flowchart LR
 | Gateway audit log | events, hash-chained | tamper-evident, not secret | the machine's owner | wherever the machine is |
 | Cloud model calls | prompt text | TLS in transit; India PII (Aadhaar, PAN, cards…) redacted first | the provider sees the redacted text | **yes**, unless residency is set to `enforce` |
 
-Two settings matter most for DPDP: the gateway's residency mode is **off by default** (`RESIDENCY_MODE=monitor` logs, and
+Two settings matter most for DPDP: the gateway's residency mode **watches by default** since 29 December 2026 (`RESIDENCY_MODE=monitor` logs, and
 `enforce` reroutes or blocks a class of data that may not leave the country), and estate sync is not app-encrypted (choose
 an Indian VPS region with disk encryption, or keep sync on the laptop). Both are queued (`residency-default-monitor`, `estate-sync-at-rest`) rather than changed silently.
 

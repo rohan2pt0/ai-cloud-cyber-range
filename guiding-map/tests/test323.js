@@ -1,7 +1,7 @@
 // test323: the header and its Menu, calm (owner 2026-12-10: "do the header and menu the same way"). The header carries the
 // monogram and the title on the left and at most two round actions on the right (Find, Menu). The Menu is a calm grouped
 // list like the best phone settings: the vital few first, then short headings, each row one line icon and a plain title,
-// no explanations; the irreversible (erase) comes last, away from the safe rows, as a door to the Danger zone where the
+// no explanations; nothing in it erases (2026-12-29); Find opens the Danger zone, where the
 // typed word is still asked (test46). Every action the Menu had on origin/main is still there.
 const { JSDOM } = require("jsdom");
 const fs = require("fs"), path = require("path");
@@ -50,23 +50,18 @@ setTimeout(() => {
       ok(wordy.length === 0, label + ": every row is a plain title, no explanation (" + wordy.map((r) => r.textContent.trim().slice(0, 30)).join(" / ") + ")");
       ok(rows.filter((r) => !r.matches("[role=switch]")).every((r) => r.querySelector("svg")), label + ": every row has a line icon");
       const heads = [...ov.querySelectorAll(".sx-head")].map((h) => h.textContent.trim());
-      ok(heads.length >= 3 && heads.every((h) => h.split(/\s+/).length <= BUD.heading_words), label + ": short group headings (" + heads.join(" | ") + ")");
-      // irreversible last, after every safe row
-      const all = [...ov.querySelectorAll("button")];
-      const danger = all.filter((b) => /Erase|Reset|Overwrite/i.test(b.textContent));
-      const rowBtns = [...ov.querySelectorAll(".sx-rows button, .sx-tiles button")];
-      ok(danger.length === 1 && rowBtns[rowBtns.length - 1] === danger[0], label + ": the erase door comes after every safe row");
-      ok(!danger[0].classList.contains("sx-b-fill") && !danger[0].classList.contains("btn-p"), label + ": the erase door is never a primary");
+      ok(heads.length >= 2 && heads.every((h) => h.split(/\s+/).length <= BUD.heading_words), label + ": short group headings (" + heads.join(" | ") + ")");
+      // nothing irreversible in a menu opened many times a day (owner 2026-12-29: "accidently anyone could click it and everything is gone")
+      ok(![...ov.querySelectorAll("button")].some((b) => /Erase|Reset|Overwrite/i.test(b.textContent)), label + ": nothing in the Menu erases");
       win.gmClose();
     }
     const missing = BEFORE.filter((fn) => !reach[fn]);
     ok(missing.length === 0, "every earlier Menu action is still there (missing: " + missing.join(", ") + ")");
-    // 3. the erase door opens the Danger zone, where the typed word is still asked
-    w.gmMenu();
-    const door = [...doc.querySelectorAll("#gmOverlay button")].find((b) => /Erase this device/.test(b.textContent));
-    door.click();
+    // 3. asked for by name in Find, the Danger zone opens where it can be SEEN: every fold around it is open too. It sat in a closed fold, so
+    // the door led nowhere (owner 2026-12-29: "I don't think so erase device works"). The typed word is still asked there.
+    w.gmMenuDanger();
     const dz = doc.querySelector("#sections details.gm-danger");
-    ok(w.curTab === "ops" && !doc.getElementById("gmOverlay") && dz && dz.open, "the erase door opens the Danger zone on the Ops screen");
+    ok(w.curTab === "ops" && !doc.getElementById("gmOverlay") && dz && dz.open && !dz.parentNode.closest("details:not([open])"), "the Danger zone opens on the Ops screen, in view");
     ok(!!dz && [...dz.querySelectorAll("button")].some((b) => /Erase/.test(b.textContent)) && Object.keys(w.localStorage).some((k) => /^(gm_|sov)/.test(k)), "nothing is erased by the door itself");
   } catch (e) { fail++; console.log("FAIL threw", e && e.stack); }
   console.log("test323 header and menu calm: " + pass + " passed, " + fail + " failed");
