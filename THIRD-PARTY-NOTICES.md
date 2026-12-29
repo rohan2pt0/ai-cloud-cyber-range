@@ -20,6 +20,15 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/lucaong/minisearch
 - **Where it is used:** the Life OS, entirely on the device; nothing typed into Find is sent anywhere.
 
+## chrono
+
+- **What:** the reader that turns "next Friday at 5" into a date, in Find, in notes and in what is shared or scanned.
+- **Files:** `guiding-map/vendor/chrono-en.min.js` (English only, bundled from the package; built into `guiding-map/index.html`)
+- **Name and version:** chrono-node 2.10.3 (Wanasit Tanakitrungruang)
+- **Licence:** MIT License; the full text is in `guiding-map/vendor/chrono-LICENSE.txt`
+- **Upstream:** https://github.com/wanasit/chrono
+- **Where it is used:** the Life OS, entirely on the device.
+
 ## English tessdata language file
 
 - **What:** the English trained language data the text reader needs.

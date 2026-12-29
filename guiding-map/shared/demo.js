@@ -5,8 +5,7 @@
 (function () {
   "use strict";
   var K = window.SXKeep;
-  if (!K || !K.memory || !/[?&]demo(=|&|$)/.test(location.search)) return;
-  K.memory(); K.demo = true;
+  if (!K || !K.demo) return;   // shared/keep.js has already put a copy in memory in place of the real store, before anything else ran
   var no = function () { return Promise.reject(new TypeError("This is the example life: nothing is sent.")); };
   window.fetch = no; window.WebSocket = function () { throw new Error("example"); }; window.XMLHttpRequest = function () { throw new Error("example"); };
   try { Object.defineProperty(navigator, "sendBeacon", { value: function () { return false; }, configurable: true }); } catch (e) { /* not there */ }

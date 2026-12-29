@@ -10954,7 +10954,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "html.gm-hidden #gmNoteFab{animation-play-state:paused}"
       + "@media (prefers-reduced-motion:reduce){#gmNoteFab{transition:none;animation:none}}"
       + "html.gm-locked #gmNoteFab,body:has(#gmOverlay) #gmNoteFab,body:has(#gmMoreSheet.on) #gmNoteFab,body:has(#gmNoteEditor) #gmNoteFab{display:none!important}"
-      + "#gmNoteEditor{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg);color:var(--text);overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 10px)}"
+      + "#gmNoteEditor{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 10px)}"
+      + "#gmNoteEditor.gm-ne-kb{padding-bottom:8px}.gm-ne-page{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}.gm-ne-gap{flex:1}"
+      + ".gm-ne-ic,.gm-ne-tool.gm-ne-ic{flex:0 0 48px;width:48px;height:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:24px;background:var(--cardAlt);color:var(--text);cursor:pointer}.gm-ne-ic svg{width:22px;height:22px}.gm-ne-ic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
+      + ".gm-ne-pop{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.gm-ne-row{flex:1 1 45%;min-height:48px;border:0;border-radius:14px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer}.gm-ne-del{color:var(--red)}"
+      + ".gm-ne-dot{width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:var(--card);cursor:pointer}.gm-ne-dot[aria-pressed=true]{outline:3px solid #4285f4;outline-offset:2px}"
+      + "html body .gm-nc1{--nc:#e8a33d}html body .gm-nc2{--nc:#e5647a}html body .gm-nc3{--nc:#4a90e2}html body .gm-nc4{--nc:#2fa37c}html body .gm-nc5{--nc:#9268d6}#gmNoteEditor:is(.gm-nc1,.gm-nc2,.gm-nc3,.gm-nc4,.gm-nc5){background:color-mix(in srgb,var(--nc) 11%,var(--bg))}html body :is(.gm-ne-dot,.gm-nb-card):is(.gm-nc1,.gm-nc2,.gm-nc3,.gm-nc4,.gm-nc5){background:color-mix(in srgb,var(--nc) 16%,var(--card))!important}"
       + ".gm-ne-bar{display:flex;align-items:center;flex:0 0 auto;min-height:44px}"
       + ".gm-ne-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:4px 12px 4px 0;border:0;background:none;color:var(--gold);font:inherit;font-weight:700;font-size:15px;cursor:pointer}"
       + ".gm-ne-back svg{width:22px;height:22px}"
@@ -10962,8 +10967,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gm-ne-title{flex:0 0 auto;width:100%;border:0;background:none;color:var(--text);font:inherit;font-size:22px;font-weight:800;padding:8px 2px;outline:none}"
       + ".gm-ne-body{flex:1 1 auto;width:100%;min-height:180px;border:0;background:none;color:var(--text);font:inherit;font-size:16px;line-height:1.6;padding:2px;resize:none;outline:none;overflow:hidden}"
       + ".gm-ne-title::placeholder,.gm-ne-body::placeholder{color:var(--muted)}"
-      + ".gm-ne-tools{flex:0 0 auto;display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border)}"
-      + ".gm-ne-tool{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--cardAlt);color:var(--text);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer}"
+      + ".gm-ne-tools{flex:0 0 auto;display:flex;gap:8px;padding-top:8px;align-items:center}"
+      + ".gm-ne-tool{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:0;border-radius:24px;background:var(--cardAlt);color:var(--text);font:inherit;font-weight:600;font-size:15px;cursor:pointer}"
       + ".gm-ne-tool svg{width:18px;height:18px}"
       + ".gm-ne-tool:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + "#gmNoteEditor.gm-ne-pinned #gmNotePin{background:var(--gold);color:#0d1f35;border-color:var(--gold)}"
@@ -15434,7 +15439,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmInboxAdd = function (text, kind, extra) {
     text = String(text || "").trim();
     if (!text) return null;
-    var it = Object.assign({ id: ibId(), t: text.slice(0, 500), kind: IB_KINDS[kind] ? kind : "action", area: "", due: "", next: "", done: "", from: "capture", created: Date.now() }, extra || {});
+    var it = Object.assign({ id: ibId(), t: text.slice(0, kind === "note" ? 20000 : 500), kind: IB_KINDS[kind] ? kind : "action", area: "", due: "", next: "", done: "", from: "capture", created: Date.now() }, extra || {});
     var a = ibAll(); a.unshift(it); ibSave(a);
     return it;
   };
@@ -15889,19 +15894,61 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     for (var i = 0; i < a.length; i++) if (ibSafe(a[i].id) === ibSafe(_neId)) return i;
     return -1;
   }
+  var NOTE_MAX = 20000;   // a long note was cut at 1,000 letters without a word (found 2026-12-29)
   function neSave() {
     var title = neTitle(), body = neBody();
     if (!title && !body) return false;
     var t = title ? (body ? title + "\n" + body : title) : body;
     var a = ibAll(), i = neFind();
-    if (i >= 0) { a[i].t = t.slice(0, 1000); a[i].pin = !!_nePin; a[i].updated = Date.now(); }
-    else { var it = { id: ibId(), t: t.slice(0, 1000), kind: "note", area: "", due: "", next: "", done: "", from: "editor", created: Date.now(), pin: !!_nePin }; a.unshift(it); _neId = it.id; }
+    if (i >= 0) { if (a[i].t === t && !!a[i].pin === !!_nePin && (a[i].col || 0) === _neCol) return true; a[i].t = t.slice(0, NOTE_MAX); a[i].pin = !!_nePin; if (_neCol) a[i].col = _neCol; else delete a[i].col; a[i].updated = Date.now(); }
+    else { var it = { id: ibId(), t: t.slice(0, NOTE_MAX), kind: "note", area: "", due: "", next: "", done: "", from: "editor", created: Date.now(), pin: !!_nePin }; if (_neCol) it.col = _neCol; a.unshift(it); _neId = it.id; }
     ibSave(a);
     return true;
   }
+  // Kept as it is typed, so a call, a closed app or an empty battery loses nothing. The keyboard never covers the buttons: the page is as tall as what is seen.
+  var _neT = null, _neCol = 0, _neOff = null;
+  function neLater() { clearTimeout(_neT); _neT = setTimeout(neNow, 700); }
+  function neNow() { clearTimeout(_neT); _neT = null; if (neEl()) neSave(); }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) neNow(); });
+  function neFit(el) {
+    var v = window.visualViewport; if (!v) return function () {};
+    var f = function () { el.style.top = Math.max(0, v.offsetTop) + "px"; el.style.bottom = "auto"; el.style.height = v.height + "px"; el.classList.toggle("gm-ne-kb", window.innerHeight - v.height > 120); };
+    v.addEventListener("resize", f); v.addEventListener("scroll", f); f();
+    return function () { v.removeEventListener("resize", f); v.removeEventListener("scroll", f); };
+  }
+  function neTint() { var el = neEl(); if (!el) return; for (var i = 1; i < NOTE_COL.length; i++) el.classList.toggle("gm-nc" + i, i === _neCol); }
+  var NOTE_COL = ["No colour", "Sand", "Rose", "Sky", "Mint", "Lilac"];
+  function nePanel(id, label, html) {   // one small panel above the buttons at a time; the same tap closes it
+    var was = document.getElementById("gmNotePop"), same = was && was.getAttribute("data-p") === id; if (was) was.remove();
+    [].forEach.call(document.querySelectorAll("#gmNoteEditor .gm-ne-ic[aria-expanded]"), function (b) { b.setAttribute("aria-expanded", "false"); }); if (same) return;
+    spClose(); var p = document.createElement("div"); p.id = "gmNotePop"; p.className = "gm-ne-pop"; p.setAttribute("data-p", id); p.setAttribute("role", "group"); p.setAttribute("aria-label", label); p.innerHTML = html;
+    neEl().insertBefore(p, neEl().querySelector(".gm-ne-tools")); var b = document.querySelector('#gmNoteEditor [data-gm="' + id + '"]'); if (b) b.setAttribute("aria-expanded", "true");
+  }
+  window.gmNoteColour = function () { nePanel("gmNoteColour", "Colour", NOTE_COL.map(function (n, i) { return '<button type="button" class="gm-ne-dot gm-nc' + i + '" aria-label="' + n + '" title="' + n + '" aria-pressed="' + (i === _neCol) + '" data-gm="gmNoteTint" data-arg="' + i + '"></button>'; }).join("")); };
+  window.gmNoteTint = function (i) { _neCol = NOTE_COL[+i] ? +i : 0; neTint(); neNow(); window.gmNoteColour(); };
+  window.gmNoteMore = function () {
+    nePanel("gmNoteMore", "More", '<button type="button" class="gm-ne-row" data-gm="gmNoteShare">Share</button><button type="button" class="gm-ne-row" data-gm="gmNoteCopy">Copy the words</button><button type="button" class="gm-ne-row" data-gm="gmNoteAct">Make it an action</button><button type="button" class="gm-ne-row gm-ne-del" data-gm="gmNoteDelete">Delete</button>');
+  };
+  function neText() { return (neTitle() ? neTitle() + "\n" : "") + neBody().replace(/^- \[ \] /gm, "\u2610 ").replace(/^- \[x\] /gm, "\u2611 "); }
+  window.gmNoteShare = function () { var t = neText(); if (!t.trim()) return; if (navigator.share) navigator.share({ text: t }).catch(function () {}); else window.gmNoteCopy(); };
+  window.gmNoteCopy = function () { try { navigator.clipboard.writeText(neText()).then(function () { gmToast("Copied"); }, function () { gmToast("Copying is blocked here. Press and hold the words instead."); }); } catch (e) { gmToast("Press and hold the words to copy them."); } };
+  window.gmNoteAct = function () { neNow(); var id = _neId; if (!id) return; window.gmNoteEditSave(); gmSnap("made a note an action"); window.gmInboxDecide(ibSafe(id), "action"); gmToast("On your list, in a week"); };
+  window.gmNoteDelete = function () {   // no question asked: one tap, and it can be taken back
+    clearTimeout(_neT); var id = _neId, a = ibAll(), was = a.filter(function (x) { return ibSafe(x.id) === ibSafe(id); })[0];
+    [document.getElementById("gmNoteTitle"), document.getElementById("gmNoteBody")].forEach(function (x) { if (x) x.value = ""; }); _cl = null; if (was) { gmSnap("deleted a note"); ibSave(a.filter(function (x) { return x !== was; })); _neId = null; }
+    window.gmNoteEditSave(); if (was) gmToast("Deleted. Undo is on Today.");
+  };
+  window.gmNotePhoto = function () {   // a picture or a paper: its words land in this note, read on the device
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.style.display = "none"; document.body.appendChild(inp);
+    inp.onchange = function () { var f = inp.files && inp.files[0]; inp.remove(); if (!f) return; gmToast("Reading it on this device\u2026");
+      window.gmReadFile(f).then(function (t) { t = String(t || "").trim(); if (!t) return gmToast("No words found in that picture."); if (!neEl()) return; if (_cl) clClose(); var bd = document.getElementById("gmNoteBody"); bd.value = (bd.value.trim() ? bd.value.replace(/\s+$/, "") + "\n\n" : "") + t; neGrow(); neWhen(); neNow(); gmToast("The words are in your note"); }).catch(function () { gmToast("That could not be read here. Try a clearer picture."); }); };
+    inp.click(); setTimeout(function () { if (inp.parentNode && !(inp.files && inp.files.length)) inp.remove(); }, 120000);
+  };
   window.gmNoteEditSave = function () {
     if (!neEl()) return;
+    clearTimeout(_neT); if (_neOff) { _neOff(); _neOff = null; }
     var saved = neSave();
+    if (!saved && _neId && neFind() >= 0) { gmSnap("emptied a note"); var left = ibAll(); left.splice(neFind(), 1); ibSave(left); }   // emptied on purpose: gone, with undo
     var el = neEl(); if (el) el.parentNode.removeChild(el);
     if (_nePushed) { _nePushed = false; try { history.back(); } catch (e) {} }
     _neId = null; _nePin = false;
@@ -15942,25 +15989,44 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       });
     }, { passive: true });
   })();
+  // A note that names a day offers one quiet button: "Remind me Fri, 2 Jan". Nothing is added until it is tapped.
+  var _neW = null, _neDone = {};
+  function neWhen() {
+    var tools = document.querySelector("#gmNoteEditor .gm-ne-tools"); if (!tools) return; var old = document.getElementById("gmNoteWhen"), line = "", w = null;
+    if (window.SXType) (neTitle() + "\n" + neBody()).split("\n").some(function (l) { w = SXType.when(l.replace(/^\s*-\s\[[ x]\]\s*/i, "")); line = l; return !!(w && w.rest); });
+    var bdy = document.getElementById("gmNoteBody"), p = bdy && !_cl ? bdy.selectionStart : 0, ln = p ? bdy.value.slice(bdy.value.lastIndexOf("\n", p - 1) + 1, p) : "", sm = /=\s*$/.test(ln) && window.SXType ? SXType.sum(ln.replace(/=\s*$/, "").replace(/^.*?(?=[\d(])/, "")) : null;
+    if (sm) w = { rest: "=" };
+    if (!w || !w.rest) { if (old) old.remove(); _neW = null; return; }
+    _neW = sm ? { sum: sm.text, at: p, key: "" } : { line: line.replace(/^\s*-\s\[[ x]\]\s*/i, ""), key: w.date + w.rest };
+    if (!old) { old = document.createElement("button"); old.type = "button"; old.id = "gmNoteWhen"; old.className = "gm-ne-tool"; old.style.cssText = "flex:0 0 auto;margin:8px 0;width:100%"; old.setAttribute("data-gm", "gmNoteRemind"); tools.parentNode.insertBefore(old, tools); }
+    old.disabled = !!_neDone[_neW.key]; old.textContent = sm ? "= " + sm.text + "  \u00b7  put it in" : (old.disabled ? "On your list: " : "Remind me: ") + w.say;
+  }
+  window.gmNoteRemind = function () {
+    if (_neW && _neW.sum) { var b = document.getElementById("gmNoteBody"); b.setRangeText(" " + _neW.sum, _neW.at, _neW.at, "end"); b.focus(); b.dispatchEvent(new Event("input", { bubbles: true })); neWhen(); return; }
+    if (!_neW || _neDone[_neW.key]) return; if (window.gmTypeRemind(_neW.line)) { _neDone[_neW.key] = 1; neWhen(); } };
   window.gmNoteEditor = function (id) {
     var open = neEl(); if (open) open.parentNode.removeChild(open);
     _cl = null;
     var it = null, a = ibAll();
     if (id) for (var i = 0; i < a.length; i++) if (ibSafe(a[i].id) === ibSafe(id)) { it = a[i]; break; }
-    _neId = it ? it.id : null;
+    _neId = it ? it.id : null; _neCol = it && NOTE_COL[it.col] ? it.col : 0;
     _nePin = !!(it && it.pin);
     var title = "", body = "";
     if (it) { var lines = String(it.t || "").split("\n"); title = lines.shift() || ""; body = lines.join("\n"); }
     var el = document.createElement("div");
     el.id = "gmNoteEditor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Note");
     el.innerHTML = '<div class="gm-ne-bar"><button type="button" id="gmNoteBack" class="gm-ne-back" aria-label="Back" data-gm="gmNoteEditSave">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></div>'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="gm-ne-gap"></span>'
+      + '<button type="button" class="gm-ne-tool gm-ne-ic" id="gmNotePin" aria-pressed="' + (_nePin ? "true" : "false") + '" data-gm="gmNotePin" aria-label="Pin" title="Pin">' + SXI.pin + '</button></div>'
+      + '<div class="gm-ne-page">'
       + '<input id="gmNoteTitle" class="gm-ne-title" type="text" placeholder="Title" aria-label="Title" autocomplete="off">'
-      + '<textarea id="gmNoteBody" class="gm-ne-body" placeholder="Note" aria-label="Note body"></textarea>'
+      + '<textarea id="gmNoteBody" class="gm-ne-body" placeholder="Note" aria-label="Note body" maxlength="' + NOTE_MAX + '"></textarea></div>'
       + '<div class="gm-ne-tools">'
-      + '<button type="button" class="gm-ne-tool" data-gm="gmNoteChecklist" aria-label="Checklist">' + SXI.list + 'Checklist</button>'
+      + '<button type="button" class="gm-ne-tool" data-gm="gmNoteChecklist" aria-label="Checklist">' + SXI.list + 'List</button>'
       + '<button type="button" class="gm-ne-tool" data-gm="gmNoteSpend" aria-label="Spend">' + SXI.spend + 'Spend</button>'
-      + '<button type="button" class="gm-ne-tool" id="gmNotePin" aria-pressed="' + (_nePin ? "true" : "false") + '" data-gm="gmNotePin" aria-label="Pin">' + SXI.pin + 'Pin</button>'
+      + '<button type="button" class="gm-ne-ic" data-gm="gmNotePhoto" aria-label="Words from a picture or PDF" title="Words from a picture or PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9.5" r="1.2"/></svg></button>'
+      + '<button type="button" class="gm-ne-ic" data-gm="gmNoteColour" aria-label="Colour" title="Colour" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.5-1-2.5 0-.8.7-1.3 1.5-1.3H16a4 4 0 0 0 4-4c0-3.7-3.6-6.5-8-6.5z"/><circle cx="8.300" cy="10" r=".6"/><circle cx="12" cy="8" r=".6"/><circle cx="15.700" cy="10" r=".6"/></svg></button>'
+      + '<button type="button" class="gm-ne-ic" data-gm="gmNoteMore" aria-label="More" title="More" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.500" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="12" cy="18.500" r="1.700"/></svg></button>'
       + '</div>';
     document.body.appendChild(el);
     if (_nePin) el.classList.add("gm-ne-pinned");
@@ -15968,10 +16034,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var bd = document.getElementById("gmNoteBody");
     bd.value = body;
     bd.addEventListener("input", neGrow);
+    var wt = null, look = function () { clearTimeout(wt); wt = setTimeout(neWhen, 350); }; bd.addEventListener("input", look); document.getElementById("gmNoteTitle").addEventListener("input", look); neWhen(); neTint();
+    el.addEventListener("input", neLater); if (_neOff) _neOff(); _neOff = neFit(el);
+    bd.addEventListener("beforeinput", function (e) {   // Enter in a list goes on with the list; Enter on an empty point ends it
+      if (e.inputType !== "insertLineBreak" && e.inputType !== "insertParagraph") return; var p = bd.selectionStart, a = bd.value.lastIndexOf("\n", p - 1) + 1, m = /^(\s*)([-*\u2022]|(\d{1,3})[.)])\s(.*)$/.exec(bd.value.slice(a, p)); if (!m || bd.selectionEnd !== p) return;
+      e.preventDefault(); if (!m[4].trim()) bd.setRangeText("", a, p, "end"); else bd.setRangeText("\n" + m[1] + (m[3] ? (+m[3] + 1) + m[2].slice(-1) : m[2]) + " ", p, p, "end"); bd.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     try { _nePushed = true; history.pushState({ gmNoteEditor: 1 }, "", location.pathname); } catch (e) { _nePushed = false; }
     neGrow();
     if (clIs(body)) { clOpen(); return; }
-    try { bd.focus(); } catch (e) {}
+    if (!it) try { bd.focus(); } catch (e) {}   // a new note is for writing; an old one opens to be read, with no keyboard over it
   };
   /* Checklist and Spend open real tools, like Keep (owner 2026-12-02: they "don't open anything yet"). A checklist is
      rows with a round tick; Enter adds the next, Backspace on an empty row removes it, ticked rows sink, struck through.
@@ -16041,7 +16113,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function spClose() { var p = document.getElementById("gmNoteSpendP"); if (p) p.parentNode.removeChild(p); var b = neEl() && neEl().querySelector('[aria-label="Spend"]'); if (b) b.setAttribute("aria-pressed", "false"); }
   window.gmNoteSpend = function () {
     var el = neEl(); if (!el) return;
-    if (document.getElementById("gmNoteSpendP")) { spClose(); return; }
+    if (document.getElementById("gmNoteSpendP")) { spClose(); return; } var pop = document.getElementById("gmNotePop"); if (pop) pop.remove();
     var sp = spendOf(neTitle() + " " + (_cl ? _cl.map(function (i) { return i.t; }).join(" ") : neBody()));
     var cats = window.gmSpendCats ? gmSpendCats() : ["Other"];
     _spCat = sp ? sp.cat : (window.gmSpendCategory && gmSpendCategory(neTitle() + " " + neBody())) || "Other";
@@ -16111,6 +16183,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var LENS_MODEL = "gm_lens_model", LENS_CAP = 300;
   var MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
   var LENSES = [];
+  // The number on the app's icon (iPad, iPhone and computers; Android shows its own dot): what is due today or late. Never more than the count.
+  var _bdg = -1, _bdT = null;
+  window.gmBadge = function () {
+    if (!navigator.setAppBadge || (window.SXKeep && SXKeep.demo)) return; var t = ymd(), n = 0;
+    try { n = (window.gmDatedItems ? window.gmDatedItems() : []).filter(function (e) { return e && !e.done && e.date && e.date <= t; }).length; } catch (e) { return; }
+    if (n === _bdg) return; _bdg = n; try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } catch (e) {}
+  };
+  if (navigator.setAppBadge) { var _bdR = window.renderAll; if (typeof _bdR === "function") window.renderAll = function () { var o = _bdR.apply(this, arguments); clearTimeout(_bdT); _bdT = setTimeout(window.gmBadge, 1500); return o; }; }
   window.gmLensRegister = function (lens) {                           // {id, name, test(text)->0..1, read(text)->partial result}
     if (lens && lens.id && typeof lens.test === "function" && typeof lens.read === "function") {
       LENSES = LENSES.filter(function (x) { return x.id !== lens.id; }); LENSES.push(lens);
@@ -16153,7 +16233,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if ((mm = /\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/.exec(text))) { d = +mm[1]; mo = +mm[2] - 1; yr = +mm[3]; if (yr < 100) yr += 2000; }
     else if ((mm = /\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*(\d{4})?\b/i.exec(text))) { d = +mm[1]; mo = MONTHS[mm[2].toLowerCase()]; yr = mm[3] ? +mm[3] : null; }
     else if ((mm = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*(\d{1,2})\b/i.exec(text))) { mo = MONTHS[mm[1].toLowerCase()]; d = +mm[2]; yr = null; }
-    else return "";
+    else { var w = text.length < 200 && window.SXType ? SXType.when(text, now) : null; return w ? w.date : ""; }   // "next Friday", "in 2 weeks", "\u0909\u0926\u094d\u092f\u093e"
     if (mo == null || isNaN(d) || d < 1 || d > 31) return "";
     if (yr == null) { yr = y; var cand = new Date(yr, mo, d); if (cand < new Date(now.getFullYear(), now.getMonth(), now.getDate())) yr += 1; }
     var dt = new Date(yr, mo, d); if (isNaN(dt.getTime())) return "";
@@ -16407,6 +16487,20 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     gmShowRead(el.value);                               // understand it on this device: kind, amount, due date, and any scam signal
     if (typeof gmToast === "function") gmToast("Read it. Check the words above, then Add.");
   };
+  // A picture, screenshot or PDF shared from any app (as Mind Space keeps a screenshot): its words are read here and offered with the date they name.
+  window.gmReadFile = function (b) {
+    return /^text\//.test(b.type) ? b.text() : /pdf/.test(b.type) ? b.arrayBuffer().then(window.gmPdfText) : loadTesseract().then(function (T) { return T.recognize(b, "eng", { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr" }); }).then(function (r) { return r && r.data && r.data.text; });
+  };
+  window.gmSharedFile = function (b) {
+    if (!/pdf|^text\/|^image\//.test(b.type)) return;
+    goTab("inbox"); gmToast("Reading it on this device\u2026");
+    var read = window.gmReadFile(b);
+    return read.then(function (t) {
+      t = String(t || "").slice(0, 20000); if (curTab !== "inbox") goTab("inbox"); if (!document.getElementById("ibText")) return gmToast("Open Notes, then share it again.");
+      if (window.gmCalmGo) window.gmCalmGo("#ibText"); window.gmScanFill(t.slice(0, 1000));
+      setTimeout(function () { var y = document.querySelector("#ibRead .ibread-accept"); if (y) try { y.scrollIntoView({ block: "center" }); } catch (e) {} }, 450);   // the one tap that keeps it, in plain sight
+    }).catch(function () { gmToast("That could not be read here. Try a clearer picture, or type it."); });
+  };
   window.gmScanFile = function (input) {
     var f = input && input.files && input.files[0]; if (!f) return;
     var btn = document.getElementById("ibScan"), label = btn && btn.textContent;
@@ -16548,8 +16642,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function nbCard(x) {
     var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join(" ").replace(/\s+/g, " ").trim();
     if (x.next && x.next !== x.t) { nmore = ntitle; ntitle = x.next; }
-    return '<button type="button" class="sx-row gm-nb-card" data-note-id="' + ibSafe(x.id) + '" data-gm="gmNoteEditor" data-arg="' + ibSafe(x.id) + '">'
-      + (x.pin ? SXI.pin : SXI.note) + '<div><b>' + esc(ntitle || "Note") + '</b>' + (nmore ? '<span>' + esc(nmore.slice(0, 70)) + '</span>' : "") + '</div></button>';
+    var ticks = /^\s*- \[[ x]\] /m.test(nlines.join("\n")); if (ticks || nlines.length > 1) nmore = nlines.filter(function (l) { return l.trim(); }).slice(0, 7).map(function (l) { return l.replace(/^\s*- \[ \] /, "\u2610 ").replace(/^\s*- \[x\] /, "\u2611 "); }).join("\n");
+    ntitle = ntitle.replace(/^- \[ \] /, "\u2610 ").replace(/^- \[x\] /, "\u2611 ");
+    return '<button type="button" class="sx-row gm-nb-card' + (NOTE_COL[x.col] && x.col ? " gm-nc" + (+x.col) : "") + '" data-note-id="' + ibSafe(x.id) + '" data-gm="gmNoteEditor" data-arg="' + ibSafe(x.id) + '">'
+      + (x.pin ? SXI.pin : SXI.note) + '<div><b>' + esc(ntitle || "Note") + '</b>' + (nmore ? '<span>' + esc(nmore.slice(0, 220)) + '</span>' : "") + '</div></button>';
   }
   function nbFold(id, title, val, body, extra, cls) {
     return '<details class="sx-fold gm-nb-fold' + (cls ? " " + cls : "") + '" id="' + id + '"' + (extra || "") + '><summary class="sx-row"><div><b>' + title + '</b></div><span class="sx-val">' + val + SXI.chev + '</span></summary><div class="gm-nb-in">' + body + '</div></details>';
@@ -16568,13 +16664,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // Pinned first, then the most recent: two cards; the rest, and Make it an action, one tap away.
     if (notes.length) {
       h += '<div class="sx-group gm-nb-cards">' + notes.slice(0, 2).map(nbCard).join("") + '</div>';
-      h += nbFold("ibAllNotes", "All notes", String(notes.length), notes.map(function (x) {
-        var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join("\n").replace(/\s+/g, " ").trim();
-        return '<div class="ibrow" style="cursor:pointer" data-gm="gmNoteEditor" data-arg="' + ibSafe(x.id) + '">'
-          + '<div class="ibt">' + (x.pin ? '<span title="Pinned" aria-label="Pinned">📌 </span>' : '') + '<b>' + esc(ntitle || "Note") + '</b>'
-          + (nmore ? '<div class="ibsub">' + esc(nmore.slice(0, 70)) + '</div>' : "") + (x.area ? '<div class="ibsub">' + esc(x.area) + '</div>' : "") + '</div>'
-          + '<button class="btn" onclick="event.stopPropagation();gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Make it an action</button></div>';
-      }).join(""));
+      // All of them, as cards side by side; the fold stays the way it was left. Making one an action is in the note, under More.
+      h += nbFold("ibAllNotes", "All notes", String(notes.length), '<div class="gm-nb-grid">' + notes.map(nbCard).join("") + '</div>', (G("gm_notes_open", false) ? " open" : "") + ' ontoggle="gmNotesOpen(this.open)"');
     } else if (!decide.length && !actions.length) {
       // An empty Notes invites one first step: tap an example and the editor opens with it as the title.
       h += '<div class="gm-nb-empty"><b>Your first note takes one tap.</b><div class="gm-nb-ex">' + NB_EXAMPLES.map(function (t) {
@@ -16649,6 +16740,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     out.hidden = false; main.hidden = true;
     return hits.length;
   };
+  window.gmNotesOpen = function (on) { if (!!G("gm_notes_open", false) !== !!on) S_("gm_notes_open", !!on); };
   // An example from the empty state: the editor opens with it as the title, the cursor in the body.
   window.gmNoteStart = function (title) {
     window.gmNoteEditor();
@@ -16747,6 +16839,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gm-nb-top input{flex:1 1 auto;min-width:0;width:auto;min-height:44px;margin:0;font-size:16px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--sx-tile-bg);color:var(--text)}"
       + ".gm-nb-top .sx-b-fill,.gm-nb-top .btn{flex:0 0 auto;width:auto;margin:0;font-size:15px}"
       + ".gm-nb-cards{margin:0 0 10px}.gm-nb-card span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}"
+      + ".gm-nb-grid{columns:2 150px;column-gap:10px}.gm-nb-grid .gm-nb-card{display:flex;width:100%;break-inside:avoid;margin:0 0 10px;border-radius:16px!important;border:1px solid var(--border)!important;align-items:flex-start;text-align:start;padding:12px}.gm-nb-grid .gm-nb-card>svg{display:none}.gm-nb-grid .gm-nb-card b{overflow-wrap:anywhere}.gm-nb-grid .gm-nb-card span{-webkit-line-clamp:8;white-space:pre-line;font-size:14px;overflow-wrap:anywhere}"
       + ".gm-nb-fold{background:var(--sx-tile-bg);border-radius:24px;margin:0 0 8px;overflow:hidden}.gm-nb-fold>summary.sx-row{min-height:56px}"
       + ".gm-nb-fold .sx-val{display:inline-flex;align-items:center;gap:6px}.gm-nb-late{font-style:normal;font-weight:600;color:var(--red)}"
       + ".gm-nb-in{padding:0 12px 12px}.gm-nb-in h3{font-size:15px;margin:12px 0 4px}"
@@ -19958,7 +20051,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   try {
     if (location.hash === "#shared" && window.caches) {
       caches.open("gm-share").then(function (c) {
-        return c.match("./shared-text").then(function (r) { c.delete("./shared-text"); return r ? r.text() : ""; });
+        return c.match("./shared-file").then(function (f) { c.delete("./shared-file"); return f ? f.blob().then(function (b) { setTimeout(function () { window.gmSharedFile(b); }, 500); }) : null; }, function () {}).then(function () {
+          return c.match("./shared-text"); }).then(function (r) { c.delete("./shared-text"); return r ? r.text() : ""; });
       }).then(function (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} if (t) setTimeout(function () { var done = false; try { done = !!(window.gmSeekShare && window.gmSeekShare(t)); } catch (e) {} if (!done) gmReadOpen(t); }, 400); });
     }
   } catch (e) {}
@@ -21439,6 +21533,24 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (t.length <= 110) return t; var n = norm(t), at = Math.max(0, n.indexOf(terms[0] || "")), a = at < 70 ? 0 : t.lastIndexOf(" ", at - 40) + 1, b = t.indexOf(" ", a + 105);
     return (a ? "\u2026" : "") + t.slice(a, b < 0 ? t.length : b) + (b < 0 ? "" : "\u2026");
   }
+  /* Just type (owner 2026-12-29: the best of every phone system). webOS let a person type first and choose after; Spotlight answers a sum in the same
+     box. So the words typed here are also a sum, a reminder, a note or a question. A date is shown before it is kept, and one tap takes it back. */
+  window.gmTypeDo = function (q) {
+    q = String(q || "").trim(); var out = { first: [], last: [] }, T = window.SXType; if (!T || q.length < 2) return out;
+    var s = T.sum(q); if (s) out.first.push({ t: s.text, sub: "The answer. Tap to copy", go: "today", run: function () { try { navigator.clipboard.writeText(s.text).then(function () { gmToast("Copied: " + s.text); }, function () { gmToast(s.text); }); } catch (e) { gmToast(s.text); } } });
+    if (s || !/[a-z\u0900-\u0dff]{2}/i.test(q)) return out;
+    var w = T.when(q); if (w && w.rest.length > 1) out.first.push({ t: "Remind me: " + w.rest, sub: w.say, go: "deadlines", run: function () { window.gmTypeRemind(q); } });
+    if (/\s/.test(q)) {   // a few words can be kept or asked; one word is a search
+      out.last.push({ t: "Save as a note", sub: "\u201c" + (q.length > 60 ? q.slice(0, 60) + "\u2026" : q) + "\u201d", go: "inbox", run: function () { gmSnap("saved a note"); window.gmInboxAdd(q, "note", { from: "find" }); renderAll(); gmToast("Saved to Notes"); } });
+      out.last.push({ t: "Ask SecuRAX", sub: "Opens Ask with these words. Nothing is sent yet", go: "ask", run: function () { goTab("ask"); setTimeout(function () { var a = document.getElementById("askQ"); if (a) { a.value = q; a.dispatchEvent(new Event("input", { bubbles: true })); a.focus(); } }, 150); } });
+    }
+    return out;
+  };
+  window.gmTypeRemind = function (q) {
+    var w = window.SXType && SXType.when(q); if (!w || !w.rest) return null;
+    gmSnap("added a reminder"); var it = window.gmInboxAdd(w.rest + (w.time ? " (" + w.time + ")" : ""), "action", { due: w.date, next: w.rest, from: "find" });
+    renderAll(); gmToast("On your list for " + w.say); return it;
+  };
   window.gmFindLang = function () { window.gmFindShow("ops", "Language"); };
   // Go to the very line: open its screen, unfold what holds it, bring it to the middle and mark it for a moment.
   window.gmFindShow = function (tab, line) {
@@ -21573,7 +21685,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmFindOpen = function () {
     if (typeof gmDlg !== "function") return;
     gmDlg('<div style="font-weight:800;font-size:16px;margin-bottom:8px">Find</div>'
-      + '<input type="text" id="gmFindIn" placeholder="Search everything" aria-label="Search everything" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">'
+      + '<input type="text" id="gmFindIn" placeholder="Search, a sum, or a reminder" aria-label="Search everything, work out a sum, or type a reminder" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">'
       + '<div id="gmFindOut" style="margin-top:8px;max-height:55vh;overflow:auto"></div>');
     var inp = document.getElementById("gmFindIn"), out = document.getElementById("gmFindOut"), last = [], shown = [];
     // At the top, and only as tall as the room the keyboard leaves: the answers are never behind it.
@@ -21595,10 +21707,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     function render() {
       last = window.gmFind ? gmFind(inp.value) : [];
-      shown = last;
+      var mk = window.gmTypeDo(inp.value); shown = last;
       if (!shown.length && inp.value.trim().length >= 2 && typeof window.gmFindFallback === "function") {
-        try { var fb = window.gmFindFallback(); if (fb && fb.items && fb.items.length) shown = [fb]; } catch (e) {}
+        try { var fb = window.gmFindFallback(); if (fb && fb.items && fb.items.length) shown = mk.first.length ? [] : [fb]; } catch (e) {}
       }
+      if (mk.first.length) shown = [{ kind: "Straight away", items: mk.first }].concat(shown);
+      if (mk.last.length) shown = shown.concat([{ kind: "Do something with it", items: mk.last }]);
       out.innerHTML = shown.length ? shown.map(function (g) {
         return '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:8px 0 5px">' + g.kind + '</div>'
           + g.items.map(function (it, i) { return row(it, shown.indexOf(g), i); }).join("");

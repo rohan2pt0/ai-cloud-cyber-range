@@ -216,6 +216,20 @@ async function opening(href, range) {
 // cache is the fallback, so a dead connection still opens the app.
 self.addEventListener("fetch", e => {
   const req = e.request;
+  // A picture, screenshot or PDF shared from another app (threat model lifeos-share-in): taken here, on the device. It never goes to the web host.
+  if (req.method === "POST" && new URL(req.url).origin === location.origin && new URL(req.url).pathname.endsWith("/share-in")) {
+    e.respondWith((async () => {
+      const home = new URL("./#shared", req.url).href;
+      try {
+        const f = await req.formData(), c = await caches.open("gm-share"), t = ["st", "sx", "su"].map(k => f.get(k)).filter(x => typeof x === "string" && x).join("\n").slice(0, 20000);
+        const file = f.getAll("sf").find(x => x && typeof x !== "string" && x.size > 0 && x.size <= 15e6 && /^(image\/|application\/pdf|text\/plain)/.test(x.type));
+        if (t) await c.put("./shared-text", new Response(t));
+        if (file) await c.put("./shared-file", new Response(file, { headers: { "Content-Type": file.type } }));
+      } catch (err) { /* nothing readable was shared: the app simply opens */ }
+      return Response.redirect(home, 303);
+    })());
+    return;
+  }
   if (req.method !== "GET") return;
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
