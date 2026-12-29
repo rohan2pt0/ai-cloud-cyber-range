@@ -20,6 +20,10 @@ set -euo pipefail
 
 say(){ printf '\033[1;36m%s\033[0m\n' "$*"; }
 die(){ printf '\033[1;31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
+drop_dir(){  # rm -rf, retrying briefly: a fresh clone's own background git upkeep can still be writing in it
+  local i=0
+  while [ -e "$1" ] && [ "$i" -lt 25 ]; do rm -rf "$1" 2>/dev/null || true; [ -e "$1" ] && sleep 0.2; i=$((i+1)); done
+}
 
 # The release pipeline writes the repository's name in here; a copy taken straight from git reads it from brand.env.
 _TEMPLATE='{{REPO_SLUG}}'                 # one assignment of its own: inside ${VAR:-…} the braces would end the expansion early
@@ -324,7 +328,7 @@ case "$MODE" in
       || die "Could not download the release $WANT from github.com/$REPO (git's own message is above). Check the network and the tag, then run this again."
     # the clone keeps history for ./securax update; it must be the very commit inside the signed archive
     if [ "$(gzip -dc "$_file" | git get-tar-commit-id 2>/dev/null || true)" != "$(git -C "$DIR" rev-parse HEAD)" ]; then
-      rm -rf "$DIR"; die "The tag $WANT is not the code the release signed, so it was removed. Do not use it; report it on the project's Security page."
+      drop_dir "$DIR"; die "The tag $WANT is not the code the release signed, so it was removed. Do not use it; report it on the project's Security page."
     fi ;;
   copy)
     git clone --quiet --branch main "$ARCHIVE" "$DIR" || die "The copy of the code did not open: $ARCHIVE"
