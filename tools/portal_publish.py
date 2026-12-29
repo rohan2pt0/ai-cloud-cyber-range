@@ -50,9 +50,8 @@ def rewrite(html: str, slug: str) -> str:
     return html.replace('href="/hub.html"', 'href="../app/hub.html"')
 
 
-NOTE = ('<div style="margin:12px auto;max-width:960px;padding:10px 14px;border-radius:10px;background:#eef3ff;color:#1b2a4a;'
-        'font:14px/1.4 system-ui,sans-serif">Built from the public starter library and the regulation packs. '
-        'Your own gap-assessment library stays on your machine and is never published.</div>')
+NOTE = ('<p class="muted" style="margin:24px 0 0;font-size:.9rem">Built from the public starter library and the regulation packs. '
+        'Your own gap-assessment library stays on your machine and is never published.</p>')
 
 
 def controls_navigator(dst: pathlib.Path) -> list[str]:
@@ -78,7 +77,7 @@ def controls_navigator(dst: pathlib.Path) -> list[str]:
         up = "../" * (len(p.relative_to(dst).parts) - 1)          # navigator/x.html sits one folder deeper
         for q in "\"'":                                           # the node-only hub becomes the hosted one
             t = t.replace(f"href={q}/hub.html{q}", f"href={q}{up}../app/hub.html{q}")
-        p.write_text(t.replace("<body>", "<body>" + NOTE, 1) if "<body>" in t else NOTE + t, "utf-8")
+        p.write_text(t.replace("</main>", NOTE + "</main>", 1) if "</main>" in t else t + NOTE, "utf-8")
     return [str(p.relative_to(dst.parent)) for p in pages]
 
 

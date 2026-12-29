@@ -327,27 +327,31 @@ def vital_gaps(data: dict, cls: str, sx: dict, n: int = 10, pressure: dict | Non
 # ---------------------------------------------------------------------------------------------------- the navigator page
 E = html.escape
 CSS = """
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:1400px;margin:0 auto;padding:14px}a{color:var(--b)}h1{font-size:1.3rem;margin:.1rem 0}h2{font-size:1rem;margin:0 0 .5rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}a{color:var(--b)}h1{font-size:clamp(1.5rem,5vw,2rem);line-height:1.2;margin:16px 0 4px;letter-spacing:-.01em}h2{font-size:1.05rem;margin:0 0 .5rem}
+.top{display:flex;gap:20px;font-size:.95rem}.top a{display:inline-flex;align-items:center;min-height:44px}.sub{font-size:1rem;color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}.k{font-size:.85rem;color:var(--mut);margin:0 0 4px}.first h2{font-size:1.25rem;margin:0 0 6px}.first p{margin:0 0 8px;font-size:1rem}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;background:var(--action);color:var(--on-action);font-weight:600;text-decoration:none;margin-top:8px}
+.rows{padding:4px 18px}.row{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}.rows>.row:first-child{border-top:0}
+.row span{flex:1;min-width:0}.row small{display:block;color:var(--mut);font-size:.85rem}.row::after{content:"›";color:var(--mut);font-size:1.3rem}.row.on b::after{content:" ✓"}
+details>summary{display:flex;align-items:center;gap:8px;min-height:52px;padding:0;font-size:1rem;font-weight:600;list-style:none}details>summary::-webkit-details-marker{display:none}details>summary::after{content:"▾";margin-left:auto;color:var(--mut);font-weight:400}details[open]>summary::after{transform:rotate(180deg)}
+details>summary small{font-weight:400;color:var(--mut);font-size:.9rem}details.card{padding:4px 18px}details.card[open]{padding-bottom:18px}.rows details>summary{border-top:1px solid var(--line)}
 .annun{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .lamp{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)}.lamp b{display:block;font-size:1.6rem}
 .lamp.warn{border-color:var(--r);background:var(--card)}.lamp.caut{border-color:var(--a);background:var(--card)}.lamp.ok b{color:var(--g)}
 .lamp.warn b{color:var(--r)}.lamp.caut b{color:var(--a)}.muted{color:var(--mut)}code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px}
-.nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(76px,1fr);gap:4px;overflow-x:auto}
-.col h3{font-size:.72rem;margin:0 0 4px;color:var(--mut);text-align:center;min-height:2.6em}.cell{display:block;font-size:.66rem;padding:3px 2px;margin:0 0 3px;border-radius:3px;text-align:center;color:#fff;text-decoration:none;border:1px solid transparent}
-.cell.proven,.cell.met{background:#1f6f3b}.cell.partial,.cell.near{background:#654a0c}.cell.far{background:#8e2a24}.cell.org{background:var(--u)}
-.cell.na{background:var(--na);color:var(--mut)}.cell.crit{border-color:var(--ink)}.cell.should{opacity:.82}.cell.may{opacity:.6}
-.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px}.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
-.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
-.hm{border-collapse:collapse}.hm td,.hm th{width:58px;height:40px;text-align:center;border:1px solid var(--line);font-size:.85rem}
-.bar{height:12px;border-radius:3px;background:var(--g);display:inline-block;vertical-align:middle}.bar.p{background:var(--a)}.bar.o{background:var(--u)}
+.nav{display:grid;gap:14px}.col h3{font-size:.95rem;margin:0 0 6px}.cells{display:flex;flex-wrap:wrap;gap:6px}
+.cell{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);color:var(--ink);font-size:.85rem;text-decoration:none}
+.cell::before,.legend i{content:"";width:10px;height:10px;border-radius:50%;background:var(--u);flex:none}.cell.proven::before,.cell.met::before{background:var(--g)}.cell.partial::before,.cell.near::before{background:var(--a)}.cell.far::before{background:var(--r)}
+.cell.na{color:var(--mut)}.cell.na::before{background:var(--line)}.cell.crit{font-weight:700;border-color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px}.legend{margin:0 0 12px;line-height:1.9}
+.hm{border-collapse:collapse}.hm td,.hm th{width:58px;height:44px;text-align:center;border:1px solid var(--line);font-size:.85rem}
+table.t td:last-child .bar+.bar{margin-left:1px}.bars{white-space:nowrap}.bar{height:12px;border-radius:3px;background:var(--g);display:inline-block;vertical-align:middle}.bar.p{background:var(--a)}.bar.o{background:var(--u)}
 table.t{border-collapse:collapse;width:100%}@media (max-width:600px){table.t{display:block;overflow-x:auto;max-width:100%}}.card{min-width:0}table.t td,table.t th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
-.profiles a{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid var(--line);border-radius:99px;text-decoration:none;font-size:.8rem}.profiles a.on{background:var(--b);color:var(--bg)}
 .det{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;overflow:auto;padding:4vh 12px}.det:target{display:block}
-.det .box{max-width:820px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
-.det .x{float:right;text-decoration:none}.det th{width:30%;color:var(--mut);font-weight:600}.cell:hover,.cell:focus{outline:2px solid var(--b)}
-svg text{fill:var(--ink);font-size:11px}svg .ring{fill:none;stroke:var(--line)}svg .sp{stroke:var(--line)}
+.det .box{max-width:820px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.det .x{float:right;display:inline-flex;align-items:center;min-height:44px;text-decoration:none}.det h1{font-size:1.3rem}.det th{width:30%;color:var(--mut);font-weight:600}.cell:hover,.cell:focus{outline:2px solid var(--b)}
+svg text{fill:var(--ink);font-size:16px}svg .ring{fill:none;stroke:var(--line)}svg .sp{stroke:var(--line)}
 svg .s-t{fill:none;stroke:var(--mut);stroke-dasharray:4 3}svg .s-sx{fill:rgba(88,166,255,.25);stroke:var(--b)}svg .s-me{fill:rgba(63,185,80,.25);stroke:var(--g)}
 """
 # The shared tokens and basics (doc 100); the navigator keeps only its grid colours. It used to be dark only; it now follows the device.
@@ -470,7 +474,7 @@ def heatmap(data: dict, cls: str, risks: list | None = None, sx: dict | None = N
 
 
 def regulator_bars(data: dict, cls: str, sx: dict) -> str:
-    out = ["<table class='t'><tr><th>Regulator</th><th>Applicable controls citing it</th><th>SecuRAX proves / partly / organisation's</th></tr>"]
+    out = ["<table class='t'><tr><th>Regulator</th><th>Controls</th><th>Proven / partly / yours</th></tr>"]
     for name, cols in REGULATORS:
         cs = [c for c in data["controls"] if level(c, cls) != "N/A" and any(col in c.get("citations", {}) for col in cols)]
         if not cs:
@@ -478,8 +482,8 @@ def regulator_bars(data: dict, cls: str, sx: dict) -> str:
         p = sum(1 for c in cs if sx.get(c["id"], {}).get("status") == "proven")
         q = sum(1 for c in cs if sx.get(c["id"], {}).get("status") == "partial")
         o = len(cs) - p - q
-        w = lambda k: f"{k / len(cs) * 260:.0f}"
-        out.append(f"<tr><td>{E(name)}</td><td>{len(cs)}</td><td><span class='bar' style='width:{w(p)}px'></span><span class='bar p' style='width:{w(q)}px'></span>"
+        w = lambda k: f"{k / len(cs) * 110:.0f}"
+        out.append(f"<tr><td>{E(name)}</td><td>{len(cs)}</td><td class='bars'><span class='bar' style='width:{w(p)}px'></span><span class='bar p' style='width:{w(q)}px'></span>"
                    f"<span class='bar o' style='width:{w(o)}px'></span> <span class='muted'>{p} / {q} / {o}</span></td></tr>")
     return "".join(out) + "</table>"
 
@@ -501,7 +505,7 @@ def detail(c: dict, cls: str, sx: dict, lv: str, st: str) -> str:
     rs = risk_score(c, cls, sx)
     rows = [("Status", STATUS_TEXT.get(st, st)),
             ("Requirement", f"{lv} for {cls} (MUST = mandatory, SHOULD = expected unless justified, MAY = optional)"),
-            ("Tier", f"{c['tier']}" + (" (white edge in the grid)" if c["tier"] == "Critical" else "")),
+            ("Tier", f"{c['tier']}" + (" (shown in bold in the list)" if c["tier"] == "Critical" else "")),
             ("What it asks", c.get("description")),
             ("SecuRAX evidence", (ev.get("note") or "") + ("" if not ev.get("evidence") else " · " + ", ".join(ev["evidence"]))),
             ("Evidence an auditor expects", c.get("evidence")), ("How to test", c.get("test")), ("How to fix", c.get("remediation")),
@@ -512,7 +516,7 @@ def detail(c: dict, cls: str, sx: dict, lv: str, st: str) -> str:
     rows += [(k, v) for k, v in (c.get("citations") or {}).items()]
     rows += [(k, v) for k, v in (c.get("frameworks") or {}).items()]
     body = "".join(f"<tr><th>{E(k)}</th><td>{E(str(v))}</td></tr>" for k, v in rows if v)
-    return (f"<div class='det' id='c-{E(c['id'])}'><div class='box'><a class='x' href='#grid'>Close ✕</a>"
+    return (f"<div class='det' id='c-{E(c['id'])}'><div class='box'><a class='x' href='#_'>Close ✕</a>"
             f"<h2>{E(c['id'])} · {E(DOMAINS.get(c['domain'], c['domain']))}</h2><h1>{E(c['title'])}</h1><table class='t'>{body}</table></div></div>")
 
 
@@ -531,31 +535,25 @@ def page(data: dict, cls: str, sx: dict, dom: dict, risks: list | None = None, r
     stamp = dt.datetime.now().strftime("%d %b %Y %H:%M")
     h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
          f"<title>Control navigator · {E(cls)}</title><meta name='description' content='Which security controls apply to {E(cls)}, what SecuRAX proves by itself and what the organisation still has to do.'><style>{CSS}</style></head><body><main>"]
-    h.append(f"<div class='muted'>SecuRAX control navigator · {E(data['meta'].get('version') or data['meta']['source'])} · {'built in' if data['meta'].get('starter') else 'imported ' + E(data['meta']['imported'])} · "
-             f"page {E(stamp)} · <a href='/portal/cockpit.html'>Cockpit</a> · <a href='/hub.html'>All apps</a></div>")
-    h.append(f"<h1>{E(cls)}: {len(app)} controls apply, {len(must)} of them MUST</h1>")
-    if data["meta"].get("starter"):
-        h.append("<div class='card'><b>This is the built-in starter library</b> (public, written in plain words, regulators cited by name only). "
-                 "It works with no file from you. If your organisation has its own gap-assessment workbook, save it in Downloads and run "
-                 "<code>./securax go</code>: it replaces this one automatically and stays private on your machine.</div>")
-    # Master caution / warning panel: lamps light only when something is abnormal (the dark-cockpit rule).
-    lamps = [("warn" if crit_open else "ok", len(crit_open), "Critical MUST controls not proven or at target"),
-             ("caut" if gaps else "ok", len(gaps), "Vital few to close next (below)"),
-             ("ok" if proven else "caut", proven, f"Proven or at target (of {len(app)})"),
-             ("caut" if not scored else "ok", scored, "Controls you have scored"),
-             ("warn" if misses else "ok", len(misses), f"Stricter here than {top}" if cls != CEILING else "Ceiling: covers every class"),
-             ("warn" if late else "ok", len(late), "Risk treatments overdue (./securax risks overdue)")]
-    h.append("<div class='card'><h2>Master caution</h2><div class='annun'>" + "".join(
-        f"<div class='lamp {k}'><b>{v}</b>{E(t)}</div>" for k, v, t in lamps) + "</div></div>")
-    profiles = [CEILING] + data["classes"]
-    h.append("<div class='card'><h2>Profile</h2><div class='profiles'>" + "".join(
-        f"<a class='{'on' if p == cls else ''}' href='/portal/navigator/{slug(p)}.html'>{E(p)}</a>" for p in profiles) + "</div>"
-        "<p class='muted'>The <b>ceiling</b> takes the strictest requirement for each control across all classes, so meeting it meets every class. "
-        f"{E(top)} alone is not enough for every class: see the exceptions table below.</p></div>")
+    more = lambda title, note, body: f"<details class='card'><summary><span>{title} <small>{note}</small></span></summary>{body}</details>"   # everything but the next step waits under one line
+    def row(c):
+        return (f"<a class='row' href='#c-{E(c['id'])}'><span><b>{E(c['title'])}</b><small>{E(c['id'])} · {E(c['tier'])}"
+                + (f" · {E(c['owner'])}" if c.get("owner") else "") + "</small></span></a>")
+    h.append("<nav class='top'><a href='/portal/cockpit.html'>Cockpit</a><a href='/hub.html'>All apps</a></nav>")
+    n = len(crit_open)
+    h.append(f"<h1>{n} critical control{'' if n == 1 else 's'} still open</h1>" if n else "<h1>No critical control is open</h1>")
+    h.append(f"<p class='sub'>{proven} of {len(app)} controls are proven or at your target, checked for: {E(cls)}.</p>")
     if gaps:
-        h.append("<div class='card'><h2>The vital few (80/20)</h2><table class='t'><tr><th>Control</th><th>Tier</th><th>Why it matters</th><th>Owner</th></tr>" + "".join(
-            f"<tr><td><b>{E(c['id'])}</b> {E(c['title'])}</td><td>{E(c['tier'])}</td><td class='muted'>{E(str(c.get('remediation') or c.get('description'))[:160])}</td><td>{E(c.get('owner') or '')}</td></tr>"
-            for c in gaps) + "</table></div>")
+        c = gaps[0]
+        h.append(f"<section class='card first'><p class='k'>Close this first</p><h2>{E(c['title'])}</h2><p>{E(str(c.get('description') or c.get('remediation') or ''))}</p>"
+                 f"<p class='k'>{E(c['id'])} · {E(c['tier'])}{' · ' + E(c['owner']) if c.get('owner') else ''}</p><a class='go' href='#c-{E(c['id'])}'>{'How to fix and prove it' if c.get('remediation') or c.get('test') else 'See what it asks'}</a></section>")
+    if gaps[1:]:
+        h.append(f"<section class='card rows' aria-label='After that'>{''.join(row(c) for c in gaps[1:3])}"
+                 + (f"<details><summary>Later ({len(gaps) - 3})</summary>{''.join(row(c) for c in gaps[3:])}</details>" if gaps[3:] else "") + "</section>")
+    profiles = [CEILING] + data["classes"]
+    h.append(more("Kind of organisation", E(cls), "".join(
+        f"<a class='row{' on' if p == cls else ''}' href='/portal/navigator/{slug(p)}.html'{' aria-current=page' if p == cls else ''}><span><b>{E(p)}</b></span></a>" for p in profiles)
+        + "<p class='muted'>The ceiling takes the strictest requirement for each control, so meeting it meets every kind.</p>"))
     # MITRE-style navigator grid: one column per domain, one cell per control.
     cols, panels = [], []
     for d, name in DOMAINS.items():
@@ -569,35 +567,35 @@ def page(data: dict, cls: str, sx: dict, dom: dict, risks: list | None = None, r
             cl = f"cell {st}" + (" crit" if c["tier"] == "Critical" else "") + (" should" if lv == "SHOULD" else " may" if lv == "MAY" else "")
             cells.append(f"<a class='{cl}' href='#c-{E(c['id'])}' title='{E(c['id'] + ' ' + c['title'])}'>{E(c['id'])}</a>")
             panels.append(detail(c, cls, sx, lv, st))
-        cols.append(f"<div class='col'><h3>{E(name)}<br>{E(d)}</h3>{''.join(cells)}</div>")
-    h.append("<div class='card'><h2>Navigator</h2><div class='legend muted'>"
-             "<span><i style='background:#1f6f3b'></i>proven by SecuRAX / at your target</span><span><i style='background:#654a0c'></i>partly / 1 level short</span>"
-             "<span><i style='background:#8e2a24'></i>2+ levels short</span><span><i style='background:var(--u)'></i>the organisation's (people, process, contracts)</span>"
-             "<span><i style='background:var(--na)'></i>not applicable</span><span><i style='background:var(--u);border:1px solid #fff'></i>white edge = Critical</span>"
-             "<span>faded = SHOULD / MAY</span></div><p class='muted'>Each column is a domain; each box is one control, labelled with its ID. "
-             "<b>Click a box</b> to see what the control asks, whether SecuRAX proves it, how to test and fix it, and the regulations behind it.</p>"
-             f"<div class='nav' id='grid'>{''.join(cols)}</div></div>{''.join(panels)}")
+        cols.append(f"<div class='col'><h3>{E(name)}</h3><div class='cells'>{''.join(cells)}</div></div>")
+    h.append(more("Every control", f"{len(app)}, by area", "<p class='muted'>Click a box to see what the control asks, whether it is proven, and how to test and fix it.</p><div class='legend muted'>"
+             "<span><i style='background:var(--g)'></i>proven, or at your target</span><span><i style='background:var(--a)'></i>partly, or one level short</span>"
+             "<span><i style='background:var(--r)'></i>two or more levels short</span><span><i></i>the organisation's own duty</span><span><b>bold</b> critical</span></div>"
+             f"<div class='nav' id='grid'>{''.join(cols)}</div>") + "".join(panels))
     rows = domain_scores(data, cls, sx)
     mine = any(r["me"] is not None for r in rows)
-    h.append("<div class='two'><div class='card'><h2>Maturity by domain</h2>"
-             "<p class='muted'>How mature each area is, on a 0–5 scale: the centre is 0 (nothing in place), the outer ring is 5 (fully in place and proven). "
-             "The further out a line reaches, the better.</p><div class='legend muted'>"
-             "<span><i style='border:1px dashed var(--mut)'></i>where you aim to be (3 unless you set targets)</span>"
-             "<span><i style='background:rgba(88,166,255,.5)'></i>what SecuRAX can prove with evidence today</span>"
-             "<span><i style='background:rgba(63,185,80,.5)'></i>your own scores" + ("" if mine else " (appears once you score controls in the workbook)") + "</span></div>"
-             f"{radar(rows)}<table class='t'><tr><th>Domain</th><th>Controls</th><th>Aim</th><th>SecuRAX proves</th><th>Your score</th></tr>"
+    weakest = min(rows, key=lambda r: (r["me"] if r["me"] is not None else r["sx"]) - r["target"]) if rows else None
+    h.append(more("Strength by area", f"weakest: {E(weakest['name'])}" if weakest else "", "<p class='muted'>The centre is 0 (nothing in place), the outer ring is 5 (in place and proven).</p><div class='legend muted'>"
+             "<span><i style='background:none;border:1px dashed var(--mut)'></i>your aim (3 unless you set targets)</span><span><i style='background:rgba(88,166,255,.6)'></i>proven by SecuRAX</span>"
+             "<span><i style='background:rgba(63,185,80,.6)'></i>your own scores" + ("" if mine else " (once you score controls in the workbook)") + "</span></div>"
+             f"{radar(rows)}<table class='t'><tr><th>Area</th><th>Controls</th><th>Aim</th><th>Proven</th><th>Yours</th></tr>"
              + "".join(f"<tr><td><b>{E(r['code'])}</b> {E(r['name'])}</td><td>{r['n']}</td><td>{r['target']}</td><td>{r['sx']}</td>"
-                       f"<td>{'' if r['me'] is None else r['me']}</td></tr>" for r in rows) + f"</table></div><div class='card'><h2>Risk heat map (5 × 5)</h2>{heatmap(data, cls, risks, sx)}</div></div>")
-    h.append(f"<div class='card'><h2>Regulators</h2>{regulator_bars(data, cls, sx)}</div>")
+                       f"<td>{'' if r['me'] is None else r['me']}</td></tr>" for r in rows) + "</table>"))
+    h.append(more("Risk map", "likelihood × impact", heatmap(data, cls, risks, sx)))
+    h.append(more("By regulator", "what each one asks", regulator_bars(data, cls, sx)))
     exc = {k: v for k, v in dom.items() if v}
-    h.append(f"<div class='card'><h2>Does complying with {E(top)} cover the others?</h2>"
-             + (f"<p>For these classes, {E(top)} compliance alone leaves controls uncovered (they are stricter there):</p><table class='t'>"
+    lamps = [(len(crit_open), "critical MUST controls not proven or at target"), (proven, f"of {len(app)} proven or at target"), (len(must), "are MUST (the rest are expected or optional)"),
+             (scored, "controls you have scored"), (len(late), "risk treatments overdue (./securax risks overdue)")]
+    if cls != CEILING:
+        lamps.append((len(misses), f"stricter here than {top}"))
+    source = ("This page is built in and uses the built-in starter library: public, in plain words, regulators cited by name only. If your organisation has its own gap-assessment workbook, save it in Downloads and run "
+              "<code>./securax go</code>: it replaces this one and stays private on your machine." if data["meta"].get("starter") else f"Your own library, imported {E(data['meta']['imported'])}.")
+    h.append(more("Master caution and how to read this", "", "<ul class='muted'>" + "".join(f"<li><b>{v}</b> {E(w)}</li>" for v, w in lamps) + "</ul>"
+             + (f"<p>Meeting {E(top)} alone is not enough for these, which are stricter:</p><table class='t'>"
                 + "".join(f"<tr><td>{E(k)}</td><td>{', '.join(E(i) for i in v)}</td></tr>" for k, v in exc.items()) + "</table>"
-                if exc else f"<p>Yes: no class is stricter than {E(top)} on any control.</p>")
-             + "<p class='muted'>The ceiling profile includes these, so meeting the ceiling covers every class.</p></div>")
-    h.append("<div class='card muted'>Colours show your own maturity score where you entered one, otherwise what SecuRAX proves with evidence "
-             "(<code>governance/controls/securax-map.json</code>). Grey is not a failure: it marks a duty only the organisation can meet. "
-             "This page is a self-assessment aid, not an audit opinion. No script, no external request.</div></main></body></html>")
+                if exc else f"<p>No kind of organisation is stricter than {E(top)} on any control.</p>")
+             + f"<p class='muted'>{source}</p><p class='muted'>A colour shows your own score where you entered one, otherwise what SecuRAX proves with evidence. Grey is not a failure: only the organisation can meet that duty. "
+             f"A self-assessment aid, not an audit opinion. Control Navigator · {E(data['meta'].get('version') or data['meta']['source'])} · {E(stamp)}</p>") + "</main></body></html>")
     return "".join(h)
 
 

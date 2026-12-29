@@ -1097,8 +1097,9 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     h.append("<div class='inst'>" + "".join(instrument(m) for m in inst)
              + (f"<a class='gauge {'red' if gov[1] == 1 else 'amber' if gov[1] < 3 else 'quiet'}' href='#govern'><span class='lbl'>Govern</span><b>{gov[1]}/5</b><span class='muted'>maturity</span></a>" if gov else "")
              + "</div>")
+    behind: list[str] = []   # what only the person who runs the machine opens: under one line, after the answer (one open action, 80/20)
     if extra:
-        h.append(f"<details class='card panel'><summary><b>For whoever builds it</b> <span class='muted'>· {len(extra)} note{'s' if len(extra) != 1 else ''}</span></summary><div class='lit'>"
+        behind.append(f"<details class='card panel'><summary><b>For whoever builds it</b> <span class='muted'>· {len(extra)} note{'s' if len(extra) != 1 else ''}</span></summary><div class='lit'>"
                  + "".join(f"<span class='ann {k}'><b>{v}</b> {E(t)}</span>" for k, v, t in extra) + "</div></details>")
     abnormal = [m for m in ms if m["status"] in ("red", "amber")]
     nominal, unmeasured = [m for m in ms if m["status"] == "green"], [m for m in ms if m["status"] not in ("red", "amber", "green")]
@@ -1112,19 +1113,22 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
         h.append(gov[0])
     if not static:                                                # GitHub's builder has no backups and no names of its own: there these two only ever raised false alarms
         try:                                                      # the mission board (doc 102): the update's Go/No-Go and the rules firing, folded
-            h.append(_load("securax_mission", "governance/mission.py").html_card(ms))
+            behind.append(_load("securax_mission", "governance/mission.py").html_card(ms))
         except Exception:  # noqa: BLE001 - a convenience panel must never fail the cockpit
             pass
     if not static:                                                # the checklist keeps its marks in vault/finish.json: private
         try:                                                          # what is left to set up (./securax finish), folded
-            h.append(_load("securax_finish", "governance/finish.py").html_card(panel=True))
+            behind.append(_load("securax_finish", "governance/finish.py").html_card(panel=True))
         except Exception:  # noqa: BLE001 - the checklist is a convenience; it must never fail the cockpit
             pass
     if not static:
         try:                                                      # names, certificate and site, diagnosed (doc 99), folded
-            h.append(_load("securax_diagnose", "governance/diagnose.py").html_card())
+            behind.append(_load("securax_diagnose", "governance/diagnose.py").html_card())
         except Exception:  # noqa: BLE001 - a diagnosis panel must never fail the cockpit
             pass
+    behind = [b for b in behind if b]
+    if behind:
+        h.append(f"<details class='card panel' id='machine'><summary><b>Running this machine</b> <span class='muted'>· notes, updates, set-up and names ({len(behind)})</span></summary>{''.join(behind)}</details>")
     if ai:
         h.append(f"<details class='card panel'><summary><b>AI briefing</b> <span class='muted'>· a draft from your local model, from the numbers on this page; it changes nothing</span></summary><p>{E(ai).replace(chr(10), '<br>')}</p></details>")
     h.append("<p><a class='board' href='board.html' style='display:inline-block;min-height:44px;line-height:44px;font-weight:700'>Take this to the board: a summary to print and sign</a></p>")

@@ -89,6 +89,8 @@ def main(out_html: str | pathlib.Path = DEFAULT_OUT) -> pathlib.Path:
     controls_total = _e(aispm.get("controls_total", 0))
     posture_rate = _e(_percent(aispm.get("posture_score", 0)))
     backlog_count_e = _e(backlog_count)
+    verdict = _e((f"All {attacks} attacks were stopped" if prevented == attacks else f"{attacks - prevented} of {attacks} attacks got through")
+                 + (", and every one raised an alarm" if alerted == attacks else f"; {attacks - alerted} raised no alarm")) if attacks else "No attack was run"
     item_word = "item" if backlog_count == 1 else "items"
 
     page = f"""<!doctype html>
@@ -106,11 +108,10 @@ body{{margin:0;padding:2rem 1rem 3rem;background:var(--bg);color:var(--ink);font
 main{{max-width:46rem;margin:0 auto}}
 h1{{font-size:1.8rem;line-height:1.2;margin:0 0 .4rem}}
 .lede{{color:var(--muted);margin:0 0 1.5rem}}
-.stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem;margin:0 0 1.5rem;padding:0;list-style:none}}
-.stats li{{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1rem}}
-.label{{color:var(--muted);font-size:.9rem}}
-.value{{font-size:1.6rem;font-weight:650;line-height:1.2;margin-top:.15rem}}
-section,details{{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1rem 1.1rem;margin:0 0 1rem}}
+.stats{{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 0 1rem;padding:.25rem 1.1rem;list-style:none}}
+.stats li{{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:52px;border-top:1px solid var(--line)}}.stats li:first-child{{border-top:0}}
+.value{{font-weight:650;font-variant-numeric:tabular-nums}}
+section,details{{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1rem 1.1rem;margin:0 0 1rem}}
 section h2{{font-size:1.1rem;margin:0 0 .5rem}}
 section p,section li{{margin:.35rem 0}}
 details{{margin-bottom:0}}
@@ -120,8 +121,14 @@ details ul{{margin:.6rem 0 0;padding-left:1.2rem}}
 </head>
 <body>
 <main>
-<h1>AI assurance at a glance</h1>
-<p class="lede">The red team, the purple team and the AI security posture scan ran on this checkout. Everything below works offline, with no live model.</p>
+<h1>{verdict}</h1>
+<p class="lede">AI assurance at a glance: we attack our own AI on every build, and this is what happened.</p>
+
+<section>
+<h2>Detection backlog</h2>
+<p>{backlog_count_e} {item_word} prevented and logged, but not alerted for a single event yet.</p>
+{_backlog_items(gaps)}
+</section>
 
 <ul class="stats">
 <li><div class="label">Red-team defence rate</div><div class="value">{defense_rate}</div></li>
@@ -130,12 +137,6 @@ details ul{{margin:.6rem 0 0;padding-left:1.2rem}}
 <li><div class="label">Attacks alerted</div><div class="value">{alerted_e} of {purple_total}</div></li>
 <li><div class="label">Posture controls passed</div><div class="value">{controls_passed} of {controls_total}</div></li>
 </ul>
-
-<section>
-<h2>Detection backlog</h2>
-<p>{backlog_count_e} {item_word} prevented and logged, but not alerted for a single event yet.</p>
-{_backlog_items(gaps)}
-</section>
 
 <details>
 <summary>How we worked this out</summary>

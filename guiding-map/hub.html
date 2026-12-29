@@ -574,8 +574,8 @@ window.SX_OWN_ONLY = 1;
   function renderPhone(){
     var box = document.getElementById("apps");
     if(box){ box.textContent = ""; box.className = "grid rows";
-      var mine = document.createElement("div"); mine.id = "mine"; mine.className = "rows-g"; box.appendChild(mine); paintMine(null);
-      var open = document.createElement("div"); open.className = "rows-g"; box.appendChild(open);
+      var mine = document.createElement("div"); mine.id = "mine"; mine.className = "rows-g";
+      var open = document.createElement("div"); open.className = "rows-g"; box.appendChild(open); box.appendChild(mine); paintMine(null);   // what opens now comes first; what waits for a machine comes after
       // the few a person opens; what an engineer or an auditor wants waits under one line (80/20)
       var n = PHONE_DOORS.filter(function(a){ return a.more; }).length, deep = document.createElement("details"); deep.className = "deep";
       deep.innerHTML = '<summary>How it is built and proven (' + n + ')</summary>';
@@ -592,7 +592,7 @@ window.SX_OWN_ONLY = 1;
   // list on this device, and a machine that is up names the others, so nothing is ever typed here.
   var mineUp = false;
   function phoneWords(){
-    setText("postureText", "What opens without a laptop is here");
+    setText("postureText", "Works without a laptop");
     setText("postureSub", "Chat and live health switch on by themselves when your laptop or server answers.");
   }
   function paintMine(r){
@@ -604,6 +604,7 @@ window.SX_OWN_ONLY = 1;
     box.textContent = "";
     PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; if(a.part === "chat" && (p.ask || best && r.rests && r.rests.indexOf("chat") >= 0)){ a = {t:"Ask", i:"chat", part:"chat", d:ASK_D}; u = "index.html#ask"; if(p.ask) u = p.chat; } if(!u && a.own && (a.part === "range" || !(r && r.nodes.length))) return; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, best && u ? "" : wait)); });
     if(!best && r && !mineUp) return;
+    if(!!best !== mineUp && box.parentNode) box.parentNode.insertBefore(box, best ? box.parentNode.firstChild : null);   // a machine of yours answered: its live doors lead
     mineUp = !!best;
     if(!best) phoneWords(); else { setText("postureText", best.name + " is up"); setText("postureSub", "Chat and the live health check open from it. Everything else opens from this device."); }
   }
@@ -857,6 +858,7 @@ window.SX_OWN_ONLY = 1;
       out.push({lvl:"amber", t:"Next setup step: "+SET.next, w:SET.done+" of "+SET.total+" optional steps done.", cmd:"./securax finish", rank:1});
     return out.sort(function(a,b){ return b.rank - a.rank; });
   }
+  function blind(){ return ((COCK && COCK.metrics) || []).filter(function(m){ return ["green", "amber", "red"].indexOf(m.status) < 0; }).length; }   // checks that gave no reading: never counted as fine
   function drawNeeds(){
     if(PHONE) return;
     var box = document.getElementById("needs"); if(!box || !LOADED) return;
@@ -868,7 +870,8 @@ window.SX_OWN_ONLY = 1;
     else if(all.length){ setText("postureText", "Nothing urgent"); setText("postureSub", all.length === 1 ? "One thing to look at when you have a moment." : all.length+" things to look at when you have a moment."); lamp.className = "lamp amber"; }
     else if(!COCK){ setText("postureText", "Let's check your setup"); setText("postureSub", TS ? "The first health check is on its way." : appsAnswer()); lamp.className = "lamp"; next = TS ? null : RUN_CHECK; }
     else if(!fresh){ setText("postureText", "Status may be out of date"); setText("postureSub", "Last check over a day ago. "+(TS ? "The machine makes one by itself every hour; if this stays, its schedule stopped." : "Run a health check to refresh it.")); lamp.className = "lamp"; next = TS ? null : RUN_CHECK; }
-    else { setText("postureText", "All clear"); setText("postureSub", "Checked "+new Date(COCK.ts * 1000).toLocaleString()+". Nothing measured needs you."+(TS && REP && REP.count ? " "+REP.count+" to watch, none urgent." : "")); lamp.className = "lamp green"; }
+    else if(blind() * 2 > COCK.metrics.length){ setText("postureText", "Most checks have no reading"); setText("postureSub", blind()+" of "+COCK.metrics.length+" could not be read, so this is not an all clear. Nothing that was read needs you."); lamp.className = "lamp"; }
+    else { setText("postureText", "All clear"); setText("postureSub", "Checked "+new Date(COCK.ts * 1000).toLocaleString()+". Nothing measured needs you."+(blind() ? " "+blind()+" could not be read." : "")+(TS && REP && REP.count ? " "+REP.count+" to watch, none urgent." : "")); lamp.className = "lamp green"; }
     // One open action (principle one-open-action): the highest-risk item is the only card and the only primary button;
     // everything else is folded under "Later (n)", in the same order, until the first is done. With no check yet the one
     // step is to make one, so the card is never a dead end.
