@@ -24,6 +24,7 @@ import pages_csp
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MINIFY_DIR = ROOT / "tools" / "minify"
 APPS = pages_csp.APPS
+MODULE = re.compile(r"^(?:import|export)\b|[;}]export\{[\w$ ,]+\};", re.M)   # the second: one built by esbuild, which says it in the middle of a line
 THIRD_PARTY = ("ocr", "pdf", "write")   # not ours: never minified again, never stamped with our notice
 _KEEP = re.compile(r"@license|@preserve|SPDX|copyright|©|licen[cs]e|^<!--!|^<!--\[if", re.I)
 # a short font or library licence comment is kept although it is not written as /*!
@@ -103,7 +104,7 @@ def _minify_tree(files: list[pathlib.Path], out: pathlib.Path) -> None:
             jobs += [_job(f"{rel}#{i}", kind, m.group(3)) for i, (m, kind) in
                      enumerate((m, k) for m, k in _blocks(text) if k != "comment")]
         else:
-            module = p.suffix == ".js" and re.search(r"^(?:import|export)\b", text, re.M)   # a file that imports is a module, and says so itself
+            module = p.suffix == ".js" and MODULE.search(text)   # a file that imports is a module, and says so itself
             jobs.append(_job(rel, "module" if module else p.suffix[1:], text))
     done = iter(minify(jobs))   # every file is worked out before any is written
     for p, text in texts.items():
