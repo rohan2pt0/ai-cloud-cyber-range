@@ -9,7 +9,7 @@ const w = new JSDOM(fs.readFileSync(path.join(__dirname, "..", "index.html"), "u
 } }).window, d = w.document, wait = ms => new Promise(r => setTimeout(r, ms)), box = () => JSON.parse(w.localStorage.getItem("gm_inbox") || "[]"), $ = s => d.querySelector(s);
 const write = (t, at) => { const b = $("#gmNoteBody"); b.value = t; b.selectionStart = b.selectionEnd = at === undefined ? t.length : at; b.dispatchEvent(new w.Event("input", { bubbles: true })); };
 (async () => {
-  await wait(1800); w.gmNavGo("today"); $("#gmNoteFab").click(); const ed = $("#gmNoteEditor");
+  await wait(1800); w.eval(fs.readFileSync(path.join(__dirname, "..", "find.js"), "utf8")); w.gmNavGo("today"); $("#gmNoteFab").click(); const ed = $("#gmNoteEditor");
   ok("a new note opens ready to write", d.activeElement === $("#gmNoteBody"));
   vv.height = 440; on.resize.forEach(f => f()); ok("when the keyboard opens the page shrinks to what is seen, so its buttons sit above it", ed.style.height === "440px" && ed.classList.contains("gm-ne-kb"), ed.style.height);
   ok("only the words scroll; the buttons never do", $(".gm-ne-page #gmNoteBody") && !$(".gm-ne-page .gm-ne-tools") && /\.gm-ne-page\{[^}]*overflow-y:auto/.test(d.documentElement.innerHTML));

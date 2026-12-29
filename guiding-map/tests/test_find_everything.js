@@ -9,7 +9,7 @@ const page = more => { let sent = 0; const w = new JSDOM(html, { runScripts: "da
   put("gm_inbox", [{ id: "n1", kind: "note", t: "Plumber\nthe grey valve behind the washing machine sticks" }, { id: "n2", kind: "note", t: "<img src=x onerror=alert(1)> zebra" }, { id: "n3", kind: "note", t: "\u0926\u0942\u0927 \u0906\u0923\u093e\u092f\u091a\u0947" }]);
   Object.entries(more || {}).forEach(([k, v]) => put(k, v)); w.fetch = () => { sent++; return Promise.reject(new Error("offline")); };
   w.scrollTo = () => {}; w.alert = () => {}; w.confirm = () => false; w.HTMLCanvasElement.prototype.getContext = () => null; w.Element.prototype.scrollIntoView = function () { w._at = this; };
-} }).window; w._sent = () => sent; return w; };
+} }).window; w._sent = () => sent; w.eval(fs.readFileSync(path.join(__dirname, "..", "find.js"), "utf8")); return w; };
 const flat = r => r.reduce((a, g) => a.concat(g.items.map(x => ({ k: g.kind, ...x }))), []), top = (w, q) => flat(w.gmFind(q)), has = (w, q, rx) => top(w, q).some(x => rx.test(x.t + " " + x.sub));
 (async () => {
   const w = page(), d = w.document, away = page({ gm_region: "global", sovP: { name: "Fake", dob: "1985-01-01", country: "Canada", gross: 1, net: 1, exp: 1, kids: [], loans: [], parents: [] } });

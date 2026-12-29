@@ -9,7 +9,7 @@ const root = path.join(__dirname, ".."), badge = [], w = new JSDOM(fs.readFileSy
 } }).window;
 const wait = ms => new Promise(r => setTimeout(r, ms)), box = () => JSON.parse(w.localStorage.getItem("gm_inbox") || "[]");
 (async () => {
-  await wait(1800); const d = w.document, S = q => (w.SXType.sum(q) || {}).value, now = new w.Date(2026, 11, 29, 10), W = q => w.SXType.when(q, now) || {};
+  await wait(1800); w.eval(fs.readFileSync(path.join(__dirname, "..", "find.js"), "utf8")); const d = w.document, S = q => (w.SXType.sum(q) || {}).value, now = new w.Date(2026, 11, 29, 10), W = q => w.SXType.when(q, now) || {};
   for (const [q, v] of [["18% of 45,000", 8100], ["45000 + 18%", 53100], ["2+3*4", 14], ["1.5 lakh * 12", 1800000], ["\u20b91,200 x 3", 3600], ["5 ft 8 in in cm", 172.72], ["100 c to f", 212], ["10 tola to g", 116.638038], ["-5+2", -3]]) ok("sum: " + q, Math.abs(S(q) - v) < 1e-6, S(q));
   for (const q of ["12", "loan", "alert(1)", "1/0", "2026-12-29", "98765 43210", "3 km", "5 kg in cm", "constructor", "(".repeat(200)]) ok("not a sum: " + q.slice(0, 20), w.SXType.sum(q) === null, S(q));
   ok("a day, a time and the rest", W("renew passport next friday 5pm").date === "2027-01-08" && W("renew passport next friday 5pm").time === "17:00" && W("renew passport next friday 5pm").rest === "renew passport", JSON.stringify(W("renew passport next friday 5pm")));

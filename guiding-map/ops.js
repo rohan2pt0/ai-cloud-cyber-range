@@ -16034,7 +16034,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var bd = document.getElementById("gmNoteBody");
     bd.value = body;
     bd.addEventListener("input", neGrow);
-    var wt = null, look = function () { clearTimeout(wt); wt = setTimeout(neWhen, 350); }; bd.addEventListener("input", look); document.getElementById("gmNoteTitle").addEventListener("input", look); neWhen(); neTint();
+    var wt = null, look = function () { clearTimeout(wt); wt = setTimeout(neWhen, 350); }; bd.addEventListener("input", look); document.getElementById("gmNoteTitle").addEventListener("input", look); neWhen(); neTint(); window.gmFindLoad().then(neWhen);
     el.addEventListener("input", neLater); if (_neOff) _neOff(); _neOff = neFit(el);
     bd.addEventListener("beforeinput", function (e) {   // Enter in a list goes on with the list; Enter on an empty point ends it
       if (e.inputType !== "insertLineBreak" && e.inputType !== "insertParagraph") return; var p = bd.selectionStart, a = bd.value.lastIndexOf("\n", p - 1) + 1, m = /^(\s*)([-*\u2022]|(\d{1,3})[.)])\s(.*)$/.exec(bd.value.slice(a, p)); if (!m || bd.selectionEnd !== p) return;
@@ -21498,6 +21498,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
      because it only knew a hand-kept list of words). The engine is MiniSearch (vendor/, MIT): ranked, forgiving of a slip in spelling, and on the
      device, so a private note never leaves to be searched. The screens' words come from find-index.json, which a crawl of every screen writes. */
   var _fx = null, _fxAway = null, _me = null, _meSig = "";
+  // The engine arrives by itself a moment after the app has opened (find.js), or at once when Find or a note is opened first.
+  var _fxWait = null;
+  window.gmFindLoad = function () {
+    if (window.MiniSearch && window.SXChrono) return Promise.resolve(true); if (_fxWait) return _fxWait;
+    return (_fxWait = new Promise(function (yes) { var x = document.createElement("script"); x.src = window.GM_FIND_SRC || "find.js"; x.onload = function () { yes(true); }; x.onerror = function () { x.remove(); _fxWait = null; yes(false); }; document.head.appendChild(x); }));
+  };
+  (window.gmAfterOpen || function (f) { f(); })(function () { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(window.gmFindLoad, { timeout: 4000 }); else window.gmFindLoad(); }, 2500); });
   function fxEngine(docs) {
     var m = new window.MiniSearch({ fields: ["t"], storeFields: ["i"], tokenize: function (x) { return norm(x).split(/[^a-z0-9\u0900-\u0dff]+/); }, processTerm: function (x) { return x || null; } });
     m.addAll(docs.map(function (d, i) { return { id: i, i: i, t: d.t }; })); return { m: m, docs: docs };
@@ -21660,6 +21667,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     try {   // coming up: birthdays, a loan's last EMI, rent, renewals and the month-end check-in
       coming().forEach(function (x) { if (x && words(x.t)) add(5, words(x.t), words(x.s) || (x.days >= 0 ? "In " + x.days + " days" : "The date has passed; check it"), "today"); });
     } catch (e) {}
+    if (!window.MiniSearch) return kinds.filter(function (k) { return k[1].length; }).map(function (k) { return { kind: k[0], items: k[1].sort(function (a, b) { return b.sc - a.sc; }).slice(0, 8).map(function (x) { return { t: x.t, sub: x.sub, go: x.go, run: x.run }; }) }; });
     var more = [], strong = kinds.some(function (k) { return k[1].some(function (x) { return x.sc > 3; }); });
     try {
       var terms = (nw.length ? nw : /\s/.test(nq) ? [] : [nq]).filter(function (w, i, a) { return a.indexOf(w) === i; }), have = {};
@@ -21695,7 +21703,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (!document.body.contains(out)) { if (vv) vv.removeEventListener("resize", fit); return; }
       var h = vv ? vv.height : window.innerHeight; out.style.maxHeight = Math.max(160, Math.round(h - out.getBoundingClientRect().top - 30)) + "px";
     }
-    if (vv) vv.addEventListener("resize", fit); setTimeout(fit, 0); setTimeout(fit, 350); setTimeout(function () { try { fxScreens(); } catch (e) {} }, 60);   // ready before the first letter
+    if (vv) vv.addEventListener("resize", fit); setTimeout(fit, 0); setTimeout(fit, 350); window.gmFindLoad().then(function (y) { if (y && document.body.contains(out)) { try { fxScreens(); } catch (e) {} if (inp.value.trim().length > 1) render(); } });   // ready before the first letter
     function hot(t) {   // the words that matched, marked
       var ws = norm(inp.value).split(/[^a-z0-9\u0900-\u0dff]+/).filter(function (w) { return w.length > 1; }), n = norm(t); if (n.length !== t.length || !ws.length) return esc(t);
       var best = null; ws.forEach(function (w) { var i = n.indexOf(w); if (i >= 0 && (!best || w.length > best[1])) best = [i, w.length]; });

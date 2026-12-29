@@ -1,7 +1,7 @@
 // find_crawl: reads every screen the way a person would, so Find knows what is on it (owner, 2026-12-29: "APAAR" was on a screen and Find said
 // "Nothing matched"). It opens the built app with the invented example family (shared/demo.js: nothing real, nothing sent), once in India and once
 // elsewhere, walks every tab and keeps each line of plain text. Nobody writes keywords by hand, so a new screen can never be forgotten.
-// `node tests/find_crawl.js` rewrites find-index.json (then `node build.js`); tests/test_find_everything.js fails when it has gone stale.
+// `node tests/find_crawl.js` rewrites find-index.json (then `node build.js`, which puts it in find.js); tests/test_find_everything.js fails when it has gone stale.
 const fs = require("fs"), path = require("path"), { JSDOM, VirtualConsole } = require("jsdom");
 const ROOT = path.join(__dirname, "..");
 const BLOCK = /^(DIV|P|LI|TD|TH|TR|SUMMARY|H[1-6]|BUTTON|A|LABEL|SECTION|DETAILS|UL|OL|TABLE|TBODY|DD|DT)$/;

@@ -27,10 +27,12 @@ const VAULT_TAG = '<script id="gmVaultJs">\n' + VAULT_JS + '</script>\n';
 // The way to the person's own pages (shared/way.js) travels in the same block, so no page can have links to a machine and not have it.
 const WAY_JS = fs.readFileSync(require("path").join(__dirname, "shared", "way.js"), "utf8");
 fs.writeFileSync(require("path").join(__dirname, "command", "way.js"), WAY_JS);
-const EG_A = "/* gm:egress */\n", EG_B = "/* gm:egress end */\n", EGRESS_JS = EG_A + fs.readFileSync(require("path").join(__dirname, "shared", "demo.js"), "utf8") + fs.readFileSync(require("path").join(__dirname, "shared", "egress.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + WAY_JS + EG_B;
+const EG_A = "/* gm:egress */\n", EG_B = "/* gm:egress end */\n", EGRESS_JS = EG_A + fs.readFileSync(require("path").join(__dirname, "shared", "egress.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + WAY_JS + EG_B;
+// The example life (shared/demo.js) goes with it in the Life OS alone; the other pages do not carry its weight.
+const EG_LIFE = EG_A + fs.readFileSync(require("path").join(__dirname, "shared", "demo.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + EGRESS_JS.slice(EG_A.length);
 const html1 = VAULT_RE.test(html0) ? html0.replace(VAULT_RE, () => VAULT_TAG) : html0.replace('<meta charset="UTF-8">\n', () => '<meta charset="UTF-8">\n' + VAULT_TAG);
 const SCENE_1 = html1.indexOf("</script>", html1.indexOf("<style>#gmOpen")) + 9, SCENE_END = html1.indexOf("</script>", SCENE_1), EG_AT = html1.indexOf(EG_A);
-const html = EG_AT >= 0 ? html1.slice(0, EG_AT) + EGRESS_JS + html1.slice(html1.indexOf(EG_B, EG_AT) + EG_B.length) : html1.slice(0, SCENE_END) + "\n" + EGRESS_JS + html1.slice(SCENE_END);
+const html = EG_AT >= 0 ? html1.slice(0, EG_AT) + EG_LIFE + html1.slice(html1.indexOf(EG_B, EG_AT) + EG_B.length) : html1.slice(0, SCENE_END) + "\n" + EG_LIFE + html1.slice(SCENE_END);
 if (!html.includes('<script id="gmVaultJs">') || html.indexOf("<style>#gmOpen") < 0) { console.error("Could not place the sealed store (vault.js) in the head — aborting."); process.exit(1); }
 const ops = fs.readFileSync("ops.js", "utf8");
 
@@ -105,9 +107,12 @@ const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createEle
 const SHARED_DIR = require("path").join(__dirname, "shared");
 const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && !["seal.js", "keep.js", "demo.js", "egress.js"].includes(f)).sort()   // seal.js is already in the head
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
-// Find (owner 2026-12-29): the search engine (vendor/minisearch.min.js, MIT) and what is on every screen (find-index.json, made by tests/find_crawl.js).
-const FIND_JS = fs.readFileSync(require("path").join(__dirname, "vendor", "minisearch.min.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + "\n" + fs.readFileSync(require("path").join(__dirname, "vendor", "chrono-en.min.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + "\nwindow.GM_FIND_INDEX = "
-  + (fs.existsSync(require("path").join(__dirname, "find-index.json")) ? JSON.stringify(JSON.parse(fs.readFileSync(require("path").join(__dirname, "find-index.json"), "utf8"))).replace(/</g, "\\u003c") : "{}") + ";\n";
+// Find (owner 2026-12-29): the search engine and the date reader (vendor/, MIT) and what is on every screen (find-index.json, made by
+// tests/find_crawl.js) are a file of their own, find.js, fetched once the app has opened: the first download stays inside its budget.
+const V = f => fs.readFileSync(require("path").join(__dirname, "vendor", f), "utf8") + "\n", IDX = require("path").join(__dirname, "find-index.json");
+const FIND_FILE = V("minisearch.min.js") + V("chrono-en.min.js") + "window.GM_FIND_INDEX = " + (fs.existsSync(IDX) ? JSON.stringify(JSON.parse(fs.readFileSync(IDX, "utf8"))) : "{}") + ";\n";
+fs.writeFileSync(require("path").join(__dirname, "find.js"), FIND_FILE);
+const FIND_JS = "window.GM_FIND_SRC = \"find.js?h=" + require("crypto").createHash("sha256").update(FIND_FILE).digest("hex").slice(0, 12) + "\";\n";
 const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + FIND_JS + ops + "\n</script>\n" + tail;
 
 // Stamp the visible version badge from the repo's single source of truth (../VERSION) so the app can
