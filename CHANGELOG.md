@@ -22,6 +22,7 @@ for the versioning and release policy.
 - `./securax backup status` answers, instead of making a backup in a folder called status.
 - The setup link works when the page is already open, and the Life OS's film player loads again on your own machine.
 ### Added
+- **A ticket now says its purpose in plain words and which AI models may act under it.** `gmTicket.PURPOSES` lists the short purpose codes, an unknown one is refused, and an action from another model or purpose is denied.
 - **A job link shared from any app lands in Find work.** Share a job from LinkedIn or any job site and it waits as one To-apply card with the title, employer and link; other shared text still goes to the message reader.
 - **A version that will not start gives way to the last one that did**, by itself, and an update downloads only what changed (about 1 MB instead of 7).
 - **New versions can reach devices in turn**, one in a hundred first, with one switch to hold them (`governance/rollout.json`; off until launch).
