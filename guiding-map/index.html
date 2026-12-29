@@ -334,21 +334,7 @@
 <style>html.gm-booting body{opacity:0;pointer-events:none}html.gm-booting{background:#0b111c}@media (prefers-color-scheme:light){html.gm-booting{background:#f6f3ee}}</style>
 <!-- The screen size comes first: the opening scene is drawn before the rest of the page is read. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<!-- The opening scene, First light (owner 2026-12-25: "the sun must rise, earth must rotate with the stars"). Every open plays one
-     real shot, first-light.webm: we orbit towards the dawn, the Earth turns below, the stars climb, and the sun breaks over the edge;
-     then its light carries the person into the app. It is computed by tools/first_light_film.py from NASA's public maps with the
-     true geometry, and kept on the device by sw.js, so it starts at once and works offline. It begins in the dark that the phone's
-     icon screen ends in. It plays at its own 60 frames a second in 2.9 seconds, never sped up (that made it judder),
-     lighter on a phone than on a wide screen; a tap skips it. A short score of our own (tools/first_light_score.py) opens as the sun
-     breaks (its heart beats 65 times a minute and the light of the horizon beats with it: gmoBeat), where the browser allows it (an installed app); Settings turns it off, and it is silent when less motion is asked for. If the film has not started
-     within 1.1 s (2 s once the app is on the device; an old browser, a data saver, a first visit on a slow line), three pictures of the same place play the
-     sunrise instead; the first is inside the page. Three points under the name are today's three small things (gold when done); they
-     light on three soft notes, then one after another while the app gets ready.
-     The film has the phone to itself (owner 2026-12-25: "lagging a lot"): until the sun is up the page behind is not drawn, its
-     animation frames wait, and its skies and metals start afterwards (gmAfterOpen). The scene then melts into the app once the
-     app answers quickly again. A phone that still drops frames gets a lighter film the next time.
-     In the page only opacity and transform move. The scene sits outside the body, above both veils, shows no private word, and
-     lights no point when the app is locked. --x, --y: where the sun of the picture lands on this screen. -->
+<!-- The opening scene, First light. How it works is told in tools/first_light_film.py: these first bytes are kept for the first picture. -->
 <style>#gmOpen{--k:.95s;--d:1.1s;--u:max(100vw/1440,100vh/3120);--x:calc(50% - 2*var(--u));--y:calc(55% - 26*var(--u));position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#05070e}
 html.gm-film body>*{visibility:hidden!important}
 html.gm-opening{overflow:hidden!important;scrollbar-width:none;background:#05070e}
