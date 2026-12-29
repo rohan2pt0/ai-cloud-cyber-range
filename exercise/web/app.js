@@ -243,7 +243,7 @@ const VIEW = {
   async targets() {
     const hosts = await api("/api/targets");
     const hurt = (h) => h.compromised || (h.checks || []).some((c) => !c.ok), bad = hosts.filter(hurt), fine = hosts.filter((h) => !hurt(h));
-    const show = (some) => el("div", { class: "grid" }, some.map((h) => el("div", { class: "card host" }, el("h3", {}, h.fqdn),
+    const show = (some) => el("div", { class: "grid" }, some.map((h) => el("div", { class: "card host" }, el("h2", {}, h.fqdn),
       el("div", { class: "muted" }, h.ip + " · " + h.zone + (h.compromised ? " · compromised" : "")),
       h.checks ? (h.checks.length ? h.checks.map((c) => el("div", { class: "check", title: c.detail }, el("span", { class: "dot " + (!c.ok ? "no" : h.compromised ? "comp" : "ok"), "aria-hidden": "true" }),
         el("span", {}, c.service + (c.ok ? "" : " (down: " + c.detail + ")")))) : el("div", { class: "check" }, el("span", { class: "dot na", "aria-hidden": "true" }), h.deployed ? "No scored services" : "Not deployed in this range"))
@@ -253,7 +253,7 @@ const VIEW = {
   },
   async awareness() {
     const zs = await api("/api/awareness");
-    return card("Team awareness", zs.length ? zs.map((z) => el("div", { style: null }, el("h3", {}, z.label + " — " + z.good_pct + "% good"),
+    return card("Team awareness", zs.length ? zs.map((z) => el("div", { style: null }, el("h2", {}, z.label + " — " + z.good_pct + "% good"),
       el("div", { class: "stack", role: "img", "aria-label": `${z.good_pct}% good, ${z.compromised_pct}% compromised, ${z.not_available_pct}% not available` },
         ["good", "compromised", "not_available"].map((k, i) => { const s = el("span", { class: ["bg-good", "bg-comp", "bg-bad"][i] }); s.style.width = z[k + "_pct"] + "%"; return s; }))))
       : el("p", { class: "muted" }, "No checks have run yet."), el("p", { class: "legend" }, el("span", {}, el("span", { class: "dot ok" }), " good"), el("span", {}, el("span", { class: "dot comp" }), " compromised"), el("span", {}, el("span", { class: "dot no" }), " not available")));
@@ -385,7 +385,7 @@ const VIEW = {
         el("div", {}, el("span", { class: "ix-label" }, "Target"), el("b", {}, sc.target)),
         el("div", {}, el("span", { class: "ix-label" }, "Status"), el("b", { class: "bad" }, "Stopped · 1 high finding")),
         el("div", {}, el("span", { class: "ix-label" }, "Limits"), el("b", {}, `${d.limits.rate_per_s}/s · ≤${d.limits.attempts_per_phase} per phase · ≤${d.limits.minutes_per_phase} min · no redirects`))),
-      el("div", { class: "ix-mapwrap" }, map),
+      el("div", { class: "ix-mapwrap", tabindex: "0" }, map),
       el("p", { class: "muted" }, sc.question),
       el("section", { class: "card ix-findcard" }, el("h2", {}, "What it found"), el("p", {}, el("span", { class: "pill bad" }, d.finding.severity), " ", d.finding.title),
         el("p", {}, el("b", {}, "Fix: "), d.finding.fix), el("p", {}, el("b", {}, "Evidence: "), d.finding.evidence), el("p", {}, el("b", {}, "MITRE: "), d.finding.mitre.join(", "))),
