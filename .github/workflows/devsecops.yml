@@ -186,6 +186,12 @@ jobs:
         run: docker build -t securax/estate-sync:ci apps/estate-sync
       - name: Build front-door image (passkey sign-in for the own front door)
         run: docker build -t securax/front-door:ci apps/front-door
+      - name: Build the voice and hear it speak as it will run (read-only, no privileges, no way out)
+        run: |
+          docker build -t securax/voice:ci apps/voice
+          docker run -d --name voice --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 1400m --network none securax/voice:ci
+          for i in 1 2 3 4 5 6 7 8 9 10; do docker exec voice python -c "import urllib.request as u;u.urlopen('http://127.0.0.1:8091/voice/healthz')" 2>/dev/null && break; sleep 1; done
+          docker exec voice python -c "import json,urllib.request as u;r=json.load(u.urlopen(u.Request('http://127.0.0.1:8091/voice/say',json.dumps({'text':'You take home 1.85 lakh rupees.','voice':'bm_george'}).encode(),{'content-type':'application/json'}),timeout=60));assert len(r['sound'])>8000 and len(r['lips'])>10"
       - name: Build the PDF tools and see them answer as they will run (read-only, no privileges, no way out)
         run: |
           docker build -t securax/pdf-suite:ci apps/pdf-suite

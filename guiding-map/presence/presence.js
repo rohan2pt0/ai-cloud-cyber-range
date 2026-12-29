@@ -5,6 +5,7 @@ import * as C from "./core.js";
 import { open as faceRoom } from "./room.js";
 import { ROOMS } from "./room-core.js";
 import { STORIES } from "./stories.js";
+import { open as meet } from "./people.js";
 const KEY = "sx-presence", GATE = "sx-presence-gate", $ = id => document.getElementById(id), rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const IN = /Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone), get = () => ({ path: "everyday", who: "", did: {}, ...rd(KEY, {}) }), put = m => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) { say("This device has no room left to remember it."); } };
 const say = t => { $("out").textContent = t; }, by = id => SKILLS.find(s => s.id === id); let trail = [], now = home, busy = null, mic = null;
@@ -24,20 +25,25 @@ function room(k = asked()) {
 }
 const roomRow = () => { const n = (get().room || []).length, b = el("button", "row", "Face the room", () => go(() => room())), g = el("div", "group"); b.append(el("small", "", n ? "The board, the morning after a breach. Faced on " + n + (n === 1 ? " day" : " days") : "The board, the morning after a breach. Three people, five hard questions, never the same room twice")); g.append(b); return g; };
 
+// People who answer: a council on a decision, a hard talk said here first, and you at eighty. Open to everyone too
+const WITH = { council: ["Your council", "A real decision, argued aloud by three people who see it differently"], talk: ["The hard talk", "Say it here first, to someone who reacts"], eighty: ["You, at eighty", "Ten quiet minutes with an older you"] };
+function company(k) { const kind = k === "eighty" ? "elder" : k; let out = null; out = meet({ page: (...p) => { busy = null; page(...p); busy = () => out && out(); }, end() { if (out) out(); busy = null; history.replaceState(null, "", location.pathname); trail = []; now = home; home(); } }, kind); busy = () => out && out(); }
+const withRows = () => { const g = el("div", "group"); Object.keys(WITH).forEach(k => { const b = el("button", "row", WITH[k][0], () => go(() => company(k))); b.append(el("small", "", WITH[k][1])); g.append(b); }); return g; };
+
 function home() {
   trail = []; const me = get(), d = C.door(rd(GATE, null), me, Date.now()); if (!d.open) return shut(d);
   const id = C.current(SKILLS, PATHS, me, d.open === "path" ? d.path : ""), s = by(id), n = C.days(me, id), st = C.streak(me, Date.now()), list = d.open === "path" ? PATHS[d.path][1] : C.order(SKILLS, PATHS, me.path), all = el("div", "group");
   list.forEach(k => { const x = by(k), r = el("button", "row", x.n, () => go(skill, k)); r.append(el("small", "", C.days(me, k) >= C.SETTLED ? "Settled" : C.days(me, k) ? C.days(me, k) + " of " + C.SETTLED + " days" : "Not started")); all.append(r); });
   const myth = el("div"); MYTHS.forEach(m => { myth.append(el("h2", "", m[0]), el("p", "", m[1])); if (m[2]) myth.append(link(m[2])); });
   page(el("p", "", d.open === "path" ? PATHS[d.path][0] + " on " + new Date(d.day + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long" }) : "Presence"), el("h1", "", s.n), dots(n), el("p", "why", s.why), el("button", "b", n ? "Practise, two minutes" : "Start, two minutes", () => go(skill, id)),
-    st ? el("p", "", "You practised on " + st + " of the last 14 days. A missed day takes nothing away.") : null, roomRow(), fold("All of them (" + list.length + ")", all),
+    st ? el("p", "", "You practised on " + st + " of the last 14 days. A missed day takes nothing away.") : null, roomRow(), withRows(), fold("All of them (" + list.length + ")", all),
     d.open === "path" ? null : el("button", "b q", "Something is coming up", () => go(coming)), fold("What does not work", myth), fold("Where this comes from", el("p", "", "Each claim about people rests on a published study, named with it. Table manners, dress and letters are custom: they differ by place, so follow your host. None of this is about being better-looking or lighter-skinned."), [...new Set(SKILLS.flatMap(x => x.src).concat("steroid", "pose"))].map(link)));
 }
 function shut(d) {
   if (d.unknown) return page(el("h1", "", "Open it from My SecuRAX"), el("p", "", "Presence checks your foundations first, and only the app knows them. In the app: Find, then Presence."), Object.assign(el("a", "b", "Open My SecuRAX"), { href: "./" }));
   const l = el("ol", "r"); d.left.forEach(t => l.append(el("li", "", t)));
   page(el("p", "", "Presence opens after this"), el("h1", "", d.left.length === 1 ? "One thing could still undo everything" : d.left.length + " things could still undo everything"), el("p", "", "How you come across opens doors. These keep a single bad day from closing them, so they come first."), l,
-    Object.assign(el("a", "b", "Do the first one"), { href: "./" }), el("button", "b q", "I have an interview or a big day soon", () => go(coming)), el("h2", "", "Open to everyone"), roomRow());
+    Object.assign(el("a", "b", "Do the first one"), { href: "./" }), el("button", "b q", "I have an interview or a big day soon", () => go(coming)), el("h2", "", "Open to everyone"), roomRow(), withRows());
 }
 function coming() {
   const i = el("input"), me = get(); let path = "interview"; i.type = "date"; i.setAttribute("aria-label", "Which day"); const day = n => { const t = new Date(Date.now() + n * C.DAY); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }; i.min = day(0); i.max = day(14); i.value = day(7);
@@ -87,4 +93,4 @@ async function heard(id, blob, text) {
   page(el("p", "", "One thing to change"), el("h1", "", C.advice(v, n)), au, v.ok && was ? el("p", "", "Last time: " + was.w + " words a minute, " + was.p + " pauses.") : null, el("p", "", "Listen once as if it were someone else. Most talks are easy to follow at 120 to 150 words a minute; that is a speaker’s rule of thumb, not a law."), v.ok ? el("button", "b", "Done", () => done(id, "Each time you listen, the gap closes.")) : null, el("button", v.ok ? "b q" : "b", "Once more", () => DO.voice(id))); busy = () => URL.revokeObjectURL(url);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden && mic) { mic(); DO.voice("voice"); } else if (document.hidden && document.querySelector(".room")) { busy(); busy = null; room(); } });   // put away in the middle of a meeting: the microphone goes, and the meeting starts afresh
-if (/^#room/.test(location.hash)) { now = () => room(); room(); } else home();
+const first = (/^#(council|talk|eighty)$/.exec(location.hash) || [])[1]; if (first) { now = () => company(first); company(first); } else if (/^#room/.test(location.hash)) { now = () => room(); room(); } else home();

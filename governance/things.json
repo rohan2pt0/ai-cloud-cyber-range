@@ -22,6 +22,7 @@
     "pdf-suite": "none: it works on a paper in front of you, which a thing in a room does not have",
     "emergency-page": "none: where a code is hidden must never show on a thing in a room",
     "face-the-room": "none: how a person sounds under pressure is private",
+    "people-who-answer": "none: a decision and a hard talk are private, and no device in a room has a part in them",
     "living-globe": "none: it is a screen of its own, turned by a phone, and has no state a device could use",
     "presence": "none: what a person practises about themselves is private",
     "share-safely": "none: what you shared and whether it was opened is private",

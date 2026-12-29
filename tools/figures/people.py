@@ -18,7 +18,8 @@ from PIL import Image, ImageFilter
 
 # Eleven people of a boardroom and ten of a design studio (owner 2026-12-29: chosen by the person); a meeting seats three of them, drawn anew each time (cast.js). The colour is a wash over a white shirt, so no two men are dressed alike
 WHO = {**{f"w{i}": f"business-female-0{i}" for i in range(1, 5)}, **{f"m{i}": f"business-male-0{i}" for i in range(1, 8)},
-       "w5": "female-adult-07", "w6": "female-adult-11", "w7": "female-adult-14", "w8": "female-adult-15", "w9": "female-party-02", "m8": "male-adult-02", "m9": "male-adult-03", "m10": "male-adult-07", "m11": "male-adult-04", "m12": "male-adult-12"}
+       "w5": "female-adult-07", "w6": "female-adult-11", "w7": "female-adult-14", "w8": "female-adult-15", "w9": "female-party-02", "m8": "male-adult-02", "m9": "male-adult-03", "m10": "male-adult-07", "m11": "male-adult-04", "m12": "male-adult-12",
+       "w10": "business-female-02", "m13": "business-male-07"}                      # the older self: two of them again, many years on
 SHIRT = {"m6": (0.62, 0.76, 0.95), "m2": (0.95, 0.84, 0.80), "m4": (0.78, 0.84, 0.80)}
 ROOMS = ["loft", "lythwood_lounge", "wooden_lounge", "reading_room"]
 V = ["PP", "FF", "TH", "DD", "KK", "CH", "SS", "nn", "RR", "aa", "E", "I", "O", "U"]
@@ -27,6 +28,31 @@ FACE = {**{v: [f"AA_VI_{i + 1:02d}_{v}"] for i, v in enumerate(V)}, "blink": ["A
         "squint": ["AK_19_EyeSquintLeft", "AK_20_EyeSquintRight"], "press": ["AK_36_MouthPressLeft", "AK_37_MouthPressRight"], "eyesLeft": ["AU_61_EyesTurnLeft"], "eyesRight": ["AU_62_EyesTurnRight"], "eyesUp": ["AU_63_EyesUp"], "eyesDown": ["AU_64_EyesDown"]}
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+
+
+def years(im: Image.Image, hair: bool) -> Image.Image:
+    """Thirty years, gently: the hair goes silver, the skin pales and shows every line it already had."""
+    a = np.asarray(im.convert("RGBA")).astype(float)
+    rgb, lum = a[..., :3], a[..., :3].mean(-1, keepdims=True)
+    silver = np.clip(lum * 0.95 + 62, 0, 232) * np.array([1.0, 0.995, 0.98])
+    if hair:
+        rgb = silver
+    else:
+        n = im.width
+        y, x = np.mgrid[0:im.height, 0:n] / n
+        soft = np.asarray(im.convert("RGB").filter(ImageFilter.GaussianBlur(n / 130))).astype(float)
+        skin = np.clip((rgb[..., :1] - rgb[..., 2:3] - 22) / 26, 0, 1) * np.clip((lum - 60) / 50, 0, 1)
+        skin = np.asarray(Image.fromarray((skin[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(float)[..., None] / 255
+        face = ((np.abs(x - 0.5) < 0.17 + 0.03 * (y > 0.2)) & (y > 0.17)) | (y > 0.44)                # outside it, a fair colour is hair and not skin
+        skin = skin * np.asarray(Image.fromarray((face * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(n / 90))).astype(float)[..., None] / 255
+        line = soft + (rgb - soft) * 2.3
+        line = line * 0.88 + line.mean(-1, keepdims=True) * 0.12 + 4
+        noise = np.asarray(Image.fromarray((np.random.default_rng(80).random((n // 14, n // 14)) * 255).astype(np.uint8)).resize((n, im.height), Image.BICUBIC)).astype(float)[..., None] / 255
+        line = line * (1 - 0.10 * np.clip((noise - 0.72) / 0.2, 0, 1))
+        top = (y < 0.57)[..., None] * (1 - skin)                                        # what is painted there and is not skin is hair
+        rgb = rgb * (1 - skin) + line * skin
+        rgb = rgb * (1 - top) + silver * top
+    return Image.fromarray(np.concatenate([rgb.clip(0, 255), a[..., 3:]], -1).astype(np.uint8)).convert(im.mode)
 
 
 def lids(im: Image.Image) -> Image.Image:
@@ -136,6 +162,8 @@ def build(src: pathlib.Path, name: str, out: pathlib.Path) -> str:
                     im = Image.fromarray((a * (1 - m[..., None] * (1 - np.array(SHIRT[name])))).clip(0, 255).astype(np.uint8))
                 if kind == "head" and not slot:                              # the picture leaves the sockets raw and red; a closed eye shows them, so give each a lid
                     im = lids(im)
+                if name in ("w10", "m13") and not slot and kind != "body" and kind_file != "hair2":
+                    im = years(im, kind == "hair")
                 f = f"{name}-{kind_file}{slot}.webp"
                 im.save(out / f, quality=80 if not slot else 72, method=6)
                 pics[f] = (out / f).stat().st_size

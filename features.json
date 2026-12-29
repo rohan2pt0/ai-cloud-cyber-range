@@ -1306,6 +1306,22 @@
    "shows": "My SecuRAX: Find, then Face the room"
   },
   {
+   "id": "people-who-answer",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "Your council, the hard talk, and you at eighty",
+   "added": "2026-12-29",
+   "what": "Real-looking people who hear you and answer aloud. Your council: a sceptic, the numbers and someone on your side argue about your real decision, with sums done by code and only the money lines you switch on, and leave you a lean, the best case against it, one fact to find out and a step you can undo. The hard talk: say it here first, to a boss, a relative or a doctor who softens or hardens with how you say it. You, at eighty: ten quiet minutes with an older you. They think on your own machine's AI and speak with its own voice; without it the same meetings run in written words with voices that ship with the app.",
+   "command": "voice",
+   "doc": "specs/presence.md",
+   "open": {
+    "cmd": "./securax open",
+    "path": "/presence.html#council"
+   },
+   "outcome": "A big decision gets argued properly before it is made, and the hard sentence has been said once already.",
+   "shows": "My SecuRAX: Find, then Your council, The hard talk, or You, at eighty"
+  },
+  {
    "id": "living-globe",
    "group": "Your own tools",
    "icon": "book",

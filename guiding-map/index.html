@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-7TeVJsrBck1fNyt/RuNycjqmuYHrB+LC9cNH0do4xD0=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-PJQLfqjJO74zBJEintDuEY+cUzORVZXWonVgSN1nYeE=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -11626,6 +11626,27 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html"; };
   window.gmGlobe = function () { location.href = "wall/index.html"; };   // the public earth: nothing of the person is on it (threat model living-globe)
+  // People who answer (presence/people.js). What they may know goes with the person for this one visit, in this tab, line by line, and each line can be switched off there
+  window.gmPeople = function (kind) {
+    var f = [], n = {}, m = function (v) { return rupees(Math.round(v / 1000) * 1000); };
+    try {
+      if (kind === "council" && profOK() && window.gmMoneyView) {
+        var V = window.gmMoneyView("household"), out = V ? num(V.spend) : 0, take = V ? num(V.base) - num(V.epf) : 0;
+        if (take > 0) { n.take = take; f.push({ t: "About " + m(take) + " comes home a month" }); } if (out > 0) { n.out = out; f.push({ t: "About " + m(out) + " goes out a month" }); }
+        if (out > 0 && num(V.liquid) > 0) { n.have = num(V.liquid); f.push({ t: m(n.have) + " within reach, about " + Math.round(n.have / out) + " months" }); } if (num(V.emi) > 0) f.push({ t: "Loans take " + m(V.emi) + " a month" });
+      }
+      n.cur = String(rupees(1)).replace(/[\d\s.,]/g, "").charAt(0) || "\u20b9";
+      sessionStorage.setItem("sx-people", JSON.stringify({ facts: f, n: n, ai: !HOSTED_ORIGIN, sealed: askSealed(), key: G("gm_ask_key", "") })); localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate()));
+    } catch (e) {}
+    gmTouch("You sat down with " + ({ council: "your council", talk: "a hard talk", eighty: "yourself, at eighty" })[kind], "your own AI, if it is on"); location.href = "presence.html#" + kind;
+  };
+  window.gmCouncil = function () { window.gmPeople("council"); }; window.gmHardTalk = function () { window.gmPeople("talk"); }; window.gmAtEighty = function () { window.gmPeople("eighty"); };
+  // What they left you with comes back once and opens as a note, to read and change. It waits until the app is unlocked
+  if (/^#kept$/.test(location.hash)) (function put() {
+    if (document.documentElement.classList.contains("gm-locked") || !window.gmNoteEditor || document.getElementById("gmLock")) return void setTimeout(put, 500);
+    var k = null; try { k = JSON.parse(sessionStorage.getItem("sx-keep")); sessionStorage.removeItem("sx-keep"); history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (!k || typeof k.text !== "string") return;
+    window.gmNoteEditor(); var t = document.getElementById("gmNoteTitle"), b = document.getElementById("gmNoteBody"); if (t) t.value = String(k.title || "").slice(0, 80); if (b) { b.value = k.text.slice(0, 4000); b.dispatchEvent(new Event("input", { bubbles: true })); }
+  })();
   window.gmFaceRoom = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html#room"; };   // no lock on this one: a hard meeting does not wait
   function stackHTML() {
     var h = '<div class="section active">';
@@ -32117,6 +32138,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
       act("Presence", "How you look, speak, write and carry yourself: two minutes a day", "gmPresence", "personality development grooming etiquette manners speaking voice posture walk communication presentation interview skin glow face dress clothes confidence table dining diplomatic listening soft skills");
       act("The living globe", "The earth as it is this minute, on this screen or your TV", "gmGlobe", "earth globe world map satellite space station iss earthquake tv television samsung wand village fly google earth nasa clouds night lights 3d");
+      act("Your council", "A real decision, argued aloud by a sceptic, the numbers and someone on your side", "gmCouncil", "decide decision advice should i advisers board mentors second opinion devil's advocate pros cons choice dilemma avatar talk speak voice jarvis");
+      act("The hard talk", "Say it here first: a raise, a resignation, a no to family, news at home", "gmHardTalk", "rehearse difficult conversation raise salary resign quit boss manager say no loan family parents doctor negotiate confront role play practice avatar");
+      act("You, at eighty", "Ten quiet minutes with an older you", "gmAtEighty", "future self old age regret meaning purpose worry anxiety perspective wisdom letter to myself avatar");
       act("Face the room", "A hard meeting before the real one: three people ask, you answer aloud, and they change every time", "gmFaceRoom", "board meeting breach interview practice rehearse rehearsal public speaking fear presentation panel questions ciso crisis hologram vr ar xr 3d immersive voices music");
       act("Incident clock", "A cyber incident at work: who must be told, and by when", "gmClockPage", "incident breach hacked ransomware cert-in rbi sebi irdai dpdp daksh regulator report deadline six hours notify attack");
       act("Scan papers", "The camera finds the page and makes a PDF", "gmScanPage", "scan scanner camera document photo page adobe camscanner lens receipt bill certificate pdf");

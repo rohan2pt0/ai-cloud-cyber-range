@@ -47,13 +47,16 @@
     "level(x)",
     "draw(t)",
     "export function draw(",
-    "lipsAt("
+    "lipsAt(",
+    "export function one("
    ],
    "used_by": [
-    "guiding-map/presence/room.js"
+    "guiding-map/presence/room.js",
+    "guiding-map/presence/people.js"
    ],
    "next": [
-    "A job interview from the person's own resume"
+    "A job interview from the person's own resume",
+    "The morning on the TV, with a presenter over the globe"
    ],
    "queue": "face-the-room-next",
    "licence": "MIT (three.js, Microsoft Rocketbox); the rooms are CC0 (Poly Haven); the voices were made with Kokoro (Apache-2.0)",
