@@ -20302,6 +20302,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gm-cl-add span{font-size:22px;line-height:1}"
       + ".gm-cl-h{font-size:13px;font-weight:600;color:var(--muted);padding:14px 2px 4px;border-top:1px solid var(--border);margin-top:8px}"
       + ".gm-sp{flex:0 0 auto;margin:8px 0 10px;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--cardAlt);display:flex;flex-direction:column;gap:10px}"
+      + ".gm-sp-one{border:0;background:none;padding:0;margin:0}.gm-sp-wrap{display:flex;flex-wrap:wrap;gap:8px}.gm-sp-cat.us{background:rgba(138,180,248,.18);border-color:transparent}.gm-sp-one .gm-sp-cat{font-size:16px}#gmOverlay .gm-sp-one{padding:0!important;margin:0!important;clear:both}#gmOverlay .gm-sp-one #gmSpAmt{font-size:28px!important;font-weight:700;border:0;background:none;padding:4px 0;margin:0}"
       + ".gm-sp-h{font-weight:700;font-size:15px}"
       + ".gm-sp-amt{display:flex;align-items:center;gap:6px;font-size:28px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:4px}"
       + ".gm-sp-amt input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;outline:none;padding:4px 0}"
@@ -25571,7 +25572,26 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     label();
     try { amt.focus(); amt.scrollIntoView({ block: "nearest" }); } catch (e) {}
   };
-  window.gmSpendQuick = function () { window.gmNoteEditor(); window.gmNoteSpend(); };
+  // A spend on its own (owner 2026-12-29: "i also don't like to use the spend button"): it used to open a blank note with a form in it. The amount, then one tap
+  // on what it was for, and it is logged with a way back; a usual spend is one tap with its usual amount. People stop writing spends down because it is slow.
+  function spUsual() {   // what this person really buys, the most often first, each with its latest amount and kind
+    var by = {}; (G("gm_spend", []) || []).slice(0, 200).forEach(function (s) { var k = String(s.m || "").trim(), l = k.toLowerCase(); if (!k || k.length > 22 || /\d/.test(k)) return; if (!by[l]) by[l] = { m: k, a: +s.a || 0, cat: s.cat || "Other", n: 0 }; by[l].n++; });
+    return Object.keys(by).map(function (k) { return by[k]; }).filter(function (x) { return x.n > 1 && x.a > 0; }).sort(function (x, y) { return y.n - x.n; }).slice(0, 5);
+  }
+  window.gmSpendQuick = function () {
+    var us = spUsual(), cats = window.gmSpendCats ? gmSpendCats() : ["Other"], b = function (cls, k, v, t, s) { return '<button type="button" class="gm-sp-cat ' + cls + '" data-gm="gmSpendTap" data-arg="' + k + v + '">' + esc(t) + (s ? " <b>" + esc(s) + "</b>" : "") + '</button>'; };
+    gmDlg('<div style="font-weight:800;font-size:18px">Log a spend</div><div class="gm-sp gm-sp-one"><label class="gm-sp-amt"><span aria-hidden="true">\u20b9</span><input id="gmSpAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in rupees"></label><p id="gmSpSay" role="status" style="font-size:15px;color:var(--muted);margin:0">' + (us.length ? "Tap a usual one, or type an amount first." : "Type the amount, then tap what it was for.") + '</p>'
+      + '<div class="gm-sp-wrap">' + us.map(function (x, i) { return b("us", "u", i, x.m, rupees(x.a)); }).join("") + cats.map(function (c, i) { return b("", "c", i, c); }).join("") + '</div><input id="gmSpWhat" class="gm-sp-what" type="text" autocomplete="off" maxlength="40" placeholder="Words, if you want them" aria-label="What for"></div>');
+    var a = document.getElementById("gmSpAmt"), w = document.getElementById("gmSpWhat"), go = function (e) { if (e.key !== "Enter") return; e.preventDefault(); if (this === a && !w.value.trim()) return spSay("Now tap what it was for."); window.gmSpendTap("w"); }; if (!a || !w) return;
+    a.addEventListener("keydown", go); w.addEventListener("keydown", go); try { a.focus(); } catch (e) {}
+  };
+  function spSay(t) { var p = document.getElementById("gmSpSay"); if (p) p.textContent = t; }
+  window.gmSpendTap = function (k) {
+    var a = document.getElementById("gmSpAmt"), w = document.getElementById("gmSpWhat"); if (!a) return; k = String(k); var n = parseFloat(a.value.replace(/[^\d.]/g, "")), words = w ? w.value.trim().slice(0, 40) : "", i = +k.slice(1), u = k[0] === "u" ? spUsual()[i] : null, cat = u ? u.cat : k[0] === "c" ? gmSpendCats()[i] : (window.gmSpendCategory && gmSpendCategory(words)) || "Other";
+    if (u && !(n > 0)) n = u.a; if (!(n > 0) || n > 1e8) { spSay("How much was it?"); a.focus(); return; }
+    var s = { d: ymd(), a: Math.round(n * 100) / 100, cat: cat, m: words || (u ? u.m : ""), from: "quick" }, list = G("gm_spend", []); if (!Array.isArray(list)) list = [];
+    gmSnap("logged " + rupees(s.a) + " for " + (s.m || cat)); list.unshift(s); S_("gm_spend", list.slice(0, 400)); gmClose(); if (window.renderAll) renderAll(); gmToast(rupees(s.a) + " logged \u00b7 " + (s.m || cat));
+  };
   window.gmNoteSpendLog = function () {
     var amt = document.getElementById("gmSpAmt"); if (!amt) return false;
     var a = parseFloat(String(amt.value).replace(/[^\d.]/g, ""));
@@ -27898,7 +27918,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Quick capture: each kind opens the capture it already has (the note editor, its spend panel, the Notes inbox, a new goal).
   window.gmOvCap = function (kind) {
     if (kind === "note") { if (window.gmNoteEditor) gmNoteEditor(); return; }
-    if (kind === "spend") { if (window.gmNoteEditor) { gmNoteEditor(); if (window.gmNoteSpend) gmNoteSpend(); } return; }
+    if (kind === "spend") { gmSpendQuick(); return; }
     if (kind === "goal") { if (typeof addOKR === "function") addOKR(); return; }
     var idea = kind === "idea";
     if (typeof gmPrompt !== "function") return;

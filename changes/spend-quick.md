@@ -1,0 +1,1 @@
+**Log a spend, without the note:** the amount, then one tap on what it was for, and it is logged with Undo. What you buy again and again is one tap with its usual amount. It used to open a blank note with a form in it.
