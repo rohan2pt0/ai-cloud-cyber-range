@@ -6,7 +6,7 @@
   "dependencies": {
     "@bentopdf/gs-wasm": "0.1.1",
     "@bentopdf/pymupdf-wasm": "0.11.16",
-    "@embedpdf/pdfium": "2.9.1",
+    "@embedpdf/pdfium": "2.15.1",
     "@expo-google-fonts/noto-sans": "0.4.2",
     "@expo-google-fonts/noto-sans-devanagari": "0.4.2",
     "@tesseract.js-data/eng": "1.0.0",
