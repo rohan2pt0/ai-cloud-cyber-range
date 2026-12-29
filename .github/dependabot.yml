@@ -58,7 +58,7 @@ updates:
     labels: ["dependencies", "ci"]
     commit-message: { prefix: "ci" }
   - package-ecosystem: "docker"
-    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/apps/front-door", "/apps/pdf-suite"]
+    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/apps/front-door", "/apps/pdf-suite", "/apps/voice"]
     schedule: { interval: "weekly" }
     groups:                         # one PR a week for the safe bumps; each major stays its own PR (it needs a decision)
       docker-minor-and-patch:

@@ -20,6 +20,8 @@ networks:
   edge:       # client-facing
   door:       # the own front door's sign-in service: only its web server can reach it
     internal: true
+  voice:      # the voice and the app's web server, nobody else, and no way out
+    internal: true
   pdf:        # the PDF tools and the door's web server, nobody else, and no way out
     internal: true
   modelplane: # gateway <-> router <-> models. NOT internal: LiteLLM needs egress to reach cloud
@@ -528,6 +530,21 @@ services:
     networks: [pdf]
     logging: *default-logging
 
+  # ---- The machine's own voice (doc 53): words in, speech and lip shapes out; keeps nothing, reaches nobody. `./securax voice on` ----
+  voice:
+    build: ../../apps/voice
+    image: securax/voice:dev
+    profiles: ["voice"]
+    restart: unless-stopped
+    mem_limit: 1400m
+    cpus: 2.0
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    networks: [voice]
+    logging: *default-logging
+
   # ---- SecuRAX app PWA (your local-first life OS) — tiny, always-on, private ----
   guiding-map:
     image: nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
@@ -544,5 +561,5 @@ services:
       - ../../portal:/srv/portal:ro
       - ./guiding-map.conf:/etc/nginx/conf.d/default.conf:ro
     ports: ["${BIND_HOST:-127.0.0.1}:8088:80"]
-    networks: [edge]
+    networks: [edge, voice]
     logging: *default-logging
