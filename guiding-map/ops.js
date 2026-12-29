@@ -1823,7 +1823,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     } catch (e) {}
     gmTouch("You sat down with " + ({ council: "your council", talk: "a hard talk", eighty: "yourself, at eighty" })[kind], "your own AI, if it is on"); location.href = "presence.html#" + kind;
   };
-  window.gmCouncil = function () { window.gmMeetPeople("council"); }; window.gmHardTalk = function () { window.gmMeetPeople("talk"); }; window.gmAtEighty = function () { window.gmMeetPeople("eighty"); };
+  window.gmCouncil = function () { window.gmMeetPeople("council"); }; window.gmHardTalk = function () { window.gmMeetPeople("talk"); }; window.gmAtEighty = function () { window.gmMeetPeople("eighty"); }; window.gmAtelier = function () { window.gmFaceRoom(); location.href = "presence.html#atelier"; };
   // What they left you with comes back once and opens as a note, to read and change. It waits until the app is unlocked
   if (/^#kept$/.test(location.hash)) (function put() {
     if (document.documentElement.classList.contains("gm-locked") || !window.gmNoteEditor || document.getElementById("gmLock")) return void setTimeout(put, 500);
@@ -22324,6 +22324,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       act("Your council", "A real decision, argued aloud by a sceptic, the numbers and someone on your side", "gmCouncil", "decide decision advice should i advisers board mentors second opinion devil's advocate pros cons choice dilemma avatar talk speak voice jarvis");
       act("The hard talk", "Say it here first: a raise, a resignation, a no to family, news at home", "gmHardTalk", "rehearse difficult conversation raise salary resign quit boss manager say no loan family parents doctor negotiate confront role play practice avatar");
       act("You, at eighty", "Ten quiet minutes with an older you", "gmAtEighty", "future self old age regret meaning purpose worry anxiety perspective wisdom letter to myself avatar");
+      act("The atelier", "Dress a person in your own colours, cloths and patterns, and see them walk", "gmAtelier", "fashion design designer clothes outfit dress style colour color palette fabric cloth pattern model runway catwalk suit saree boutique tailor lookbook wardrobe");
       act("Face the room", "A hard meeting before the real one: three people ask, you answer aloud, and they change every time", "gmFaceRoom", "board meeting breach interview practice rehearse rehearsal public speaking fear presentation panel questions ciso crisis hologram vr ar xr 3d immersive voices music");
       act("Incident clock", "A cyber incident at work: who must be told, and by when", "gmClockPage", "incident breach hacked ransomware cert-in rbi sebi irdai dpdp daksh regulator report deadline six hours notify attack");
       act("Scan papers", "The camera finds the page and makes a PDF", "gmScanPage", "scan scanner camera document photo page adobe camscanner lens receipt bill certificate pdf");

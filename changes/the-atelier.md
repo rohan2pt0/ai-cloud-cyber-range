@@ -1,0 +1,1 @@
+**The atelier.** A real-looking person walks into a lit studio, and what they wear changes under your finger: colour, cloth, pattern, or a photograph of your own fabric, which never leaves the device. Surprise me puts a whole look together, and the picture is kept with its colours by number.

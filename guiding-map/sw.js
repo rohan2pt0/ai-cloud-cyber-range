@@ -16,7 +16,7 @@ const SHELL = [
   "./light-512.png",
   "./light-badge.png",
   "./first-light.webp", "./first-night.webp", "./first-glow.webp", "./first-light-phone.mp4", "./first-light-lite.mp4", "./first-light.mp3",
-  "./ways.js", "./clock.html", "./clock/clock.js", "./clock/core.js", "./clock/clock.css", "./clock/rules.json", "./presence.html", "./presence/presence.js", "./presence/core.js", "./presence/skills.js", "./presence/room.js", "./presence/room-core.js", "./presence/cast.js", "./presence/people.js", "./presence/people-core.js", "./wall/score.js", "./presence/stories.js", "./presence/presence.css",   // the incident clock must open with no signal the first time too
+  "./ways.js", "./clock.html", "./clock/clock.js", "./clock/core.js", "./clock/clock.css", "./clock/rules.json", "./presence.html", "./presence/presence.js", "./presence/core.js", "./presence/skills.js", "./presence/room.js", "./presence/room-core.js", "./presence/cast.js", "./presence/people.js", "./presence/people-core.js", "./presence/atelier.js", "./presence/atelier-core.js", "./wall/score.js", "./presence/stories.js", "./presence/presence.css",   // the incident clock must open with no signal the first time too
   "./story.html", "./studio/fit.js", "./studio/film.js", "./story/score.mp3", "./story/score-phone.mp3", "./story/today.webp", "./story/goals.webp", "./story/rest.webp", "./story/wide.webp", "./moves/3d/view.js", "./moves/3d/figure.glb", "./moves/3d/athlete-squat.glb"   // the film plays with no signal
 ];
 

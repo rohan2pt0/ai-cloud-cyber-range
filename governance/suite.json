@@ -143,6 +143,7 @@
   "emergency-page": {"from": "community", "uses": ["continuity", "export"], "enterprise": "the break-glass register of a team: who holds which way in, when each was last proved, and a reminder to its owner"},
   "face-the-room": {"from": "community", "uses": ["continuity"], "enterprise": "rooms written by the organisation from its own crises and regulators' questions, for a team that rehearses together; how anyone spoke is never reported"},
   "people-who-answer": {"from": "community", "uses": ["identity", "policy", "metering", "residency", "continuity"], "enterprise": "councils and talks written by the organisation for its own decisions, on its own model; what anyone said is never reported"},
+  "the-atelier": {"from": "community", "uses": ["continuity"], "enterprise": "a house's own cloths, palettes and patterns, and looks shared with a team or a buyer"},
   "living-globe": {"from": "community", "uses": ["identity"], "enterprise": "the same wall for a lobby or an operations room: the company's own sites on the globe, opened by a signed-in colleague's phone"},
   "presence": {"from": "community", "uses": ["continuity"], "enterprise": "the same course for new joiners and officers, with the organisation's own dress, letters and hard moments; who practised is never reported"},
   "share-safely": {"from": "community", "uses": ["identity", "export"], "enterprise": "links by department with their own longest life, a required purpose, and a record of what was opened and when for the auditor"},

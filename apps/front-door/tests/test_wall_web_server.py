@@ -32,3 +32,29 @@ def test_the_link_reaches_the_door_and_only_from_its_own_pages(site):  # noqa: F
     assert site(f"/wall/link/{room['id']}/say", "POST", body=s, Origin=site.origin, **h)[0] == 403
     assert site(f"/wall/link/{room['id']}/say", "POST", body=s, signed=True, Origin=site.origin, **h)[0] == 200
     assert "k" * 24 not in site.log.read_text()
+
+
+def test_the_one_who_tells_the_day_comes_by_name_and_nothing_beside_them(site):  # noqa: F811
+    for path in ("/moves/3d/room.js", "/presence/cast.js", "/moves/people/w1.glb", "/moves/people/m12-head-n.webp", "/moves/people/loft.hdr"):
+        code, _, body = site(path, signed=True, Tailscale_User_Login="owner@example.test")
+        got = json.loads(body)
+        assert code == 200 and got["path"] == path and not got["head"].get("cookie") and not got["head"].get("tailscale-user-login")
+        assert site(path)[0] == 200 and site(path, "POST", body=b"{}")[0] == 403
+    for path in ("/moves/3d/view.js", "/presence/people.js", "/moves/people/wear.json", "/moves/people/voice/bf_emma/lips.json", "/moves/people/../../ops.js", "/moves/people/w1.glb/x", "/wall/may", "/wall/may-speak", "/voice/say"):
+        code, _, body = site(path)
+        assert code in (400, 401, 404) and b'"path"' not in body, path
+
+
+def test_the_voice_answers_only_a_screen_that_was_opened(site):  # noqa: F811
+    h = {"Content_Type": "application/json", "Origin": site.origin}
+    key, line = "v" * 24, json.dumps({"text": "Good morning.", "voice": "bf_emma"}).encode()
+    room = json.loads(site("/wall/link/new", "POST", body=json.dumps({"key": key}).encode(), **h)[2])
+    who = {"X_Room": room["id"], "X_Screen": room["screen"]}
+    assert site("/wall/voice", "POST", body=line, **h)[0] == 403 and site("/wall/voice", "POST", body=line, **h, **who)[0] == 403
+    assert site("/wall/voice", "POST", body=line, signed=True, **h)[0] == 403              # a sign-in is not a screen
+    assert site(f"/wall/link/{room['id']}/say", "POST", body=json.dumps({"key": key}).encode(), signed=True, **h)[0] == 200
+    code, _, body = site("/wall/voice", "POST", body=line, **h, **who)
+    got = json.loads(body)
+    assert code == 200 and got["path"] == "/voice/say" and not {"cookie", "x-screen", "x-room"} & set(got["head"])
+    assert site("/wall/voice", "POST", body=b"x" * 3000, **h, **who)[0] == 413 and site("/wall/voice", **who)[0] == 403
+    assert room["screen"] not in site.log.read_text()

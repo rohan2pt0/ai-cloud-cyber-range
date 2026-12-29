@@ -1,8 +1,10 @@
 // The living globe: the plain facts behind it. Pure: no page, no network.
-export const D = Math.PI / 180, SHOWS = ["wander", "station", "quake", "home", "sound"];
+export const D = Math.PI / 180, SHOWS = ["morning", "wander", "station", "quake", "home", "sound"];
 // Where the sun stands overhead (the usual low-precision formula, within about a hundredth of a degree for our years)
 export function sun(d) { const n = d / 864e5 + 2440587.5 - 2451545, L = 280.46 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * D, l = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * D, e = (23.439 - 4e-7 * n) * D, ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / D, gm = 280.46061837 + 360.98564736629 * n; return { lat: Math.asin(Math.sin(e) * Math.sin(l)) / D, lon: (((ra - gm + 540) % 360) + 360) % 360 - 180 }; }
 export function height(d, lat, lon) { const s = sun(d); return Math.asin(Math.sin(lat * D) * Math.sin(s.lat * D) + Math.cos(lat * D) * Math.cos(s.lat * D) * Math.cos((lon - s.lon) * D)) / D; }   // the sun above the horizon, in degrees
+// The moon from the angle between it and the sun as the earth sees them (the largest few terms of its path, good to about a degree): how much of it is lit, and whether it grows
+export function moon(d) { const n = d / 864e5 + 2440587.5 - 2451545, M = (134.963 + 13.064993 * n) * D, g = (357.528 + 0.9856003 * n) * D, E = (297.850 + 12.190749 * n) * D, l = 218.316 + 13.176396 * n + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * E - M) + 0.658 * Math.sin(2 * E) - 0.186 * Math.sin(g), s = 280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g), a = (((l - s) % 360) + 360) % 360, lit = (1 - Math.cos(a * D)) / 2, growing = a < 180; return { lit, growing, word: lit > 0.985 ? "full" : lit < 0.015 ? "new" : lit < 0.4 ? "crescent" : lit < 0.6 ? "half moon" : "more than half full" }; }
 export const light = h => (h > 6 ? "daylight" : h > -0.8 ? "low sun" : h > -12 ? "twilight" : "night");
 export const wind = a => ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round((((a % 360) + 360) % 360) / 45) % 8];
 export function clock(d, tz, lang) { try { return new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", timeZone: tz || undefined }).format(d); } catch (e) { return ""; } }

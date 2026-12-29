@@ -1,0 +1,1 @@
+**The day in a minute.** Ask the living globe, on the TV or on your phone, and someone stands before the turning earth and tells the day aloud, with music: the hour, where the sun is rising, who is asleep, whether the ground moved, the space station and the moon. Your own day stays on your phone. The TV's sound now also starts while a wand is connected.
