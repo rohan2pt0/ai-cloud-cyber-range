@@ -37,5 +37,8 @@ def wait(page, expression, *, arg=None, timeout=None, polling=None):   # noqa: A
 
 
 def use() -> None:
-    from playwright.sync_api import Page
+    try:
+        from playwright.sync_api import Page
+    except ImportError:   # no browser library here (or a stand-in for it): there is nothing to wait on
+        return
     Page.wait_for_function = wait
