@@ -327,7 +327,7 @@ flowchart LR
 | 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, find-work, best-odds, ci-mirror-and-second-host | 55 | 44 | 8 | 3 |
 | 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
 
-Totals: **46 threat models, 423 threats**: 319 mitigated with proof, 100 accepted with a review date, 4 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
+Totals: **47 threat models, 432 threats**: 326 mitigated with proof, 102 accepted with a review date, 4 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each

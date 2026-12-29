@@ -1,0 +1,19 @@
+// test_share_safely (owner, 2026-12-29: "I may also need to share these documents securely"): the lock both pages use, and how the app hands a paper over.
+// The name, the kind and the paper open only with the whole link and the right code; the machine is never told the key; nothing of it is kept by the app.
+const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), st = path.join(root, "../apps/front-door/doorsvc/static"), rd = f => fs.readFileSync(f, "utf8");
+let P = 0, F = 0; const ok = (n, c, d) => { if (c) P++; else { F++; console.log("FAIL " + n + (d !== undefined ? " :: " + String(d).slice(0, 300) : "")); } };
+(async () => {
+  const S = await import("data:text/javascript;base64," + Buffer.from(rd(path.join(st, "seal.js"))).toString("base64")), paper = new TextEncoder().encode("%PDF-1.7 a made-up paper"), fails = p => p.then(() => false, () => true);
+  const a = await S.seal(paper, "\u0926\u093e\u0916\u0932\u093e.pdf", "application/pdf", ""), o = await S.open(a.file, a.key, "");
+  ok("it opens whole, with its name in any language", o.name === "\u0926\u093e\u0916\u0932\u093e.pdf" && o.type === "application/pdf" && Buffer.compare(Buffer.from(o.bytes), Buffer.from(paper)) === 0);
+  ok("the locked file shows neither its name nor its words", !Buffer.from(a.file).toString("latin1").includes("made-up") && !Buffer.from(a.file).toString("utf8").includes("pdf")); ok("the key is 256 bits, and never the same twice", /^[\w-]{43}$/.test(a.key) && a.key !== (await S.seal(paper, "a", "b", "")).key);
+  ok("the reader makes the same proof, and it is not the key", (await S.proofOf(a.key, "")) === a.proof && /^[0-9a-f]{64}$/.test(a.proof) && a.proof !== Buffer.from(S.unb64(a.key)).toString("hex"));
+  const c = await S.seal(paper, "x.pdf", "application/pdf", "234567"); ok("with a code, the link alone opens nothing and proves nothing", await fails(S.open(c.file, c.key, "")) && (await S.proofOf(c.key, "")) !== c.proof && (await S.open(c.file, c.key, "234567")).name === "x.pdf");
+  for (const at of [2, 9, 20, a.file.length - 1]) { const b = a.file.slice(); b[at] ^= 1; ok("one changed bit at " + at + " and it does not open", await fails(S.open(b, a.key, ""))); }
+  ok("codes are six clear digits", [...Array(50)].every(() => /^[2-9]{6}$/.test(S.newCode())));
+  const send = rd(path.join(st, "send.js")), open = rd(path.join(st, "open.js")), body = send.slice(send.indexOf('fetch("/send/new"'), send.indexOf("body: s.file") + 12); ok("the machine is told a proof and two numbers, never the key, the code, the name or the purpose", /X-Send-Proof/.test(body) && !/s\.key|code|name|words/.test(body), body);
+  ok("only a PDF, a picture or plain text can be looked at", /SHOW = \/\^\(application\\\/pdf\|image\\\/\(png\|jpeg\|webp\)\|text\\\/plain\)\$\//.test(open) && !/innerHTML|insertAdjacentHTML/.test(open + send)); ok("the page waits until it is ready", /id="go" disabled/.test(rd(path.join(st, "open.html"))) && /\$\("go"\)\.disabled = false/.test(open)); ok("it says what taking back cannot do", /already saved a copy keeps it/.test(rd(path.join(st, "send.html"))));
+  ok("the app keeps nothing of the door's pages", /\^\\\/\(door\|send\)\\\/\/\.test\(url\.pathname\)\) return;/.test(rd(path.join(root, "sw.js"))));
+  const app = rd(path.join(root, "ops.js")), scan = rd(path.join(root, "scan/scan.js")); ok("one way to hand a paper over, in the app and the scanner, and only where the own door is", [app, scan].every(t => /caches\.open\("gm-share"\)/.test(t) && /\.put\("\/hand"/.test(t)) && /atDoor\(\) \? '<button type="button" class="btn btn-s" data-gm="gmDocSend"/.test(app) && /sx_door=1/.test(scan)); ok("it is taken once and deleted before it is used", /await c\.delete\("\/hand"\); const b/.test(send));
+  console.log("test_share_safely: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
+})().catch(e => { console.log("FAIL threw " + e.stack); process.exit(1); });

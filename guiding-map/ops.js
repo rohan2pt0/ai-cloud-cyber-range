@@ -21753,6 +21753,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
       act("Scan papers", "The camera finds the page and makes a PDF", "gmScanPage", "scan scanner camera document photo page adobe camscanner lens receipt bill certificate pdf");
+      if (atDoor()) act("Share safely", "A paper by a link that ends, locked on this device", "gmShareSafe", "share send paper document link secure private aadhaar pan kyc copy watermark expire password encrypted");
       act("PDF tools", "Join, keep some pages, or sign, on this device", "gmDocs", "pdf join merge combine split pages extract sign signature document compress photo jpg convert papers");
       act("Check my writing", "Spelling and grammar, on this device", "gmWriteHelp", "grammar spelling checker spell check correct english writing grammarly proofread mistakes");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list wifi password remember");
@@ -24809,11 +24810,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function giveFile(bytes, name) {   // the share sheet where there is one (WhatsApp, mail, Drive), else a download
     var blob = new Blob([bytes], { type: "application/pdf" }), kb = Math.ceil(bytes.length / 1024), size = kb > 999 ? (kb / 1024).toFixed(1) + " MB" : kb + " KB"; _doc = { blob: blob, name: name };
-    pdfSay("<b>" + esc(name) + "</b> is ready, " + size + ".", '<button type="button" class="btn btn-p" data-gm="gmDocSave">Save it</button>' + (navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: blob.type })] }) ? '<button type="button" class="btn btn-s" data-gm="gmDocShare">Share it</button>' : ""));
+    pdfSay("<b>" + esc(name) + "</b> is ready, " + size + ".", '<button type="button" class="btn btn-p" data-gm="gmDocSave">Save it</button>' + (navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: blob.type })] }) ? '<button type="button" class="btn btn-s" data-gm="gmDocShare">Share it</button>' : "") + (atDoor() ? '<button type="button" class="btn btn-s" data-gm="gmDocSend">Share safely</button>' : ""));
   }
   var _doc = null, _sg = null;
   window.gmDocSave = function () { if (!_doc) return; var a = document.createElement("a"); a.href = URL.createObjectURL(_doc.blob); a.download = _doc.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000); };
   window.gmDocShare = function () { if (_doc) navigator.share({ files: [new File([_doc.blob], _doc.name, { type: _doc.blob.type })] }).catch(function () {}); };
+  // Share safely (the door's own page, /send/): the paper is handed over on this device, marked and locked there. Only where the own door is.
+  window.gmShareSafe = function (blob, name) {
+    if (!(blob instanceof Blob)) { location.href = "/send/"; return; }
+    caches.open("gm-share").then(function (c) { return c.put("/hand", new Response(blob, { headers: { "Content-Type": blob.type, "X-Name": encodeURIComponent(name || "paper") } })); }).then(function () { location.href = "/send/"; }, function () { gmToast("It could not be handed over. Save it, then choose it there."); });
+  };
+  window.gmDocSend = function () { if (_doc) window.gmShareSafe(_doc.blob, _doc.name); };
   function pdfSay(html, more) { var o = document.getElementById("gmDocOut"); if (o) { o.innerHTML = '<p style="font-size:16px;line-height:1.5;margin:12px 0" role="status">' + html + '</p>' + (more ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + more + '</div>' : ""); try { o.scrollIntoView({ block: "nearest" }); } catch (e) {} } }
   function pdfWrong(e) { pdfSay({ locked: "That PDF has a password. Open it with the password, print it to a new PDF, then use that one.", big: "Those files are over 40 MB together. Do it in two parts.", absent: "The tool could not be fetched. Connect once and try again." }[e && e.message] || "That file could not be read here. Try another copy of it."); }
   window.gmScanPage = function () { location.href = "scan.html"; };   // its own page (scan/), so the app carries none of it

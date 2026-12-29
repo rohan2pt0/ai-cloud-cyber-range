@@ -80,6 +80,30 @@ server {
         proxy_pass $door;
     }
 
+    # Share safely (threat model share-safely): a locked paper for one person. The door's own program judges every one of these: making, listing and
+    # taking back need a signed-in device; opening one needs the proof only the whole link can make. Its key is never sent, so it is in no log.
+    location = /send { return 302 /send/; }
+    location = /send/new {
+        limit_req zone=door_try burst=10 nodelay;
+        client_max_body_size 25m;
+        client_body_timeout 60s;
+        proxy_request_buffering off;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Connection "";
+        set $door http://front-door:8090;
+        proxy_pass $door;
+    }
+    location ^~ /send/ {
+        limit_req zone=door_try burst=60 nodelay;
+        client_max_body_size 16k;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Connection "";
+        set $door http://front-door:8090;
+        proxy_pass $door;
+    }
+
     # Never through this door, signed in or not: the vault, the keys, the code editor and the private network's own lists. The private network's
     # address of the Theatre stays shut too: through this door it is /theatre/, below.
     location ^~ /keys          { return 404; }

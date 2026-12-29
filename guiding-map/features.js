@@ -1271,6 +1271,38 @@ window.SECURAX_FEATURES = {
    "shows": "your own server's /watch/ page; the Command Center on a phone, once your machine is found",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/139-THE-THEATRE/"
+  },
+  {
+   "id": "scan-papers",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "Scan papers: the camera finds the page and makes a clean PDF",
+   "what": "Point the camera at a page: it finds the edges, waits for a still hand, straightens the page, clears the shadows and goes on to the next. One PDF, to the size a form asks for. Nothing leaves the device.",
+   "cmd": "./securax open",
+   "path": "/scan.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "A paper is ready to send in seconds, without a scanning app that keeps a copy of it.",
+   "shows": "My SecuRAX: Find, or PDF tools, then Scan papers",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/specs/phone-systems/"
+  },
+  {
+   "id": "share-safely",
+   "group": "Your own tools",
+   "icon": "key",
+   "name": "Share safely: a paper by a link that ends",
+   "what": "Write across the copy who it is for, lock it on your device, and send a link that ends by date or by number of openings, with a code if you like. You see when it was opened and can take it back. Your own machine keeps only a locked file it cannot open.",
+   "cmd": "./securax door try",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "A copy of an ID or a deed given for one purpose is hard to use for another, and does not lie in somebody's chat for ever.",
+   "shows": "at your own front door: Scan papers and PDF tools have Share safely; the page lists what is out now",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/securax/140-YOUR-OWN-FRONT-DOOR/"
   }
  ]
 };

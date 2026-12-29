@@ -246,6 +246,9 @@ self.addEventListener("fetch", e => {
     return;
   }
 
+  // The door's own pages, and a paper shared by a link: always the machine's own answer, and nothing of them is ever kept here.
+  if (/^\/(door|send)\//.test(url.pathname)) return;
+
   // The Theatre's films, songs and answers go straight to the machine: a film kept here would fill the phone.
   if (/^\/(watch|theatre)\/(media|api)\//.test(url.pathname)) return;
 

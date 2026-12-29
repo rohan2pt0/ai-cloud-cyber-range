@@ -117,7 +117,7 @@ window.addEventListener("beforeunload", e => { if (!saved) { e.preventDefault();
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("edit").hidden) show("rev"); else if (e.key === "Escape" && !$("rev").hidden) show("cam"); });
 const chips = (el, rows, on, go) => { el.replaceChildren(...rows.map(([v, t]) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.setAttribute("aria-pressed", v === on); b.onclick = () => go(v); return b; })); };
 function list() {
-  const none = !pages.length; ["save", "share", "read", "bin"].forEach(k => { $(k).disabled = none; }); $("t").textContent = none ? "No pages yet" : pages.length === 1 ? "1 page" : pages.length + " pages"; $("out").textContent = ""; $("read").textContent = pages.length > 1 ? "Read page 1" : "Read the words";
+  const none = !pages.length; ["save", "share", "safe", "read", "bin"].forEach(k => { $(k).disabled = none; }); $("t").textContent = none ? "No pages yet" : pages.length === 1 ? "1 page" : pages.length + " pages"; $("out").textContent = ""; $("read").textContent = pages.length > 1 ? "Read page 1" : "Read the words";
   $("pages").replaceChildren(...pages.map((p, i) => { const b = document.createElement("button"), im = new Image(), n = document.createElement("b"); b.type = "button"; b.setAttribute("aria-label", "Page " + (i + 1) + ", open"); im.src = p.url; im.alt = ""; n.textContent = i + 1; b.append(im, n); b.onclick = () => { at = i; show("edit"); }; return b; }));
   chips($("size"), SIZES, limit, v => { limit = v; made = null; list(); });
 }
@@ -148,15 +148,16 @@ async function make() {   // the best that fits the size asked for: quality firs
 }
 const human = n => n > 1023 * 1024 ? (n / 1048576).toFixed(1) + " MB" : Math.ceil(n / 1024) + " KB";
 async function out(how) {
-  const acts = [$("save"), $("share"), $("read")]; acts.forEach(b => { b.disabled = true; }); $("out").textContent = "Making the PDF";
+  const acts = [$("save"), $("share"), $("safe"), $("read")]; acts.forEach(b => { b.disabled = true; }); $("out").textContent = "Making the PDF";
   try {
     const m = await make(), size = human(m.blob.size), tight = m.fits ? "" : " It is still over the size you chose: take out a page, or choose Black and white.";
     if (how === "share") { await navigator.share({ files: [new File([m.blob], fileName(), { type: "application/pdf" })] }).then(() => { saved = true; }, e => { if (e.name !== "AbortError") throw e; }); $("out").textContent = size + "." + tight; }
+    else if (how === "safe") { await (await caches.open("gm-share")).put("/hand", new Response(m.blob, { headers: { "Content-Type": "application/pdf", "X-Name": encodeURIComponent(fileName()) } })); saved = true; location.href = "/send/"; }   // the door's own page marks it, locks it and makes the link
     else { const a = document.createElement("a"); a.href = URL.createObjectURL(m.blob); a.download = fileName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); saved = true; $("out").textContent = "Saved, " + size + "." + tight; }
   } catch (e) { $("out").textContent = e.message === "absent" ? "The PDF part could not be fetched. Connect once and try again." : "The PDF could not be made. Try fewer pages."; }
   acts.forEach(b => { b.disabled = !pages.length; });
 }
-$("take").onclick = () => { taken = was; take(); }; $("done").onclick = () => show("rev"); $("more").onclick = () => show("cam"); $("save").onclick = () => out("save"); $("share").onclick = () => out("share"); $("name").oninput = () => { made = null; };
+$("take").onclick = () => { taken = was; take(); }; $("done").onclick = () => show("rev"); $("more").onclick = () => show("cam"); $("save").onclick = () => out("save"); $("share").onclick = () => out("share"); $("safe").onclick = () => out("safe"); $("safe").hidden = !/(^|; )sx_door=1/.test(document.cookie); $("name").oninput = () => { made = null; };
 $("auto").onclick = () => { auto = !auto; $("auto").setAttribute("aria-pressed", auto); $("auto").textContent = auto ? "Takes it by itself" : "You take it"; };
 $("lamp").onclick = () => { const on = $("lamp").getAttribute("aria-pressed") !== "true", t = stream && stream.getVideoTracks()[0]; if (t) t.applyConstraints({ advanced: [{ torch: on }] }).then(() => $("lamp").setAttribute("aria-pressed", on), () => {}); };
 $("pick").onchange = e => photos(e.target); $("shot").onchange = $("pick2").onchange = e => photos(e.target);

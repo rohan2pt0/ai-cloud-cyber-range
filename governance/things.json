@@ -18,6 +18,8 @@
     "rebuild": "none: a person starts it on a new machine, at a keyboard",
     "watchman": "none: it speaks only when the estate cannot, and then on the phone",
     "heartbeat": "none: the cockpit already shows the connections in words, and a paired light has the overall state",
+    "scan-papers": "none: a private paper is never shown on a device in a room",
+    "share-safely": "none: what you shared and whether it was opened is private",
     "front-door": "none: who opened your door and when is private, and a device in a room must not show it",
     "theatre": "none: what a person watches or hears is private, and no paired device needs it",
     "translation-engine": "none: it works on a file at the desk and has no state for a device to read"
