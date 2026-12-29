@@ -15916,12 +15916,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var _wv = null, _wvSig = "", _pw = null, _pn = 0, _pq = {}, _pt = null, _helpT = null, _help = [], WR_K = "gm_write_on", WR_W = "gm_words";
   var WR_KNOWN = "lakh lakhs crore crores kirana paneer dal roti sabzi puja pooja diwali holi eid ganpati aai baba tai dada kaka mama mami bhai didi ji sahab chai upi neft rtgs imps emi pan aadhaar gst itr epf uan nps ppf ssy sip prepone tiffin society gaon taluka tehsil panchayat".split(" ");
   function wrVocab() {
-    var sig = (localStorage.getItem("gm_inbox") || "").length + "|" + (localStorage.getItem("sovS") || "").length + "|" + !!window.GM_FIND_INDEX; if (_wv && _wvSig === sig) return _wv;
+    var sig = (localStorage.getItem(WR_W) || "").length + "|" + (localStorage.getItem("gm_inbox") || "").length + "|" + (localStorage.getItem("sovS") || "").length + "|" + !!window.GM_FIND_INDEX; if (_wv && _wvSig === sig) return _wv;
     var n = {}, add = function (t, w) { (String(t || "").match(/[A-Za-z\u0900-\u0dff][A-Za-z\u0900-\u0dff'\u2019-]{3,}/g) || []).forEach(function (x) { var k = x.toLowerCase(), o = n[k] || (n[k] = { w: x, s: 0 }); o.s += w; if (w > 1 && x !== k) o.w = x; }); };
     var own = []; try { var p = G("sovP", {}) || {}; own.push(p.name, p.pname, p.city); (p.kids || []).forEach(function (k) { own.push(k && k.name); }); } catch (e) {}
     try { own = own.concat(acDataPhrases()); (G("gm_inbox", []) || []).slice(0, 300).forEach(function (x) { if (x && x.kind === "note") own.push(String(x.t).slice(0, 2000)); }); } catch (e) {}
     add = (function (put) { return function (t, w) { put(String(t || "").replace(/['\u2019]s\b/g, ""), w); }; })(add);
-    own.forEach(function (t) { add(t, 5); }); var ix = window.GM_FIND_INDEX || {}, away = window.gmAway && gmAway(); Object.keys(ix).forEach(function (t) { (ix[t].all || []).concat((away ? [] : ix[t].india) || []).forEach(function (x) { add(x, 1); }); });
+    own.forEach(function (t) { add(t, 5); }); mine().forEach(function (t) { add(t, 9); }); var ix = window.GM_FIND_INDEX || {}, away = window.gmAway && gmAway(); Object.keys(ix).forEach(function (t) { (ix[t].all || []).concat((away ? [] : ix[t].india) || []).forEach(function (x) { add(x, 1); }); });
     _wvSig = sig; return (_wv = Object.keys(n).map(function (k) { return { k: k, w: n[k].w, s: n[k].s }; }).sort(function (a, b) { return b.s - a.s; }));
   }
   window.gmWordsFor = function (part, before) {   // up to three words that finish what is being typed; each must save at least two letters
@@ -15936,10 +15936,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!_pw) { _pw = new Worker(new URL("write/harper.worker.js", document.baseURI).href, { type: "module" }); _pw.onmessage = function (e) { var q = _pq[e.data.id]; delete _pq[e.data.id]; if (q) e.data.error ? q[1](new Error(e.data.error)) : q[0](e.data.out); }; _pw.onerror = function () { var q = _pq; _pq = {}; try { _pw.terminate(); } catch (e) {} _pw = null; Object.keys(q).forEach(function (k) { q[k][1](new Error("worker")); }); }; }
     clearTimeout(_pt); _pt = setTimeout(function () { if (_pw && !Object.keys(_pq).length) { _pw.terminate(); _pw = null; } }, 90000);
     return new Promise(function (yes, no) { var id = ++_pn; _pq[id] = [yes, no]; _pw.postMessage({ id: id, text: text, dialect: wrDialect() }); }).then(function (out) {
-      var mine = G(WR_W, []); mine = (Array.isArray(mine) ? mine : []).concat(WR_KNOWN); var last = -1;
+      var known = mine().map(function (x) { return x.toLowerCase(); }).concat(WR_KNOWN), last = -1;
       return out.filter(function (x) {
         var w = text.slice(x.a, x.b); if (x.a < last || !w.trim() || /[\u0900-\u0dff]/.test(w) || x.kind === "Formatting" || !x.fix.length) return false;
-        if (/spell/i.test(x.kind) && (mine.indexOf(w.toLowerCase()) >= 0 || (/^[A-Z]/.test(w) && !/(^|[.!?\n]\s*)$/.test(text.slice(0, x.a))) || wrVocab().some(function (v) { return v.k === w.toLowerCase() && v.s >= 5 && v.w !== v.k; }))) return false;   // a name, or a word the person keeps
+        if (/spell/i.test(x.kind) && (known.indexOf(w.toLowerCase()) >= 0 || (/^[A-Z]/.test(w) && !/(^|[.!?\n]\s*)$/.test(text.slice(0, x.a))) || wrVocab().some(function (v) { return v.k === w.toLowerCase() && v.s >= 5 && v.w !== v.k; }))) return false;   // a name, or a word the person keeps
         last = x.b; return true;
       }).map(function (x) { return { a: x.a, b: x.b, kind: x.kind, say: /agree/i.test(x.kind) ? "This word does not go with the one before it." : /spell/i.test(x.kind) ? "Is this the word you meant?" : x.say, fix: x.fix.slice().sort(function (f, g) { return /spell/i.test(x.kind) ? /\s/.test(f.t) - /\s/.test(g.t) : 0; }).map(function (f) { return f.how === 1 ? "" : f.how === 2 ? text.slice(x.a, x.b) + f.t : f.t; }).filter(function (f, i, a) { return a.indexOf(f) === i; }) }; });
     });
@@ -15954,7 +15954,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function neWords() {
     var bd = document.getElementById("gmNoteBody"); if (!bd || _cl) { _help = []; return neHelp(); }
     var p = bd.selectionStart, m = p === bd.selectionEnd && !/^[A-Za-z\u0900-\u0dff]/.test(bd.value.slice(p, p + 1)) ? /[A-Za-z\u0900-\u0dff]{2,}$/.exec(bd.value.slice(Math.max(0, p - 40), p)) : null, keep = _help.filter(function (h) { return h.was && bd.value.slice(h.a, h.b) === h.was; }).slice(0, 1);
-    _help = keep.concat(m ? window.gmWordsFor(m[0]).map(function (w) { return { t: w, a: p - m[0].length, b: p, add: " " }; }) : []).slice(0, 3); neHelp();
+    var sh = m && shorts()[m[0].toLowerCase()];
+    _help = keep.concat(sh ? [{ t: sh, a: p - m[0].length, b: p, add: " " }] : [], m ? window.gmWordsFor(m[0]).map(function (w) { return { t: w, a: p - m[0].length, b: p, add: " " }; }) : []).slice(0, 3); var ln = bd.value.slice(bd.value.lastIndexOf("\n", p - 1) + 1, p), sp = spendSaid(ln); if (sp && _help.length < 3) _help.push({ t: "Log " + rupees(sp.a) + " to Money", log: sp, key: ln }); neHelp();
     clearTimeout(_helpT); if (G(WR_K, false)) _helpT = setTimeout(neSlip, 900);
   }
   function neSlip() {   // the paragraph being written, after a pause; never the word still under the cursor
@@ -15964,8 +15965,36 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       _help = _help.filter(function (h) { return !h.was; }); if (x) _help = [{ t: x.fix[0], was: t.slice(x.a, x.b), a: a + x.a, b: a + x.b }].concat(_help).slice(0, 3); neHelp();
     }, function () {});
   }
+  // Spending has no button of its own (owner 2026-12-29: "i also don't like to use the spend button"). A line that plainly says one, "250 swiggy" or
+  // "paid 90 for auto", offers to log it, once, in one tap; nothing is asked and nothing is logged by itself.
+  var _logged = {};
+  function spendSaid(l) {
+    l = String(l || "").trim(); if (l.length < 5 || l.length > 60 || _logged[l] || (l.match(/\d+/g) || []).length !== 1 || /[=:+@#%]|\d\s*(am|pm|kg|g|km|ml|l|days?|weeks?|months?|years?|th|st|nd|rd)\b/i.test(l)) return null;
+    var s = spendOf(l); return s && s.a >= 1 && s.m && (s.cat !== "Other" || /\u20b9|\brs\b|\b(paid|spent|gave|bought)\b/i.test(l)) ? s : null;
+  }
+  // My words (owner 2026-12-29: "user dictionary"): words never marked wrong and offered while typing, and short forms that open into the full text.
+  function shorts() { var s = G("gm_short", {}); return s && typeof s === "object" && !Array.isArray(s) ? s : {}; }
+  function mine() { var l = G(WR_W, []); return (Array.isArray(l) ? l : []).filter(function (x) { return typeof x === "string" && x; }); }
+  window.gmWordsOpen = function () {
+    if (neEl()) neNow(); gmDlg('<div style="font-weight:800;font-size:18px;margin-bottom:4px">My words</div><p style="font-size:14px;color:var(--muted);margin:0 0 12px">Never marked wrong, and offered while you type. Add a short form to open it into full text.</p>'
+      + '<div style="display:flex;gap:8px"><input id="gmWordIn" type="text" aria-label="Word, or short form" placeholder="Word, or short form" autocomplete="off" autocapitalize="off" maxlength="40" style="flex:1;min-width:0;font-size:16px;min-height:48px"><button type="button" class="btn btn-p" style="width:auto" data-gm="gmWordAdd">Add</button></div>'
+      + '<input id="gmWordFull" type="text" aria-label="Full text, if it is a short form" placeholder="Full text, if it is a short form" autocomplete="off" maxlength="300" style="width:100%;margin-top:8px;font-size:16px;min-height:48px"><div id="gmWordList" style="margin-top:12px;max-height:45vh;overflow:auto"></div>'); wordsShow();
+  };
+  function wordsShow() {
+    var o = document.getElementById("gmWordList"); if (!o) return; var s = shorts(), k = Object.keys(s).sort(), l = mine().slice().sort(function (a, b) { return a.localeCompare(b); });
+    var row = function (id, t, sub) { return '<div class="sx-row" style="min-height:52px"><div style="flex:1;min-width:0"><b>' + esc(t) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : "") + '</div><button type="button" class="gm-quiet" style="min-height:44px;min-width:72px" aria-label="Remove ' + esc(t) + '" data-gm="gmWordDel" data-arg="' + esc(id) + '">Remove</button></div>'; };
+    o.innerHTML = k.length || l.length ? '<div class="sx-group">' + k.map(function (x) { return row("s:" + x, x, s[x]); }).join("") + l.map(function (x) { return row("w:" + x, x, ""); }).join("") + '</div>' : '<p style="font-size:14px;color:var(--muted)">None yet. Names of people and places are a good start.</p>';
+  }
+  window.gmWordAdd = function () {
+    var a = document.getElementById("gmWordIn"), b = document.getElementById("gmWordFull"); if (!a || !b) return; var w = a.value.trim(), f = b.value.trim();
+    if (f) { if (!/^[A-Za-z\u0900-\u0dff]{2,20}$/.test(w)) return gmToast("A short form is one word of 2 to 20 letters"); if (AC_SECRET.test(w) || /\d{9,}/.test(f.replace(/[\s-]/g, "")) && /\b(card|account|a\/c|aadhaar)\b/i.test(w + " " + f)) return gmToast("Keep card, account and ID numbers in your vault, not here"); var s = shorts(); if (!s[w.toLowerCase()] && Object.keys(s).length >= 200) return gmToast("200 short forms is the most"); s[w.toLowerCase()] = f; S_("gm_short", s); }
+    else { var n = w.split(/[\s,;]+/).filter(function (x) { return x.length > 1; }); if (!n.length) return gmToast("Type a word first"); var l = mine(), low = l.map(function (x) { return x.toLowerCase(); }); n.forEach(function (x) { if (low.indexOf(x.toLowerCase()) < 0) l.push(x); }); S_(WR_W, l.slice(-500)); }
+    _wv = null; a.value = b.value = ""; wordsShow(); try { a.focus(); } catch (e) {}
+  };
+  window.gmWordDel = function (id) { var k = String(id).slice(2); if (id[0] === "s") { var s = shorts(); delete s[k]; S_("gm_short", s); } else S_(WR_W, mine().filter(function (x) { return x !== k; })); _wv = null; wordsShow(); };
   window.gmNotePut = function (i) {
-    var h = _help[+i], bd = document.getElementById("gmNoteBody"); if (!h || !bd) return; var p = bd.selectionStart, by = h.t.length - (h.b - h.a);
+    var h = _help[+i], bd = document.getElementById("gmNoteBody"); if (!h || !bd) return;
+    if (h.log) { gmSnap("logged a spend"); var list = G("gm_spend", []); if (!Array.isArray(list)) list = []; list.unshift({ d: ymd(), a: h.log.a, cat: h.log.cat, m: h.log.m, from: "editor" }); S_("gm_spend", list.slice(0, 400)); _logged[h.key] = 1; _help = []; neHelp(); gmToast(rupees(h.log.a) + " logged to Money \u00b7 " + h.log.cat); return; } var p = bd.selectionStart, by = h.t.length - (h.b - h.a);
     bd.setRangeText(h.t + (h.add || ""), h.a, h.b, "end"); if (h.was) bd.setSelectionRange(p > h.a ? Math.max(h.a, p + by) : p, p > h.a ? Math.max(h.a, p + by) : p);
     _help = []; bd.focus(); bd.dispatchEvent(new Event("input", { bubbles: true }));
   };
@@ -16014,7 +16043,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmNoteColour = function () { nePanel("gmNoteColour", "Colour", NOTE_COL.map(function (n, i) { return '<button type="button" class="gm-ne-dot gm-nc' + i + '" aria-label="' + n + '" title="' + n + '" aria-pressed="' + (i === _neCol) + '" data-gm="gmNoteTint" data-arg="' + i + '"></button>'; }).join("")); };
   window.gmNoteTint = function (i) { _neCol = NOTE_COL[+i] ? +i : 0; neTint(); neNow(); window.gmNoteColour(); };
   window.gmNoteMore = function () {
-    nePanel("gmNoteMore", "More", '<button type="button" class="gm-ne-row" data-gm="gmNoteCheck">Check my writing</button><button type="button" class="gm-ne-row" data-gm="gmNoteShare">Share</button><button type="button" class="gm-ne-row" data-gm="gmNoteCopy">Copy the words</button><button type="button" class="gm-ne-row" data-gm="gmNoteAct">Make it an action</button><button type="button" class="gm-ne-row gm-ne-del" data-gm="gmNoteDelete">Delete</button>');
+    nePanel("gmNoteMore", "More", '<button type="button" class="gm-ne-row" data-gm="gmNoteCheck">Check my writing</button><button type="button" class="gm-ne-row" data-gm="gmWordsOpen">My words</button><button type="button" class="gm-ne-row" data-gm="gmNoteShare">Share</button><button type="button" class="gm-ne-row" data-gm="gmNoteCopy">Copy the words</button><button type="button" class="gm-ne-row" data-gm="gmNoteAct">Make it an action</button><button type="button" class="gm-ne-row gm-ne-del" data-gm="gmNoteDelete">Delete</button>');
   };
   function neText() { return (neTitle() ? neTitle() + "\n" : "") + neBody().replace(/^- \[ \] /gm, "\u2610 ").replace(/^- \[x\] /gm, "\u2611 "); }
   window.gmNoteShare = function () { var t = neText(); if (!t.trim()) return; if (navigator.share) navigator.share({ text: t }).catch(function () {}); else window.gmNoteCopy(); };
@@ -16111,7 +16140,6 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<textarea id="gmNoteBody" class="gm-ne-body" placeholder="Note" aria-label="Note body" spellcheck="true" autocapitalize="sentences" maxlength="' + NOTE_MAX + '"></textarea></div>'
       + '<div class="gm-ne-tools">'
       + '<button type="button" class="gm-ne-tool" data-gm="gmNoteChecklist" aria-label="Checklist">' + SXI.list + 'List</button>'
-      + '<button type="button" class="gm-ne-tool" data-gm="gmNoteSpend" aria-label="Spend">' + SXI.spend + 'Spend</button>'
       + '<button type="button" class="gm-ne-ic" data-gm="gmNotePhoto" aria-label="Words from a picture or PDF" title="Words from a picture or PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9.5" r="1.2"/></svg></button>'
       + '<button type="button" class="gm-ne-ic" data-gm="gmNoteColour" aria-label="Colour" title="Colour" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.5-1-2.5 0-.8.7-1.3 1.5-1.3H16a4 4 0 0 0 4-4c0-3.7-3.6-6.5-8-6.5z"/><circle cx="8.300" cy="10" r=".6"/><circle cx="12" cy="8" r=".6"/><circle cx="15.700" cy="10" r=".6"/></svg></button>'
       + '<button type="button" class="gm-ne-ic" data-gm="gmNoteMore" aria-label="More" title="More" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.500" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="12" cy="18.500" r="1.700"/></svg></button>'
@@ -21703,6 +21731,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Family checklist", "IDs, schemes, vaccines and pensions, for each person", "gmVitalOpen", "aadhaar pan senior citizen scheme pension jeevan pramaan life certificate vaccine vaccination polio baby child sukanya ssy ppf cibil credit score nominee doctor ca lawyer parents family member");
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
+      act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
       act("PDF tools", "Join, keep some pages, or sign, on this device", "gmDocs", "pdf join merge combine split pages extract sign signature document compress photo jpg convert papers");
       act("Check my writing", "Spelling and grammar, on this device", "gmWriteHelp", "grammar spelling checker spell check correct english writing grammarly proofread mistakes");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list wifi password remember");

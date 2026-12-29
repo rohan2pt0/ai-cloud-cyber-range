@@ -22,7 +22,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const notes = () => (w.localStorage.getItem("gm_inbox") || "[]"), before = notes();
   d.getElementById("gmNoteFab").click(); await wait(60);
   ok("the + opens the page to write on", !!d.getElementById("gmNoteEditor"));
-  d.querySelector('#gmNoteEditor [aria-label="Spend"]').click(); await wait(30);
+  w.gmNoteSpend(); await wait(30);
   d.getElementById("gmSpAmt").value = "250"; ok("a spend is logged", w.gmNoteSpendLog() === true); await wait(60);
   ok("once, with its amount", spends().length === 1 && spends()[0].a === 250, JSON.stringify(spends()));
   ok("and the person is back where they were", !d.getElementById("gmNoteEditor") && w.curTab === "today");
@@ -31,7 +31,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   // words already typed: the page stays, nothing is lost
   d.getElementById("gmNoteFab").click(); await wait(60);
   const body = d.querySelector("#gmNoteEditor .gm-ne-body"); body.value = "half a thought";
-  d.querySelector('#gmNoteEditor [aria-label="Spend"]').click(); await wait(30);
+  w.gmNoteSpend(); await wait(30);
   d.getElementById("gmSpAmt").value = "90"; w.gmNoteSpendLog(); await wait(60);
   ok("a half-written note stays open after a spend", !!d.getElementById("gmNoteEditor") && spends().length === 2 && /half a thought/.test(d.getElementById("gmNoteEditor").querySelector(".gm-ne-body").value + notes()));
   console.log(`test_daily_use: ${P} passed, ${F} failed`); if (F) { e.forEach(x => console.log("  FAIL " + x)); process.exit(1); } process.exit(0);

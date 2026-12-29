@@ -1,5 +1,9 @@
 # The best of every phone system, and what SecuRAX takes from it
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟢 Built.** What every phone system does well and what SecuRAX took from it, with the tools added; held by test_just_type, test_find_everything, test_writing_help and test_pdf_tools. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 Owner, 2026-12-29: "Research all phone operating systems across the globe and adopt the great features." This is the short answer: what each
 system does well, whether the Life OS had it, and what was built. The rule is the same as `borrow-the-best`: take the mechanism, never the brand.
 
