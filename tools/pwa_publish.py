@@ -104,6 +104,40 @@ def _words_apart(code: str, folder: pathlib.Path) -> str:
     return code[:m.end()] + "{}" + code[len(code[:end].rstrip().rstrip(";,")):]
 
 
+PART = re.compile(r"/\* sx-part:([a-z]+) (\w+) \*/\n(.*?)/\* sx-part:end \*/\n", re.S)
+# Until a part is here, its one door says so, fetches it and draws the screen again. It is kept for offline use with the program.
+PART_JS = """window.gmPart=function(src){var asked;return function(){if(!asked){asked=1;var s=document.createElement("script");s.src=src;
+s.onload=function(){if(window.renderAll)renderAll()};s.onerror=function(){asked=0;s.remove();var p=document.getElementById("gmPartSay");
+if(p)p.textContent="This part is not on this device yet. Connect once and open it again."};document.head.appendChild(s)}
+return '<div class="section active"><p id="gmPartSay" role="status">One moment\\u2026</p></div>'}};
+"""
+
+
+def _parts(app: pathlib.Path) -> list[str]:
+    """A screen few people open every day goes out as a file of its own, fetched when it is opened, so the first download keeps its size limit
+    (governance/web_quality.json). In ops.js it stands between `sx-part:NAME DOOR` and `sx-part:end`; the rest of the app may call only DOOR."""
+    page, worker, names = app / "index.html", app / "sw.js", []
+    if not page.is_file():
+        return names
+    html = page.read_text("utf-8")
+
+    def out(m: re.Match) -> str:
+        name, door, code = m.groups()
+        code = code.replace("<\\/script", "</script")
+        names.append(f"part-{name}.{hashlib.sha256(code.encode()).hexdigest()[:12]}.js")
+        (app / names[-1]).write_text(code, "utf-8", newline="\n")
+        return ("" if names[1:] else PART_JS) + f'window.{door}=window.gmPart("{names[-1]}");\n'
+
+    html = PART.sub(out, html)
+    assert "sx-part:" not in html, "an sx-part mark in ops.js has no matching end"
+    if names:
+        page.write_text(html, "utf-8", newline="\n")
+        w = worker.read_text("utf-8")
+        assert w.count('"./hub.html"') == 1, "sw.js no longer lists ./hub.html: the parts would not be kept for offline use"
+        worker.write_text(w.replace('"./hub.html"', "".join(f'"./{n}",' for n in names) + '"./hub.html"'), "utf-8", newline="\n")
+    return names
+
+
 def split(out: pathlib.Path) -> str:
     """The Life OS is one file on purpose (it opens from a disk, with no server). On the web that one file kept the screen empty until all of it
     had arrived: 7 seconds on a slow phone (measured 2026-12-27). So the published copy, and only that one, sends its program as a second file
@@ -225,6 +259,7 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
         page = out / "app" / "index.html"
         if page.is_file():                                # before the minifier, which writes the words in its own way
             page.write_text(_words_apart(page.read_text("utf-8"), out / "app" / "i18n" / "more"), "utf-8", newline="\n")
+        result["parts"] = _parts(out / "app")             # before it too: the minifier takes the marks away
         result["protect"] = pwa_protect.protect(out, info, strict)
         result["program"] = split(out)
     result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)

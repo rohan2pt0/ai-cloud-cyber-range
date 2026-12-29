@@ -35111,6 +35111,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
      rules give to people it is true for. A false certificate loses the seat and can be a crime: the screen says so.
    - Next year moves. Every figure is dated, and the answer is a range, never a promise.
    Stored in gm_odds. Held by tests/test_best_odds.js. */
+/* sx-part:odds gmOddsHTML */
 (function () {
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -35349,6 +35350,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     document.head.appendChild(st);
   } catch (e) {}
 })();
+/* sx-part:end */
 if (window.gmFold) window.gmFold.wrap();   // smart folds: the outermost part of every redraw in this file
 
 </script>
