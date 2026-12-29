@@ -9209,6 +9209,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
     a.download = "EMERGENCY-start-here-" + ymd() + ".html";
     a.click();
+    gmTouch("Readable copy saved (emergency page)", "your Downloads");
   };
 
   /* ── 43. Budget-2026 constants stamp (numbers, not section labels) ── */
@@ -15547,7 +15548,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     a.download = "life-os-daily-" + ymd() + ".csv";
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    gmToast("Saved: one row per day for the last year.");
+    gmTouch("Readable copy saved (Excel)", "your Downloads");
+    gmToast("Saved: one row per day for the last year. Anyone who gets the file can read it.");
   };
 
   /* ── 9b. Inbox: every note becomes a decision, every finding an action ─────────
@@ -23766,10 +23768,10 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // ── the engine ──
   var MX_URGENT = 7, MX_HARD = 14;
   var MX_Q = [
-    { k: "do", name: "Do now", line: "urgent and important" },
-    { k: "plan", name: "Schedule", line: "important, not urgent" },
-    { k: "ask", name: "Delegate", line: "urgent, not important" },
-    { k: "drop", name: "Drop or defer", line: "neither" }
+    { k: "do", name: "Do now", line: "urgent and important", none: "Nothing is urgent and important today." },
+    { k: "plan", name: "Schedule", line: "important, not urgent", none: "Nothing waits for a date. What you schedule shows here." },
+    { k: "ask", name: "Delegate", line: "urgent, not important", none: "Nothing is with someone else. What you hand over shows here." },
+    { k: "drop", name: "Drop or defer", line: "neither", none: "Nothing to let go of. That is a good sign." }
   ];
   var MX_RULES = [
     "Urgent: it has a date within " + MX_URGENT + " days, or it is late; or it is a hard deadline (a renewal, tax, insurance or an ID) within " + MX_HARD + " days; or it is one of Today's steps (the next step of your foundations, chosen by risk).",
@@ -23804,7 +23806,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     Q.do.sort(byRisk); Q.plan.sort(byRisk); Q.ask.sort(byDate);
     Q.drop.sort(function (a, b) { return a.n - b.n; });
     return { today: t0, total: total, resting: resting, top: Q.do[0] || null, rules: MX_RULES.slice(),
-      quads: MX_Q.map(function (q) { return { key: q.k, name: q.name, line: q.line, count: Q[q.k].length, items: Q[q.k] }; }) };
+      quads: MX_Q.map(function (q) { return { key: q.k, name: q.name, line: q.line, none: q.none, count: Q[q.k].length, items: Q[q.k] }; }) };
   };
 
   // ── the steps the app already holds (read only; nothing is asked) ──
@@ -24019,7 +24021,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     }).join("") + '</div>';
     var items = cur ? cur.items : [], shown = items.slice(0, 3), rest = items.slice(3);
     h += '<div class="gm-mx-list" role="list" aria-label="' + esc(cur ? cur.name : "") + '">'
-      + (shown.length ? shown.map(function (x, i) { return rowHTML(x, i === 0); }).join("") : '<div class="gm-mx-w">Nothing here. ' + (pick === "do" ? "Nothing is urgent and important today." : "") + '</div>') + '</div>';
+      + (shown.length ? shown.map(function (x, i) { return rowHTML(x, i === 0); }).join("") : '<div class="gm-mx-w">' + esc(cur ? cur.none : "") + '</div>') + '</div>';
     if (rest.length) h += '<details class="gm-mx-later"><summary>Later (' + rest.length + ')</summary><div role="list">' + rest.map(function (x) { return rowHTML(x, false); }).join("") + '</div></details>';
     if (!opts.wide) h += '<div class="gm-t2-acts"><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMxView" data-arg="do">See all four boxes</button></div>';
     h += '<details class="gm-t2-how gm-mx-how"><summary>How we worked this out</summary><p>Each open step is sorted by two questions: is it urgent, and is it important? This is the Eisenhower matrix.</p><ul>'
@@ -24166,7 +24168,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     M.quads.forEach(function (q) {
       var items = q.key === "do" ? q.items.slice(M.top ? 1 : 0) : q.items, shown = q.key === "do" ? items : items.slice(0, 5), rest = q.key === "do" ? [] : items.slice(5);
       h += '<section class="gm-mx-sec" data-q="' + q.key + '" aria-label="' + esc(q.name) + '"><h3 class="gm-mx-sec-h">' + esc(q.name) + ' <span class="gm-mx-w">· ' + q.count + (q.count === 1 ? " step" : " steps") + ', ' + esc(q.line) + '</span></h3>'
-        + '<div role="list">' + (shown.length ? shown.map(function (x) { return rowHTML(x, false); }).join("") : '<p class="gm-mx-w">' + (q.key === "do" && M.top ? "Nothing else is urgent and important." : "Nothing here.") + '</p>') + '</div>'
+        + '<div role="list">' + (shown.length ? shown.map(function (x) { return rowHTML(x, false); }).join("") : '<p class="gm-mx-w">' + (q.key === "do" && M.top ? "Nothing else is urgent and important." : esc(q.none)) + '</p>') + '</div>'
         + (rest.length ? '<details class="gm-mx-later"><summary>Later (' + rest.length + ')</summary><div role="list">' + rest.map(function (x) { return rowHTML(x, false); }).join("") + '</div></details>' : "")
         + '</section>';
     });

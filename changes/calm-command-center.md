@@ -1,0 +1,1 @@
+**Every page of the Command Center opens on one thing to do.** Controls went from 9 phone screens to one and a half and Rules from 13 to under two; everything else on them waits one tap away. The home page puts what opens now first, and it no longer says All clear when most checks gave no reading.
