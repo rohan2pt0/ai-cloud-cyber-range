@@ -34,6 +34,7 @@ worldwide Android has about 70 in 100. HarmonyOS is about 5 in 100 of phones sol
 - **chrono** (MIT, English, 46 KB): "next Friday at 5" becomes a date. The commonest Marathi and Hindi words for days are read too.
 - **Harper** (Apache-2.0): spelling and grammar in Indian English, about 8 MB, fetched once and only when asked for ([its makers](https://github.com/Automattic/harper)).
 - **pdf-lib** (MIT): join, keep some pages, sign.
+- **Scanic** (MIT) with its 1.7 MB page finder: the scanner, on a page of its own. Measured on 72 made-up hard photos before it was let in.
 - **A small calculator of our own:** typed text is never run as code.
 
 PDF.js and Tesseract, the two larger tools of this kind, were here before. Left out on purpose: a database engine (nothing measured is slow: with

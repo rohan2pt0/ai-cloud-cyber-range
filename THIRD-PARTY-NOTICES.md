@@ -38,6 +38,13 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/Automattic/harper
 - **Where it is used:** the Life OS, entirely on the device, fetched only when the person first asks for a check.
 
+## Scanic and its corner finder
+
+- **Files:** `guiding-map/scan/scanic.js`, `guiding-map/scan/scanic-mlDetector.js`, `guiding-map/scan/scanic-wasm_nn_st_*.js`, `guiding-map/scan/doccornernet_lean.bin`
+- **Name and version:** scanic 2.0.0 and scanic-ml 0.3.0 (marquaye); two small changes: its default address for the model is this folder instead of another site, and an unused blur is taken out; the threaded build is left out
+- **Licence:** MIT License; the full text is in `guiding-map/scan/LICENSE-scanic-MIT.txt`
+- **Upstream:** https://github.com/marquaye/scanic
+
 ## pdf-lib
 
 - **What:** joins, picks pages from and signs PDFs.
