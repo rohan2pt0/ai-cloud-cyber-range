@@ -1321,6 +1321,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/specs/phone-systems/"
   },
   {
+   "id": "presence",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "Presence: how you look, speak, write and carry yourself",
+   "what": "What officers and leaders are taught and most people never are: care, clothes, the first minute, voice, listening, diplomatic replies, posture, letters, speaking to a room and table manners. One skill at a time, two minutes a day, in the order of evidence, with each study named. It opens once nothing vital is missing in your foundations, or for a big day that is near.",
+   "cmd": "./securax open",
+   "path": "/presence.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "You walk into an interview, a meeting or a dinner prepared, whatever school you went to.",
+   "shows": "My SecuRAX: Find, then Presence",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/specs/presence/"
+  },
+  {
    "id": "share-safely",
    "group": "Your own tools",
    "icon": "key",

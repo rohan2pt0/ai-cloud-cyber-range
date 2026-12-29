@@ -37,8 +37,8 @@ The latest additions, newest first (the Command Center marks each one New for 30
 - **2026-12-29** · [Scan papers: the camera finds the page and makes a clean PDF](docs/specs/phone-systems.md): A paper is ready to send in seconds, without a scanning app that keeps a copy of it. `./securax open`
 - **2026-12-29** · [More PDF tools: Word, compress, reading scans, on your own machine](docs/securax/140-YOUR-OWN-FRONT-DOOR.md): No bank paper or ID goes to a free PDF website again, and there is no monthly fee. `./securax door pdf NAME`
 - **2026-12-29** · [My emergency page: every code you must keep, and does it work](docs/specs/phone-systems.md): A lost phone is an inconvenience, not a locked-out life: every way back is known to work before you need it. `./securax open`
+- **2026-12-29** · [Presence: how you look, speak, write and carry yourself](docs/specs/presence.md): You walk into an interview, a meeting or a dinner prepared, whatever school you went to. `./securax open`
 - **2026-12-29** · [Share safely: a paper by a link that ends](docs/securax/140-YOUR-OWN-FRONT-DOOR.md): A copy of an ID or a deed given for one purpose is hard to use for another, and does not lie in somebody's chat for ever. `./securax door try`
-- **2026-12-28** · [The watchman outside](docs/securax/142-THE-HEARTBEAT.md): You hear that your server stopped within minutes, not when you next need it. `./securax watchman`
 
 **Practise and defend**
 
@@ -146,6 +146,7 @@ The latest additions, newest first (the Command Center marks each one New for 30
 | 🟢 [Scan papers: the camera finds the page and makes a clean PDF](docs/specs/phone-systems.md) | Point the camera at a page: it finds the edges, waits for a still hand, straightens the page, clears the shadows and goes on to the next. One PDF, to the size a form asks for. Nothing leaves the device. | `./securax open` |
 | 🟡 [More PDF tools: Word, compress, reading scans, on your own machine](docs/securax/140-YOUR-OWN-FRONT-DOOR.md) | Over a hundred PDF tools at an address of your own: Word to PDF and back, make smaller to a set size, read a scan in English, Hindi and Marathi, repair, page numbers. Each one runs in your browser; no paper is sent, not even to your own machine. | `./securax door pdf NAME` |
 | 🟢 [My emergency page: every code you must keep, and does it work](docs/specs/phone-systems.md) | One page that knows which recovery codes exist, where you keep each, and when you last proved it by typing it back from your copy. It prints for your papers and never holds a code. | `./securax open` |
+| 🟡 [Presence: how you look, speak, write and carry yourself](docs/specs/presence.md) | What officers and leaders are taught and most people never are: care, clothes, the first minute, voice, listening, diplomatic replies, posture, letters, speaking to a room and table manners. One skill at a time, two minutes a day, in the order of evidence, with each study named. It opens once nothing vital is missing in your foundations, or for a big day that is near. | `./securax open` |
 | 🟡 [Share safely: a paper by a link that ends](docs/securax/140-YOUR-OWN-FRONT-DOOR.md) | Write across the copy who it is for, lock it on your device, and send a link that ends by date or by number of openings, with a code if you like. You see when it was opened and can take it back. Your own machine keeps only a locked file it cannot open. | `./securax door try` |
 
 This list is generated from [`features.json`](features.json); the Command Center, the website and the docs home page show the same one.

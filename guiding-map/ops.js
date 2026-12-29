@@ -1798,6 +1798,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmStackDone = function (arg) {
     var m = /^(L\d+):(\d+)$/.exec(String(arg || "")); if (m) window.gmStackTg(m[1], +m[2]);
   };
+  // Presence (presence.html, threat model presence) opens once nothing vital is missing in the two lowest layers. The list is the Stack's own vital few.
+  window.gmPresenceGate = function () {
+    var st = stackState(), left = [];
+    STACK.slice(0, 2).forEach(function (L) { L.items.forEach(function (t, i) { if (isVital(L.id, i) && !(st[L.id] || {})[i] && !autoTicked(L.id, i) && !stackSkip(t)) left.push(t); }); });
+    return { at: Date.now(), left: left };
+  };
+  window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html"; };
   function stackHTML() {
     var h = '<div class="section active">';
     var total = STACK.length ? Math.round(STACK.reduce(function (sum, L) { return sum + layerPct(L); }, 0) / STACK.length) : 0;
@@ -21962,6 +21969,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
+      act("Presence", "How you look, speak, write and carry yourself: two minutes a day", "gmPresence", "personality development grooming etiquette manners speaking voice posture walk communication presentation interview skin glow face dress clothes confidence table dining diplomatic listening soft skills");
       act("Incident clock", "A cyber incident at work: who must be told, and by when", "gmClockPage", "incident breach hacked ransomware cert-in rbi sebi irdai dpdp daksh regulator report deadline six hours notify attack");
       act("Scan papers", "The camera finds the page and makes a PDF", "gmScanPage", "scan scanner camera document photo page adobe camscanner lens receipt bill certificate pdf");
       if (gmAtDoor()) act("Share safely", "A paper by a link that ends, locked on this device", "gmShareSafe", "share send paper document link secure private aadhaar pan kyc copy watermark expire password encrypted");
