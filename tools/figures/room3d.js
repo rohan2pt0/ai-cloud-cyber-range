@@ -1,140 +1,115 @@
-// Face the Room (owner 2026-12-29): three people of light round a table, who look at you, speak, nod and lose patience. The body is the natural person we
-// already ship (moves/3d/person.glb, CC0): only its shape is used, seated and moved here, so nothing new is downloaded but this file.
+// Face the Room (owner 2026-12-29: "make a masterpiece ... more realistic"): three real-looking people around a table, who look at you, speak with their lips,
+// listen, nod and lose patience. The people are Microsoft Rocketbox (MIT), made light by people.py; the room is a photograph (Poly Haven, CC0) that also lights them.
 //   npm i three@0.188.0 esbuild && npx esbuild room3d.js --bundle --minify --format=iife --legal-comments=eof --outfile=../../guiding-map/moves/3d/room.js
-// It draws what it is told: who speaks, who listens, how loud the person is. The questions, the clock and the microphone stay with the page.
-import { AddEquation, CustomBlending, OneFactor, ZeroFactor, BufferAttribute, BufferGeometry, CapsuleGeometry, CircleGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Points, Quaternion, RingGeometry, Scene, ShaderMaterial, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer, Euler, SkinnedMesh, Skeleton, Matrix4 } from "three";
+// It draws what it is told: who speaks and with which lips, who listens, how loud the person is. The questions, the clock and the sound stay with the page.
+/*! @license People: Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT License. https://github.com/microsoft/Microsoft-Rocketbox */
+import { ACESFilmicToneMapping, BackSide, BoxGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry, Color, CylinderGeometry, DirectionalLight, EquirectangularReflectionMapping, Euler, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, RepeatWrapping, Scene, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-// What each dot of him is made of, painted on the shape itself so every edge stays sharp: skin, hair, a beard, a jacket open over a shirt, a tie
-const WEAR = `varying vec3 vRest; varying float vPart; uniform float uHair, uBeard, uTie;
-float wear() {
-  vec3 p = vRest; float ax = abs(p.x); if (vPart > .5 && vPart < 1.5) return 1.7;
-  if (vPart < .5) { float line = 1.60 + (p.z + .05) * .74 + smoothstep(.074, .086, ax) * .1, c = 1.12; c = mix(c, .24, smoothstep(line, line + .006, p.y) * uHair);
-    float brow = p.z > .10 ? smoothstep(.006, .002, abs(p.y - 1.694 - ax * .10)) * smoothstep(.012, .016, ax) * smoothstep(.056, .046, ax) : 0.; c = mix(c, .4, brow);
-    return mix(c, .40, p.z > .03 ? smoothstep(1.630, 1.616, p.y + ax * -.25) * smoothstep(1.550, 1.575, p.y) * uBeard : 0.); }
-  float front = step(.02, p.z) * step(1.14, p.y), v = ax - (p.y - 1.14) * .20, open = front * smoothstep(.002, -.002, v), edge = front * smoothstep(.004, .001, abs(v - .003)), fold = front * smoothstep(.004, .001, abs(v - .034 * smoothstep(1.14, 1.34, p.y))) * step(1.2, p.y);
-  float c = .26 + .6 * edge + .28 * fold; c = mix(c, .95, open * (1. - edge)); return mix(c, .34, open * uTie * smoothstep(.022 - (p.y - 1.14) * .03, .020 - (p.y - 1.14) * .03, ax)); }
-`;
-const LIGHT = `uniform vec3 uTint; uniform float uTime, uTalk, uIn; varying vec3 vN, vV, vW; varying float vPaint;
-float h1(float n) { return fract(sin(n) * 43758.5453); }
-void main() {
-  if (vPaint < -.5) discard; float vP = PAINT;
-  vec3 n = normalize(vN), v = normalize(vV); if (!gl_FrontFacing) n = -n;
-  float edge = pow(1. - abs(dot(n, v)), 2.2), lamp = max(0., dot(n, normalize(vec3(-.45, .75, .6)))), under = max(0., dot(n, normalize(vec3(.1, -.8, .55))));   // a lamp above and the table's own glow below
-  float scan = .90 + .10 * sin(vW.y * 620. - uTime * 5.), sweep = smoothstep(.05, 0., abs(fract(uTime * .11) * 2.2 - vW.y));
-  float a = vP * (.13 + .56 * lamp + .32 * under) + edge * (.62 + .30 * uTalk) + sweep * .10;
-  float rise = smoothstep(.62, .84, vW.y) * smoothstep(uIn * 2.1, uIn * 2.1 - .25, vW.y);   // they stand out of the table, and arrive from below
-  gl_FragColor = vec4(mix(uTint, vec3(1.), clamp(lamp * vP * .55 + edge * .25, 0., 1.)) * a * scan * rise * (.86 + .22 * uTalk), 1.);
-}`;
-const BODY = `#define SIZE 1.80546
-#include <common>
-#include <skinning_pars_vertex>
-attribute vec4 _part; uniform float uHair; varying vec3 vN, vV, vW, vRest; varying float vPart; varying float vPaint;
-void main() {
-  #include <beginnormal_vertex>
-  #include <skinbase_vertex>
-  #include <skinnormal_vertex>
-  #include <begin_vertex>
-  vec3 p = position * SIZE; float part = _part.x;   // the file keeps him as a fraction of his height
-  bool under = part < .5 && (_part.y / 255. - .5) * .2 < -.004;    // skin that clothes cover
-  float line = 1.60 + (p.z + .05) * .74 + smoothstep(.074, .086, abs(p.x)) * .1; if (part < .5) transformed += objectNormal * (.016 * smoothstep(line, line + .010, p.y) * uHair) / SIZE; if (part > 7.5) transformed += objectNormal * .009 / SIZE;
-  vRest = p; vPart = part; vPaint = (under && p.y < 1.47) || (part > 1.5 && part < 7.5) ? -9. : 1.;
-  #include <skinning_vertex>
-  vec4 w = modelMatrix * vec4(transformed, 1.); vW = w.xyz; vV = cameraPosition - w.xyz; vN = normalize(mat3(modelMatrix) * objectNormal);
-  gl_Position = projectionMatrix * viewMatrix * w;
-}`;
-const PLAIN = `uniform float uPaint; varying vec3 vN, vV, vW; varying float vPaint;
-void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vV = cameraPosition - w.xyz; vN = normalize(mat3(modelMatrix) * normal); vPaint = uPaint; gl_Position = projectionMatrix * viewMatrix * w; }`;
-
-// Who sits there: where, how big, what light, and the small things one is known by
-const WHO = [
-  { x: -0.86, z: -0.66, tint: 0x5fb4ff, size: 0.97, wide: 0.90, head: 1.05, hair: 1, glasses: 1 },
-  { x: 0, z: -1.02, tint: 0xffc978, size: 1.03, wide: 0.96, head: 1.04, hair: 0, beard: 1, tie: 1 },
-  { x: 0.86, z: -0.66, tint: 0x7fe3c4, size: 0.93, wide: 0.84, head: 1.04, hair: 1, bun: 1 }
-];
-// Light is added and never darkens: the picture behind (the page, or a real room) keeps its own alpha
-const GLOW = { transparent: true, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor, depthWrite: false, side: DoubleSide };
-const EYE = new Vector3(0, 1.19, 1.42), D = Math.PI / 180;
-const ease = (a, b, dt, k) => a + (b - a) * (1 - Math.exp(-dt * k));
-
-// Only the shape and the bones: his pictures, his moves and his looks stay in the file, so no page policy has to allow a picture made in memory
-async function shape(url) {
-  const res = await fetch(url); if (!res.ok) throw new Error("no figure"); const b = await res.arrayBuffer(), dv = new DataView(b), n = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, n)));
-  delete j.materials; delete j.textures; delete j.images; delete j.samplers; delete j.animations; j.meshes.forEach(m => m.primitives.forEach(p => delete p.material));
-  ["extensionsUsed", "extensionsRequired"].forEach(k => { if (j[k]) j[k] = j[k].filter(x => !/texture/i.test(x)); });
-  let t = new TextEncoder().encode(JSON.stringify(j)); const pad = (4 - t.length % 4) % 4, rest = new Uint8Array(b, 20 + n), out = new Uint8Array(20 + t.length + pad + rest.length), o = new DataView(out.buffer);
-  out.fill(32, 20, 20 + t.length + pad); out.set(t, 20); out.set(rest, 20 + t.length + pad); o.setUint32(0, 0x46546c67, true); o.setUint32(4, 2, true); o.setUint32(8, out.length, true); o.setUint32(12, t.length + pad, true); o.setUint32(16, 0x4e4f534a, true);
-  return new GLTFLoader().parseAsync(out.buffer, "");
-}
+// Three seats, and how whoever sits there rests both hands. Who they are, and which room it is, is drawn anew for each meeting (presence/cast.js)
+const SEATS = [{ x: -0.76, z: -0.64, rest: [[0.10, 0.335], [-0.07, 0.365]] }, { x: 0, z: -0.98, rest: [[0.075, 0.335], [-0.075, 0.345]] }, { x: 0.76, z: -0.64, rest: [[0.14, 0.330], [-0.09, 0.36]] }];
+const WARM = { w1: 0.34, w2: 0.22, w3: 0.30, w4: 0.26, m1: 0.24, m2: 0.18, m3: 0.30, m4: 0.14, m5: 0.26, m6: 0.22, m7: 0.16, w5: 0.26, w6: 0.36, w7: 0.32, w8: 0.28, w9: 0.40, m8: 0.30, m9: 0.22, m10: 0.18, m11: 0.34, m12: 0.32 };   // how readily each smiles
+// Each room: which way it faces, and where its light comes from
+const ROOMS = { loft: { turn: 1.12, sun: [-2.6, 3.1, 0.4], tint: 0xffdcb0, power: 3.1 }, lythwood_lounge: { turn: 5.70, sun: [-2.2, 3.0, 0.8], tint: 0xfff0e0, power: 1.9, soft: 0.42 }, wooden_lounge: { turn: 2.89, sun: [2.4, 3.0, 0.6], tint: 0xffdfba, power: 2.3 }, reading_room: { turn: 5.34, sun: [-2.4, 2.8, 0.7], tint: 0xffe2c0, power: 1.5, soft: 0.48 } };
+const EYE = new Vector3(0, 1.24, 1.38), D = Math.PI / 180, TOP = 0.735, SEAT = 0.47, ease = (a, b, dt, k) => a + (b - a) * (1 - Math.exp(-dt * k)), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const drift = (t, s) => Math.sin(t * 0.61 + s) * 0.5 + Math.sin(t * 0.37 + s * 2.3) * 0.33 + Math.sin(t * 1.07 + s * 1.7) * 0.17;   // a slow movement that never repeats itself
+const B = n => "Bip01_" + n, LIPS = ["PP", "FF", "TH", "DD", "KK", "CH", "SS", "nn", "RR", "aa", "E", "I", "O", "U"];
 
 window.SXRoom = function (canvas, tier) {
-  const lite = tier === "lite", r = new WebGLRenderer({ canvas, alpha: true, antialias: !lite, powerPreference: lite ? "low-power" : "default" }), scene = new Scene(), cam = new PerspectiveCamera(40, 1, 0.05, 30), room = new Group(); scene.add(room);
-  const time = { value: 0 }, trash = [], people = [], q = new Quaternion(), e = new Euler(), v = new Vector3(), keepIt = x => { trash.push(x); return x; };
-  let w = 0, h = 0, last = 0, gone = false, talking = -1, listening = false, loud = 0, loudNow = 0, look = 0, tilt = 0, pull = 0, pullUp = 0, wide = 1, rm = null, calm = false;
-  const paint = (tint, extra, vert, wear) => keepIt(new ShaderMaterial({ uniforms: { uTint: { value: new Color(tint) }, uTime: time, uTalk: { value: 0 }, uIn: { value: 0 }, ...extra }, vertexShader: vert, fragmentShader: wear ? WEAR + LIGHT.replace("PAINT", "wear()") : LIGHT.replace("PAINT", "vPaint"), ...GLOW }));
-  const hide = m => { const k = keepIt(m.clone()); k.colorWrite = false; k.depthWrite = true; k.blending = 1; k.transparent = false; k.uniforms = m.uniforms; return k; };   // drawn first, unseen: so an arm never shows through a chest
+  const lite = tier === "lite", r = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: lite ? "low-power" : "high-performance" }), scene = new Scene(), cam = new PerspectiveCamera(34, 1, 0.05, 40), room = new Group(), stage = new Group(); room.add(stage); scene.add(room);
+  r.outputColorSpace = SRGBColorSpace; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 0.96; r.shadowMap.enabled = !lite; 
+  const WHO = SEATS.map(a => ({ ...a })), trash = [], keep = x => { trash.push(x); return x; }, people = [], q = new Quaternion(), q2 = new Quaternion(), e = new Euler(), v = new Vector3(), v2 = new Vector3(), v3 = new Vector3();
+  let w = 0, h = 0, last = 0, gone = false, talking = -1, listening = false, loud = 0, look = 0, pull = 0, tilt = 0, pullUp = 0, rm = null, calm = false, near = 0;
+  const sun = new DirectionalLight(0xffdcb0, 3.1); sun.position.set(-2.6, 3.1, 0.4); sun.target.position.set(0, 0.9, -0.7); stage.add(sun, sun.target);
+  const face = new DirectionalLight(0xfff0e0, 1.15); face.position.set(0.8, 2.0, 2.6); face.target.position.set(0, 1.1, -0.8); stage.add(face, face.target);
+  if (!lite) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1.7, right: 1.7, top: 1.5, bottom: -1.5, near: 0.5, far: 6 }); sun.shadow.radius = 5; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.012; }
+  const mesh = (g, m, x, y, z, cast = true) => { const o = new Mesh(keep(g), m); o.position.set(x, y, z); o.castShadow = cast && !lite; o.receiveShadow = !lite; stage.add(o); return o; };
 
-  // The table: a dark disc with rings of light, dust in its beam, and at its middle the voice of whoever speaks
-  const T = new Group(); T.position.set(0, 0.74, -0.02); room.add(T); const flat = -Math.PI / 2, add = (g, c, o, y) => { const m = new Mesh(keepIt(g), keepIt(new MeshBasicMaterial({ color: new Color(c).multiplyScalar(o), ...GLOW }))); m.rotation.x = flat; m.position.y = y || 0; T.add(m); return m; };
-  const top = new Mesh(keepIt(new CircleGeometry(0.86, 96)), keepIt(new MeshBasicMaterial({ color: 0x05080e, transparent: true, opacity: 0.86 }))); top.rotation.x = flat; top.position.y = -0.004; top.renderOrder = -1; T.add(top);
-  add(new RingGeometry(0.845, 0.86, 128), 0x9fd0ff, 0.95); add(new RingGeometry(0.60, 0.603, 128), 0x5f90d0, 0.5); add(new RingGeometry(0.40, 0.402, 128), 0x5f90d0, 0.35);
-  const ticks = add(new RingGeometry(0.78, 0.80, 96, 1, 0, Math.PI * 1.4), 0xffc978, 0.55), ticks2 = add(new RingGeometry(0.50, 0.507, 96, 1, 0, Math.PI * 0.9), 0x7fe3c4, 0.5);
-  const N = 96, wave = new Float32Array(N * 2 * 3), idx = []; for (let i = 0; i < N; i++) { const a = i * 2, b = ((i + 1) % N) * 2; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  const wg = keepIt(new BufferGeometry()); wg.setAttribute("position", new BufferAttribute(wave, 3)); wg.setIndex(idx); const wm = keepIt(new MeshBasicMaterial({ color: 0x9fd0ff, ...GLOW })), wv = new Mesh(wg, wm); wv.position.y = 0.012; wv.frustumCulled = false; T.add(wv);
-  const M = lite ? 60 : 160, dust = new Float32Array(M * 3); for (let i = 0; i < M; i++) { const a = i * 2.39996, d = 0.8 * Math.sqrt((i + 0.5) / M); dust.set([Math.cos(a) * d, (i * 0.618) % 1, Math.sin(a) * d], i * 3); }
-  const dg = keepIt(new BufferGeometry()); dg.setAttribute("position", new BufferAttribute(dust, 3)); const dm = keepIt(new ShaderMaterial({ uniforms: { uTime: time, uPx: { value: 2 } }, ...GLOW,
-    vertexShader: "uniform float uTime, uPx; varying float vA; void main() { vec3 p = position; float y = fract(p.y + uTime * .035); p.y = y * .75; vA = sin(y * 3.14159); vec4 m = modelViewMatrix * vec4(p, 1.); gl_PointSize = uPx * 1.6 / -m.z; gl_Position = projectionMatrix * m; }",
-    fragmentShader: "varying float vA; void main() { float d = length(gl_PointCoord - .5); gl_FragColor = vec4(vec3(.55, .75, 1.) * vA * smoothstep(.5, 0., d) * .55, 1.); }" })); const dp = new Points(dg, dm); dp.frustumCulled = false; T.add(dp);
+  // The table: walnut, oiled, with what people really have in front of them
+  function furniture() {
+    const c = document.createElement("canvas"); c.width = 1024; c.height = 1024; const x = c.getContext("2d"); x.fillStyle = "#4a2d1c"; x.fillRect(0, 0, 1024, 1024); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let p = 0; p < 8; p++) { const y0 = p * 128, tone = rnd(); x.fillStyle = `rgba(${tone > 0.5 ? "96,60,36" : "38,22,13"},${0.10 + rnd() * 0.2})`; x.fillRect(0, y0, 1024, 128); for (let i = 0; i < 120; i++) { const y = y0 + rnd() * 128, a = 1 + rnd() * 5; x.strokeStyle = `rgba(${rnd() > 0.45 ? "24,13,7" : "128,84,52"},${0.05 + rnd() * 0.16})`; x.lineWidth = 0.6 + rnd() * 1.8; x.beginPath(); for (let u = 0; u <= 1024; u += 32) x.lineTo(u, y + Math.sin(u * 0.006 + p * 3 + i) * a); x.stroke(); } x.fillStyle = "rgba(14,8,4,.5)"; x.fillRect(0, y0, 1024, 1.5); }
+    const wood = keep(new CanvasTexture(c)); wood.colorSpace = SRGBColorSpace; wood.anisotropy = 8; wood.wrapS = wood.wrapT = RepeatWrapping; const top = keep(new MeshPhysicalMaterial({ map: wood, roughness: 0.62, clearcoat: 0.16, clearcoatRoughness: 0.4, envMapIntensity: 0.3 })), dark = keep(new MeshStandardMaterial({ color: 0x1c1410, roughness: 0.6 }));
+    const t = mesh(new CylinderGeometry(0.80, 0.785, 0.034, 128), top, 0, TOP - 0.017, 0.02); t.rotation.y = 0.32; mesh(new CylinderGeometry(0.10, 0.34, TOP - 0.03, 48), dark, 0, (TOP - 0.03) / 2, 0.02);
+    const hide = keep(new MeshPhysicalMaterial({ color: 0x2a201b, roughness: 0.62, sheen: 0.4, sheenRoughness: 0.5, sheenColor: new Color(0x6b4a36) })); WHO.forEach(p => { const a = Math.atan2(EYE.x - p.x, EYE.z - p.z) * 0.72, g = new Group(); const back = new Mesh(keep(new RoundedBoxGeometry(0.50, 0.62, 0.075, 5, 0.036)), hide), seat = new Mesh(keep(new RoundedBoxGeometry(0.52, 0.09, 0.50, 4, 0.04)), hide); back.position.set(0, 0.80, -0.255); back.rotation.x = -0.10; seat.position.set(0, SEAT - 0.05, 0); [back, seat].forEach(o => { o.castShadow = o.receiveShadow = !lite; g.add(o); }); g.position.set(p.x, 0, p.z); g.rotation.y = a; stage.add(g); });
+    const paper = keep(new MeshStandardMaterial({ color: 0xf1ebe0, roughness: 0.92 })), ink = keep(new MeshStandardMaterial({ color: 0x14181f, roughness: 0.4 })), brass = keep(new MeshStandardMaterial({ color: 0xc79a55, roughness: 0.28, metalness: 1 }));
+    [[-0.40, -0.27, 0.62], [0.42, -0.26, -0.5], [0.02, 0.50, 0.05]].forEach(([a, b, k], i) => { const n = mesh(new BoxGeometry(0.15, 0.007, 0.21), i === 2 ? paper : ink, a, TOP + 0.0036, b); n.rotation.y = k; const n2 = mesh(new BoxGeometry(0.143, 0.005, 0.203), paper, a, TOP + 0.0078, b, false); n2.rotation.y = k + 0.01; const pen = mesh(new CapsuleGeometry(0.0032, 0.125, 4, 10), i === 1 ? brass : ink, a + 0.045, TOP + 0.0135, b + 0.01); pen.rotation.set(Math.PI / 2, 0, k + 0.35); });
+    const glass = keep(new MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.10, roughness: 0.04, clearcoat: 1, side: 2, envMapIntensity: 1.7, depthWrite: false })), water = keep(new MeshPhysicalMaterial({ color: 0xdfeefa, transparent: true, opacity: 0.12, roughness: 0.03, envMapIntensity: 1.5, depthWrite: false })), cup = [[0, 0], [0.026, 0], [0.028, 0.003], [0.0325, 0.115], [0.031, 0.115], [0.0265, 0.009], [0, 0.009]].map(p => new Vector2(p[0], p[1]));
+    [[-0.22, -0.40], [0.25, -0.42], [-0.17, 0.36]].forEach(([a, b]) => { const g = mesh(new LatheGeometry(cup, 48), glass, a, TOP, b, false), u = mesh(new CylinderGeometry(0.0305, 0.0268, 0.070, 40), water, a, TOP + 0.045, b, false); g.renderOrder = 3; u.renderOrder = 2; });
+    const leaf = keep(new MeshStandardMaterial({ color: 0x3f5a38, roughness: 0.6, side: 2 })), pot = mesh(new CylinderGeometry(0.045, 0.034, 0.06, 40), brass, 0, TOP + 0.03, 0.24); pot.name = "pot"; for (let i = 0; i < 15; i++) { const g = new SphereGeometry(0.05, 10, 6); g.scale(0.26, 1, 0.05); g.translate(0, 0.047, 0); const l = mesh(g, leaf, 0, TOP + 0.055, 0.24); l.rotation.set((0.35 + (i % 3) * 0.32), i * 2.4, 0, "YXZ"); l.scale.setScalar(0.85 + (i * 0.37 % 1) * 0.5); }
+  }
+  // The room behind them: a photograph, softly out of focus as a lens leaves it, and its own light on every face
+  async function place(base, name) {
+    const R = ROOMS[name] || ROOMS.loft; sun.position.set(...R.sun); sun.color.set(R.tint); sun.intensity = R.power;
+    const [pic, hdr] = await Promise.all([new TextureLoader().loadAsync(base + name + ".webp"), new HDRLoader().loadAsync(base + name + ".hdr")]); if (gone) return; keep(pic).colorSpace = SRGBColorSpace; const TURN = R.turn; hdr.mapping = EquirectangularReflectionMapping; const pm = new PMREMGenerator(r); scene.environment = keep(pm.fromEquirectangular(hdr)).texture; hdr.dispose(); pm.dispose(); scene.environmentRotation.set(0, TURN, 0); scene.environmentIntensity = R.soft || 0.62;
+    const g = new SphereGeometry(9, 96, 48, 0, Math.PI * 2, Math.PI * 256 / 1536, Math.PI * 1024 / 1536), m = keep(new MeshBasicMaterial({ map: pic, side: BackSide, toneMapped: false, depthWrite: false, color: 0xd9d4cc })), o = new Mesh(keep(g), m); o.scale.x = -1; o.rotation.y = TURN; o.position.set(0, 1.5, 0.6); o.renderOrder = -10; o.name = "place"; o.frustumCulled = false; stage.add(o);
+    const f = new Mesh(keep(new CircleGeometry(3.4, 64).rotateX(-Math.PI / 2)), keep(new MeshBasicMaterial({ color: 0x140d09, transparent: true, opacity: 0.55, depthWrite: false }))); f.renderOrder = -9; f.name = "floor"; stage.add(f);
+  }
 
-  // Bend a joint, and half of it at the helper bone that keeps the cloth full at the elbow and the hip
-  const HALF = { UpperLeg: "HipHalf", LowerLeg: "KneeHalf", LowerArm: "ElbowHalf", UpperArm: "ShoulderHalf" };
-  function bend(P, name, x, y, z) { const b = P.bones[name]; if (!b) return; q.setFromEuler(e.set(x * D, (y || 0) * D, (z || 0) * D)); b.quaternion.copy(P.rest[name]).multiply(q); const s = name.startsWith("left") ? "left" : name.startsWith("right") ? "right" : "", hb = s && P.bones[s + HALF[name.slice(s.length)]]; if (hb) hb.quaternion.copy(P.rest[hb.name]).slerp(q, 0.5); }
+  // One picture holds skin, painted hair, eyes and mouth: skin is soft and warm, hair gives back little light, eyes are wet, a mouth is dark inside
+  function surfaces(m, hair) { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+      float strand = ${hair ? "1." : "step(vMapUv.y, .57) * (1. - smoothstep(.03, .12, dot(diffuseColor.rgb, vec3(.333))))"}, eye = ${hair ? "0." : "step(.835, vMapUv.y) * step(.19, vMapUv.x)"}, mouth = ${hair ? "0." : "step(.59, vMapUv.y) * step(vMapUv.x, .19)"};
+      diffuseColor.rgb *= 1. - .45 * mouth; roughnessFactor = mix(mix(roughnessFactor, .78, strand), .07, eye);`).replace("#include <lights_physical_fragment>", `#include <lights_physical_fragment>
+      material.specularColor *= 1. - .55 * strand;
+      #ifdef USE_SHEEN
+      material.sheenColor *= (1. - strand) * (1. - eye) * (1. - mouth);
+      #endif`); }; m.customProgramCacheKey = () => (hair ? "hair" : "head"); }
+  // A person: the bones by name, each turned in the plain axes of the room (right, up, toward you), whatever way the skeleton was built
+  async function person(i, base) {
+    const c = WHO[i], g = await new GLTFLoader().loadAsync(base + c.f + ".glb"); if (gone) return; const root = new Group(), P = { i, c, root, b: {}, faces: [], m: {}, talk: 0, listen: 0, lean: 0, bored: 0, isBored: 0, yaw: 0, pitch: 0, nod: 0, brow: 0, blink: 1 + i * 0.9, shut: 0, gaze: [0, 0], next: 0, hand: [0, 0], beat: 0, wave: 0, rest: {}, frame: {}, track: null, smile: 0 }; root.add(g.scene);
+    g.scene.updateMatrixWorld(true); const pics = {}, tx = f => (pics[f] = pics[f] || new TextureLoader().loadAsync(base + f).then(t => { keep(t).flipY = false; t.anisotropy = 8; return t; }));
+    const jobs = []; g.scene.traverse(o => { if (o.isBone || /^Bip01/.test(o.name)) { P.b[o.name] = o; P.rest[o.name] = o.quaternion.clone(); P.frame[o.name] = o.parent.getWorldQuaternion(new Quaternion()); } if (!o.isSkinnedMesh) return; const kind = o.material.name, hair = kind.startsWith("hair"); keep(o.geometry); o.frustumCulled = false; o.castShadow = o.receiveShadow = !lite; P.faces.push(o);
+      jobs.push(tx(c.f + "-" + kind + ".webp").then(async map => { map.colorSpace = SRGBColorSpace; const m = keep(kind === "head" ? new MeshPhysicalMaterial({ map, roughness: 0.56, sheen: 0.35, sheenRoughness: 0.55, sheenColor: new Color(0xffc7a8) }) : new MeshStandardMaterial({ map, roughness: hair ? 0.5 : 0.86 })); if (hair) { m.alphaTest = 0.38; m.alphaToCoverage = true; m.side = 2; } else { m.normalMap = await tx(c.f + "-" + kind + "-n.webp"); m.normalScale.set(0.9, 0.9); } m.envMapIntensity = kind === "body" ? 0.8 : 1; if (kind !== "body") surfaces(m, hair); o.material = m; })); });
+    await Promise.all(jobs); if (gone) return; P.names = P.faces[0].morphTargetDictionary; P.len = {}; ["L", "R"].forEach(s => { const at = n => P.b[B(s + n)].getWorldPosition(new Vector3()); const a = at("_UpperArm"), b = at("_Forearm"), d = at("_Hand"), f = at("_Finger2"); P.len[s] = [a.distanceTo(b), b.distanceTo(d), b.clone().sub(a).normalize(), d.clone().sub(b).normalize(), f.clone().sub(d).normalize()]; });
+    const hip = P.b[B("Pelvis")].getWorldPosition(new Vector3()); P.head = P.b[B("Head")].getWorldPosition(new Vector3()).y; root.position.set(c.x, SEAT + 0.085 - hip.y, c.z); root.rotation.y = Math.atan2(EYE.x - c.x, EYE.z - c.z) * 0.72; stage.add(root); people[i] = P;
+  }
+  const turn = (P, n, x, y, z) => { const b = P.b[B(n)]; if (!b) return; const f = P.frame[B(n)]; q.setFromEuler(e.set(x * D, y * D, z * D)); b.quaternion.copy(f).invert().multiply(q).multiply(f).multiply(P.rest[B(n)]); };
+  const wq = new Quaternion(), pq = new Quaternion();
+  // Lay a bone along a direction (in the person's own axes): from the way it pointed at rest, by the shortest turn, then a twist about itself
+  function aim(P, n, from, to, twist) { const b = P.b[B(n)]; q.setFromUnitVectors(from, to); if (twist) q.premultiply(q2.setFromAxisAngle(to, twist)); const f0 = P.frame[B(n)]; wq.copy(q).multiply(f0).multiply(P.rest[B(n)]); b.parent.updateWorldMatrix(true, false); P.root.getWorldQuaternion(q2).invert(); b.parent.getWorldQuaternion(pq).premultiply(q2); b.quaternion.copy(pq.invert()).multiply(wq); b.updateMatrixWorld(true); }
+  const S0 = new Vector3(), T0 = new Vector3(), E0 = new Vector3(), dir = new Vector3(), pole = new Vector3();
+  // The arm finds its own way to where the hand should be: two bones and an elbow that hangs down and out
+  function reach(P, s, x, y, z, palm, flat) { const m = s === "L" ? 1 : -1, [a, b, d1, d2, d3] = P.len[s]; P.b[B(s + "_UpperArm")].parent.updateWorldMatrix(true, false); P.root.worldToLocal(P.b[B(s + "_UpperArm")].getWorldPosition(S0)); T0.set(x, y, z); dir.copy(T0).sub(S0); const L = cl(dir.length(), 0.12, (a + b) * 0.985); dir.normalize(); const k = (a * a + L * L - b * b) / (2 * a * L), hgt = a * Math.sqrt(Math.max(0, 1 - k * k)); pole.set(m * 0.75, -1, -0.35); pole.addScaledVector(dir, -pole.dot(dir)).normalize(); E0.copy(S0).addScaledVector(dir, a * k).addScaledVector(pole, hgt); T0.copy(S0).addScaledVector(dir, L);
+    aim(P, s + "_UpperArm", d1, v.copy(E0).sub(S0).normalize(), 0); aim(P, s + "_Forearm", d2, v2.copy(T0).sub(E0).normalize(), m * palm * 0.5); aim(P, s + "_Hand", d3, v3.copy(v2).lerp(v.set(-m * 0.45, -0.05, 1).normalize(), flat).normalize(), m * palm); }
 
-  async function load(url) {
-    const src = await shape(url); if (gone) return false; let sk; src.scene.traverse(o => { if (o.isSkinnedMesh) sk = o; }); keepIt(sk.geometry);
-    WHO.forEach((c, i) => {
-      const bones = sk.skeleton.bones.map(b => { const n = b.clone(false); return n; }); sk.skeleton.bones.forEach((b, k) => { const up = sk.skeleton.bones.indexOf(b.parent); if (up >= 0) bones[up].add(bones[k]); });
-      const root = new Group(), P = { root, bones: {}, rest: {}, c, i, talk: 0, look: 0, nod: 0, lean: 0, away: 0, bored: 0, seed: i * 7.3, mats: [] }; bones.forEach(b => { if (!bones.includes(b.parent)) root.add(b); P.bones[b.name] = b; P.rest[b.name] = b.quaternion.clone(); });
-      const mat = paint(c.tint, { uHair: { value: c.hair }, uBeard: { value: c.beard || 0 }, uTie: { value: c.tie || 0 } }, BODY, true), inv = sk.skeleton.boneInverses, S = keepIt(new Skeleton(bones, inv)), one = m => { const k = new SkinnedMesh(sk.geometry, m); k.frustumCulled = false; root.add(k); k.bind(S, new Matrix4()); return k; };
-      one(hide(mat)).renderOrder = 1; one(mat).renderOrder = 2; P.mats.push(mat);
-      const on = (g, x, y, z, lum, turn) => { const m = paint(c.tint, { uPaint: { value: lum } }, PLAIN), k = new Mesh(keepIt(g), m); k.position.set(x, y, z); if (turn) k.rotation.set(...turn); k.renderOrder = 3; P.bones.head.add(k); P.mats.push(m); return k; };
-      if (c.glasses) { [-1, 1].forEach(s => on(new TorusGeometry(0.0215, 0.0016, 8, 40), s * 0.0315, 0.040, 0.106, 3)); on(new CapsuleGeometry(0.0013, 0.016, 4, 8), 0, 0.044, 0.109, 3, [0, 0, Math.PI / 2]); [-1, 1].forEach(s => on(new CapsuleGeometry(0.0013, 0.085, 4, 8), s * 0.0665, 0.043, 0.058, 2, [Math.PI / 2, 0, s * -0.30])); }
-      if (c.bun) on(new SphereGeometry(0.043, 32, 20), 0, 0.088, -0.108, 0.26);
-      P.bones.head.scale.setScalar(c.head); root.scale.set(c.size * c.wide, c.size, c.size); root.position.set(c.x, -0.42 * c.size, c.z); root.rotation.y = Math.atan2(EYE.x - c.x, EYE.z - c.z) * 0.72; room.add(root); people.push(P);
-    });
-    return true;
+  function live(P, t, dt) {
+    const c = P.c, s = c.seed, on = talking === P.i, k = calm ? 0.25 : 1, hear = listening && !on; P.talk = ease(P.talk, on ? 1 : 0, dt, 4); P.listen = ease(P.listen, hear ? 1 : 0, dt, 2); P.bored = ease(P.bored, P.isBored, dt, 1.2); P.lean = ease(P.lean, on ? 1 : hear ? 0.45 - 1.3 * P.bored : -0.5 * P.bored, dt, 1.6); P.nod = Math.max(0, P.nod - dt / 1.5);
+    // Eyes first, then the head, then a little of the shoulders, as people turn. Whoever listens looks at the one who speaks
+    const o = talking >= 0 && !on ? WHO[talking] : null, my = P.root.rotation.y, tx = o ? o.x : cam.position.x * (rm ? 0 : 1), tz = o ? o.z : EYE.z; let want = (Math.atan2(tx - c.x, tz - c.z) - my) / D; if (t > P.next) { P.next = t + 1.1 + Math.abs(drift(t * 3.1, s)) * 3.4; const away = P.bored > 0.5 && !on ? 16 : 3.2; P.gaze = [drift(t * 7.7, s) * away, drift(t * 5.3, s + 4) * away * 0.5 - (P.bored > 0.5 ? 4 : 0)]; }
+    P.yaw = ease(P.yaw, cl(want, -58, 58) + P.gaze[0] * 0.35, dt, 3.4); const eyes = cl((want + P.gaze[0] - P.yaw) / 26, -1, 1), nod = P.nod > 0 ? Math.sin((1 - P.nod) * Math.PI * 4) * 5.5 * P.nod * k : 0, br = Math.sin(t * 1.45 + s), sp = P.talk * k, beat = on ? Math.pow(Math.max(0, Math.sin(t * 2.9 + s) * 0.6 + Math.sin(t * 1.7 + s * 2) * 0.4), 2) : 0; P.beat = ease(P.beat, beat, dt, 6);
+    turn(P, "Pelvis", 0, 0, 0); turn(P, "Spine", 2 + P.lean * 4.5 + br * 0.35 * k, P.yaw * 0.05 + drift(t * 0.7, s) * 1.6 * k, drift(t * 0.5, s + 3) * 1.1 * k); turn(P, "Spine1", 1 + P.lean * 2 + br * 0.4, P.yaw * 0.06, 0); turn(P, "Spine2", 1 + br * 0.7, P.yaw * 0.08, drift(t * 0.6, s + 1) * 0.7 * k);
+    ["L", "R"].forEach(x => { turn(P, x + "_Clavicle", 0, 0, (x === "L" ? 1 : -1) * (br * 0.7 + P.beat * 1.5)); turn(P, x + "_Thigh", -86, x === "L" ? 6 : -6, 0); turn(P, x + "_Calf", 82, 0, 0); });
+    turn(P, "Neck", 3 - P.lean * 3 + P.bored * -3, P.yaw * 0.34, drift(t * 0.8, s + 5) * 1.6 * k); turn(P, "Head", -1 + nod + drift(t * 0.9, s + 2) * 1.5 * k + P.beat * 4.5 * sp + P.listen * 1.5, P.yaw * 0.47, (P.listen * 3.2 * (P.i - 1 || 0.6)) + drift(t * 0.75, s + 8) * 2 * k + sp * drift(t * 2.2, s) * 2);
+    const y = TOP + 0.036 - P.root.position.y; ["L", "R"].forEach((x, n) => { const [hx, hz] = c.rest[n], lead = n === P.i % 2 ? 1 : 0.35, up = sp * lead * (0.35 + 0.65 * P.beat); reach(P, x, hx + (n ? -1 : 1) * up * 0.10 + drift(t * 0.4, s + n) * 0.004 * k, y + up * 0.17 + 0.012, hz + up * 0.03 - P.bored * 0.05, 0.15 + up * -1.0, 0.75 - up * 0.45); for (let f = 0; f < 5; f++) { const cur = f ? 5 + f * 2 - up * 3 + drift(t * 0.5, s + f) * 2 : 2; ["", "1", "2"].forEach(j => turnLocal(P, x + "_Finger" + f + j, cur * (f ? 1 : 0.4))); } });
+    // The face: blinks that come in ones and twos, brows that work with the words, a readiness to smile, and lips from the voice's own track
+    P.blink -= dt; if (P.blink <= 0) { P.shut = 1; P.blink = Math.abs(drift(t * 9.1, s)) < 0.12 ? 0.28 : 1.8 + Math.abs(drift(t * 3.3, s)) * 4.2; } P.shut = Math.max(0, P.shut - dt / 0.17); const F = {}, bl = P.shut > 0 ? Math.sin(Math.PI * P.shut) : 0; P.brow = ease(P.brow, on ? P.beat : hear ? 0.25 : 0, dt, 5); P.smile = ease(P.smile, on ? c.warm * 0.55 : P.bored > 0.4 ? 0 : c.warm * (hear ? 0.8 : 1), dt, 1.4);
+    F.blink = Math.max(bl, 0.07 + P.bored * 0.10); F.browUp = P.brow * 0.5; F.browIn = P.listen * 0.18 + P.brow * 0.2; F.browDown = P.bored * 0.42 + (on && P.stern ? 0.3 : 0); F.smile = P.smile; F.squint = P.smile * 0.35 + P.bored * 0.25; F.press = P.bored * 0.45; F.frown = P.bored * 0.22; F.eyesLeft = Math.max(0, eyes) * 0.9; F.eyesRight = Math.max(0, -eyes) * 0.9; F.eyesDown = cl(-P.gaze[1] / 14 + 0.05); F.eyesUp = cl(P.gaze[1] / 16);
+    const lips = on && P.track ? P.track() : null; LIPS.forEach(n => { F[n] = 0; }); if (lips) for (const n in lips) F[n] = lips[n]; else if (on) { const u = cl(Math.sin(t * 11 + s) * 0.5 + Math.sin(t * 7.3) * 0.5), a = LIPS[7 + Math.floor((t * 5.5) % 7)]; F[a] = u * 0.75; }
+    P.faces.forEach(o => { for (const n in F) { const j = P.names[n]; if (j !== undefined) o.morphTargetInfluences[j] = LIPS.includes(n) ? ease(o.morphTargetInfluences[j], F[n], dt, 26) : F[n]; } });
   }
-  function sit(P, t, dt) {
-    const s = P.seed, on = talking === P.i, k = calm ? 0 : 1; P.talk = ease(P.talk, on ? 1 : 0, dt, 5); P.lean = ease(P.lean, on ? 1 : P.bored ? -0.8 : 0, dt, 2); P.nod = Math.max(0, P.nod - dt); P.mats.forEach(m => { m.uniforms.uTalk.value = P.talk * (0.75 + 0.25 * Math.sin(t * 9 + s)); m.uniforms.uIn.value = Math.min(1.2, Math.max(0, (t - 0.25 - P.i * 0.35) / 1.3)); });
-    const br = Math.sin(t * 1.35 + s) * k, sway = Math.sin(t * 0.31 + s) * k, say = P.talk * k * (Math.sin(t * 5.1 + s) * 0.6 + Math.sin(t * 8.3) * 0.4), hand = P.talk * k * (0.5 + 0.5 * Math.sin(t * 2.1 + s));
-    // eyes on whoever speaks; on you when you do, or when they do
-    const o = talking >= 0 && !on ? WHO[talking] : null, face = P.root.rotation.y, want = o ? Math.atan2(o.x - P.c.x, o.z - P.c.z) : Math.atan2(EYE.x - P.c.x, EYE.z - P.c.z); let d = (want - face) / D; while (d > 180) d -= 360; while (d < -180) d += 360;
-    P.look = ease(P.look, Math.max(-52, Math.min(52, d)) + (P.bored && !on ? Math.sin(t * 0.5 + s) * 14 : 0), dt, 3); const nod = P.nod > 0 ? Math.sin((1 - P.nod) * Math.PI * 4) * 6 * k : 0;
-    bend(P, "spine", 4 + P.lean * 6 + br * 0.5, sway * 1.4, 0); bend(P, "upperChest", 2 + P.lean * 3 + br * 0.8, P.look * 0.12, sway * 0.6); bend(P, "neck", 3 - P.lean * 3, P.look * 0.36, 0); bend(P, "head", (P.bored ? -3 : -2) + nod + say * 2.4, P.look * 0.46, sway * 1.6 + say * 1.4);
-    ["left", "right"].forEach((L, n) => { const m = n ? -1 : 1, up = n === P.i % 2 ? hand : hand * 0.25; bend(P, L + "UpperLeg", -86, 0, m * 5); bend(P, L + "LowerLeg", 84, 0, 0); bend(P, L + "UpperArm", -30 - up * 10 - P.lean * 4, m * -14, m * 5); bend(P, L + "LowerArm", -58 - up * 26, m * -24, 0); bend(P, L + "Radius", 0, m * (up * 50 - 62), 0); bend(P, L + "Hand", 4 + up * 10, m * (up * 30 - 28), 0); });
-  }
-  function voice(t, dt) {
-    const s = talking >= 0 ? 0.30 + 0.24 * Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 1)) : listening ? Math.min(1, loud * 5) : 0.03; loudNow = ease(loudNow, calm ? Math.min(0.2, s) : s, dt, 12); wm.color.set(talking >= 0 ? WHO[talking].tint : 0xcfe1ff).multiplyScalar(0.3 + 0.5 * Math.min(1, loudNow * 3));
-    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, k = 0.5 + 0.28 * Math.sin(a * 5 + t * 3.1) + 0.22 * Math.sin(a * 9 - t * 4.3), r0 = 0.20, r1 = r0 + 0.006 + 0.13 * loudNow * k; wave.set([Math.cos(a) * r0, 0, Math.sin(a) * r0, Math.cos(a) * r1, 0.10 * loudNow * k, Math.sin(a) * r1], i * 6); } wg.attributes.position.needsUpdate = true;
-  }
-  function step(t) { const dt = Math.min(0.1, Math.max(0, t - last)); last = t; time.value = calm ? 1 : t; people.forEach(P => sit(P, t, dt)); voice(t, dt); if (!calm) { ticks.rotation.z = t * 0.10; ticks2.rotation.z = -t * 0.16; } return dt; }
+  // A finger curls about its own hinge, across the hand
+  const hinge = new Vector3(); function turnLocal(P, n, deg) { const b = P.b[B(n)]; if (!b) return; b.quaternion.copy(P.rest[B(n)]).multiply(q.setFromAxisAngle(hinge.set(0, 0, 1), -deg * D)); }
+
+  function step(t) { const dt = cl(t - last, 0, 0.1); last = t; people.forEach(P => P && live(P, t, dt)); return dt; }
   const me = {
-    load, talk(i) { talking = i; }, listen(on) { listening = !!on; if (on) talking = -1; }, level(x) { loud = x || 0; }, nod(i) { if (people[i]) people[i].nod = 1; }, bored(i, on) { if (people[i]) people[i].bored = on ? 1 : 0; }, calm(on) { calm = !!on; }, looks: () => people.map(P => Math.round(P.look)),
+    async load(base, cast = { place: "loft", seats: ["m7", "w1", "m6"] }) { WHO.forEach((c, i) => { c.f = cast.seats[i]; c.warm = WARM[c.f] || 0.2; c.seed = 2.1 + i * 5.3 + c.f.charCodeAt(1) % 7; }); furniture(); await Promise.all([place(base, cast.place), ...WHO.map((c, i) => person(i, base))]); return !gone; },
+    talk(i, track, stern) { talking = i; if (people[i]) { people[i].track = track || null; people[i].stern = !!stern; } }, listen(on) { listening = !!on; if (on) talking = -1; }, level(x) { loud = x || 0; }, nod(i) { if (people[i]) people[i].nod = 1; }, bored(i, on) { if (people[i]) people[i].isBored = on ? 1 : 0; }, calm(on) { calm = !!on; }, looks: () => people.map(P => Math.round(P.yaw)), who: i => people[i],
     draw(t) {
-      if (rm || gone) return false; const cw = canvas.clientWidth, ch = canvas.clientHeight; if (!cw || !ch) return false;
-      if (cw !== w || ch !== h) { w = cw; h = ch; const px = Math.min(devicePixelRatio || 1, lite ? 1.25 : 2); r.setPixelRatio(px); r.setSize(w, h, false); dm.uniforms.uPx.value = 7 * px; cam.aspect = w / h; wide = Math.max(0, Math.min(1, (cam.aspect - 0.7) / 0.6)); cam.fov = 36 + 4 * wide; cam.updateProjectionMatrix(); }
-      const dt = step(t), c = talking >= 0 ? WHO[talking] : null; look = ease(look, c ? Math.atan2(-c.x, EYE.z - c.z) * (1 - 0.82 * wide) : 0, dt, 2.2); pullUp = ease(pullUp, tilt, dt, 6);   // a narrow screen turns to whoever speaks; a wide one sees all three
-      e.set(-0.075 + pullUp, look + pull, 0, "YXZ"); cam.quaternion.setFromEuler(e); cam.position.copy(EYE); cam.position.x += Math.sin(pull) * 0.25; cam.position.z += 0.18 * (1 - wide) + (c ? 0 : 0.35 * (1 - wide)); r.render(scene, cam); return true;
+      if (rm || gone) return false; const cw = canvas.clientWidth, ch = canvas.clientHeight; if (!cw || !ch) return false; if (cw !== w || ch !== h) { w = cw; h = ch; r.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1.25 : 2)); r.setSize(w, h, false); cam.aspect = w / h; }
+      const dt = cl(t - last, 0, 0.1), wide = cl((cam.aspect - 0.7) / 0.6), c = talking >= 0 ? WHO[talking] : null; near = ease(near, c ? 1 : 0.35, dt, 0.7); look = ease(look, c ? Math.atan2(-c.x, EYE.z - c.z) * (1 - 0.72 * wide) : 0, dt, 1.7); pullUp = ease(pullUp, tilt, dt, 6); const fov = (31 + 6 * wide) - near * (1.5 + 2 * wide); if (Math.abs(fov - cam.fov) > 0.01 || cw !== 0) { cam.fov = fov; cam.updateProjectionMatrix(); }   // the camera leans in when someone speaks, as you would
+      const sway = calm ? 0 : 1; e.set(-0.085 - 0.02 * (1 - wide) + pullUp + drift(t * 0.35, 1) * 0.0035 * sway, look + pull + drift(t * 0.3, 5) * 0.005 * sway, 0, "YXZ"); cam.quaternion.setFromEuler(e); cam.position.copy(EYE); cam.position.x += Math.sin(pull) * 0.22 + drift(t * 0.28, 9) * 0.010 * sway; cam.position.y += drift(t * 0.33, 3) * 0.006 * sway; cam.position.z += 0.42 * (1 - wide) - near * 0.10; step(t); r.render(scene, cam); return true;
     },
-    turn(dx, dy) { if (rm) { room.rotation.y += dx * 0.009; return; } pull = Math.max(-0.75, Math.min(0.75, pull + dx * 0.004)); tilt = Math.max(-0.3, Math.min(0.25, tilt + dy * 0.003)); },
+    turn(dx, dy) { if (rm) { room.rotation.y += dx * 0.009; return; } pull = cl(pull + dx * 0.004, -0.7, 0.7); tilt = cl(tilt + dy * 0.003, -0.22, 0.2); },
     // At the person's own table or floor (WebXR on Android): the page never sees the camera's picture. on: {found(), placed(), end()}
     async room(session, on) {
-      const m = rm = { put: false, hit: null }; room.visible = false; session.addEventListener("end", () => setTimeout(() => { if (rm !== m) return; rm = null; r.setAnimationLoop(null); r.xr.enabled = false; room.visible = true; room.position.set(0, 0, 0); room.rotation.set(0, 0, 0); room.scale.setScalar(1); w = 0; on.end(); }, 0));
+      const m = rm = { put: false, hit: null }, away = stage.children.filter(o => o.name === "place" || o.name === "floor"); away.forEach(o => { o.visible = false; }); room.visible = false; session.addEventListener("end", () => setTimeout(() => { if (rm !== m) return; rm = null; r.setAnimationLoop(null); r.xr.enabled = false; away.forEach(o => { o.visible = true; }); room.visible = true; room.position.set(0, 0, 0); room.rotation.set(0, 0, 0); w = 0; on.end(); }, 0));
       r.xr.enabled = true; r.xr.setReferenceSpaceType("local"); await r.xr.setSession(session); const src = await session.requestHitTestSource({ space: await session.requestReferenceSpace("viewer") });
       session.addEventListener("select", () => { if (m.put || !m.hit) return; m.put = true; room.visible = true; r.xr.getCamera().getWorldPosition(v); room.position.copy(m.hit); room.rotation.y = Math.atan2(v.x - m.hit.x, v.z - m.hit.z); on.placed(); });
       r.setAnimationLoop((ms, frame) => { if (rm !== m) return; if (!m.put && frame) { const a = frame.getHitTestResults(src)[0], p = a && a.getPose(r.xr.getReferenceSpace()), X = p && p.transform.matrix; if (X && X[5] > 0.9) { if (!m.hit) { m.hit = new Vector3(); on.found(); } m.hit.set(X[12], X[13], X[14]); } } step(ms / 1000 - (m.t0 = m.t0 || ms / 1000 - last)); r.render(scene, cam); });
     },
-    end() { gone = true; r.setAnimationLoop(null); trash.forEach(x => x.dispose && x.dispose()); r.dispose(); r.forceContextLoss(); }
+    end() { gone = true; r.setAnimationLoop(null); trash.forEach(x => x.dispose && x.dispose()); people.forEach(P => P && P.faces.forEach(o => { o.skeleton.dispose(); })); r.dispose(); r.forceContextLoss(); }
   };
   return me;
 };

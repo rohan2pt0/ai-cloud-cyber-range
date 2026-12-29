@@ -11,7 +11,7 @@ const VBODY = `#include <begin_vertex>
 { vec4 a = st(aMus.x), b = st(aMus.y), c = st(aMus.z), d = st(aMus.w); vWork = vec2(dot(aHeavy, vec4(a.x, b.x, c.x, d.x)), dot(aHeavy, vec4(a.z, b.z, c.z, d.z))); }
 vPart = vec4(aPart.x, (aPart.y / 255. - .5) * .2, aPart.z / 255., aPart.w); vRest = position * uSize; transformed += aLid * .02 / uSize * uBlink;`;
 const FRAG = `#include <common>
-varying vec3 vRest; varying vec4 vPart; varying vec2 vWork; uniform float uSwell; uniform vec3 uShirt, uShorts, uHair, uGlow, uSuit, uMuscle, uLine, uWarm; uniform sampler2D uChart; uniform sampler2D uState; uniform float uWear;
+varying vec3 vRest; varying vec4 vPart; varying vec2 vWork; uniform float uSwell; uniform vec3 uShirt, uShorts, uHair, uSkin, uGlow, uSuit, uMuscle, uLine, uWarm; uniform sampler2D uChart; uniform sampler2D uState; uniform float uWear;
 float h31(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
@@ -35,6 +35,7 @@ else if (part > 5.5) { float fold = dot(texture2D(map, vMapUv).rgb, vec3(.33)); 
   float far = clamp(1.6 - length(fwidth(vRest)) * 500., 0., 1.), weave = n3(vRest * vec3(900., 700., 900.)); diffuseColor.rgb *= 1. + (weave - .5) * .16 * far; bump += weave * .00006 * far; }
 else if (part > 1.5 && part < 4.5) { float a = diffuseColor.a; diffuseColor.a = clamp((a - .32) / max(fwidth(a), .08) + .5, 0., 1.); if (diffuseColor.a < .05) discard; if (part < 3.5) diffuseColor.rgb = mix(diffuseColor.rgb, uHair * (part > 2.5 && part < 3.5 ? 3.4 : 1.) * (.5 + 1.6 * dot(diffuseColor.rgb, vec3(.33))), .8); }
 else { if (part > .5 && part < 1.5) { float l = dot(diffuseColor.rgb, vec3(.33)); diffuseColor.rgb = mix(vec3(l) * vec3(1.15, .88, .70), diffuseColor.rgb, .25); } diffuseColor.a = 1.; }
+if (part < .5) diffuseColor.rgb *= uSkin;
 if (part < .5) bump = n3(vRest * 1400.) * .00003 * clamp(1.4 - length(fwidth(vRest)) * 900., 0., 1.);
 diffuseColor.rgb *= mix(part < .5 ? vec3(.40, .20, .15) : vec3(.35), vec3(1.), pow(sky, .8));
 glow = part > 7.5 ? 0. : uWear > .5 ? 0. : (part < .5 || part > 5.5) ? smoothstep(.10, 1., vWork.x * uSwell) : 0.; diffuseColor.rgb = mix(diffuseColor.rgb, uGlow * mix(.5, 1., sky), glow * (part > 5.5 ? .62 : .55));`;
@@ -43,7 +44,12 @@ const FNORM = `#include <normal_fragment_maps>
 const FGLOW = `#include <emissivemap_fragment>
 { float nv = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.); if (part < .5) totalEmissiveRadiance += diffuseColor.rgb * vec3(.10, .035, .02) * pow(nv, 1.5); }
 totalEmissiveRadiance += uGlow * (glow * .16 + inked * .20) + vec3(.35, .5, .9) * (part > 7.5 ? lit : clamp(vWork.y, 0., 1.)) * .30;`;
-export const LOOK = { uShirt: [0.070, 0.115, 0.155], uShorts: [0.035, 0.055, 0.10], uHair: [0.028, 0.018, 0.012], uGlow: [0.95, 0.27, 0.02], uSuit: [0.052, 0.068, 0.092], uMuscle: [0.150, 0.190, 0.245], uLine: [0.046, 0.060, 0.084], uWarm: [0.52, 0.155, 0.045] };
+export const LOOK = { uShirt: [0.070, 0.115, 0.155], uShorts: [0.035, 0.055, 0.10], uHair: [0.028, 0.018, 0.012], uSkin: [1, 1, 1], uGlow: [0.95, 0.27, 0.02], uSuit: [0.052, 0.068, 0.092], uMuscle: [0.150, 0.190, 0.245], uLine: [0.046, 0.060, 0.084], uWarm: [0.52, 0.155, 0.045] };
+
+// Someone new to train with each day: another skin, hair and kit on the same exact body, so the movement you copy never changes (owner 2026-12-29: "change all people including trainer")
+export const DAYS = [{}, { uSkin: [0.60, 0.47, 0.39], uHair: [0.010, 0.008, 0.007], uShirt: [0.33, 0.30, 0.26], uShorts: [0.030, 0.032, 0.036] }, { uHair: [0.085, 0.036, 0.016], uShirt: [0.030, 0.095, 0.062], uShorts: [0.022, 0.030, 0.028] }, { uSkin: [0.80, 0.69, 0.60], uHair: [0.012, 0.009, 0.008], uShirt: [0.150, 0.026, 0.034], uShorts: [0.030, 0.030, 0.034] },
+  { uSkin: [1.04, 1.0, 0.98], uHair: [0.150, 0.142, 0.135], uShirt: [0.050, 0.052, 0.058], uShorts: [0.105, 0.100, 0.092] }, { uSkin: [0.42, 0.31, 0.25], uHair: [0.008, 0.007, 0.006], uShirt: [0.300, 0.150, 0.035], uShorts: [0.035, 0.040, 0.052] }, { uSkin: [0.90, 0.80, 0.70], uHair: [0.018, 0.012, 0.009], uShirt: [0.018, 0.105, 0.125], uShorts: [0.028, 0.034, 0.050] }];
+export const today = (d = new Date()) => DAYS[Math.floor((d - d.getTimezoneOffset() * 60000) / 864e5) % DAYS.length];
 
 export async function person(loader, url, look) {
   const gltf = await loader.loadAsync(url), info = gltf.parser.json.extras, bones = {}; let src; gltf.scene.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) src = o; });

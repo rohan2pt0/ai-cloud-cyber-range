@@ -20,9 +20,9 @@ function room(k = asked()) {
   let out = null; const me = { page, end() { if (out) out(); busy = null; if (/^#room/.test(location.hash)) history.replaceState(null, "", location.pathname); trail = []; now = home; home(); }, again: () => room(k),
     others(R) { const g = el("div", "group"); Object.keys(MEET).filter(i => MEET[i] !== R).forEach(i => g.append(el("button", "row", MEET[i].name, () => { history.replaceState(null, "", "#room=" + i); now = () => room(i); room(i); }))); const d = el("div"); d.append(el("h2", "", "Another meeting"), g); return d; },
     done(...parts) { const m = get(), d = new Date().toLocaleDateString("en-CA"); put({ ...m, room: [...(m.room || []).filter(x => x !== d), d].slice(-60) }); page(...parts); } };
-  out = faceRoom(me, MEET[k]); busy = out;
+  out = faceRoom(me, MEET[k], k); busy = out;
 }
-const roomRow = () => { const n = (get().room || []).length, b = el("button", "row", "Face the room", () => go(() => room())), g = el("div", "group"); b.append(el("small", "", n ? "The board, the morning after a breach. Faced on " + n + (n === 1 ? " day" : " days") : "The board, the morning after a breach. Three people of light, five hard questions")); g.append(b); return g; };
+const roomRow = () => { const n = (get().room || []).length, b = el("button", "row", "Face the room", () => go(() => room())), g = el("div", "group"); b.append(el("small", "", n ? "The board, the morning after a breach. Faced on " + n + (n === 1 ? " day" : " days") : "The board, the morning after a breach. Three people, five hard questions, never the same room twice")); g.append(b); return g; };
 
 function home() {
   trail = []; const me = get(), d = C.door(rd(GATE, null), me, Date.now()); if (!d.open) return shut(d);

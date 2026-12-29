@@ -22,7 +22,7 @@ from fastapi.responses import StreamingResponse
 from .store import sha
 
 MAX_ROOMS, WAIT_S, IDLE_S, LONGEST_S, QUEUE, PER_S = 24, 900, 7200, 43200, 48, 40
-SHOWS = {"wander", "station", "quake", "home"}
+SHOWS = {"wander", "station", "quake", "home", "sound"}
 _KEY = re.compile(r"[A-Za-z0-9_-]{22,64}")
 GONE = "This code has ended. Look at the TV for a new one."
 

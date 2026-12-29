@@ -107,6 +107,15 @@ the MIT licence, with some parts in the public domain or CC0, the Splendid grand
   from the atlas above.
 - **Made by:** `tools/anatomy/`. The credit is also shown in the app, on every muscle's card.
 
+## The people in Face the room (guiding-map/moves/people)
+
+- **The people:** Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT License: https://github.com/microsoft/Microsoft-Rocketbox. The licence text is
+  `guiding-map/moves/people/LICENSE.txt`. Paper: Gonzalez-Franco et al., Frontiers in Virtual Reality 2020, doi:10.3389/frvir.2020.561558. They are models, not real people.
+- **What we changed:** made lighter, 26 of 175 face movements kept, two shirts recoloured, eyelids painted.
+- **The rooms:** Photo Studio Loft Hall, Lythwood Lounge, Wooden Lounge and Reading Room, Poly Haven, CC0: https://polyhaven.com/license
+- **The voices:** made once with Kokoro-82M (Apache-2.0): https://huggingface.co/hexgrad/Kokoro-82M. Only the sound it made is shipped, not the model.
+- **Made by:** `tools/figures/people.py`, `tools/figures/room3d.js`, `tools/figures/voices.py`.
+
 ## The bigger PDF tools (apps/pdf-suite)
 
 - **What:** BentoPDF, a separate program served at an address of its own and only linked from the app. Its published image is used as it is, but for where its parts are

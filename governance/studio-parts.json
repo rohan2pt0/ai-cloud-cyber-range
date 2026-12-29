@@ -30,20 +30,24 @@
    "threat_model": "living-globe"
   },
   {
-   "id": "people-of-light",
-   "name": "People of light round a table",
-   "gives": "three people who look, speak, nod, break in; on a screen or at your own table",
+   "id": "people-round-a-table",
+   "name": "People round a table",
+   "gives": "three real-looking people, from a boardroom of eleven or a design studio of ten, who look, speak with their lips, nod, break in; in one of four rooms, or at your own table",
    "source": [
-    "tools/figures/room3d.js"
+    "tools/figures/room3d.js",
+    "guiding-map/presence/cast.js"
    ],
    "file": "guiding-map/moves/3d/room.js",
-   "use": "const r = SXRoom(canvas, tier); await r.load('moves/3d/person.glb'); r.talk(i); r.listen(true); r.level(v); each frame r.draw(seconds)",
+   "use": "const r = SXRoom(canvas, tier); await r.load('moves/people/', draw()); r.talk(i, lips); r.listen(true); r.level(v); each frame r.draw(seconds)",
    "needs": [
     "window.SXRoom",
-    "talk(i)",
+    "load(base, cast",
+    "talk(i, track",
     "listen(on)",
     "level(x)",
-    "draw(t)"
+    "draw(t)",
+    "export function draw(",
+    "lipsAt("
    ],
    "used_by": [
     "guiding-map/presence/room.js"
@@ -52,8 +56,36 @@
     "A job interview from the person's own resume"
    ],
    "queue": "face-the-room-next",
-   "licence": "MIT (three.js); the body is CC0 (MakeHuman)",
+   "licence": "MIT (three.js, Microsoft Rocketbox); the rooms are CC0 (Poly Haven); the voices were made with Kokoro (Apache-2.0)",
    "threat_model": "presence"
+  },
+  {
+   "id": "score",
+   "name": "The score",
+   "gives": "music written on the device as a scene goes on: eight moods, small true sounds, spoken lines from where a person sits; silent while someone speaks",
+   "source": [
+    "guiding-map/wall/score.js"
+   ],
+   "file": "guiding-map/wall/score.js",
+   "use": "const s = open() inside a tap; s.mood('space'); s.hush(true); s.hit('arrive'); const l = await s.line(url, pan); s.end()",
+   "needs": [
+    "export function open(",
+    "mood(m",
+    "hush(on",
+    "hit(k",
+    "async line(",
+    "sx-sound"
+   ],
+   "used_by": [
+    "guiding-map/presence/cast.js",
+    "guiding-map/wall/wall.js"
+   ],
+   "next": [
+    "The workout, the evening and the morning page of the Life OS: one switch, starts only after a tap"
+   ],
+   "queue": "sound-everywhere",
+   "licence": "our own; no borrowed tune and no sound file",
+   "threat_model": null
   },
   {
    "id": "athlete",
