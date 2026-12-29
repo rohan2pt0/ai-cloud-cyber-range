@@ -301,6 +301,17 @@
    ]
   },
   {
+   "id": "voice",
+   "name": "Your machine's own voice",
+   "phone": "ready",
+   "form": "inside the app: the people in Your council and the hard talk speak with it",
+   "state": "built",
+   "where": "./securax voice on; behind your own front door it starts by itself where there is room",
+   "covers": [
+    "compose:voice"
+   ]
+  },
+  {
    "id": "front-door",
    "name": "Your own front door",
    "phone": "ready",

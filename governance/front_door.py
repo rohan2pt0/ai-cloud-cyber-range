@@ -30,7 +30,7 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from governance import online, synclink  # noqa: E402
+from governance import online, synclink, voice  # noqa: E402
 
 COMPOSE = ROOT / "local" / "compose"
 TLS = ROOT / "vault" / "door-tls"
@@ -163,6 +163,7 @@ def start() -> int:
     THEATRE.chmod(0o711)
     if own().get("DOOR_PDF_HOST") and compose("--profile", "pdf", "up", "-d", "--build", "pdf-suite"):
         print("The PDF tools did not start; the door goes on without them. See why:  ./securax doctor")
+    voice.start_if_wanted()
     return compose("up", "-d", "--build", "front-door") or compose("up", "-d", "--no-deps", "--force-recreate", "door-edge")
 
 

@@ -1231,6 +1231,10 @@ EOF2
     case "${2:-}" in try|on|refresh|open|close|pdf) keys_unlock quiet ;; esac
     shift; exec python3 "$ROOT/governance/front_door.py" "$@"
     ;;
+  voice)
+    # The voice of your own machine: the people in the app speak with it, and nothing said leaves it.   ./securax voice on|off|status
+    shift; exec python3 "$ROOT/governance/voice.py" "$@"
+    ;;
   storage)
     # Where the files are, how fast they grow, when the disk runs out, and what is safe to clean.   ./securax storage [--json] [--tidy [--yes]]
     shift; exec python3 "$ROOT/governance/storage.py" "$@"
@@ -2774,6 +2778,7 @@ THE 20% YOU USE 80% OF THE TIME
   notify         alerts to your phone (ntfy) or team chat            shortcut       type `securax <command>` from any folder
   tls            encrypt every web connection (HTTPS everywhere)     sync-link      one-tap sync setup for a phone / second computer
   start / stop chat|docs|flows|passwords|all   the Chat app / Private Docs / Automation / the password manager (remembered across updates)
+  voice          the voice of your own machine: the people in Your council and the hard talk speak with it, nothing leaves: voice on | off | status
   door           your own front door (doc 140): open SecuRAX with a passkey, nothing to install: door try | on NAME | open | close | code | devices | off
   studio         VS Code + the Cline AI agent in your browser, on your own models (doc 119): build SecuRAX with no Claude, no terminal
   capacity       what to switch on as more people join (1 to 100,000)

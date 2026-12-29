@@ -4,7 +4,7 @@
 version: 2
 updates:
   - package-ecosystem: "pip"
-    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/apps/front-door", "/agents/web_research", "/design", "/docs"]
+    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/apps/front-door", "/apps/voice", "/agents/web_research", "/design", "/docs"]
     schedule: { interval: "weekly" }
     groups:                         # one PR a week for the safe bumps; each major stays its own PR (it needs a decision)
       pip-minor-and-patch:
@@ -58,7 +58,7 @@ updates:
     labels: ["dependencies", "ci"]
     commit-message: { prefix: "ci" }
   - package-ecosystem: "docker"
-    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/apps/front-door", "/apps/pdf-suite"]
+    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/apps/front-door", "/apps/pdf-suite", "/apps/voice"]
     schedule: { interval: "weekly" }
     groups:                         # one PR a week for the safe bumps; each major stays its own PR (it needs a decision)
       docker-minor-and-patch:

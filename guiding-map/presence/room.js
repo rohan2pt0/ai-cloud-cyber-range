@@ -10,7 +10,7 @@ async function ear() {   // the microphone as one number: how loud, now
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } }), ctx = new AudioContext(), an = ctx.createAnalyser(), buf = new Float32Array(1024); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an); if (ctx.state === "suspended") ctx.resume().catch(() => {});
   return { now() { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.sqrt(s / buf.length); }, off() { stream.getTracks().forEach(t => t.stop()); ctx.close().catch(() => {}); } };
 }
-function speak(text, who, mute) {   // the device's own voice; where it has none the words are on the screen long enough to read
+export function speak(text, who, mute) {   // the device's own voice; where it has none the words are on the screen long enough to read
   const least = text.split(/\s+/).length * 0.36 + 1.2; let stop = () => {};
   const said = new Promise(yes => { let t = setTimeout(yes, least * 1000); stop = () => { clearTimeout(t); try { speechSynthesis.cancel(); } catch (e) {} yes(); };
     if (mute || !window.speechSynthesis) return; try { const u = new SpeechSynthesisUtterance(text), all = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && v.localService); if (all.length) u.voice = all[who % all.length]; u.lang = u.voice ? u.voice.lang : "en"; u.pitch = [1, 0.78, 1.16][who]; u.rate = 0.97;

@@ -1,7 +1,7 @@
 # Presence: what it teaches, why in this order, and what it refuses to say
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟢 Built.** Slice 1 built: twelve skills in the order of evidence, twenty hard moments, a voice mirror and the lock (test_presence); Face the room with its first meeting (test_room). Tried on recorded and made-up sound, not yet on people's own phones and rooms. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟢 Built.** Slice 1 built: twelve skills in the order of evidence, twenty hard moments, a voice mirror and the lock (test_presence); Face the room (test_room, test_room_people); Your council, the hard talk and you at eighty with the machine's own voice (test_people, test_voice), tried with a real AI. Tried on recorded and made-up sound, not yet on people's own phones and rooms. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 Owner, 2026-12-29: how a person looks, speaks, walks, dresses, eats, writes and answers decides much of a career, and the places that teach it are closed to most
@@ -66,3 +66,21 @@ Two more meetings are the cyber range's own crises, the ransom note and the miss
 - **How it is made.** Only the shape of the natural person we already ship is used; `tools/figures/room3d.js` seats three of them, dresses them in light and
   moves them. Where 3D cannot run, the same meeting is held in words. On Android they can sit at your own table (WebXR); an iPhone or iPad shows them on the
   screen, because Safari has no such view.
+
+## People who answer
+
+Three meetings where the people hear you and answer (`presence.html#council`, `#talk`, `#eighty`; Find, then Your council, The hard talk, or You, at eighty).
+
+- **Your council.** A sceptic, the numbers and someone on your side argue about a real decision, ask you two questions, and leave you a lean, the best case against
+  it, one fact to find out, a step you can undo and a sign to stop at. Code does the sums (what a payment does to your cushion, what a new instalment leaves).
+- **The hard talk.** One person who softens or hardens with how you say it: a raise, a resignation, a no in the family, news at home, a doctor, or your own.
+- **You, at eighty.** One imagined future, never a prediction. In a study of 344 people a short talk with an AI version of their older self lowered anxiety and
+  made the future feel closer, right afterwards; nothing longer was measured: [Future You, 2024](https://arxiv.org/abs/2405.12514). Ours differs, so we claim nothing.
+
+**What is true about them.** An AI writes the words; code checks them. A sentence with a figure that neither you, your app nor the sums gave is dropped before it is
+spoken. Only the money lines you leave switched on go with your words, through your own machine's gateway; in sealed mode they go no further than that machine.
+Words of self-harm stop the scene and name real people to call. Without an AI the same three meetings run in written words, with voices that ship with the app.
+
+**The voice.** `apps/voice` is Kokoro-82M (Apache-2.0) on your own machine's processor: about 3.5 seconds of work for 9 seconds of speech on two cores (measured
+2026-12-29). It keeps nothing, has no way out to the internet, and answers its own pages only. `./securax voice on|off|status`; behind your own front door it starts by
+itself on a machine with 6 GB of memory or more.
