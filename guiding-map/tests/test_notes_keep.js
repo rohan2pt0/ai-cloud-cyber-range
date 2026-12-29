@@ -13,7 +13,7 @@ const write = (t, at) => { const b = $("#gmNoteBody"); b.value = t; b.selectionS
   ok("a new note opens ready to write", d.activeElement === $("#gmNoteBody"));
   vv.height = 440; on.resize.forEach(f => f()); ok("when the keyboard opens the page shrinks to what is seen, so its buttons sit above it", ed.style.height === "440px" && ed.classList.contains("gm-ne-kb"), ed.style.height);
   ok("only the words scroll; the buttons never do", $(".gm-ne-page #gmNoteBody") && !$(".gm-ne-page .gm-ne-tools") && /\.gm-ne-page\{[^}]*overflow-y:auto/.test(d.documentElement.innerHTML));
-  ok("Pin is at the top, writing tools below, each named", $(".gm-ne-bar #gmNotePin") && [...d.querySelectorAll(".gm-ne-tools button")].map(b => b.getAttribute("aria-label")).join() === "Checklist,Words from a picture or PDF,Colour,More");
+  ok("Pin is at the top, writing tools below, each named", $(".gm-ne-bar #gmNotePin") && d.getElementById("gmNoteMic").hidden && [...d.querySelectorAll(".gm-ne-tools button:not([hidden])")].map(b => b.getAttribute("aria-label")).join() === "Checklist,Words from a picture or PDF,Colour,More");
   write("half a thought"); ok("not yet kept", box().length === 0); await wait(900); ok("kept while typing, without Back", box().length === 1 && box()[0].t === "half a thought", JSON.stringify(box()));
   write("half a thought, more"); Object.defineProperty(d, "hidden", { value: true, configurable: true }); d.dispatchEvent(new w.Event("visibilitychange")); Object.defineProperty(d, "hidden", { value: false, configurable: true });
   ok("leaving the app keeps it at once, in the same note", box().length === 1 && box()[0].t === "half a thought, more", JSON.stringify(box()));
