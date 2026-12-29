@@ -22,6 +22,7 @@ for the versioning and release policy.
 - `./securax backup status` answers, instead of making a backup in a folder called status.
 - The setup link works when the page is already open, and the Life OS's film player loads again on your own machine.
 ### Added
+- **AI share now says what the work did, not only who wrote it.** Every commit is sorted into product code, checks or paperwork (`product` when any file is app or tool code, `checks` when the only code is under a tests folder or `.github`, `paperwork` when every file is text, a register or a picture), shown in the text and as `kinds` in `--json`, so the owner sees how much of the work reaches a person.
 - **The dispatcher stops before a paid builder plan is run past its monthly cap.** Each paid provider has a monthly dollar cap and an estimated cost per run in `governance/budget.json`; once this month's runs reach the cap, builds move to another provider.
 - **A ticket now says its purpose in plain words and which AI models may act under it.** `gmTicket.PURPOSES` lists the short purpose codes, an unknown one is refused, and an action from another model or purpose is denied.
 - **Beat the odds now places a JEE rank on its own 2026 line.** One rank shows whether you are inside the IIT seats, the girls' list, the home-state NIT seats or past the seats counted, using only the JoSAA round 5 figures and no invented marks.

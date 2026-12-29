@@ -267,9 +267,9 @@ def relevant_tests(path: str, root: pathlib.Path = ROOT) -> list[str]:
             pass
     # The module's own test file first: a change to fitness.py must run test_fitness.py, not the six files that merely
     # mention "fitness" in a comment (they sort first alphabetically and crowd the real test out of the cap).
-    own = f"test_{stem}.py"
+    own = f"test_{stem}"
     hits = sorted(hits)
-    hits.sort(key=lambda h: pathlib.Path(h).name != own)
+    hits.sort(key=lambda h: not pathlib.Path(h).name.startswith(own))
     return PYTEST + hits[:6] if hits else PYTEST
 
 

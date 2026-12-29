@@ -31,6 +31,28 @@ GOAL = 0.20
 MIN_COMMITS = 10
 SEP = "\x1e"
 RUNG_NAMES = {"gocode": "opencode-go"}      # the provider's id -> the rung the owner knows it by
+KINDS = ("product", "checks", "paperwork")  # what a change did, shown next to who wrote it
+CODE_EXT = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".htm", ".css", ".scss", ".sh", ".bash", ".zsh", ".bat", ".ps1", ".tf", ".hcl", ".rego", ".go", ".rs", ".java", ".rb", ".php", ".c", ".cc", ".cpp", ".h", ".hpp", ".sql", ".lua", ".pl", ".swift", ".kt", ".dart", ".cs", ".vue", ".svelte"}
+CODE_NAMES = {"securax", "dockerfile", "containerfile", "makefile"}
+
+
+def _is_code(path: str) -> bool:
+    p = pathlib.PurePosixPath(path)
+    return p.suffix.lower() in CODE_EXT or p.name.lower() in CODE_NAMES
+
+
+def _is_check(path: str) -> bool:
+    p = "/" + path.lower().lstrip("/")
+    return "/tests/" in p or "/.github/" in p
+
+
+def kind_of(files: list[str]) -> str:
+    """What a change did, in three plain kinds: product code, checks, or paperwork."""
+    if any(_is_code(f) and not _is_check(f) for f in files):
+        return "product"
+    if any(_is_check(f) for f in files):
+        return "checks"
+    return "paperwork"
 
 
 def kind(message: str) -> str:
@@ -58,24 +80,28 @@ def rung(message: str) -> str:
     return "unknown" if kind(message) == "cheap" else "you"
 
 
-def commits(since: str, root: pathlib.Path = ROOT) -> list[tuple[str, str]]:
-    """(YYYY-MM, message) for every non-merge commit since a date."""
-    out = subprocess.run(["git", "-C", str(root), "log", "--no-merges", f"--since={since}", f"--format=%cs%n%B{SEP}"],
+def commits(since: str, root: pathlib.Path = ROOT) -> list[tuple[str, str, list[str]]]:
+    """(YYYY-MM, message, files) for every non-merge commit since a date. One pass: the names come with the log."""
+    out = subprocess.run(["git", "-C", str(root), "log", "--no-merges", f"--since={since}",
+                          f"--format={SEP}%cs%n%B{SEP}", "--name-only"],
                          capture_output=True, text=True)
     if out.returncode:
         raise RuntimeError(out.stderr.strip() or "not a git checkout")
+    parts = out.stdout.split(SEP)
     rows = []
-    for chunk in out.stdout.split(SEP):
+    for chunk, names in zip(parts[1::2], parts[2::2]):      # SEP date+message SEP, then the file names
         chunk = chunk.strip("\n")
         if chunk:
             day, _, msg = chunk.partition("\n")
-            rows.append((day[:7], msg))
+            files = [f for f in names.split("\n") if f.strip()]
+            rows.append((day[:7], msg, files))
     return rows
 
 
-def report(rows: list[tuple[str, str]]) -> list[dict]:
+def report(rows: list[tuple]) -> list[dict]:
     months: dict[str, dict] = {}
-    for m, msg in rows:
+    for row in rows:
+        m, msg = row[0], row[1]        # rows may be (month, message, files) or a plain (month, message)
         r = months.setdefault(m, {"month": m, "claude": 0, "cheap": 0, "you": 0, "rungs": {}})
         r[kind(msg)] += 1
         rk = rung(msg)
@@ -106,13 +132,17 @@ def main(argv: list[str] | None = None) -> int:
     first = dt.date.today().replace(day=1)
     since = (first - dt.timedelta(days=62)).replace(day=1).isoformat()
     try:
-        rep = report(commits(since))[:3]
+        rows = commits(since)
     except RuntimeError as e:
         print(f"Cannot read history: {e}")
         return 1
+    rep = report(rows)[:3]
     dep = dependency(rep)
+    kinds = {k: 0 for k in KINDS}
+    for row in rows:
+        kinds[kind_of(row[2])] += 1
     if "--json" in argv:
-        print(json.dumps({"goal": GOAL, "months": rep, "dependency": dep}))
+        print(json.dumps({"goal": GOAL, "months": rep, "dependency": dep, "kinds": kinds}))
         return 0
     if not rep:
         print("No commits in the last three months.")
@@ -123,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
               f"→ Claude {r['claude_share']:.0%}" + ("  ⚠ over the goal" if r["over_goal"] else ""))
         if r["rungs"]:
             print("      rungs: " + "   ".join(f"{k} {v}" for k, v in sorted(r["rungs"].items())))
+    print("What the work did: " + "   ".join(f"{k} {kinds[k]}" for k in KINDS))
     if dep["single_ai_dependency"]:
         print("\n  ⚠ SINGLE POINT OF FAILURE (how the estate is BUILT): the open models wrote none of the last "
               f"{dep['commits']} commits, so only one external AI can change this estate today.")
