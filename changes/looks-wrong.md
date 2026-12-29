@@ -1,0 +1,1 @@
+**Something looks wrong here:** one tap in Report a problem keeps the screen, the browser, the size and what runs off the edge, on your device and without any private word. Copy the details carries it, so you never have to describe a fault.
