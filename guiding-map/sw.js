@@ -214,6 +214,12 @@ async function opening(href, range) {
 
 // Network-first for the app shell so a redeploy lands immediately;
 // cache is the fallback, so a dead connection still opens the app.
+// Pages that live on the private network only. When it is off they said nothing and the app opened in their place, an old copy without the person's own things
+// (owner 2026-12-29): now a calm page says which switch to turn on.
+const PRIVATE = /^\/(keysafe|keys|watch|films)(\/|$)/;
+const awayPage = () => new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your private network is off</title><body style="margin:0;min-height:100vh;box-sizing:border-box;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui,sans-serif;background:#07090e;color:#e8ecf4;padding:24px"><h1 style="font-size:26px;font-weight:500;margin:0 0 12px">Your private network is off</h1><p style="margin:0;max-width:34ch">This page opens only on it. Open Tailscale on this device and switch it on. Nothing of yours is lost.</p><p style="margin:24px 0 0"><a href="" style="display:inline-block;padding:14px 32px;border-radius:28px;background:#fff;color:#0c1220;font-weight:600;text-decoration:none">Try again</a></p>',
+  { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   // A picture, screenshot or PDF shared from another app (threat model lifeos-share-in): taken here, on the device. It never goes to the web host.
@@ -305,7 +311,9 @@ self.addEventListener("fetch", e => {
         }
         return res;
       })
-      .catch(async () => {   // this version's own copy first, never the one kept as the way back; the app answers for a page only: a check or a picture that failed must fail
+      .catch(async () => {
+        if (req.mode === "navigate" && PRIVATE.test(url.pathname)) return awayPage();
+        // This version's own copy first, never the one kept as the way back; the app answers for a page only: a check or a picture that failed must fail
         const c = await caches.open(CACHE), r = await c.match(req) || (req.mode === "navigate" ? await c.match("./") : null);
         return r || caches.match(req).then(r => r || (req.mode === "navigate" ? caches.match("./") : Response.error()));
       });
