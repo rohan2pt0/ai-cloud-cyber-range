@@ -5,6 +5,19 @@
    self-score, per-key sync (no blob overwrite), auto-backup nudge.
    Nothing here rewrites your existing logic. It only adds.
    ═══════════════════════════════════════════════════════════════════ */
+/* Why something did not work, for a person (principle kind-in-trouble): never the machine's own words. A reason this app wrote itself passes as it is. */
+window.gmWhy = function (e) {
+  var n = String((e && e.name) || ""), m = String((e && e.message) || e || "");
+  if ((typeof navigator !== "undefined" && navigator.onLine === false) || /failed to fetch|networkerror|network error|load failed|fetch failed|offline/i.test(m) || /^(Network|Timeout|Abort)Error$/.test(n)) return "the connection dropped";
+  if (n === "SyntaxError" || /\bJSON\b|unexpected token/i.test(m)) return "it is not complete, or it is another kind of file";
+  if (/^(NotAllowed|Security)Error$/.test(n) || /permission denied/i.test(m)) return "this device said no to it; you can allow it in its settings";
+  if (n === "QuotaExceededError") return "this device has no room left";
+  if (/\b(401|403)\b|unauthori[sz]ed|re-auth/i.test(m)) return "it wants you to sign in again";
+  if (/\b404\b/.test(m)) return "it is not there";
+  if (/\b(429|5\d\d)\b/.test(m)) return "the other side is busy or asleep";
+  if (!m || (n && n !== "Error") || m.length > 160 || /undefined|null|\[object|is not a |\bat \w+\.js/i.test(m)) return "something in it was not as expected";
+  return m.replace(/[.\s]+$/, "");
+};
 /* ── Smart folds (owner, 2026-12-24: "after I tap three tabs it must fold by itself"): ONE helper every screen uses.
    1. A block finished just now stays open about a second so the win is seen, then folds to one line. A tap inside stops that.
    2. A finished block opened by hand stays open while it is looked at; leaving the tab or the app, or a new day, folds it.
@@ -1123,7 +1136,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (Array.isArray(o.doors)) doorJoin(JSON.stringify(o.doors.slice(0, 8)));   // the person's machines come with it
       alert("Sync is on. Your data will follow you across devices.");
       setTimeout(function () { gmSyncInit(true); renderAll(); }, 50);
-    } catch (e) { alert("That setup link could not be read: " + e.message); }
+    } catch (e) { alert("That setup link could not be read: " + window.gmWhy(e) + ". Nothing here was changed."); }
     return true;
   };
   // Online (doc 85): opened at your own address behind Cloudflare Access, a device asks the estate who signed in and pairs itself.
@@ -1252,7 +1265,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           return '<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span style="flex:1">' + esc(x.day) + ' \u00b7 ' + x.keys + ' items</span>'
             + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmSnapRestore(\'' + esc(x.day) + '\')">Restore</button></div>';
         }).join("") : "No snapshots yet: the first one is taken at your next change.";
-      }).catch(function (e) { box.textContent = "Could not read the estate's snapshots (" + e.message + "). Your data on this device is untouched."; });
+      }).catch(function (e) { box.textContent = "Could not read the estate's snapshots (" + window.gmWhy(e) + "). Your data on this device is untouched."; });
   };
   window.gmSnapRestore = function (day) {
     var c = cfg(); if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
@@ -1269,7 +1282,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
             keys.forEach(function (k) { if (!gmStaysHere(k) && k.indexOf("gm_sync") !== 0 && k.indexOf("gm_undo") !== 0) _set0(k, b.payload[k]); });
             location.reload();
           });
-      }).catch(function (e) { alert("Could not restore that snapshot: " + e.message); });
+      }).catch(function (e) { alert("Could not restore that snapshot: " + window.gmWhy(e) + ". Your data on this device is as it was."); });
   };
   window.gmSyncSave = function () {
     var url = document.getElementById("syUrl").value.trim();
@@ -7404,7 +7417,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       return true;
     }).catch(function (e) {
       var m = (e && e.message) || String(e);
-      gmToast(/re-auth/.test(m) ? "Sign in to Microsoft again, then try the restore." : "Could not list your backups: " + m + ". Check the connection and try again.");
+      gmToast(/re-auth/.test(m) ? "Sign in to Microsoft again, then try the restore." : "Could not list your backups: " + window.gmWhy(e) + ". They are safe where they are. Check the connection and try again.");
       return false;
     });
   };
@@ -7573,7 +7586,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }).then(function () { return gmOdSync(); }).then(function () {
       alert("Sync through OneDrive is on.\n\nYour devices now stay in step over the internet, even when the laptop is off. Use the same passphrase on each device.");
       renderAll();
-    }).catch(function (e) { alert("Could not turn on OneDrive sync: " + e.message); });
+    }).catch(function (e) { alert("Could not turn on OneDrive sync: " + window.gmWhy(e) + ". Your data on this device is safe. Try again."); });
   };
   var odTick = null;
   window.gmOdTick = function () {   // a minute's lag at most between devices; armed only while OneDrive sync is on, so no idle timer
@@ -7649,7 +7662,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         sjDrop(etag);   // closed or ended: the invite goes (used already, it is gone and this does nothing)
       }, 1500);
       return true;
-    }).catch(function (e) { gmToast("Could not make the code (" + e.message + "). Sending a link works too: tap No camera there."); return false; });
+    }).catch(function (e) { gmToast("Could not make the code (" + window.gmWhy(e) + "). Sending a link works too: tap No camera there."); return false; });
   };
   // New device: the camera opened #sxjoin=CODE. Needs the same Microsoft account; the code is used once and forgotten.
   window.gmSyncJoinTake = function (code) {
@@ -7816,7 +7829,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub)
         }).then(function () { S_("gm_push_on", true); renderAll(); });
       });
-    }).catch(function (e) { alert("Could not enable nudges: " + e.message); });
+    }).catch(function (e) { alert("Could not enable nudges: " + window.gmWhy(e) + ". Everything else works without them."); });
   };
   window.gmPushOff = function () {
     var sc = G("gm_sync_cfg", null), via = G("gm_push_via", "");
@@ -7985,7 +7998,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       bkSave(text, true);
       if (first) S_("gm_sync_od_bkshown", ymd());
       if (first) gmBkPhraseDlg(phrase);
-    }).catch(function (e) { gmToast("No backup saved: " + (e && e.message || e) + ". Nothing readable was written."); });
+    }).catch(function (e) { gmToast("No backup saved: " + window.gmWhy(e) + ". Nothing readable was written."); });
   };
   // The backup phrase, shown so it can be saved, and believed saved only when its last four characters are typed back.
   // One dialog: the file export and the Backups card both open it.
@@ -8104,7 +8117,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (!keys.length) { alert("That file is not a Life OS backup. Nothing was changed."); return; }
         if (!confirm("Restore " + keys.length + " items from this backup? Anything newer on this device will be overwritten. You can undo this for 30 minutes.")) return;
         gmSnap("before restoring a backup file");
-        try { gmBkApply(o, keys); } catch (e) { alert("Nothing was restored: " + e.message + ". Your data here is unchanged."); return; }
+        try { gmBkApply(o, keys); } catch (e) { alert("Nothing was restored: " + window.gmWhy(e) + ". Your data here is unchanged."); return; }
         alert("Restored " + keys.length + " items." + (G("gm_lock", null) ? "" : " If you lock the app, turn the lock on again on this device: it uses this device's own fingerprint or face."));
         location.reload();
       }
@@ -8128,7 +8141,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
             return;
           }
           restore(o);
-        } catch (e) { alert("That file could not be read: " + e.message); }
+        } catch (e) { alert("That file could not be read: " + window.gmWhy(e) + ". Nothing here was changed."); }
       };
       r.readAsText(f);
     };
@@ -8249,7 +8262,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div class="gm-mv-code" style="font-family:monospace;font-size:17px;font-weight:800;letter-spacing:1px;text-align:center;margin:2px 0 8px">' + esc(groups) + '</div>'
         + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">The file opens only with this code, and the code never leaves this screen. Show it only to your own new phone. The file stops working after two days.</div>'
         + '<button class="btn btn-s" style="width:100%" data-gm="gmMoveDone">Done</button></div>');
-    }).catch(function (e) { gmToast("Nothing was sealed: " + (e && e.message || e)); });
+    }).catch(function (e) { gmToast("Nothing was sealed: " + window.gmWhy(e) + ". Your papers are as they were."); });
   };
   // The phone opened a move link: nothing is sealed until the person says this is their own laptop, showing this code now.
   window.gmMoveLinkAsk = function (code) {
@@ -12841,7 +12854,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       carPut(c); renderAll(); gmToast("Career file loaded. It stays on this device and in your backups.");
       return true;
-    } catch (e) { gmToast("That file did not load, and nothing was changed. Check that you picked your career file (" + e.message + ")."); return false; }
+    } catch (e) { gmToast("That file did not load, and nothing was changed. Check that you picked your career file (" + window.gmWhy(e) + ")."); return false; }
   };
   window.gmCarLoad = function () {
     var inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
@@ -12988,12 +13001,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // The question is a card on Career, not confirm(): an in-app browser (a chat or mail app) can answer confirm()
     // "no" without showing it, and then nothing happened at all (owner, 2026-11-19: "it didn't install").
     try { S_("gm_pack_offer", window.gmPackClean(b64urlJson(m[1]))); setTimeout(function () { if (window.goTab) goTab("career"); else if (window.renderAll) renderAll(); }, 50); }
-    catch (e) { alert("That pack link could not be read: " + e.message); }
+    catch (e) { alert("That pack link could not be read: " + window.gmWhy(e) + ". Nothing here was changed."); }
     return true;
   };
   window.gmPackAccept = function () {
     var o = G("gm_pack_offer", null); if (!o) return;
-    var ok = false; try { ok = window.gmPackInstall(o, true); } catch (e) { alert("That pack could not be added: " + e.message); }
+    var ok = false; try { ok = window.gmPackInstall(o, true); } catch (e) { alert("That pack could not be added: " + window.gmWhy(e) + ". Nothing here was changed."); }
     if (ok) localStorage.removeItem("gm_pack_offer");
     renderAll();
   };
@@ -13012,7 +13025,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var f = input && input.files && input.files[0]; if (!f) return;
     if (f.size > 64000) { alert("That file is too large for a pack."); return; }
     var r = new FileReader();
-    r.onload = function () { try { if (window.gmPackInstall(JSON.parse(String(r.result)))) renderAll(); } catch (e) { alert("That file is not a Life OS pack: " + e.message); } };
+    r.onload = function () { try { if (window.gmPackInstall(JSON.parse(String(r.result)))) renderAll(); } catch (e) { alert("That file is not a Life OS pack: " + window.gmWhy(e) + ". Nothing here was changed."); } };
     r.readAsText(f);
   };
   function packOrder(p) {             // the one open action: anything due within two weeks, then the recurring ones, then the rest
@@ -20443,7 +20456,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   // One tap from the Money screen. Signed in: ask for Mail.Read once. Already on: read now. Guest: say where the door is.
   window.gmMailTap = function () {
-    if (window.gmMsMailOn && gmMsMailOn()) return gmMailPull().catch(function (e) { gmToast("Could not read the mailbox: " + e.message + ". Try again later."); });
+    if (window.gmMsMailOn && gmMsMailOn()) return gmMailPull().catch(function (e) { gmToast("Could not read the mailbox: " + window.gmWhy(e) + ". Try again later."); });
     if (window.gmMsSignedIn && gmMsSignedIn()) return gmMsConnect(true);
     goTab("ops"); gmToast("Sign in with Microsoft first (Ops), then tap Read my bank e-mails again.");
   };
