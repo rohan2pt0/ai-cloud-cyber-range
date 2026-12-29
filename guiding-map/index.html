@@ -35511,4 +35511,21 @@ window.addEventListener("load", function () { var look = function () {
     var keys = []; try { for (var i = 0; i < localStorage.length && i < 200; i++) keys.push(localStorage.key(i)); } catch (e) {}
     var build = ""; try { build = (document.querySelector('script[src*="sw.js"]') || {}).src || ""; } catch (e) {}
     var details = "SecuRAX did not finish starting\n" + (errs.length ? errs.join("\n") : "no error caught") + "\nops: " + opsOk + " · nav: " + navOk
-      + "\nwidth: " + window.innerWidth + " · " + navigator.userAgent + "\nkeys: " + keys.sort().join(
+      + "\nwidth: " + window.innerWidth + " · " + navigator.userAgent + "\nkeys: " + keys.sort().join(", ");
+    var b = document.createElement("div"); b.id = "gmBootFail"; b.setAttribute("role", "alert");
+    b.style.cssText = "position:sticky;top:0;z-index:600;margin:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;padding:14px 16px;border-radius:16px;background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--border,#ccc);font:16px/1.5 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.18)";
+    b.innerHTML = '<div style="font-weight:700">The app did not finish starting on this device.</div>'
+      + '<div style="font-size:14px;color:var(--muted,#555);margin:4px 0 10px">Your data is safe. Reload usually fixes it; if not, copy the details and send them to us.</div>'
+      + '<button type="button" id="gmBootReload" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#1a56c4;color:#fff;font:inherit;font-weight:600;margin-right:8px">Reload</button>'
+      + '<button type="button" id="gmBootCopy" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--border,#ccc);background:transparent;color:inherit;font:inherit">Copy details</button>';
+    document.body.insertBefore(b, document.body.firstChild);
+    document.getElementById("gmBootReload").onclick = function () { location.reload(); };
+    document.getElementById("gmBootCopy").onclick = function () {
+      var done = function () { document.getElementById("gmBootCopy").textContent = "Copied"; };
+      try { navigator.clipboard.writeText(details).then(done, function () { prompt("Copy these details:", details); }); } catch (e) { prompt("Copy these details:", details); }
+    };
+  } catch (e) {}
+}; setTimeout(look, (window.gmBootErrors || []).length ? 500 : 1500); });
+</script>
+</body>
+</html>

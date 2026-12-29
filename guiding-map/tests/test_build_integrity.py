@@ -75,3 +75,21 @@ def test_command_center_rechecks_status_instead_of_one_snapshot():
     hub = (GM / "hub.html").read_text(encoding="utf-8")
     assert "setInterval(tick, 5000)" in hub, "status must be re-polled, or a slow-booting app stays red"
     assert ".dot.starting" in hub and ".dot.off" in hub
+
+
+def test_a_page_cut_short_is_refused_and_never_written(tmp_path):
+    """2026-12-29: a full disk cut index.html short while it was being built, and the next build kept the damaged ending as its own."""
+    import subprocess
+    idx = (GM / "index.html").read_text(encoding="utf-8")
+    assert idx.rstrip().endswith("</html>") and "gmBootReload" in idx[idx.rindex("/* Failsafe"):], "the start-up safety net is not whole"
+    for p in GM.iterdir():
+        if p.name not in ("index.html", "build.js"):
+            (tmp_path / p.name).symlink_to(p)
+    (tmp_path / "build.js").write_text((GM / "build.js").read_text(encoding="utf-8"), encoding="utf-8")
+    cut = idx[:idx.rindex("/* Failsafe") + 900]
+    (tmp_path / "index.html").write_text(cut, encoding="utf-8")
+    r = subprocess.run(["node", "build.js"], cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 1 and "ends too early" in r.stderr, r.stdout[-300:] + r.stderr[-300:]
+    assert (tmp_path / "index.html").read_text(encoding="utf-8") == cut
+    src = (GM / "build.js").read_text(encoding="utf-8")
+    assert src.count("fs.writeFileSync(") == 1 and "fs.renameSync(t, f)" in src, "every built file goes through put(): whole, or not at all"
