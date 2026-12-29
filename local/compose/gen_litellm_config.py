@@ -62,7 +62,8 @@ def parse_env_file(path: str) -> dict:
             if not line or line.startswith("#") or "=" not in line:
                 continue
             k, v = line.split("=", 1)
-            env[k.strip()] = v.strip().strip('"').strip("'")
+            v = v.strip()
+            env[k.strip()] = "" if v.startswith("#") else v.strip('"').strip("'")      # `KEY=   # get one at ...` is an empty key, as docker compose reads it
     return env
 
 

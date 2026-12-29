@@ -1333,7 +1333,7 @@ window.SECURAX_FEATURES = {
    "added": "2026-12-29",
    "outcome": "You walk into an interview, a meeting or a dinner prepared, whatever school you went to.",
    "shows": "My SecuRAX: Find, then Presence",
-   "light": "amber",
+   "light": "green",
    "guide": "https://securax.pages.dev/docs/specs/presence/"
   },
   {

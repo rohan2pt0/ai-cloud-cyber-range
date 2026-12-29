@@ -1,5 +1,9 @@
 # Presence: what it teaches, why in this order, and what it refuses to say
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟢 Built.** Slice 1 built: twelve skills in the order of evidence, twelve hard moments, a voice mirror and the lock (test_presence); tried on recorded speech, not yet on people's own phones and rooms. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 Owner, 2026-12-29: how a person looks, speaks, walks, dresses, eats, writes and answers decides much of a career, and the places that teach it are closed to most
 people. So it is taught here, one skill at a time, two minutes a day.
 
