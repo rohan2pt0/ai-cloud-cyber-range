@@ -1,0 +1,1 @@
+**Eight more hard moments to practise in Presence:** asking for a raise, telling someone their work falls short, a friend's loss, a name you forgot, the weakness question, an angry message, praise, and an apology.
