@@ -45,6 +45,11 @@ jobs:
       # its own pinned packages; without them the page was skipped on every build and the hosted hub's door led nowhere.
       - name: Gateway packages for the cyber range results
         run: pip install -q -r apps/llm-gateway/requirements.txt   # pinned; PyYAML for the posture scan comes with mkdocs
+      # The list of holes attackers use (CISA) that the Govern page reads offline. A list that cannot be fetched, or that suddenly shrinks, changes nothing:
+      # the copy in the repository is published, with its own date on the page.
+      - name: Refresh the known-exploited list
+        if: github.event_name != 'pull_request'
+        run: python3 tools/kev_trim.py || echo "::warning::the known-exploited list was not refreshed; the last good one is published"
       - name: Build the product site and the docs (strict)
         env:
           SECURAX_REQUIRE_MINIFY: "1"   # never publish the readable code from the deploy workflow

@@ -1,0 +1,1 @@
+**Is this CVE used by attackers?** On the Govern page, type a CVE number or a product name: the answer comes from the CISA known-exploited list kept beside the page, with its date, and works with no signal. Not being on the list never reads as safe.

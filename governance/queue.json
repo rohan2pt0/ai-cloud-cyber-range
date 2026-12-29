@@ -907,7 +907,7 @@
       "id": "kev-on-phone",
       "ask": "Owner 2026-12-03 (degrade-not-disappear): is this CVE exploited? answered offline only from the CLI",
       "due": "2027-01-10",
-      "next": "local tier: bake a trimmed CISA KEV snapshot (id, vendor, product, date added, ransomware use) into the assurance page build with an offline search box; refreshed by the daily docs build",
+      "next": "Done 2026-12-29 (test_kev_box, test_kev_trim): the box on the Govern page, the list in the repository, refreshed on every publish of the site",
       "rre": [
         2,
         2,
@@ -915,7 +915,7 @@
       ],
       "gate": "product",
       "added": "2026-12-03",
-      "state": "open"
+      "state": "done"
     },
     {
       "id": "controls-on-phone",
@@ -3072,9 +3072,9 @@
       "id": "delivery-four-keys",
       "ask": "Measure delivery by outcomes: how often we ship, how long a change takes, how often a change fails, how fast we restore",
       "added": "2026-11-08",
-      "due": "2026-12-29",
+      "due": "2027-01-10",
       "state": "open",
-      "next": "First build (2026-12-29) refused in review: git's own dates are equal on every squash merge here, so the lead time read 0 hours for ever, a false green. Rebuild from the pull requests' own times, from the corrected brief",
+      "next": "Built 2026-12-29: governance/delivery.py --pulls reads lead time and time to restore from the pull requests' own times. Next: a daily job saves that file and progress shows the four numbers",
       "rre": [
         3,
         3,

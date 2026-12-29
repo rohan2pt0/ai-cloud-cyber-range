@@ -235,6 +235,11 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
                                                      .replace('href="hub.webmanifest"', 'href="manifest.json"'), "utf-8")
     else:
         result["vantage"].append("govern.html")
+    kev = GM / "kev.json"   # the list its "is it used by attackers?" box reads
+    if kev.is_file():
+        shutil.copy2(kev, out / "vantage" / "kev.json")
+    else:
+        result["vantage"].append("kev.json")
     for sub in ("app", "vantage", "command"):
         (out / sub / "build.json").write_text(json.dumps(info, indent=1) + "\n", "utf-8")
     try:   # the architecture map, rebuilt from the repository with this build's stamp (tools/architecture_map.py)

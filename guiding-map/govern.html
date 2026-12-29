@@ -212,6 +212,15 @@ window.SX_OWN_ONLY = 1;
   .estate{margin:18px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
   .est-msg{margin:0;color:var(--mut);font-size:15px;flex:1 1 220px;max-width:60ch} .est-msg a{color:inherit}
   .mark.on{background:var(--action);border-color:var(--action);color:var(--on-action);font-weight:600;box-shadow:inset 0 0 0 1px var(--leaf)}
+  /* The known-exploited check (owner 2026-12-03): one labelled field near the top; the answer is read offline from
+     kev.json, a CISA KEV snapshot baked beside the page. Existing tokens and row classes only, no new colour. */
+  .kev{margin:0 0 14px}
+  .kev-q{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+  .kev input{width:100%;font:inherit;font-size:16px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+  .kev input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .kev-out{margin:8px 0 0}
+  .kev .cap{margin-top:8px}
+  .kev-yes{font-weight:600} .kev-cve{font-variant-numeric:tabular-nums}
 </style>
 <!-- sx-govern:start -->
 <script>
@@ -267,6 +276,12 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
   <section class="hero">
     <h1>Govern</h1>
     <p>Your security maturity, marked on this device.</p>
+  </section>
+
+  <section class="kev" id="kev" aria-labelledby="kevQ">
+    <label class="kev-q" id="kevQ" for="kevIn">Is it used by attackers? Type a CVE number or a product name.</label>
+    <input id="kevIn" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="CVE-2021-44228 or log4j">
+    <div class="kev-out est-msg" id="kevOut" role="status" aria-live="polite"></div>
   </section>
 
   <div class="tile wide overall" id="overall">
@@ -517,6 +532,58 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
   renderAreas();
   renderEstate();
   pullFromEstate();
+})();
+</script>
+<script>
+/* The known-exploited check (owner 2026-12-03; queue kev-on-phone). Read a CVE number or a product name and see, offline,
+   whether attackers are using it, from the CISA KEV snapshot baked beside this page (kev.json: a made date and rows of
+   [CVE, vendor, product, date added, used in ransomware]). The query never leaves the device, and every answer is plain
+   text: the list is read once, on the first typing, and at most eight matches are shown. */
+(function(){
+  "use strict";
+  var box = document.getElementById("kevIn"), out = document.getElementById("kevOut");
+  if (!box || !out) return;
+  var list = null, loading = null;
+  function load(){   // asked for once; a failed try is forgotten, so the next word typed asks again
+    if (list) return Promise.resolve(list); if (loading) return loading;
+    if (typeof window.fetch !== "function") return Promise.resolve(null);
+    loading = window.fetch("kev.json").then(function(r){ if (!r || !r.ok) throw new Error("no list"); return r.json(); })
+      .then(function(j){ if (!j || !Array.isArray(j.rows) || !j.rows.length) throw new Error("not a list"); list = j; loading = null; return j; })
+      .catch(function(){ loading = null; return null; });
+    return loading;
+  }
+  function rows(l){ return l && Array.isArray(l.rows) ? l.rows : []; }
+  function matches(row, q){   // a whole CVE number matches only itself: CVE-2021-4422 is not CVE-2021-44228
+    if (/^cve-\d{4}-\d{4,}$/.test(q)) return String(row[0]).toLowerCase() === q;
+    var hay = [row[0], row[1], row[2]].join(" ").toLowerCase(); return q.split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
+  }
+  function line(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
+  function show(row){
+    var cve = String(row[0] == null ? "" : row[0]), vendor = String(row[1] == null ? "" : row[1]),
+        product = String(row[2] == null ? "" : row[2]), added = String(row[3] == null ? "" : row[3]);
+    var card = document.createElement("div"); card.className = "cap"; card.setAttribute("data-cve", cve);
+    var head = document.createElement("div"); head.className = "cn";
+    head.appendChild(line("span", "kev-yes", "Yes, attackers use it:")); head.appendChild(document.createTextNode(" "));
+    head.appendChild(line("span", "kev-cve", cve));
+    card.appendChild(head);
+    card.appendChild(line("div", "", (vendor && product) ? vendor + " · " + product : (vendor || product)));
+    card.appendChild(line("div", "kev-when", "Added " + added + " · " + (+row[4] === 1 ? "used in ransomware" : "no known ransomware use")));
+    return card;
+  }
+  function word(){ return (box.value || "").trim().toLowerCase(); }
+  function run(){
+    var q = word(); if (q.length < 3) { out.textContent = ""; return; }
+    load().then(function(l){
+      if (word() !== q) return;   // more was typed while the list was coming: only the last question is answered
+      out.textContent = "";
+      if (!l) { out.textContent = "The list of exploited software could not be opened. Try again when this device is online."; return; }
+      var all = rows(l).filter(function(r){ return matches(r, q); });
+      if (!all.length) { out.textContent = "Not on the list of " + String(l.made || "").slice(0, 10) + ". That does not mean it is safe."; return; }
+      all.slice(0, 8).forEach(function(r){ out.appendChild(show(r)); });
+      out.appendChild(line("p", "est-msg", (all.length > 8 ? "The newest 8 of " + all.length + ". " : "") + "From the CISA list of " + String(l.made || "").slice(0, 10) + "."));
+    });
+  }
+  box.addEventListener("input", run);
 })();
 </script>
 </body>

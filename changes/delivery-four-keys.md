@@ -1,0 +1,1 @@
+**The delivery check now says how long a change takes and how fast a break is mended**, from the pull requests' own open-to-merge times (`governance/delivery.py --pulls`): lead time is the median over the last four weeks, and time to restore is a Fix or Revert pull's own; with no history yet both say so plainly instead of reading a false zero.

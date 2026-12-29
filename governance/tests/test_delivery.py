@@ -63,6 +63,80 @@ def test_it_falls_back_to_head_when_there_is_no_main(tmp_path):
     assert dlv.compute(cwd=tmp_path)["merges"] == 1
 
 
+def _ago(now):
+    def iso(hours_ago):
+        return (dt.datetime.fromtimestamp(now - hours_ago * 3600, dt.timezone.utc)
+                .isoformat().replace("+00:00", "Z"))
+    return iso
+
+
+def test_lead_time_and_restore_come_from_the_pulls_own_times(tmp_path):
+    now = 1_000_000_000.0
+    iso = _ago(now)
+    pulls = [
+        {"created_at": iso(10), "merged_at": iso(4), "title": "Add a thing"},     # 6 hours open
+        {"created_at": iso(20), "merged_at": iso(8), "title": "Improve docs"},    # 12 hours open
+        {"created_at": iso(30), "merged_at": iso(2), "title": "Fix a thing"},     # 28 hours open, a mend
+    ]
+    d = dlv.compute(cwd=tmp_path, now=now, pulls=pulls)
+    assert d["lead_time_hours"] == 12.0                 # median of 6, 12, 28
+    assert d["restore_hours"] == 28.0                   # the Fix pull's own open-to-merge
+    e = dlv.compute(cwd=tmp_path, now=now, pulls=None)
+    assert e["lead_time"] == "not enough history yet"
+    assert e["restore"] == "not enough history yet"
+    assert e["lead_time_hours"] is None and e["restore_hours"] is None
+
+
+def test_the_window_is_the_last_28_days_counted_by_merge_time(tmp_path):
+    now = 1_000_000_000.0
+    iso = _ago(now)
+    pulls = [
+        {"created_at": iso(20), "merged_at": iso(8), "title": "Improve docs"},      # in window, 12 hours
+        {"created_at": iso(30), "merged_at": iso(2), "title": "Fix a thing"},       # in window, 28 hours
+        {"created_at": iso(960), "merged_at": iso(240), "title": "Long open"},      # opened 40 days ago, merged 10 days ago: in by merge
+        {"created_at": iso(1060), "merged_at": iso(720), "title": "Old thing"},     # merged 30 days ago: out of the window
+        {"created_at": None, "merged_at": iso(3), "title": "No open time"},         # missing created_at: left out, never crash
+        "not a pull row",                                                          # wrong shape: skipped, never crash
+    ]
+    d = dlv.compute(cwd=tmp_path, now=now, pulls=pulls)
+    assert d["lead_time_hours"] == 28.0                 # 12, 28, 720 in window -> median 28; the 30-day-old pull is out
+    assert d["restore_hours"] == 28.0                   # only the Fix pull, its own open-to-merge
+
+
+def test_a_bare_time_is_read_as_utc(tmp_path):
+    now = 1_000_000_000.0                               # 2001-09-09T01:46:40Z
+    d = dlv.compute(cwd=tmp_path, now=now, pulls=[
+        {"created_at": "2001-09-09T01:46:40", "merged_at": "2001-09-09T03:46:40Z", "title": "Add a thing"},
+    ])
+    assert d["lead_time_hours"] == 2.0                  # a zone-less time never crashes the subtraction
+
+
+def test_main_reads_a_pulls_file(tmp_path, capsys):
+    now = dt.datetime.now(dt.timezone.utc)
+
+    def iso(hours_ago):
+        return (now - dt.timedelta(hours=hours_ago)).isoformat().replace("+00:00", "Z")
+    import json
+    path = tmp_path / "pulls.json"
+    path.write_text(json.dumps([
+        {"created_at": iso(10), "merged_at": iso(4), "title": "Add a thing"},
+        {"created_at": iso(20), "merged_at": iso(8), "title": "Improve docs"},
+        {"created_at": iso(30), "merged_at": iso(2), "title": "Fix a thing"},
+    ]), "utf-8")
+    assert dlv.main(["--pulls", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert "Lead time: 12 hours" in out and "Time to restore: 28 hours" in out
+    assert dlv.main(["--pulls", str(tmp_path / "missing.json")]) == 0
+    assert "Lead time: not enough history yet" in capsys.readouterr().out
+
+
+def test_compute_without_git_reports_zero_ships_and_the_pull_keys(tmp_path):
+    d = dlv.compute(cwd=tmp_path)
+    assert d["git_ok"] is False
+    assert d["merges"] == 0 and d["fixed"] == 0
+    assert d["lead_time"] == "not enough history yet" and d["restore"] == "not enough history yet"
+
+
 def test_the_report_line_names_the_two_keys(tmp_path):
     g = _git(tmp_path)
     g("init", "-q"), g("branch", "-M", "main")
