@@ -176,6 +176,14 @@ def test_relevant_tests_prefers_the_modules_own_test_file(repo):
     assert cmd[len(fg.PYTEST):][0] == "tests/test_calc2.py"
 
 
+def test_relevant_tests_prefers_a_suffixed_own_test_over_a_mention_that_sorts_first(repo):
+    (repo / "calc3.py").write_text("def y():\n    return 3\n")
+    (repo / "tests" / "test_a_mention3.py").write_text("import calc3\n")    # mentions the module, sorts first alphabetically
+    (repo / "tests" / "test_calc3_kinds.py").write_text("import calc3\n\ndef test_y():\n    assert calc3.y() == 3\n")
+    picked = fg.relevant_tests("calc3.py", repo)[len(fg.PYTEST):]
+    assert picked.index("tests/test_calc3_kinds.py") < picked.index("tests/test_a_mention3.py")
+
+
 def test_mutation_never_leaves_stale_bytecode_of_a_mutant_behind(repo):
     """A mutant and the original of the same size written in the same second share a .pyc stamp: the restored source would run the MUTANT's bytecode."""
     (repo / "tests" / "test_f.py").write_text("import calc\n\ndef test_f():\n    assert calc.f(5) is True and calc.f(4) is False\n")

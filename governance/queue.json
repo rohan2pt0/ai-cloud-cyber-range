@@ -169,7 +169,7 @@
       "ask": "Owner 2026-12-05: incorporate the best of the field notes he shared (software factories, small teams, security cues), at the right place",
       "added": "2026-12-05",
       "due": "2026-12-22",
-      "state": "open",
+      "state": "done", "done": "2026-12-29",
       "brief": "AI share: ./securax ai share also says what this month's commits did, in three plain kinds (changed the product, tests and checks, paperwork), so the owner sees how much of the work reaches a person (owner 2026-12-05; queue id agent-step-accounting, slice 1 of 1).\nTest first: add lifecycle/tests/test_share_kinds.py. It must fail now because lifecycle/share.py has no kind_of. It passes when: kind_of gives \"product\" when any file is app or tool code, \"checks\" when the only code is under a tests folder or .github, \"paperwork\" when every file is text, a register or a picture; the --json output carries \"kinds\" with the three counts and they add up to the commits counted.\nChange: lifecycle/share.py (a pure kind_of(files), and one more line in the text and JSON output). Do not touch: how authors are told apart, the navigator hook, budget.json.\nReuse: the git log call share.py already makes, with --name-only; never a second pass over the history.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py.\nOut of scope (a later slice): the cost of re-reading context.",
       "next": "autobuild and the dispatcher count steps by kind (changed the product, analysis, paperwork) and the context re-read cost; show the share in progress",
       "spec": "docs/specs/field-notes-2026-12.md"
