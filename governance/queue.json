@@ -6196,6 +6196,9 @@
       ],
       "after_main": true,
       "brief": "After an incident we can prove the records were not changed (queue id seal-logs-into-case).\nTest first: add to lifecycle/tests/test_incident.py. Fails now because there is no preserve. Passes when, in tmp_path: preserve(case, files) copies each file into the case folder, writes its SHA-256, size and time to preserved.json and chains the entry to the one before; verify_preserved(case) is clean, then names the exact file after one byte changes, and names a file that was removed; a missing source is reported and the rest still go in.\nChange: governance/incident.py (preserve, verify_preserved, `incident preserve CASE FILE...` and `incident verify CASE`). Files owner-only (0600).\nDo not touch: the clock, the filing drafts.\nReuse: the hash chain incident.py already uses for its log.\nPaperwork: a one-line note in changes/ named after the queue id.\nOut of scope: disk images, choosing the logs by itself."
-    }
+    },
+    {"id": "vaccine-plan", "ask": "A dated vaccine plan for each child, on the Kids screen", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: the free national schedule from the birth date, ticks, one tap for a card that is up to date, calendar, sources on the card (test_vaccine_plan)", "rre": [4, 4, 2]},
+    {"id": "plus-clear-of-more", "ask": "The + is never touched by accident when reaching for More", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: 37 px of clear space above the tab bar, held by test234 and test_vaccine_plan", "rre": [4, 4, 2]},
+    {"id": "find-everything", "ask": "Find finds anything that is on any screen or in my own notes", "added": "2026-12-29", "due": "2026-12-29", "state": "done", "next": "Built: MiniSearch on the device over a crawled index of every screen, opens the very line; 86 everyday words held by test_find_everything", "rre": [4, 4, 2]}
   ]
 }

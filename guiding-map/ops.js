@@ -10942,11 +10942,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // a soft Gemini gradient at low strength over a backdrop blur, a hairline edge, a white plus in the dark theme and
       // Google blue in the light. The light drifts slowly (sx-hue), rests under reduced motion and while hidden. It slips
       // away while the page scrolls down and comes back on the way up, as Keep's does, so it never sits on what is being read.
-      + "#gmNoteFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));border-radius:16px!important;box-sizing:border-box;border:1px solid rgba(255,255,255,.22)!important;background:linear-gradient(135deg,rgba(66,133,244,.30),rgba(155,114,203,.26),rgba(217,101,112,.22))!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.22)!important;font-size:0!important;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s ease;animation:sx-hue 22s ease-in-out infinite alternate}"
+      + "#gmNoteFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));border-radius:16px!important;box-sizing:border-box;border:1px solid rgba(255,255,255,.22)!important;background:linear-gradient(135deg,rgba(66,133,244,.30),rgba(155,114,203,.26),rgba(217,101,112,.22))!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.22)!important;font-size:0!important;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s ease;animation:sx-hue 22s ease-in-out infinite alternate}"
       + "#gmNoteFab svg{width:24px;height:24px}"
       + "#gmNoteFab:active{transform:scale(.94)}"
+      + "#sections .afp[onclick]{min-height:44px;align-items:center}"   // the Map's rows are tapped, so they are a finger tall
+      + "mark.gm-hot{background:transparent;color:inherit;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}"
+      + ".gm-found{outline:3px solid #4285f4!important;outline-offset:4px;border-radius:8px}"
       + "#gmNoteFab.gm-fab-under{visibility:hidden}"
-      + "#gmNoteFab.gm-fab-away{transform:translateY(calc(100% + 96px));opacity:0;pointer-events:none}"
+      + "#gmNoteFab.gm-fab-away{transform:translateY(calc(100% + 132px));opacity:0;pointer-events:none}"
       + "html:not([data-theme=dark]) #gmNoteFab{background:linear-gradient(135deg,rgba(66,133,244,.22),rgba(155,114,203,.19),rgba(217,101,112,.16))!important;color:#0b57d0!important;box-shadow:0 1px 3px rgba(60,64,67,.25),0 4px 10px rgba(60,64,67,.14)!important}"
       + "html.gm-hidden #gmNoteFab{animation-play-state:paused}"
       + "@media (prefers-reduced-motion:reduce){#gmNoteFab{transition:none;animation:none}}"
@@ -11981,6 +11984,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (it.due) add({ uid: "pack-" + it.id, date: it.due, name: it.title, desc: (it.steps[packNext(it)] || it.steps[0]) + "\nFrom your pack in the Life OS (Career).", done: packNext(it) < 0, group: "pack" });
       });
     }
+    if ((!group || group === "vaccines") && window.gmVaxDated) window.gmVaxDated().forEach(add);
     if (!group || group === "renewals") {
       ibAll().forEach(function (x) {
         if (x.kind === "note" || !x.due || !RENEW_RX.test((x.t || "") + " " + (x.next || ""))) return;
@@ -12050,7 +12054,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmCalendarDatedICS = function (group) {
     var now = new Date(), stamp = icsDate(now, now.getHours(), now.getMinutes());
     var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SecuRAX//Life OS calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-      "X-WR-CALNAME:" + (group === "career" ? "Career plan" : group === "renewals" ? "Renewals" : group === "pack" ? "My pack" : group === "matrix" ? "Planned steps" : group === "work" ? "Appointments" : "Life OS dates")];
+      "X-WR-CALNAME:" + (group === "career" ? "Career plan" : group === "renewals" ? "Renewals" : group === "vaccines" ? "Vaccines" : group === "pack" ? "My pack" : group === "matrix" ? "Planned steps" : group === "work" ? "Appointments" : "Life OS dates")];
     datedPlan(group).forEach(function (x) {
       var d = String(x.e.date).replace(/-/g, "").slice(0, 8), nd = new Date(x.e.date + "T00:00:00"); nd.setDate(nd.getDate() + 1);
       L.push("BEGIN:VEVENT", "UID:" + x.k + "@local", "SEQUENCE:" + x.v, "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + ymd(nd).replace(/-/g, ""),
@@ -12310,7 +12314,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
 
   /* -- 6b. Each child gets THIS quarter's three actions (tick them) and the monthly SIP that funds their education -- */
   var KID_ACTIONS = [
-    [2, ["Vaccinations up to date on the IAP schedule (check the card)", "15 minutes a day of talking, reading or singing together", "Growth and development check with the paediatrician"]],
+    [2, ["Vaccine plan above ticked against the card", "15 minutes a day of talking, reading or singing together", "Growth and development check with the paediatrician"]],
     [5, ["Read together at least 5 nights a week", "One outdoor physical activity every day", "Dental check (every 6 months)"]],
     [12, ["One sport and one skill both running (confirm the classes)", "Pocket money in three jars: spend, save, give", "Eye and dental check"]],
     [17, ["One career-exposure day (shadow someone, visit a workplace)", "Show them the family budget once and answer every question", "Annual health check, including how they are really doing"]],
@@ -12323,12 +12327,116 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return '<div style="font-size:12px;color:var(--text);margin-top:8px;line-height:1.55">\u{1F393} Education fund: about <b>' + rs(g.sip) + ' a month</b>, the same amount every month, reaches about ' + rs(g.future) + ' at 18.</div>'
       + '<div style="font-size:12px;color:var(--muted)">' + (g.typed ? 'Your' : 'An example') + ' cost today of ' + rs(g.cost) + ' (edit "Degree you are planning for" in Life Map), ' + g.infl + '% a year education inflation and ' + g.ret + '% a year from equity funds, both our assumptions. A plan, not a promise.</div>';
   }
+  /* -- 6c. The vaccine plan (owner, 2026-12-29: "Where is the child's vaccination plans"): every visit with its own date, worked out from the
+     birth date the profile already holds. India's free national schedule leads; the paediatricians' extras sit folded under it. The app never
+     says a dose was missed when nobody has told it: it asks once to compare with the vaccine card. Sources are linked on the card itself.
+     A visit's id is permanent: it names the tick and the calendar event. `from`/`to` are [months, days] after birth. */
+  var VAX_FREE = [
+    { id: "birth", when: "At birth", from: [0, 0], to: [0, 15], what: "BCG (tuberculosis), polio drops, hepatitis B" },
+    { id: "w6", when: "6 weeks", from: [0, 42], to: [0, 69], what: "Pentavalent 1 (five in one), polio drops and injection, rotavirus drops, pneumococcal 1" },
+    { id: "w10", when: "10 weeks", from: [0, 70], to: [0, 97], what: "Pentavalent 2, polio drops, rotavirus drops" },
+    { id: "w14", when: "14 weeks", from: [0, 98], to: [0, 125], what: "Pentavalent 3, polio drops and injection, rotavirus drops, pneumococcal 2" },
+    { id: "m9", when: "9 to 12 months", from: [9, 0], to: [12, 0], what: "Measles and rubella 1, third polio injection, pneumococcal booster, vitamin A", je: true },
+    { id: "m16", when: "16 to 24 months", from: [16, 0], to: [24, 0], what: "Measles and rubella 2, DPT booster 1, polio drops booster, vitamin A", je: true },
+    { id: "y5", when: "5 to 6 years", from: [60, 0], to: [72, 0], what: "DPT booster 2" },
+    { id: "y10", when: "10 years", from: [120, 0], to: [132, 0], what: "Td (tetanus and diphtheria)" },
+    { id: "y14", when: "14 years, girls", from: [168, 0], to: [180, 0], girl: true, what: "HPV, one dose, against cervical cancer" },
+    { id: "y16", when: "16 years", from: [192, 0], to: [204, 0], what: "Td (tetanus and diphtheria)" }
+  ];
+  var VAX_MORE = [
+    ["6 and 7 months, then every year until 5", "Flu"],
+    ["6 to 9 months", "Typhoid conjugate"],
+    ["9 months, 15 months, 4 to 6 years", "MMR (adds mumps to measles and rubella)"],
+    ["12 months; a second dose at 18 to 19 months for the inactivated kind", "Hepatitis A"],
+    ["15 months and 18 to 19 months", "Chickenpox"],
+    ["9 up to 15 years", "HPV: one dose for girls, two for boys"],
+    ["10 years", "Tdap (adds whooping cough to Td)"]
+  ];
+  var VAX_SRC = [
+    ["National schedule", "https://nhm.gov.in/New_Updates_2018/NHM_Components/Immunization/report/National_%20Immunization_Schedule.pdf"],
+    ["Third polio injection, 2023", "https://resources.risemohfw.in/uploads/2022/12/30/fipv-poster-english.pdf"],
+    ["Free HPV for girls of 14, 2026", "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/feb/doc2026228807201.pdf"],
+    ["Indian Academy of Pediatrics, May 2026", "https://www.indianpediatrics.net/may2026/311.pdf"]
+  ];
+  function vaxAt(dob, p) {   // a month-end birth stays inside the month it lands in (31 May + 9 months = 28 February)
+    var a = String(dob).split("-"), y = +a[0], m = +a[1] - 1 + p[0], last = new Date(y, m + 1, 0).getDate();
+    return ymd(new Date(y, m, Math.min(+a[2], last) + p[1]));
+  }
+  function vaxUid(k, id) { var h = 5381, s = String(k.name); for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return "vax-" + h.toString(36) + "-" + id; }
+  // Pure: the visits for one child on one day. state: given | now | past | next.
+  window.gmVaxPlan = function (k, today, given) {
+    if (!k || !/^\d{4}-\d\d-\d\d$/.test(String(k.dob || ""))) return [];
+    var t = today || ymd(), g = given || (G("gm_vax", {}) || {})[k.name] || {};
+    return VAX_FREE.filter(function (v) { return !(v.girl && k.sex === "m"); }).map(function (v) {
+      var from = vaxAt(k.dob, v.from), to = vaxAt(k.dob, v.to);
+      return { id: v.id, when: v.when, what: v.what, je: !!v.je, from: from, to: to, given: g[v.id] || "", state: g[v.id] ? "given" : t < from ? "next" : t <= to ? "now" : "past" };
+    });
+  };
+  function vaxKid(n) { return (P.kids || []).filter(function (k) { return k && k.name === n; })[0]; }
+  var _vaxOpen = "";   // ticking inside the open list keeps it open: a redraw never folds away what the person is working in
+  function vaxPut(n, fn) {
+    var box = [].filter.call(document.querySelectorAll("details.gm-vax-all[open]"), function (x) { return x.getAttribute("data-kid") === n; })[0]; _vaxOpen = box ? n : "";
+    var a = G("gm_vax", {}) || {}; a[n] = a[n] || {}; fn(a[n]); S_("gm_vax", a); renderAll(); }
+  window.gmVaxTick = function (arg) {
+    var i = String(arg).lastIndexOf("|"), n = String(arg).slice(0, i), id = String(arg).slice(i + 1);
+    if (!vaxKid(n) || !VAX_FREE.some(function (v) { return v.id === id; })) return;
+    vaxPut(n, function (g) { if (g[id]) delete g[id]; else g[id] = ymd(); g._seen = ymd(); });
+  };
+  window.gmVaxAll = function (n) {   // "the card is complete up to today": only the visits whose time has passed, never one still ahead or open now
+    var k = vaxKid(n); if (!k) return;
+    gmSnap("marked past vaccines as given");
+    vaxPut(n, function (g) { gmVaxPlan(k, ymd(), g).forEach(function (v) { if (v.state === "past") g[v.id] = ymd(); }); g._seen = ymd(); });
+    gmToast("Saved. Undo is on Today.");
+  };
+  window.gmVaxOpen = function () { goTab("kids"); if (typeof window.gmCalmGo === "function") window.gmCalmGo(".gm-vax"); };
+  function vaxDay(d) { return new Date(d + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); }
+  function vaxRow(k, v) {
+    var on = v.state === "given", say = on ? "Given" : v.state === "now" ? "Due now, by " + vaxDay(v.to) : v.state === "past" ? "Was due by " + vaxDay(v.to) : "From " + vaxDay(v.from);
+    return '<div class="gm-vax-r" data-state="' + v.state + '" style="display:flex;gap:10px;align-items:center;margin:8px 0"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">' + esc(v.when) + ' <span style="font-weight:500;color:var(--muted)">\u00b7 ' + esc(say) + '</span></div>'
+      + '<div style="font-size:14px;line-height:1.45">' + esc(v.what) + (v.je ? '. Japanese encephalitis too, where it is found' : '') + '.</div></div>'
+      + '<button type="button" class="gm-quiet" style="min-height:44px;min-width:72px" data-gm="gmVaxTick" data-arg="' + esc(k.name + "|" + v.id) + '" aria-pressed="' + on + '" aria-label="' + esc((on ? "Undo " : "Given: ") + v.when + ", " + k.name) + '">' + (on ? "Undo" : "Given") + '</button></div>';
+  }
+  window.gmVaxHTML = function (k) {
+    var plan = gmVaxPlan(k); if (!plan.length || age(k.dob) >= 18) return "";
+    var top = '<div class="gm-vax" style="margin:10px 0 12px"><div style="font-size:16px;font-weight:800">Vaccine plan</div>';
+    if (!gmRegionIN()) return top + '<div style="font-size:14px;line-height:1.5;margin-top:4px">Each country has its own schedule. Your doctor or health service has the one for ' + esc(k.name) + '; <a href="https://immunizationdata.who.int/global/wiise-detail-page/vaccination-schedule-for-country_name" target="_blank" rel="noopener noreferrer">see your country\u2019s at the World Health Organization</a>.</div></div>';
+    var seen = !!((G("gm_vax", {}) || {})[k.name] || {})._seen, past = plan.filter(function (v) { return v.state === "past"; }), now = plan.filter(function (v) { return v.state === "now"; }), next = plan.filter(function (v) { return v.state === "next"; });
+    var one = now[0] || next[0], h = top, n = plan.filter(function (v) { return v.state === "given"; }).length;
+    if (past.length && !seen) h += '<div style="font-size:14px;line-height:1.5;margin-top:4px">Take out ' + esc(k.name) + '\u2019s vaccine card. Has everything due before today been given?</div>'
+      + '<button type="button" class="btn btn-p" style="min-height:44px;margin-top:8px" data-gm="gmVaxAll" data-arg="' + esc(k.name) + '">Yes, all given</button>'
+      + '<div style="font-size:14px;color:var(--muted);margin-top:6px">Not sure? Open every visit below and tick only what the card shows.</div>';
+    else if (past.length) h += '<div style="font-size:14px;line-height:1.5;margin-top:4px"><b>' + past.length + (past.length === 1 ? ' visit is' : ' visits are') + ' not ticked.</b> A missed dose can usually still be given. Show the card at a health centre or to the doctor.</div>' + vaxRow(k, past[0]);
+    if (one) h += vaxRow(k, one); else if (!past.length) h += '<div style="font-size:14px;margin-top:4px">Every visit on the national schedule is done.</div>';
+    h += '<details class="gm-vax-all" data-kid="' + esc(k.name) + '"' + (_vaxOpen === k.name ? " open" : "") + ' style="margin-top:4px"><summary style="cursor:pointer;font-size:14px;font-weight:700;min-height:44px;display:flex;align-items:center">Every visit \u00b7 ' + n + ' of ' + plan.length + ' ticked</summary>'
+      + plan.map(function (v) { return vaxRow(k, v); }).join("")
+      + '<div style="font-size:14px;line-height:1.5;margin-top:10px"><b>Often suggested too, usually paid.</b> Ask the doctor which ones suit ' + esc(k.name) + '.</div>'
+      + VAX_MORE.map(function (x) { return '<div style="font-size:14px;line-height:1.45;margin-top:6px"><b>' + esc(x[1]) + '</b> \u00b7 ' + esc(x[0]) + '</div>'; }).join("")
+      + '<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-top:12px">The visits above are free at government health centres. A guide to the schedule, not medical advice: the doctor and the card decide. Checked 29 December 2026: '
+      + VAX_SRC.map(function (s) { return '<a href="' + s[1] + '" target="_blank" rel="noopener noreferrer">' + esc(s[0]) + '</a>'; }).join(", ") + '.</div></details>';
+    if (now.length || next.length) h += '<button type="button" class="gm-quiet" style="min-height:44px" data-haptic="success" data-gm="gmCalendarDated" data-arg="vaccines">Add to calendar</button>';
+    return h + '</div>';
+  };
+  // The calendar: what is still ahead. A visit already sent stays in the list until it is ticked, then goes out once more as cancelled.
+  window.gmVaxDated = function () {
+    if (!profOK() || !gmRegionIN()) return [];
+    var led = G("gm_cal_seq", {}) || {}, t = ymd(), out = [];
+    (P.kids || []).forEach(function (k) {
+      if (!k || !k.name) return;
+      gmVaxPlan(k, t).forEach(function (v) {
+        var uid = vaxUid(k, v.id); if (v.to < t && !led["securax-gm-" + uid]) return;
+        if (v.state === "given" && !led["securax-gm-" + uid]) return;
+        out.push({ uid: uid, date: v.from, name: "Vaccines for " + k.name + ": " + v.when, desc: v.what + ". Take the vaccine card. Free at a government health centre. Tick it in the Life OS, Kids, when it is given.", done: v.state === "given", group: "vaccines" });
+      });
+    });
+    return out;
+  };
+
   window.kidStage = function (k) {
     var ka = age(k.dob), list = null;
     KID_ACTIONS.forEach(function (x) { if (!list && ka <= x[0]) list = x[1]; });
     var stages = [[2, "0-2: The 1000-day window"], [5, "3-5: Play-based learning"], [12, "6-12: Skills and character"], [17, "13-17: Direction years"], [99, "18+: Launch"]];
     var st = ""; stages.forEach(function (x) { if (!st && ka <= x[0]) st = x[1]; });
-    var done = G("gm_kid_done", {}), q = qKeyNow(), h = '<div class="kid-stage"><div class="ks-t">' + esc(k.name) + ' — age ' + ka + '</div><div class="ks-s">' + st + '</div>'
+    var done = G("gm_kid_done", {}), q = qKeyNow(), h = '<div class="kid-stage"><div class="ks-t">' + esc(k.name) + ' — age ' + ka + '</div><div class="ks-s">' + st + '</div>' + gmVaxHTML(k)
       + '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:9px 0 5px">This quarter (' + q + ')</div>';
     var three = "", all = list.every(function (t, i) { return !!done[k.name + "|" + q + "|" + i]; });
     list.forEach(function (t, i) {
@@ -21292,6 +21400,59 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     FALLBACK_SCREENS.forEach(function (id) { if (ids.length < 4 && ids.indexOf(id) < 0) ids.push(id); });
     return ids.slice(0, 4).map(function (id) { return { t: screenLabel(id), sub: "Open the screen", go: id }; });
   }
+  /* What is ON the screens, and in the person's own notes (owner, 2026-12-29: "APAAR" stood in the Family checklist and Find said "Nothing matched",
+     because it only knew a hand-kept list of words). The engine is MiniSearch (vendor/, MIT): ranked, forgiving of a slip in spelling, and on the
+     device, so a private note never leaves to be searched. The screens' words come from find-index.json, which a crawl of every screen writes. */
+  var _fx = null, _fxAway = null, _me = null, _meSig = "";
+  function fxEngine(docs) {
+    var m = new window.MiniSearch({ fields: ["t"], storeFields: ["i"], tokenize: function (x) { return norm(x).split(/[^a-z0-9\u0900-\u0dff]+/); }, processTerm: function (x) { return x || null; } });
+    m.addAll(docs.map(function (d, i) { return { id: i, i: i, t: d.t }; })); return { m: m, docs: docs };
+  }
+  function fxAsk(e, terms, most) {
+    if (!terms.length) return [];   // only small words ("my the"): nothing to look for
+    var o = { prefix: function (x) { return x.length > 2; }, fuzzy: function (x) { return x.length > 3 ? 0.2 : false; }, combineWith: "AND", weights: { prefix: 0.7, fuzzy: 0.25 } }, q = terms.join(" ");
+    var hits = e.m.search(q, Object.assign({}, o, { fuzzy: false })); if (!hits.length) hits = e.m.search(q, o);   // a spelling is forgiven only when nothing is spelt that way
+    hits = hits.filter(function (h) { return h.terms.every(function (x) { return h.queryTerms.some(function (y) { return x.slice(0, 2) === y.slice(0, 2); }); }); });   // a slip is seldom in the first two letters
+    if (!hits.length && terms.length > 1) hits = e.m.search(q, Object.assign({}, o, { fuzzy: false, prefix: false, combineWith: "OR" })).filter(function (h) { return h.queryTerms.length >= terms.length - 1; }).slice(0, 5);
+    return hits.slice(0, most).map(function (h) { return e.docs[h.id]; });
+  }
+  function fxScreens() {
+    var away = window.gmAway ? window.gmAway() : false; if (_fx && _fxAway === away) return _fx;
+    var ix = window.GM_FIND_INDEX || {}, docs = [];
+    Object.keys(ix).forEach(function (t) { (ix[t].all || []).concat((away ? ix[t].away : ix[t].india) || []).forEach(function (x) { docs.push({ t: x, tab: t }); }); });
+    _fxAway = away; return (_fx = fxEngine(docs));
+  }
+  function fxMine() {
+    var sig = ["gm_inbox", "sovP", "gm_vital", "gm_facts", "gm_region"].map(function (k) { return localStorage.getItem(k) || ""; }).join("|"); if (_me && _meSig === sig) return _me;
+    var docs = [], P0 = G("sovP", {}) || {};
+    (G("gm_inbox", []) || []).forEach(function (x) {
+      if (!x || typeof x !== "object" || !words(x.t)) return; var all = words(x.t) + (words(x.next) ? "\n" + words(x.next) : ""), one = all.split("\n")[0], rest = all.slice(one.length + 1).replace(/\s+/g, " ");
+      docs.push({ t: all, show: one, sub: x.kind === "note" ? "Your note" : x.done ? "In Notes, done" : "In Notes", more: rest, tab: "inbox", run: x.kind === "note" ? function () { window.gmNoteEditor(x.id); } : null });
+    });
+    try { (window.gmVitalNow ? window.gmVitalNow().items : []).forEach(function (x) { docs.push({ t: x.who + " " + x.label + " " + x.action, show: x.who + ": " + x.label, sub: "Family checklist" + (x.done ? ", done" : ""), tab: "life", at: x.label }); }); } catch (e) {}
+    (Array.isArray(P0.kids) ? P0.kids : []).forEach(function (k) { if (k && words(k.name)) docs.push({ t: k.name, show: k.name, sub: "Your child: plan and vaccines", tab: "kids", at: k.name }); });
+    if (words(P0.pname)) docs.push({ t: P0.pname, show: P0.pname, sub: "Your partner, in your profile", tab: "life", run: function () { window.editProfile(); } });
+    (Array.isArray(P0.loans) ? P0.loans : []).forEach(function (l) { if (l && words(l.name || l.type)) docs.push({ t: words(l.name) + " " + words(l.type), show: words(l.name || l.type), sub: "Your loan", tab: "money", at: words(l.name || l.type) }); });
+    _meSig = sig; return (_me = fxEngine(docs));
+  }
+  function fxCut(t, terms) {   // the part of a long line that holds the word, on whole words
+    if (t.length <= 110) return t; var n = norm(t), at = Math.max(0, n.indexOf(terms[0] || "")), a = at < 70 ? 0 : t.lastIndexOf(" ", at - 40) + 1, b = t.indexOf(" ", a + 105);
+    return (a ? "\u2026" : "") + t.slice(a, b < 0 ? t.length : b) + (b < 0 ? "" : "\u2026");
+  }
+  window.gmFindLang = function () { window.gmFindShow("ops", "Language"); };
+  // Go to the very line: open its screen, unfold what holds it, bring it to the middle and mark it for a moment.
+  window.gmFindShow = function (tab, line) {
+    if (typeof goTab === "function") goTab(tab);
+    setTimeout(function () {
+      var flat = function (x) { return norm(x).replace(/[^a-z0-9\u0900-\u0dff]+/g, ""); }, want = flat(line), box = document.getElementById("sections"); if (!box || !want) return;
+      var el = null, find = function (w) { [].forEach.call(box.querySelectorAll("*"), function (x) { if (!/^(SCRIPT|STYLE)$/.test(x.tagName) && flat(x.textContent).indexOf(w) >= 0) el = x; }); };   // document order: the last is the deepest
+      find(want); if (!el && want.length > 40) find(want.slice(0, 40)); if (!el) return;
+      while (el.parentElement !== box && (el.offsetHeight || 40) < 24) el = el.parentElement;
+      var d = el; for (; d && d !== box; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
+      try { el.scrollIntoView({ block: "center" }); } catch (e) {}
+      el.classList.add("gm-found"); setTimeout(function () { el.classList.remove("gm-found"); }, 2600);
+    }, 120);
+  };
   // The Find dialog shows this when a query matches nothing, so a blank box never appears (queue find-screens).
   window.gmFindFallback = function () { return { kind: "Nothing matched. Try:", items: topScreens() }; };
   window.gmFind = function (q) {
@@ -21330,17 +21491,31 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");
       act("Log a spend", "Amount, kind, done", "gmSpendQuick", "expense spent spending paid bought money cost record");
       act("Rest and sounds", "Rain, sea or a fan to sleep or focus, and a spoken body scan", "gmRest", "white noise sleep sound rain sea fan yoga nidra nsdr body scan relax calm anxiety grounding meditation neend");
+      act("Vaccine plan", "Each child\u2019s vaccines, with dates", "gmVaxOpen", "vaccine vaccination vaccines immunisation immunization polio bcg measles hpv child baby kids tika teeka schedule");
       act("Family checklist", "IDs, schemes, vaccines and pensions, for each person", "gmVitalOpen", "aadhaar pan senior citizen scheme pension jeevan pramaan life certificate vaccine vaccination polio baby child sukanya ssy ppf cibil credit score nominee doctor ca lawyer parents family member");
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
-      act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
+      act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list wifi password remember");
       act("Our promise to you", "Five things you may hold us to", "gmPromise", "promise trust privacy sold tracking offline export everything");
       act("See it with an example family", "A made-up life to explore. Yours is not touched", "gmDemo", "demo example sample dummy tour explore try");
       act("Erase this device", "Opens its guarded place in Settings. Nothing goes yet", "gmMenuDanger", "erase wipe delete remove all data reset");
       act("Selling or giving away a device", "Six steps before it leaves your hands", "gmOldDevice", "sell sold old phone laptop tablet watch erase wipe repair give away");
       act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");
+      // The estate's own places and the settings people ask for by name (2026-12-29: of 86 everyday words tried, 21 found nothing).
+      var door = window.SXWay && SXWay.atDoor() ? location.origin : window.SXWay ? SXWay.front() : "";
+      var place = function (t, sub, url, also) { add(0, t, sub, "today", function () { window.gmGo(url); }, also); };
+      if (gmTheatre()) place("Theatre", "Your films, on your own server", gmTheatre(), "movie movies film films cinema video watch tv");
+      place("Cyber range", door ? "Practise an attack, safely" : "In All apps", door ? door + "/range/" : "hub.html", "cyber range drill exercise simulation attack practice security training");
+      place("All apps", "Theatre, Chat, Vault, Health and the rest", "hub.html", (gmTheatre() ? "" : "movie movies film films cinema tv ") + "command center centre apps vault passwords chat photos media health status server estate");
+      act("Text size", "Bigger or smaller words everywhere", "gmTextSize", "font size letters bigger smaller large text zoom read eyes");
+      act("Language", "English, Hindi, Marathi and more", "gmFindLang", "language marathi hindi gujarati tamil bhasha translate");
+      act("Allow alerts on this device", "One tap, no other app", "gmPushOn", "notifications alerts reminders push ring");
+      act("Dates in my calendar", "Every date here, in the calendar you already use", "gmCalendarDated", "google calendar outlook apple calendar ics export dates reminders");
+      add(0, "Resume and career", "Your path, offers and interview proofs", "career", null, "resume cv biodata interview job change offer notice period gratuity");
+      add(0, "Scams and emergencies", "What to do, step by step", "risk", null, "otp scam fraud cheated hacked emergency contact first aid ambulance police earthquake flood fire disaster lost wallet stolen");
+      add(0, "Papers and renewals", "What falls due, and when", "deadlines", null, "passport renewal licence visa puc insurance expiry documents itr income tax return filing");
       add(0, "Lock the app", "Keep SecuRAX behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
-      add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); });
+      add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); }, "dark mode night mode light mode black");
     } catch (e) {}
     try {   // goals: the quarter's objectives and their key results (sovS)
       var s = G("sovS", { okrs: [] });
@@ -21373,20 +21548,50 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     try {   // coming up: birthdays, a loan's last EMI, rent, renewals and the month-end check-in
       coming().forEach(function (x) { if (x && words(x.t)) add(5, words(x.t), words(x.s) || (x.days >= 0 ? "In " + x.days + " days" : "The date has passed; check it"), "today"); });
     } catch (e) {}
+    var more = [], strong = kinds.some(function (k) { return k[1].some(function (x) { return x.sc > 3; }); });
+    try {
+      var terms = (nw.length ? nw : /\s/.test(nq) ? [] : [nq]).filter(function (w, i, a) { return a.indexOf(w) === i; }), have = {};
+      if (terms.length > 1 && terms[0] === terms[terms.length - 1]) terms.pop();
+      kinds.forEach(function (k) { k[1].forEach(function (x) { have[norm(x.t)] = 1; }); });
+      var mine = fxAsk(fxMine(), terms, 8).filter(function (d) { return !have[norm(d.show)]; }).map(function (d) {
+        have[norm(d.show)] = 1; if (d.at) have[norm(d.at)] = 1;
+        return { t: fxCut(d.show, terms), sub: d.sub + (d.more ? " \u00b7 " + fxCut(d.more, terms) : ""), go: d.tab, run: d.run || function () { window.gmFindShow(d.tab, d.at || d.show); } };
+      });
+      var on = fxAsk(fxScreens(), terms, 24).filter(function (d) { var n = norm(d.t); if (have[n]) return false; have[n] = 1; return true; }).slice(0, 10).map(function (d) {
+        return { t: fxCut(d.t, terms), sub: "On " + screenLabel(d.tab), go: d.tab, run: function () { window.gmFindShow(d.tab, d.t); } };
+      });
+      // a guess at a spelling ("film" read as "file") steps aside when the word itself is found somewhere
+      if (strong || mine.concat(on).some(function (x) { return terms.length && norm(x.t + " " + x.sub).indexOf(terms[0]) >= 0; })) kinds[0][1] = kinds[0][1].filter(function (x) { return x.sc > 3 || terms.length > 1; });
+      if (mine.length) more.push({ kind: "Yours", items: mine });
+      if (on.length) more.push({ kind: "On your screens", items: on });
+    } catch (e) { console.log(e); }
     return kinds.filter(function (k) { return k[1].length; }).map(function (k) {
       k[1].sort(function (a, b) { return b.sc - a.sc; });
       return { kind: k[0], items: k[1].slice(0, 8).map(function (x) { return { t: x.t, sub: x.sub, go: x.go, run: x.run }; }) };
-    });
+    }).concat(more);
   };
   window.gmFindOpen = function () {
     if (typeof gmDlg !== "function") return;
-    gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Find</div>'
-      + '<input type="text" id="gmFindIn" placeholder="Goals, homes, people, policies, what is coming up" autocomplete="off">'
+    gmDlg('<div style="font-weight:800;font-size:16px;margin-bottom:8px">Find</div>'
+      + '<input type="text" id="gmFindIn" placeholder="Search everything" aria-label="Search everything" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">'
       + '<div id="gmFindOut" style="margin-top:8px;max-height:55vh;overflow:auto"></div>');
     var inp = document.getElementById("gmFindIn"), out = document.getElementById("gmFindOut"), last = [], shown = [];
+    // At the top, and only as tall as the room the keyboard leaves: the answers are never behind it.
+    var ov = document.getElementById("gmOverlay"), vv = window.visualViewport;
+    if (ov) { ov.classList.add("gm-find-ov"); ov.style.alignItems = "flex-start"; ov.style.padding = "calc(10px + env(safe-area-inset-top)) 12px 12px"; if (ov.firstElementChild) ov.firstElementChild.style.maxWidth = "560px"; }
+    function fit() {
+      if (!document.body.contains(out)) { if (vv) vv.removeEventListener("resize", fit); return; }
+      var h = vv ? vv.height : window.innerHeight; out.style.maxHeight = Math.max(160, Math.round(h - out.getBoundingClientRect().top - 30)) + "px";
+    }
+    if (vv) vv.addEventListener("resize", fit); setTimeout(fit, 0); setTimeout(fit, 350); setTimeout(function () { try { fxScreens(); } catch (e) {} }, 60);   // ready before the first letter
+    function hot(t) {   // the words that matched, marked
+      var ws = norm(inp.value).split(/[^a-z0-9\u0900-\u0dff]+/).filter(function (w) { return w.length > 1; }), n = norm(t); if (n.length !== t.length || !ws.length) return esc(t);
+      var best = null; ws.forEach(function (w) { var i = n.indexOf(w); if (i >= 0 && (!best || w.length > best[1])) best = [i, w.length]; });
+      return best ? esc(t.slice(0, best[0])) + '<mark class="gm-hot">' + esc(t.slice(best[0], best[0] + best[1])) + "</mark>" + esc(t.slice(best[0] + best[1])) : esc(t);
+    }
     function row(it, gi, i) {
       return '<button data-g="' + gi + '" data-i="' + i + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;background:var(--cardAlt);color:var(--text);border:1px solid var(--border);border-radius:10px;cursor:pointer">'
-        + '<span style="font-weight:700;font-size:13px">' + esc(it.t) + '</span><span style="font-size:12px;color:var(--muted)">' + esc(it.sub) + '</span></button>';
+        + '<span style="font-weight:600;font-size:16px;line-height:1.35">' + hot(it.t) + '</span><span style="font-size:14px;color:var(--muted)">' + esc(it.sub) + '</span></button>';
     }
     function render() {
       last = window.gmFind ? gmFind(inp.value) : [];
@@ -22562,7 +22767,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     { id: "vaccines", kind: "todo", yearly: true, risk: 78, effort: 1, src: "uip", who: function (m) { return m.role === "kid" && m.age < 17; },
       label: "Vaccines up to date, polio included",
       why: "A missed dose can usually be caught up. The national programme\u2019s vaccines are free at government centres.",
-      action: "Check the vaccine card with the child\u2019s doctor or at a health centre, and keep a photo of it." },
+      action: "Compare the vaccine plan in Kids with the child\u2019s card, ask a doctor or a health centre about any gap, and keep a photo of the card." },
     { id: "jeevan", kind: "option", yearly: true, risk: 90, effort: 1, src: "jeevan", who: function (m) { return m.age >= 60 && m.role !== "help"; },
       label: "Life certificate (Jeevan Pramaan), if they draw a pension",
       why: "Without it a government pension can pause until it is given.",

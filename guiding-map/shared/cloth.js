@@ -217,6 +217,14 @@
     var s = make(7, key * 2); for (var n = 0; n < 90; n++) step(s, key * 2, 1 / 60);
     return (POSE[key] = s);
   }
+  // Work that can wait does: Goals took 1.3 s to open on a slow phone because the pose and the first WebGL frame were made in the middle of the tap
+  // (measured 2026-12-29). The pose is now settled beforehand in slices of a few milliseconds, and the SVG flag stands until the page is at rest.
+  function idle(f, wait) { if (typeof requestIdleCallback === "function") requestIdleCallback(f, { timeout: wait }); else setTimeout(f, 60); }
+  function warm(kmh) {
+    var key = Math.round(Math.max(0, +kmh || 0) / 2); if (POSE[key] || jsdom()) return;
+    var s = make(7, key * 2), n = 0;
+    (function some() { if (POSE[key]) return; for (var k = 0; k < 3 && n < 90; k++, n++) step(s, key * 2, 1 / 60); if (n < 90) idle(some, 400); else POSE[key] = s; })();
+  }
   function copy(dst, src) { dst.x.set(src.x); dst.v.set(src.v); dst.q.set(src.q); dst.t = src.t; dst.acc = src.acc; dst.ph = src.ph; dst.g = src.g; dst.gy = src.gy; dst.gz = src.gz; dst.hist.set(src.hist); dst.hi = src.hi; return dst; }
 
   /* ---------------- the SVG fallback: shaded faces on every other node ---------------- */
@@ -521,7 +529,7 @@
   window.SXCloth = {
     PHYS: PHYS, make: make, step: step, node: node, strain: strain, settled: settled, svgFaces: svgFaces,
     cols: NX, rows: NY, svgCols: SCI.length, svgRows: SRJ.length, unit: UNIT,
-    webkitFo: webkitFo, scan: function () { setTimeout(scan, 0); }, start: start, ready: function () { return glInit(); }, stats: stats,
+    webkitFo: webkitFo, warm: warm, scan: function () { if (running) setTimeout(scan, 0); else idle(scan, 900); }, start: start, ready: function () { return glInit(); }, stats: stats,
     setWind: function (f) { windFn = f; },
     // advance(dt): move every flag on the page dt seconds and draw it once (an audit's or a test's frame-by-frame look)
     advance: function (dt) { var w = windFn ? windFn() : null; scan(); recs.forEach(function (r) { step(r.sim, w ? w.speed : 8, dt); if (!(r.el.classList.contains("sx-flag-gl") && draw(r))) svgUpdate(r); }); }

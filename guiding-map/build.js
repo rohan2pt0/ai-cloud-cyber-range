@@ -105,7 +105,10 @@ const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createEle
 const SHARED_DIR = require("path").join(__dirname, "shared");
 const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && !["seal.js", "keep.js", "demo.js", "egress.js"].includes(f)).sort()   // seal.js is already in the head
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
-const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ops + "\n</script>\n" + tail;
+// Find (owner 2026-12-29): the search engine (vendor/minisearch.min.js, MIT) and what is on every screen (find-index.json, made by tests/find_crawl.js).
+const FIND_JS = fs.readFileSync(require("path").join(__dirname, "vendor", "minisearch.min.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + "\nwindow.GM_FIND_INDEX = "
+  + (fs.existsSync(require("path").join(__dirname, "find-index.json")) ? JSON.stringify(JSON.parse(fs.readFileSync(require("path").join(__dirname, "find-index.json"), "utf8"))).replace(/</g, "\\u003c") : "{}") + ";\n";
+const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + FIND_JS + ops + "\n</script>\n" + tail;
 
 // Stamp the visible version badge from the repo's single source of truth (../VERSION) so the app can
 // never show a version the product doesn't have. (It once said "v13.0.2" — a hardcoded legacy string.)

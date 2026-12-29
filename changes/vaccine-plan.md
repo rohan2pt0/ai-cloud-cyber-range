@@ -1,0 +1,1 @@
+**A dated vaccine plan for each child, on the Kids screen.** Every visit on India's free national schedule, worked out from the birth date already in the profile, with one tap when the card is up to date, ticks, a calendar and the official sources; elsewhere it points to the World Health Organization's list by country.

@@ -117,7 +117,7 @@
     return { speed: sp, from: dir, sign: (dir > 0 && dir < 180) ? -1 : 1 };
   }
   var C = window.SXCloth;
-  if (C) C.setWind(wind);
+  if (C) { C.setWind(wind); (window.gmAfterOpen || function (f) { f(); })(function () { setTimeout(function () { C.warm(wind().speed); }, 1200); }); }
   /* flag(x, y, opts): a pole of height h at (x, y) in the caller's SVG, the cloth flying downwind (mirrored for a wind from the
      east). opts: gold, h (pole height, default 18), scale (cloth size, default 0.55: the 0.9 m flag is 30 x scale units long).
      The markup is the fallback (shaded SVG faces settled by the real physics); where WebGL works, shared/cloth.js renders the

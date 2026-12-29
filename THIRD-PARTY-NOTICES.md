@@ -11,6 +11,15 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/naptha/tesseract.js and https://github.com/naptha/tesseract.js-core
 - **Where it is used:** the Life OS text reader (`guiding-map/ocr/`), entirely on the device.
 
+## MiniSearch
+
+- **What:** the full-text search engine behind Find in the Life OS: ranked answers, forgiving of a slip in spelling, on the device.
+- **Files:** `guiding-map/vendor/minisearch.min.js` (built into `guiding-map/index.html`)
+- **Name and version:** MiniSearch 7.3.0 (Luca Ongaro)
+- **Licence:** MIT License; the full text is in `guiding-map/vendor/minisearch-LICENSE.txt`
+- **Upstream:** https://github.com/lucaong/minisearch
+- **Where it is used:** the Life OS, entirely on the device; nothing typed into Find is sent anywhere.
+
 ## English tessdata language file
 
 - **What:** the English trained language data the text reader needs.
