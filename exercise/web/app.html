@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyber range · Exercise portal</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="app.css">
 <script src="app.js" defer></script>
 </head>
@@ -15,7 +16,7 @@
   <span class="grow"></span>
   <span id="phase" class="pill"></span>
   <span id="whoami" class="muted"></span>
-  <button id="theme" class="icon" aria-label="Switch light or dark">◐</button>
+  <button id="theme" class="icon" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   <button id="signout" class="link" hidden>Sign out</button>
 </header>
 <div class="layout">
@@ -23,11 +24,19 @@
   <main id="main">
     <section id="roles" class="card narrow" hidden>
       <h1>Cyber range</h1>
-      <p>A made-up company under a made-up attack. Pick your part.</p>
-      <button type="button" data-role="blue"><b>Defend</b><span>Solve tasks, write the reports, keep the company running</span></button>
-      <button type="button" data-role="white"><b>Run and judge</b><span>Start the exercise, mark the reports, see the score</span></button>
-      <button type="button" data-role="red"><b>Attack</b><span>Report the attacks you tried and what they reached</span></button>
-      <button type="button" class="secondary" id="again" hidden>Start a new exercise</button>
+      <p id="pitch">A made-up company is about to be attacked. You defend it, one short step at a time. Stop whenever you like; it waits for you.</p>
+      <button type="button" data-role="blue"><b id="playword">Start</b></button>
+      <button type="button" class="secondary" id="again" hidden>Start again from step one</button>
+      <details id="others" hidden><summary>Choose another attack</summary><div id="stories"></div></details>
+      <details><summary>With a team</summary>
+        <p>One person runs it and marks the answers, one attacks, the others defend.</p>
+        <div id="parts">
+        <button type="button" data-role="white"><b>Run and judge</b><span>Start the exercise, mark the reports, see the score</span></button>
+        <button type="button" data-role="red"><b>Attack</b><span>Report the attacks you tried and what they reached</span></button>
+        </div>
+        <button type="button" class="secondary" id="teamgame">Start a team exercise</button>
+        <p class="muted">It runs on a clock. Your own practice is put away, not lost.</p>
+      </details>
       <p id="roleserr" class="bad" role="alert"></p>
       <p><a href="/hub.html">All apps</a></p>
     </section>

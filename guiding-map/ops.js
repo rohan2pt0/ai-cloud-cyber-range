@@ -19304,8 +19304,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   var KEY = "gm_threat_pack", DONE = "gm_threat_drills", FRESH_DAYS = 90;
   try {
     var st = document.createElement("style");
-    st.textContent = ".gm-th-drill{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;padding:8px 0;border-top:1px solid var(--border)}"
-      + ".gm-th-drill input{margin-top:3px;flex:none}.gm-th-news{font-size:12.5px;margin:4px 0;line-height:1.4}.gm-th-news a{color:var(--text);text-decoration:underline;text-decoration-color:var(--gold,#c9a24a);text-underline-offset:3px}"
+    st.textContent = ".gm-th-drill{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.45;padding:8px 0;border-top:1px solid var(--border)}"
+      + ".gm-th-drill input{margin-top:3px;flex:none}.gm-th-news{font-size:15px;margin:4px 0;line-height:1.4}.gm-th-news a{color:var(--text);text-decoration:underline;text-decoration-color:var(--gold,#c9a24a);text-underline-offset:3px}"
       + ".gm-th-top{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 18px rgba(0,0,0,.08)}"
       + ".gm-th-row{padding:8px 0;border-top:1px solid var(--border)}#sections .gm-th-row>summary{cursor:pointer;display:grid;grid-template-columns:1fr 20px;gap:2px 12px;align-items:center;font-size:16px;line-height:1.35;font-weight:600}.gm-th-row>summary>*{grid-column:1}.gm-th-row>summary::after{grid-column:2;grid-row:1/3;margin:0!important}.gm-th-n{font-size:14px;font-weight:400;color:var(--muted)}";
     document.head.appendChild(st);
@@ -19367,9 +19367,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + (pk.generated ? ' <span class="muted">Updated ' + e(niceDay(pk.generated)) + ".</span>" : ' <span class="muted">Offline: the drills are here; headlines arrive when the app is opened online.</span>') + "</div>";
     if (top) {
       h += '<div class="card gm-th-top"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b>' + e(top.name) + "</b>" + heatTag(top, pk.days) + "</div>"
-        + '<p style="font-size:13px;margin:6px 0">' + e(top.story) + "</p>"
+        + '<p style="margin:6px 0">' + e(top.story) + "</p>"
         + (top.news.length ? top.news.slice(0, 2).map(newsHTML).join("") : "")
-        + '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:12.5px">Signs to watch for</summary><ul style="margin:4px 0 0;padding-inline-start:18px;font-size:12.5px">'
+        + '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:12.5px">Signs to watch for</summary><ul style="margin:4px 0 0;padding-inline-start:18px">'
         + top.signs.map(function (s) { return "<li>" + e(s) + "</li>"; }).join("") + "</ul></details>"
         + drillsHTML(top, d) + "</div>";
     } else {
@@ -19380,7 +19380,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       h += '<details class="gm-later"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + rest.length + ")</summary>"
         + rest.map(function (p) {
           return '<details class="gm-th-row"><summary>' + "<span>" + (rehearsed(p, d) ? "✔ " : "") + e(p.name) + "</span>" + heatTag(p, pk.days) + "</summary>"
-            + '<p style="font-size:12.5px;margin:6px 0">' + e(p.story) + "</p>" + p.news.slice(0, 2).map(newsHTML).join("") + drillsHTML(p, d) + "</details>";
+            + '<p style="margin:6px 0">' + e(p.story) + "</p>" + p.news.slice(0, 2).map(newsHTML).join("") + drillsHTML(p, d) + "</details>";
         }).join("") + "</details>";
     }
     return h;

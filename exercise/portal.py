@@ -13,14 +13,17 @@ Bearer header, so there are no cookies to steal and no cross-site form posts. St
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
+import secrets
+import shutil
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import engine, frameworks, investigation, progress
+from . import engine, frameworks, investigation, progress, stories
 
 WEB = pathlib.Path(__file__).resolve().parent / "web"
 STATIC = {"/": ("app.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
@@ -109,6 +112,8 @@ def make_handler(game: engine.Game, door: bool = False):
                 return self._json(404, {"error": "not found"})
             if u.path == "/api/door":                       # how to sign in here; nothing about the exercise
                 return self._json(200, {"door": door, **({"phase": game.phase()["name"]} if door else {})})
+            if door and u.path == "/api/pace":              # one person at their own pace, or a team on a clock
+                return self._json(200, {"solo": game.solo, "story": game.meta("story") or "network", "stories": played()})
             self._api("GET", u.path, parse_qs(u.query))
 
         def do_POST(self):
@@ -116,7 +121,8 @@ def make_handler(game: engine.Game, door: bool = False):
             u = urlparse(self.path)
             if door and u.path == "/api/again" and self.headers.get("X-Range-Role") == "white":
                 try:                                           # the last one is over: a fresh practice exercise, and the old one stays on disk
-                    game = again()
+                    b = self._body()
+                    game = again(team=b.get("team") is True, story=str(b["story"]) if b.get("story") else None)
                     return self._json(200, {"ok": True})
                 except (OSError, ValueError, KeyError) as e:
                     return self._json(400, {"error": str(e).strip("'\"")})
@@ -140,7 +146,7 @@ def make_handler(game: engine.Game, door: bool = False):
             actor = who["role"] if who["role"] != "blue" else f"blue-{who['team']}" + (f":{who['player']}" if who.get("player") else "")
             if method == "GET":
                 if path == "/api/me":
-                    return {**who, "name": game.meta("name"), "teams": game.teams}
+                    return {**who, "name": game.meta("name"), "teams": game.teams, "solo": game.solo, "live": game.live}
                 if path == "/api/players":
                     self._need(who, "white")
                     return {"players": game.players(team)}
@@ -169,6 +175,9 @@ def make_handler(game: engine.Game, door: bool = False):
                     return game.timeline(team)
                 if path == "/api/awareness":
                     return game.awareness(team)
+                if path == "/api/step":
+                    self._need(who, "blue")
+                    return game.step(team)
                 if path == "/api/tasks":
                     return game.tasks(team)
                 if path == "/api/reports":
@@ -200,12 +209,17 @@ def make_handler(game: engine.Game, door: bool = False):
                     return {"problems": game.verify()}
                 raise KeyError("no such page")
             b = self._body()
-            m = re.fullmatch(r"/api/tasks/([\w.-]+)/(submit|hint|abandon)", path)
+            m = re.fullmatch(r"/api/tasks/([\w.-]+)/(submit|hint|abandon|mark)", path)
             if m:
                 self._need(who, "blue")
                 tid, act = m.groups()
                 if act == "submit":
                     return {"id": game.submit_task(team, actor, tid, str(b.get("answer", "")))}
+                if act == "mark":
+                    ticks = b.get("ticks") or []
+                    if not isinstance(ticks, list) or not all(isinstance(i, int) for i in ticks):
+                        raise ValueError("send the points you covered as numbers")
+                    return game.self_mark(team, actor, tid, ticks)
                 if act == "hint":
                     return {"hint": game.use_hint(team, actor, tid)}
                 return {"points": game.abandon_task(team, actor, tid)}
@@ -256,15 +270,69 @@ def serve(game: engine.Game, host: str = "127.0.0.1", port: int = 8097) -> Threa
 KEEP = 30                             # practice exercises kept on this machine
 
 
-def again() -> engine.Game:
+def _alone(g: engine.Game) -> engine.Game:
+    """Through the owner's front door one person is every part: the exercise moves at their pace. One with a live practice network keeps its clock."""
+    if not g.live and g.meta("solo") is None:
+        g.set_meta("solo", "1")
+    return g
+
+
+def _games() -> list[engine.Game]:
+    """The exercises on this machine, oldest first."""
     from . import __main__ as cli
-    if len(list(cli.HOME.glob("*/game.db"))) >= KEEP:
-        raise ValueError(f"This machine holds {KEEP} exercises already. Remove an old one first.")
-    return engine.Game(cli.create(name=f"practice-{time.strftime('%H%M%S')}")[0])
+    return [engine.Game(p.parent) for p in sorted(cli.HOME.glob("*/game.db"), key=lambda p: p.stat().st_mtime)] if cli.HOME.exists() else []
+
+
+def played() -> list[dict]:
+    """The attacks to choose from, each with how its last finished run went, and the one to try next: never played first, else the weakest."""
+    last = {}
+    for g in _games():
+        if g.solo and g.phase()["name"] == "Finished":
+            past = g.step(g.teams[0])["past"]
+            last[g.meta("story") or "network"] = {"covered": sum(p["covered"] for p in past), "of": sum(p["of"] for p in past)}
+        g.db.close()
+    rows = [{**s, "last": last.get(s["id"])} for s in stories.STORIES]
+    first = min(rows, key=lambda r: r["last"]["covered"] / (r["last"]["of"] or 1) if r["last"] else -1)
+    return [{**r, "next": r is first} for r in rows]
+
+
+def _room() -> None:
+    """Practice runs are small but not free: past KEEP, the oldest one-person run is put away (moved, never erased). A team's exercise stays where it is."""
+    games = _games()
+    old = next((g for g in games if g.solo and not g.live), None) if len(games) >= KEEP else None
+    for g in games:
+        g.db.close()
+    if len(games) < KEEP:
+        return
+    if not old:
+        raise ValueError(f"This machine holds {KEEP} team exercises already. Remove an old one first.")
+    away = old.dir.parent / "put-away"                               # its way back: move the folder up again
+    away.mkdir(mode=0o700, exist_ok=True)
+    for p in (old.dir, old.dir.parent / f"{old.dir.name}.tokens.txt"):
+        if p.exists():
+            shutil.move(str(p), str(away / p.name))
+
+
+def again(team: bool = False, story: str | None = None) -> engine.Game:
+    """A fresh exercise, the old one kept on disk. `team`: with a clock and a judge, for people playing together."""
+    from . import __main__ as cli
+    path = stories.path("network" if team or not story else story, cli.HOME)      # an unknown story is refused before anything is removed
+    if story and not team:                                           # a story left halfway is carried on, never lost
+        half = next((g for g in reversed(_games()) if g.solo and (g.meta("story") or "network") == story and g.meta("started") and g.phase()["name"] != "Finished"), None)
+        if half:
+            os.utime(half.dir / "game.db")
+            return half
+    _room()
+    g = engine.Game(cli.create(str(path) if path else None, name=f"practice-{time.strftime('%H%M%S')}-{secrets.token_hex(4)}")[0])
+    if team:
+        g.set_meta("solo", "0")
+    else:
+        g.set_meta("story", story or "network")
+    return _alone(g)
 
 
 def door_game() -> engine.Game:
     """The exercise the front door shows: the newest on this machine, else the built-in practice one, made on first use."""
     from . import __main__ as cli
     games = sorted((p.parent for p in cli.HOME.glob("*/game.db")), key=lambda d: (d / "game.db").stat().st_mtime) if cli.HOME.exists() else []
-    return engine.Game(games[-1] if games else cli.create(name="practice")[0])
+    return _alone(engine.Game(games[-1] if games else cli.create(name="practice")[0]))
