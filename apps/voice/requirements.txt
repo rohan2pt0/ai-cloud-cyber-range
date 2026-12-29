@@ -1,5 +1,5 @@
 fastapi==0.168.5
 uvicorn==0.58.0
-onnxruntime==1.29.0
-numpy==2.5.3
+onnxruntime==1.32.0
+numpy==2.5.5
 soundfile==0.14.0
