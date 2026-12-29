@@ -97,3 +97,16 @@ the MIT licence, with some parts in the public domain or CC0, the Splendid grand
 - **The person** (guiding-map/moves/3d/person.glb) is made with MakeHuman's body, skins, hair, eyes and shoes, all CC0; which muscle lies under each point of him comes
   from the atlas above.
 - **Made by:** `tools/anatomy/`. The credit is also shown in the app, on every muscle's card.
+
+## The bigger PDF tools (apps/pdf-suite)
+
+- **What:** BentoPDF, a separate program served at an address of its own and only linked from the app. Its published image is used as it is, but for where its parts are
+  fetched from (`apps/pdf-suite/prepare.sh`).
+- **Licence:** GNU Affero General Public License 3.0. **Source:** https://github.com/alam00000/bentopdf
+- **Its parts:** `@bentopdf/gs-wasm` (Ghostscript), `@bentopdf/pymupdf-wasm` (MuPDF) and `coherentpdf`, all AGPL-3.0; `@embedpdf/pdfium` (MIT, PDFium BSD-3-Clause);
+  Tesseract.js, its core and its English, Hindi and Marathi data (Apache-2.0); Noto Sans and Noto Sans Devanagari (SIL Open Font License 1.1).
+
+## The photographs a person meets when a page is not there (local/compose/door-edge/kind)
+
+From Unsplash, under its licence (https://unsplash.com/license), resized: the puppy by André Spieker, the fawn by E+N Photographies, the pug in a blanket by Matthew Wiebe
+and the deer at first light by Paul Earle.

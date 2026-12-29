@@ -1,0 +1,1 @@
+More PDF tools at an address of their own, on your own machine: Word to PDF and back, smaller to a set size, scans read in English, Hindi and Marathi; no paper is sent. And when something is asleep or missing, a kind page: what happened, what is safe, one thing to do, and it opens by itself when it is back.

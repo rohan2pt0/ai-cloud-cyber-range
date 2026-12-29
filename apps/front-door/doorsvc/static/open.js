@@ -1,6 +1,6 @@
 import { open, proofOf } from "/send/seal.js";
 const $ = i => document.getElementById(i), id = location.pathname.split("/").pop(), h = location.hash.slice(1).split("."), key = h[0], asks = h[1] === "c", SHOW = /^(application\/pdf|image\/(png|jpeg|webp)|text\/plain)$/;
-const end = t => { $("say").textContent = t; $("f").hidden = true; $("foot").hidden = true; };
+const end = t => { $("dawn").hidden = false; document.body.classList.add("ended"); $("t").textContent = "This link has done its work"; $("say").textContent = t; $("f").hidden = true; $("foot").hidden = true; };
 if (!/^[\w-]{43}$/.test(key)) end("This link is not whole. Ask for it to be sent again, and open all of it."); else { $("cl").hidden = !asks; $("go").disabled = false; }
 $("f").onsubmit = async e => {
   e.preventDefault(); const code = asks ? $("code").value.replace(/\D/g, "") : ""; if (asks && !code) { $("say").textContent = "Type the code first."; $("code").focus(); return; } $("go").disabled = true; $("say").textContent = "Opening";

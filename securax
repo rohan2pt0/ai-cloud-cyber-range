@@ -1222,8 +1222,8 @@ EOF2
     ;;
   door)
     # The own front door: your estate at one web address of your own, opened with a passkey, nothing to install (doc 140). Off by default.
-    #   ./securax door try | on NAME | open | close | code | devices | remove ID | signout | off | status
-    case "${2:-}" in try|on|refresh|open|close) keys_unlock quiet ;; esac
+    #   ./securax door try | on NAME | open | close | pdf NAME | code | devices | remove ID | signout | off | status
+    case "${2:-}" in try|on|refresh|open|close|pdf) keys_unlock quiet ;; esac
     shift; exec python3 "$ROOT/governance/front_door.py" "$@"
     ;;
   storage)

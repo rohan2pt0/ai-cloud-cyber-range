@@ -202,6 +202,9 @@ The principles behind it:
   kinds of way back in, each **shown to work**, before the step is allowed; erase last, on request, after a wait, enforced by the machine that holds the
   data; rehearse the worst case (every device gone, the code lost) in a test; say beforehand what stops. No way back possible: bring it to the owner,
   do not build it. Every destructive command is listed in `governance/irreversible.json`; `governance/tests/test_way_back_first.py` fails an unlisted one.
+- **Kind when something goes wrong (`kind-in-trouble`, owner 2026-12-29):** what happened, what is safe, one thing to do, and it tries again by itself.
+  A missing or waking page is a real, calming photograph; where money, health, safety, a lock or data is at stake: no picture, no joke, only calm words and
+  the next step. The pages live in `local/compose/door-edge/kind/`; held by `governance/tests/test_kind_in_trouble.py`.
 - **Small wins, shown:** progress you can see keeps people going.
 - **Least effort for the person:** the estate does the remembering, the checking and the reminding.
 - **Start as an amoeba, carry the DNA (`amoeba`):** ship the simplest living thing that helps today — one person, no

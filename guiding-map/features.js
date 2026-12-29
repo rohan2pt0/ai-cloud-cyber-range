@@ -1289,6 +1289,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/specs/phone-systems/"
   },
   {
+   "id": "pdf-suite",
+   "group": "Your own tools",
+   "icon": "key",
+   "name": "More PDF tools: Word, compress, reading scans, on your own machine",
+   "what": "Over a hundred PDF tools at an address of your own: Word to PDF and back, make smaller to a set size, read a scan in English, Hindi and Marathi, repair, page numbers. Each one runs in your browser; no paper is sent, not even to your own machine.",
+   "cmd": "./securax door pdf NAME",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "No bank paper or ID goes to a free PDF website again, and there is no monthly fee.",
+   "shows": "at your own front door: PDF tools, then More PDF tools",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/securax/140-YOUR-OWN-FRONT-DOOR/"
+  },
+  {
    "id": "share-safely",
    "group": "Your own tools",
    "icon": "key",

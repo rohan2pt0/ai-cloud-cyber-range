@@ -68,10 +68,28 @@ server {
         proxy_set_header X-Door-Upgrade $http_upgrade;
     }
 
+    # When something behind the door is not there: a kind page, kept in this web server itself, so it comes even when everything else rests.
+    location ^~ /kind/ {
+        root /usr/share/nginx;
+        add_header Cache-Control "public, max-age=86400" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+        location ~ \.html$ { internal; root /usr/share/nginx; try_files $uri @plain; add_header Cache-Control "no-store" always; add_header Strict-Transport-Security "max-age=31536000" always; add_header X-Content-Type-Options nosniff always; }
+    }
+    location @plain {                                               # the pictures are gone too: the words still come
+        default_type "text/html; charset=utf-8";
+        add_header Cache-Control "no-store" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        return 503 '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SecuRAX is waking up</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui;background:#07090e;color:#e8ecf4;padding:24px"><h1 style="font-size:24px">SecuRAX is waking up</h1><p>What you saved is safe. Try again in a minute.</p><p><a style="color:#9ec5ff;display:inline-block;padding:12px" href="">Try again</a> <a style="color:#9ec5ff;display:inline-block;padding:12px" href="/">Back to SecuRAX</a></p>';
+    }
+    error_page 429 /kind/busy.html;
+
     # The door's own pages: the only thing a stranger can see.
     location = /door { return 302 /door/; }
     location ^~ /door/ {
         limit_req zone=door_try burst=60 nodelay;
+        error_page 500 502 504 =503 /kind/resting.html;
         client_max_body_size 16k;
         proxy_set_header Host $http_host;               # a list of its own: here the door does need its cookie
         proxy_set_header X-Real-IP $remote_addr;
@@ -79,6 +97,8 @@ server {
         set $door http://front-door:8090;
         proxy_pass $door;
     }
+
+    include /etc/nginx/door-pdf*.inc;               # the way to the PDF tools, written by door-edge/35-pdf-address.sh when they have an address
 
     # Share safely (threat model share-safely): a locked paper for one person. The door's own program judges every one of these: making, listing and
     # taking back need a signed-in device; opening one needs the proof only the whole link can make. Its key is never sent, so it is in no log.
@@ -96,6 +116,7 @@ server {
     }
     location ^~ /send/ {
         limit_req zone=door_try burst=60 nodelay;
+        error_page 500 502 504 =503 /kind/resting.html;
         client_max_body_size 16k;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -123,16 +144,10 @@ server {
     location ^~ /theatre/ {
         auth_request /door/check;
         error_page 401 = @signin;
-        error_page 502 504 = @theatre;
+        error_page 500 502 504 =503 /kind/resting.html;
         client_max_body_size 17m;
         proxy_request_buffering off;                    # straight on: a big film is never written down twice
         proxy_pass http://unix:/run/theatre/door.sock:/watch/;
-    }
-    location @theatre {
-        default_type "text/html; charset=utf-8";
-        add_header Cache-Control "no-store" always;
-        add_header Strict-Transport-Security "max-age=31536000" always;
-        return 503 '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Theatre</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui;background:#07090e;color:#e8ecf4;padding:24px"><h1 style="font-size:24px">The Theatre is starting</h1><p>Your films are safe. Try again in a minute.</p><p><a style="color:#9ec5ff;display:inline-block;padding:12px" href="/theatre/">Try again</a> <a style="color:#9ec5ff;display:inline-block;padding:12px" href="/">Back to SecuRAX</a></p>';
     }
 
     # The cyber range portal, by the same way (owner 2026-12-29). Practice data only; the part played is sent in a header no other site can add.
@@ -140,19 +155,15 @@ server {
     location ^~ /range/ {
         auth_request /door/check;
         error_page 401 = @signin;
-        error_page 502 504 = @range;
+        error_page 500 502 504 =503 /kind/resting.html;
         proxy_pass http://unix:/run/theatre/range.sock:/;
-    }
-    location @range {
-        default_type "text/html; charset=utf-8";
-        add_header Cache-Control "no-store" always;
-        add_header Strict-Transport-Security "max-age=31536000" always;
-        return 503 '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cyber range</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui;background:#07090e;color:#e8ecf4;padding:24px"><h1 style="font-size:24px">The cyber range is starting</h1><p>Your exercise is safe. Try again in a minute.</p><p><a style="color:#9ec5ff;display:inline-block;padding:12px" href="/range/">Try again</a> <a style="color:#9ec5ff;display:inline-block;padding:12px" href="/">Back to SecuRAX</a></p>';
     }
 
     location / {
         auth_request /door/check;
         error_page 401 = @signin;
+        error_page 429 /kind/busy.html;
+        error_page 500 502 504 =503 /kind/resting.html;            # 500: the door itself does not answer the question
         set $home http://guiding-map:80;
         proxy_pass $home;
     }

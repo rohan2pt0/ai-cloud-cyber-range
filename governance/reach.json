@@ -290,6 +290,17 @@
    "reason": "VS Code in the browser edits a running machine's own files and needs a keyboard; on a phone, GitHub's web editor covers small edits"
   },
   {
+   "id": "pdf-suite",
+   "name": "The bigger PDF tools",
+   "phone": "ready",
+   "form": "a web page at an address of its own, linked from PDF tools in the app",
+   "state": "built",
+   "where": "the address given to ./securax door pdf NAME",
+   "covers": [
+    "compose:pdf-suite"
+   ]
+  },
+  {
    "id": "front-door",
    "name": "Your own front door",
    "phone": "ready",

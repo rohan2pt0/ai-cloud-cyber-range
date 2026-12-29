@@ -1,0 +1,31 @@
+# The PDF tools (apps/pdf-suite, threat model `pdf-suite`), at an address of their own: another address is another world to a browser, so nothing here can read
+# the app's data, its cookie or its pages, even if a booby-trapped PDF took it over. Open to anyone who knows the address: it is files only, holds no
+# paper and knows nobody. Not there at all unless DOOR_PDF_HOST names it (door-edge/35-pdf-address.sh).
+server {
+    listen 9445 ssl;
+    http2 on;
+    server_name ${DOOR_PDF_HOST};
+    ssl_certificate     /etc/door/door.crt;
+    ssl_certificate_key /etc/door/door.key;
+    absolute_redirect off;
+    access_log off;
+    resolver 127.0.0.11 valid=30s ipv6=off;
+    client_max_body_size 1k;
+    client_header_timeout 10s;
+    limit_conn door_conn 40;
+    limit_req  zone=door_all burst=300 nodelay;
+    limit_req_status 429;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    location ^~ /kind/ { root /usr/share/nginx; add_header Cross-Origin-Embedder-Policy credentialless always; }
+    location / {
+        proxy_intercept_errors on;
+        error_page 404 /kind/lost.html;
+        error_page 502 504 =503 /kind/resting.html;
+        proxy_http_version 1.1;
+        proxy_set_header Host pdf-suite;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";                 # the app's cookie never comes this far; if one did, it would stop here
+        set $pdf http://pdf-suite:8080;
+        proxy_pass $pdf;
+    }
+}

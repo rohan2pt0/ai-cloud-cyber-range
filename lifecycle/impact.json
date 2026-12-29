@@ -125,7 +125,9 @@
     "apps/front-door/**",
     "governance/front_door.py",
     "local/compose/front-door.conf.template",
+    "local/compose/front-door-pdf.conf.template",
     "local/compose/door-edge/**",
+    "apps/pdf-suite/**",
     "local/compose/door-open.yml",
     "sandbox/door_people.py",
     "sandbox/door_rehearsal.py"

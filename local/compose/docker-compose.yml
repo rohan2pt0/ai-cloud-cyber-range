@@ -20,6 +20,8 @@ networks:
   edge:       # client-facing
   door:       # the own front door's sign-in service: only its web server can reach it
     internal: true
+  pdf:        # the PDF tools and the door's web server, nobody else, and no way out
+    internal: true
   modelplane: # gateway <-> router <-> models. NOT internal: LiteLLM needs egress to reach cloud
               # models (Gemini etc.) and Ollama needs it to pull models on first run. No model
               # container publishes a host port, so they are still not reachable from outside;
@@ -483,12 +485,16 @@ services:
     security_opt: ["no-new-privileges:true"]
     environment:
       DOOR_HOST: ${DOOR_HOST:-door.invalid}
-      NGINX_ENVSUBST_FILTER: "^DOOR_HOST$$"
+      DOOR_PDF_HOST: ${DOOR_PDF_HOST:-}            # the PDF tools' own address, e.g. pdf.example.org (empty: not served)
+      NGINX_ENVSUBST_FILTER: "^DOOR_(PDF_)?HOST$$"
       DOOR_ACME: ${DOOR_ACME:-off}                 # on: it gets its own certificate and renews it, over this same port
       DOOR_ACME_URL: ${DOOR_ACME_URL:-}            # empty: Let's Encrypt; a rehearsal names its own authority
       DOOR_ACME_CA: ${DOOR_ACME_CA:-}
     volumes:
       - ./front-door.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./front-door-pdf.conf.template:/etc/nginx/templates/pdf.conf.template:ro
+      - ./door-edge/kind:/usr/share/nginx/kind:ro
+      - ./door-edge/35-pdf-address.sh:/docker-entrypoint.d/35-pdf-address.sh:ro
       - ./door-edge/40-own-certificate.sh:/docker-entrypoint.d/40-own-certificate.sh:ro
       - doorcertificate:/var/lib/door-certificate
       - ${DOOR_TLS_DIR:-../../vault/door-tls}:/etc/door:ro
@@ -496,7 +502,21 @@ services:
     ports:
       - "127.0.0.1:9445:9445"                      # this machine only, and no setting changes that: opening it is a change to this file
     depends_on: [front-door]
-    networks: [door, edge]
+    networks: [door, edge, pdf]
+    logging: *default-logging
+  # The bigger PDF tools (BentoPDF, AGPL-3.0): files only, on a network with no way out. Started by `./securax door pdf NAME`.
+  pdf-suite:
+    build: ../../apps/pdf-suite
+    image: securax/pdf-suite:dev
+    profiles: ["pdf"]
+    restart: unless-stopped
+    mem_limit: 64m
+    cpus: 0.5
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    networks: [pdf]
     logging: *default-logging
 
   # ---- SecuRAX app PWA (your local-first life OS) — tiny, always-on, private ----
