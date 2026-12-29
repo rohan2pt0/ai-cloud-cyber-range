@@ -25838,11 +25838,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     window.gmProof(bd.value).then(function (out) { if (first) S_(WR_K, true); _chk = out; neCheckShow(); }, function () { neSay("The checker could not be fetched. Connect once and try again; your note is safe."); });
   };
   function neSay(t) { var p = document.querySelector("#gmNotePop[data-p=gmNoteCheck]"); if (p) p.innerHTML = '<p class="gm-ne-say" role="status">' + esc(t) + '</p>'; }
+  function slipHTML(text, list, fn) {
+    var x = list[0]; return '<p class="gm-ne-say"><b>' + esc(text.slice(x.a, x.b)) + '</b><br>' + esc(String(x.say).replace(/`/g, "\u201d").replace(/\u201d([^\u201d]*)\u201d/g, "\u201c$1\u201d")) + '</p>' + x.fix.map(function (f, i) { return '<button type="button" class="gm-ne-row" data-gm="' + fn + '" data-arg="' + i + '">' + (f ? esc(f) : "Remove it") + '</button>'; }).join("")
+      + '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="' + fn + '" data-arg="keep">Keep mine</button>' + (list.length > 1 ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="' + fn + '" data-arg="all">Put all ' + list.length + ' right</button>' : "");
+  }
+  function keepWord(w) { var l = G(WR_W, []); l = Array.isArray(l) ? l : []; if (l.indexOf(w.toLowerCase()) < 0) S_(WR_W, l.concat(w.toLowerCase()).slice(-500)); }
   function neCheckShow() {
     var p = document.querySelector("#gmNotePop[data-p=gmNoteCheck]"), bd = document.getElementById("gmNoteBody"), x = _chk[0]; if (!p || !bd) return;
     if (!x) return void (p.innerHTML = '<p class="gm-ne-say" role="status">Nothing to put right. It reads spelling and common grammar, and can miss things.</p><button type="button" class="gm-ne-row" data-gm="gmWriteLive">' + (G(WR_K, false) ? "Stop checking as I type" : "Check as I type") + '</button>');
-    p.innerHTML = '<p class="gm-ne-say"><b>' + esc(bd.value.slice(x.a, x.b)) + '</b><br>' + esc(String(x.say).replace(/`/g, "\u201d").replace(/\u201d([^\u201d]*)\u201d/g, "\u201c$1\u201d")) + '</p>' + x.fix.map(function (f, i) { return '<button type="button" class="gm-ne-row" data-gm="gmNoteFix" data-arg="' + i + '">' + (f ? esc(f) : "Remove it") + '</button>'; }).join("")
-      + '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmNoteFix" data-arg="keep">Keep mine</button>' + (_chk.length > 1 ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmNoteFix" data-arg="all">Put all ' + _chk.length + ' right</button>' : "");
+    p.innerHTML = slipHTML(bd.value, _chk, "gmNoteFix");
     try { bd.setSelectionRange(x.a, x.b); } catch (e) {}
   }
   window.gmWriteLive = function () { S_(WR_K, !G(WR_K, false)); neCheckShow(); };
@@ -25850,11 +25854,42 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var _fixWas = null;
   window.gmNoteFix = function (how) {
     var bd = document.getElementById("gmNoteBody"), x = _chk[0]; if (!bd || !x) return;
-    if (how === "keep") { var w = bd.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { var l = G(WR_W, []); l = Array.isArray(l) ? l : []; if (l.indexOf(w.toLowerCase()) < 0) S_(WR_W, l.concat(w.toLowerCase()).slice(-500)); _chk = _chk.filter(function (y) { return bd.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _chk.shift(); return neCheckShow(); }
+    if (how === "keep") { var w = bd.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { keepWord(w); _chk = _chk.filter(function (y) { return bd.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _chk.shift(); return neCheckShow(); }
     if (how === "all") { _fixWas = bd.value; _chk.slice().reverse().forEach(function (y) { bd.setRangeText(y.fix[0], y.a, y.b, "preserve"); }); _chk = []; neGrow(); neNow(); neCheckShow(); document.getElementById("gmNotePop").insertAdjacentHTML("beforeend", '<button type="button" class="gm-ne-row" data-gm="gmNoteUnfix">Put it back as I wrote it</button>'); return; }
     var f = x.fix[+how], by = f.length - (x.b - x.a); bd.setRangeText(f, x.a, x.b, "end"); _chk.shift(); _chk.forEach(function (y) { y.a += by; y.b += by; }); neGrow(); neNow(); neCheckShow();
   };
   window.gmNoteUnfix = function () { var bd = document.getElementById("gmNoteBody"); if (bd && _fixWas !== null) { bd.value = _fixWas; _fixWas = null; neGrow(); neNow(); window.gmNoteCheck(); } };
+  /* The same help in the other boxes where a person writes for someone to read (owner 2026-12-29, queue writing-help-everywhere): the letter to the family, a line of the
+     resume, a review. Nothing is there until a few words are written; then one quiet button under the box. Ask is left out on purpose: a question needs no spelling. */
+  var WR_BOX = /^(gmLegT|gmCvFx-.+|aar[1-4]|rv_.+)$/, _bx = null, _bxChk = [], _bxWas = null;
+  function bxSay(h) { var p = document.getElementById("gmBoxHelp"); if (p) p.innerHTML = h; }
+  function bxLine(t) { return '<p class="gm-ne-say" role="status">' + esc(t) + '</p>'; }
+  function bxOffer(el) {
+    var p = document.getElementById("gmBoxHelp"), on = el && el.isConnected && !el.readOnly && WR_BOX.test(el.id) && el.value.trim().split(/\s+/).length > 3; if (p && (!on || _bx !== el)) { p.remove(); p = null; } if (!on) { _bx = null; return; }
+    if (p && !_bxChk.length && p.querySelector('[data-gm="gmBoxCheck"]')) return;
+    _bx = el; _bxChk = []; _bxWas = null; if (!p) { p = document.createElement("div"); p.id = "gmBoxHelp"; p.className = "gm-ne-pop"; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Check my writing"); (el.closest("label") || el).insertAdjacentElement("afterend", p); }
+    bxSay('<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmBoxCheck">Check my writing</button>');
+  }
+  function bxShow() {
+    if (!_bx || !_bx.isConnected) return; if (_bxChk.length) return bxSay(slipHTML(_bx.value, _bxChk, "gmBoxFix"));
+    bxSay(bxLine("Nothing more to put right. It reads spelling and common grammar, and can miss things.") + (_bxWas !== null ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmBoxUnfix">Put it back as I wrote it</button>' : ""));
+  }
+  function bxTell() { _bxOwn = true; try { _bx.dispatchEvent(new Event("input", { bubbles: true })); } finally { _bxOwn = false; } }
+  var _bxOwn = false;
+  document.addEventListener("input", function (e) { if (!_bxOwn && e.target && e.target.tagName === "TEXTAREA" && WR_BOX.test(e.target.id)) bxOffer(e.target); });
+  document.addEventListener("focusin", function (e) { if (e.target && e.target.tagName === "TEXTAREA" && WR_BOX.test(e.target.id) && e.target !== _bx) bxOffer(e.target); });
+  window.gmBoxCheck = function () {
+    var el = _bx; if (!el || !el.isConnected) return; var first = !G(WR_K, false), text = el.value; bxSay(bxLine(first ? "Fetching the checker once, about 8 MB. After that it works with no signal\u2026" : "Reading\u2026"));
+    window.gmProof(text).then(function (out) { if (first) S_(WR_K, true); if (_bx !== el || el.value !== text) return bxOffer(_bx); _bxChk = out; bxShow(); }, function () { bxSay(bxLine("The checker could not be fetched. Connect once and try again; your words are safe.")); });
+  };
+  window.gmBoxFix = function (how) {
+    var el = _bx, x = _bxChk[0]; if (!el || !el.isConnected || !x) return; if (_bxWas === null) _bxWas = el.value;
+    if (how === "keep") { var w = el.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { keepWord(w); _bxChk = _bxChk.filter(function (y) { return el.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _bxChk.shift(); if (_bxWas === el.value) _bxWas = null; return bxShow(); }
+    if (how === "all") { _bxChk.slice().reverse().forEach(function (y) { el.setRangeText(y.fix[0], y.a, y.b, "preserve"); }); _bxChk = []; }
+    else { var f = x.fix[+how], by = f.length - (x.b - x.a); el.setRangeText(f, x.a, x.b, "end"); _bxChk.shift(); _bxChk.forEach(function (y) { y.a += by; y.b += by; }); }
+    bxTell(); bxShow();
+  };
+  window.gmBoxUnfix = function () { if (!_bx || _bxWas === null) return; _bx.value = _bxWas; _bxWas = null; bxTell(); bxOffer(_bx); };
   function neLater() { clearTimeout(_neT); _neT = setTimeout(neNow, 700); }
   function neNow() { clearTimeout(_neT); _neT = null; if (neEl()) neSave(); }
   document.addEventListener("visibilitychange", function () { if (document.hidden) neNow(); });
