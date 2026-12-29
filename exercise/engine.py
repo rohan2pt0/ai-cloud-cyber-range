@@ -26,6 +26,12 @@ import time
 from . import frameworks as fw
 from . import scenario as scn
 
+# What good looks like for a task whose author wrote no points of its own (the person ticks what their answer covered).
+GOOD = [{"do": "Say what you do first, and who does it", "miss": "Two people waited for each other."},
+        {"do": "Keep the services people need running", "miss": "Your fix hurt the company more than the attack."},
+        {"do": "Say how you would know that it worked", "miss": "You thought it was over. It was not."},
+        {"do": "Say who must be told, and by when", "miss": "They heard it from somebody else."},
+        {"do": "Say what stops it from happening again", "miss": "It happened again."}]
 CATEGORIES = ("availability", "solve_task", "abandon_task", "use_hint", "attack_reports", "incident_reports",
               "situation_reports", "restore_from_backup", "rule_breaches", "special")
 INCIDENT_FIELDS = ("target", "compromised", "chronology", "impact", "source", "action_plan", "additional")
@@ -152,7 +158,74 @@ class Game:
 
     def minute(self, now: float | None = None) -> float | None:
         s = self.meta("started")
+        if s is not None and self.solo:
+            return self._step_minute()
         return None if s is None else ((now if now is not None else time.time()) - float(s)) / 60
+
+    # ─────────────────────────────── one person, no judge, no clock ─────────
+    # A full exercise needs a team, a judge and eight hours. One person on a phone has ten minutes and nobody to mark the answer (owner 2026-12-29). So a solo
+    # exercise moves with the person: the next step opens when this one is done, however many days lie between, and the person marks their own answer against
+    # what good looks like. Everything else (phases, news, the hash-chained score) reads the same minute as before.
+    @property
+    def solo(self) -> bool:
+        return self.meta("solo") == "1"
+
+    @property
+    def live(self) -> bool:
+        """Has a practice network ever been scored here? Without one, the screens about machines have nothing to show."""
+        return self.db.execute("SELECT 1 FROM checks LIMIT 1").fetchone() is not None
+
+    def _steps(self, team: int) -> list[dict]:
+        return sorted(self.scenario(team)["tasks"], key=lambda t: t.get("opens_at_minute", 0))
+
+    def _done(self, team: int) -> set[str]:
+        return {r["ref"] for r in self.db.execute("SELECT ref FROM submissions WHERE kind='task' AND team=? AND status IN ('graded','abandoned')", (team,))}
+
+    def _step_minute(self) -> float:
+        team = self.teams[0]
+        done = self._done(team)
+        left = [t for t in self._steps(team) if t["id"] not in done]
+        return float(left[0].get("opens_at_minute", 0) if left else self.scenario(team)["duration_minutes"])
+
+    def step(self, team: int) -> dict:
+        """Where the person is: the step in hand (to answer, or answered and waiting to be marked), or the end with what to practise next."""
+        steps, done, past, now = self._steps(team), self._done(team), [], None
+        for n, t in enumerate(steps, 1):
+            good = t.get("good") or GOOD
+            row = self.db.execute("SELECT id, body, status FROM submissions WHERE kind='task' AND team=? AND ref=? ORDER BY id DESC LIMIT 1", (team, t["id"])).fetchone()
+            if t["id"] in done:
+                ticks = set(json.loads(row["body"]).get("ticks", [])) if row and row["status"] == "graded" else set()
+                past.append({"title": t["title"], "covered": len(ticks), "of": len(good), "skipped": row["status"] == "abandoned", "missed": [g for i, g in enumerate(good) if i not in ticks]})
+            elif now is None:
+                hint = self.db.execute("SELECT 1 FROM hints WHERE team=? AND task=?", (team, t["id"])).fetchone()
+                now = {"n": n, "id": t["id"], "title": t["title"], "description": t["description"], "question": t["question"], "has_hint": bool(t.get("hint")),
+                       "hint": t.get("hint") if hint else None}
+                if row and row["status"] == "pending":            # answered: only now is what good looks like shown
+                    now.update({"answer": json.loads(row["body"]).get("answer", ""), "points": [g["do"] for g in good]})
+        at = self.minute() or 0.0                                  # only what is new since the step before: the same news twice is noise
+        before = steps[now["n"] - 2].get("opens_at_minute", 0) if now and now["n"] > 1 else -1
+        fresh = [i for i in self.scenario(team).get("injects", []) if before < i["at_minute"] <= at]
+        news = [{"title": i["title"], "body": i["body"]} for i in fresh[-1:]]
+        return {"started": self.meta("started") is not None, "total": len(steps), "now": now, "past": past, "news": news[0] if news else None, "phase": self.phase()["name"],
+                "crisis": bool(self.scenario(team).get("crisis"))}
+
+    def self_mark(self, team: int, actor: str, task_id: str, ticks: list[int]) -> dict:
+        """The person says which points their answer really covered. The rest is how the attackers got in."""
+        if not self.solo:
+            raise ValueError("in a team exercise, exercise control marks the answers")
+        t = self._task(team, task_id)
+        good, ticks = t.get("good") or GOOD, sorted({int(i) for i in ticks})
+        if ticks and not 0 <= ticks[0] <= ticks[-1] < len(good):
+            raise ValueError("no such point")
+        with self.lock:
+            r = self.db.execute("SELECT id, body FROM submissions WHERE kind='task' AND team=? AND ref=? AND status='pending' ORDER BY id DESC LIMIT 1", (team, task_id)).fetchone()
+            if not r:
+                raise ValueError("answer the question first")
+            self.db.execute("UPDATE submissions SET body=? WHERE id=?", (json.dumps({**json.loads(r["body"]), "ticks": ticks}), r["id"]))
+            self.db.execute("UPDATE submissions SET status='graded', points=0, verdict='accepted', judge='self', judged_ts=? WHERE team=? AND ref=? AND status='pending' AND id<>?",
+                            (time.time(), team, task_id, r["id"]))
+        points = self.judge(r["id"], "self", round(t["points"] * len(ticks) / len(good), 2), "accepted", "Marked by the person")
+        return {"points": points, "covered": len(ticks), "of": len(good), "missed": [g for i, g in enumerate(good) if i not in ticks]}
 
     def phase(self, now: float | None = None) -> dict:
         m = self.minute(now)
@@ -352,16 +425,18 @@ class Game:
         with self.lock:
             if not self.db.execute("SELECT 1 FROM hints WHERE team=? AND task=?", (team, task_id)).fetchone():
                 self.db.execute("INSERT INTO hints VALUES (?,?,?)", (team, task_id, time.time()))
-                self.event(team, "use_hint", -t["points"] * self.scenario(team)["scoring"]["hint_fraction"], {"task": task_id}, actor)
+                if not self.solo:                       # practising alone, a hint is help, not a price
+                    self.event(team, "use_hint", -t["points"] * self.scenario(team)["scoring"]["hint_fraction"], {"task": task_id}, actor)
         return t["hint"]
 
     def abandon_task(self, team: int, actor: str, task_id: str) -> float:
         t = self._open_or_raise(team, task_id)
-        pen = -t["points"] * self.scenario(team)["scoring"]["abandon_fraction"]
+        pen = 0.0 if self.solo else -t["points"] * self.scenario(team)["scoring"]["abandon_fraction"]
         with self.lock:
             self.db.execute("INSERT INTO submissions (kind, team, actor, ts, ref, body, status, points) VALUES ('task',?,?,?,?,?,'abandoned',?)",
                             (team, actor, time.time(), task_id, "{}", pen))
-            self.event(team, "abandon_task", pen, {"task": task_id}, actor)
+            if pen:
+                self.event(team, "abandon_task", pen, {"task": task_id}, actor)
         return pen
 
     # ─────────────────────────────── reports, attacks, judging ───────────────────────────────
