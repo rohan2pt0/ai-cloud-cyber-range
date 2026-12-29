@@ -20271,7 +20271,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "#gmNoteEditor{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 10px)}"
       + "#gmNoteEditor.gm-ne-kb{padding-bottom:8px}.gm-ne-page{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}.gm-ne-gap{flex:1}"
       + ".gm-ne-ic,.gm-ne-tool.gm-ne-ic{flex:0 0 48px;width:48px;height:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:24px;background:var(--cardAlt);color:var(--text);cursor:pointer}.gm-ne-ic svg{width:22px;height:22px}.gm-ne-ic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
-      + ".gm-ne-pop{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.gm-ne-row{flex:1 1 45%;min-height:48px;border:0;border-radius:14px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer}.gm-ne-del{color:var(--red)}"
+      + ".gm-ne-pop{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.gm-ne-row{flex:1 1 45%;min-height:48px;border:0;border-radius:14px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer}.gm-ne-del{color:var(--red)}.gm-ne-soft{background:none;color:var(--muted)}.gm-ne-say{flex:1 1 100%;margin:0 4px;font-size:16px;line-height:1.45}"
+      + ".gm-ne-help{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}.gm-ne-word{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer;white-space:nowrap}.gm-ne-slip{background:rgba(66,133,244,.16)}.gm-ne-slip s{color:var(--muted);margin-inline-end:4px}"
       + ".gm-ne-dot{width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:var(--card);cursor:pointer}.gm-ne-dot[aria-pressed=true]{outline:3px solid #4285f4;outline-offset:2px}"
       + "html body .gm-nc1{--nc:#e8a33d}html body .gm-nc2{--nc:#e5647a}html body .gm-nc3{--nc:#4a90e2}html body .gm-nc4{--nc:#2fa37c}html body .gm-nc5{--nc:#9268d6}#gmNoteEditor:is(.gm-nc1,.gm-nc2,.gm-nc3,.gm-nc4,.gm-nc5){background:color-mix(in srgb,var(--nc) 11%,var(--bg))}html body :is(.gm-ne-dot,.gm-nb-card):is(.gm-nc1,.gm-nc2,.gm-nc3,.gm-nc4,.gm-nc5){background:color-mix(in srgb,var(--nc) 16%,var(--card))!important}"
       + ".gm-ne-bar{display:flex;align-items:center;flex:0 0 auto;min-height:44px}"
@@ -24560,6 +24561,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
       + row(SXI.life, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
+      + row(SXI.note, "PDF tools", "", "gmClose();gmDocs()")
       + (gmTheatre() ? row(SXI.film, "Theatre", "", "gmGo(gmTheatre())") : "")
       + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmLmReset()") : "")
       + (bkDue ? "" : row(SXI.save, "Save a copy", bkAge.replace(/^last /, ""), "gmClose();gmExportNow()"))
@@ -25070,11 +25072,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function acField(el) {
     if (!el || el.disabled || el.readOnly) return false;
+    if (el.id === "gmNoteBody") return false;                                 // a note has its own row, above its buttons
     if (el.tagName === "TEXTAREA") return !acSecret(el);
     if (el.tagName !== "INPUT") return false;
     var t = (el.type || "text").toLowerCase();
     if (["text", ""].indexOf(t) < 0 && t !== "email") return false;          // dates, numbers, search and the like keep their own help
-    if (el.id === "gmFindIn") return false;                                   // Find answers with its own results
+    if (el.id === "gmFindIn" || el.id === "gmNoteTitle") return false;                                   // Find answers with its own results
     return !acSecret(el);
   }
   function acName(el) {
@@ -25221,6 +25224,90 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   // Kept as it is typed, so a call, a closed app or an empty battery loses nothing. The keyboard never covers the buttons: the page is as tall as what is seen.
   var _neT = null, _neCol = 0, _neOff = null;
+  /* Writing help (owner 2026-12-29: "grammar checker ... autocomplete suggestions while typing"). The phone's keyboard already offers everyday words, so this
+     row offers what it cannot know: the person's own names, goals and earlier notes, and the words on these screens. Spelling and grammar are read by Harper
+     (write/, Apache-2.0, Indian English) on the device: 8 MB, fetched once, only when asked for; from then on a slip is offered as one tap while writing. */
+  var _wv = null, _wvSig = "", _pw = null, _pn = 0, _pq = {}, _pt = null, _helpT = null, _help = [], WR_K = "gm_write_on", WR_W = "gm_words";
+  var WR_KNOWN = "lakh lakhs crore crores kirana paneer dal roti sabzi puja pooja diwali holi eid ganpati aai baba tai dada kaka mama mami bhai didi ji sahab chai upi neft rtgs imps emi pan aadhaar gst itr epf uan nps ppf ssy sip prepone tiffin society gaon taluka tehsil panchayat".split(" ");
+  function wrVocab() {
+    var sig = (localStorage.getItem("gm_inbox") || "").length + "|" + (localStorage.getItem("sovS") || "").length + "|" + !!window.GM_FIND_INDEX; if (_wv && _wvSig === sig) return _wv;
+    var n = {}, add = function (t, w) { (String(t || "").match(/[A-Za-z\u0900-\u0dff][A-Za-z\u0900-\u0dff'\u2019-]{3,}/g) || []).forEach(function (x) { var k = x.toLowerCase(), o = n[k] || (n[k] = { w: x, s: 0 }); o.s += w; if (w > 1 && x !== k) o.w = x; }); };
+    var own = []; try { var p = G("sovP", {}) || {}; own.push(p.name, p.pname, p.city); (p.kids || []).forEach(function (k) { own.push(k && k.name); }); } catch (e) {}
+    try { own = own.concat(acDataPhrases()); (G("gm_inbox", []) || []).slice(0, 300).forEach(function (x) { if (x && x.kind === "note") own.push(String(x.t).slice(0, 2000)); }); } catch (e) {}
+    add = (function (put) { return function (t, w) { put(String(t || "").replace(/['\u2019]s\b/g, ""), w); }; })(add);
+    own.forEach(function (t) { add(t, 5); }); var ix = window.GM_FIND_INDEX || {}, away = window.gmAway && gmAway(); Object.keys(ix).forEach(function (t) { (ix[t].all || []).concat((away ? [] : ix[t].india) || []).forEach(function (x) { add(x, 1); }); });
+    _wvSig = sig; return (_wv = Object.keys(n).map(function (k) { return { k: k, w: n[k].w, s: n[k].s }; }).sort(function (a, b) { return b.s - a.s; }));
+  }
+  window.gmWordsFor = function (part, before) {   // up to three words that finish what is being typed; each must save at least two letters
+    part = String(part || ""); var low = part.toLowerCase(); if (low.length < 2) return [];
+    var cap = /^[A-Z]/.test(part), own = [], rest = []; wrVocab().some(function (v) { if (v.k.length >= low.length + 2 && v.k.indexOf(low) === 0 && (v.s >= 5 || (low.length > 2 && v.s > 1))) (v.s >= 5 ? own : rest).push(v.w); return own.length > 2; });
+    return own.concat(rest).slice(0, 3).map(function (w) { return cap ? w[0].toUpperCase() + w.slice(1) : w; });
+  };
+  function wrDialect() { var l = ""; try { l = navigator.language || ""; } catch (e) {} return /-GB$/.test(l) ? "British" : /-AU$/.test(l) ? "Australian" : /-CA$/.test(l) ? "Canadian" : /-US$/.test(l) && !gmRegionIN() ? "American" : "Indian"; }
+  // text in, slips out: [{a, b, kind, say, fix: [words]}]. The worker is let go after a minute and a half of rest, so its memory goes back to the phone.
+  window.gmProof = function (text) {
+    text = String(text || "").slice(0, 20000); if (typeof Worker === "undefined") return Promise.reject(new Error("no worker"));
+    if (!_pw) { _pw = new Worker(new URL("write/harper.worker.js", document.baseURI).href, { type: "module" }); _pw.onmessage = function (e) { var q = _pq[e.data.id]; delete _pq[e.data.id]; if (q) e.data.error ? q[1](new Error(e.data.error)) : q[0](e.data.out); }; _pw.onerror = function () { var q = _pq; _pq = {}; try { _pw.terminate(); } catch (e) {} _pw = null; Object.keys(q).forEach(function (k) { q[k][1](new Error("worker")); }); }; }
+    clearTimeout(_pt); _pt = setTimeout(function () { if (_pw && !Object.keys(_pq).length) { _pw.terminate(); _pw = null; } }, 90000);
+    return new Promise(function (yes, no) { var id = ++_pn; _pq[id] = [yes, no]; _pw.postMessage({ id: id, text: text, dialect: wrDialect() }); }).then(function (out) {
+      var mine = G(WR_W, []); mine = (Array.isArray(mine) ? mine : []).concat(WR_KNOWN); var last = -1;
+      return out.filter(function (x) {
+        var w = text.slice(x.a, x.b); if (x.a < last || !w.trim() || /[\u0900-\u0dff]/.test(w) || x.kind === "Formatting" || !x.fix.length) return false;
+        if (/spell/i.test(x.kind) && (mine.indexOf(w.toLowerCase()) >= 0 || (/^[A-Z]/.test(w) && !/(^|[.!?\n]\s*)$/.test(text.slice(0, x.a))) || wrVocab().some(function (v) { return v.k === w.toLowerCase() && v.s >= 5 && v.w !== v.k; }))) return false;   // a name, or a word the person keeps
+        last = x.b; return true;
+      }).map(function (x) { return { a: x.a, b: x.b, kind: x.kind, say: /agree/i.test(x.kind) ? "This word does not go with the one before it." : /spell/i.test(x.kind) ? "Is this the word you meant?" : x.say, fix: x.fix.slice().sort(function (f, g) { return /spell/i.test(x.kind) ? /\s/.test(f.t) - /\s/.test(g.t) : 0; }).map(function (f) { return f.how === 1 ? "" : f.how === 2 ? text.slice(x.a, x.b) + f.t : f.t; }).filter(function (f, i, a) { return a.indexOf(f) === i; }) }; });
+    });
+  };
+  // One thin row above the buttons: a slip put right, or the word finished. Empty, it is not there.
+  function neHelp() {
+    var tools = document.querySelector("#gmNoteEditor .gm-ne-tools"), bd = document.getElementById("gmNoteBody"), row = document.getElementById("gmNoteHelp"); if (!tools || !bd) return;
+    if (_help.length === 0) { if (row) row.remove(); return; }
+    if (!row) { row = document.createElement("div"); row.id = "gmNoteHelp"; row.className = "gm-ne-help"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Finish or put right with one tap"); row.addEventListener("pointerdown", function (e) { e.preventDefault(); }); tools.parentNode.insertBefore(row, document.getElementById("gmNoteWhen") || tools); }
+    row.innerHTML = _help.map(function (h, i) { return '<button type="button" class="gm-ne-word' + (h.was ? " gm-ne-slip" : "") + '" data-gm="gmNotePut" data-arg="' + i + '"' + (h.was ? ' aria-label="Change ' + esc(h.was) + " to " + esc(h.t || "nothing") + '"' : "") + '>' + (h.was ? '<s>' + esc(h.was) + '</s> ' + esc(h.t || "remove") : esc(h.t)) + '</button>'; }).join("");
+  }
+  function neWords() {
+    var bd = document.getElementById("gmNoteBody"); if (!bd || _cl) { _help = []; return neHelp(); }
+    var p = bd.selectionStart, m = p === bd.selectionEnd && !/^[A-Za-z\u0900-\u0dff]/.test(bd.value.slice(p, p + 1)) ? /[A-Za-z\u0900-\u0dff]{2,}$/.exec(bd.value.slice(Math.max(0, p - 40), p)) : null, keep = _help.filter(function (h) { return h.was && bd.value.slice(h.a, h.b) === h.was; }).slice(0, 1);
+    _help = keep.concat(m ? window.gmWordsFor(m[0]).map(function (w) { return { t: w, a: p - m[0].length, b: p, add: " " }; }) : []).slice(0, 3); neHelp();
+    clearTimeout(_helpT); if (G(WR_K, false)) _helpT = setTimeout(neSlip, 900);
+  }
+  function neSlip() {   // the paragraph being written, after a pause; never the word still under the cursor
+    var bd = document.getElementById("gmNoteBody"); if (!bd || _cl || !neEl()) return; var v = bd.value, p = bd.selectionStart, a = v.lastIndexOf("\n", p - 1) + 1, z = v.indexOf("\n", p), t = v.slice(a, z < 0 ? v.length : z); if (t.trim().length < 6) return;
+    window.gmProof(t).then(function (out) {
+      if (!document.getElementById("gmNoteBody") || bd.value !== v) return; var x = out.filter(function (y) { return !(p > a + y.a && p <= a + y.b); })[0];
+      _help = _help.filter(function (h) { return !h.was; }); if (x) _help = [{ t: x.fix[0], was: t.slice(x.a, x.b), a: a + x.a, b: a + x.b }].concat(_help).slice(0, 3); neHelp();
+    }, function () {});
+  }
+  window.gmNotePut = function (i) {
+    var h = _help[+i], bd = document.getElementById("gmNoteBody"); if (!h || !bd) return; var p = bd.selectionStart, by = h.t.length - (h.b - h.a);
+    bd.setRangeText(h.t + (h.add || ""), h.a, h.b, "end"); if (h.was) bd.setSelectionRange(p > h.a ? Math.max(h.a, p + by) : p, p > h.a ? Math.max(h.a, p + by) : p);
+    _help = []; bd.focus(); bd.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  // The whole note, one slip at a time.
+  var _chk = [];
+  window.gmNoteCheck = function () {
+    var bd = document.getElementById("gmNoteBody"); if (!bd) return; if (_cl) { gmToast("Turn the list off to check its words"); return; }
+    var first = !G(WR_K, false); nePanel("gmNoteCheck", "Check my writing", '<p class="gm-ne-say" role="status">' + (first ? "Fetching the checker once, about 8 MB. After that it works with no signal\u2026" : "Reading\u2026") + '</p>');
+    window.gmProof(bd.value).then(function (out) { if (first) S_(WR_K, true); _chk = out; neCheckShow(); }, function () { neSay("The checker could not be fetched. Connect once and try again; your note is safe."); });
+  };
+  function neSay(t) { var p = document.querySelector("#gmNotePop[data-p=gmNoteCheck]"); if (p) p.innerHTML = '<p class="gm-ne-say" role="status">' + esc(t) + '</p>'; }
+  function neCheckShow() {
+    var p = document.querySelector("#gmNotePop[data-p=gmNoteCheck]"), bd = document.getElementById("gmNoteBody"), x = _chk[0]; if (!p || !bd) return;
+    if (!x) return void (p.innerHTML = '<p class="gm-ne-say" role="status">Nothing to put right. It reads spelling and common grammar, and can miss things.</p><button type="button" class="gm-ne-row" data-gm="gmWriteLive">' + (G(WR_K, false) ? "Stop checking as I type" : "Check as I type") + '</button>');
+    p.innerHTML = '<p class="gm-ne-say"><b>' + esc(bd.value.slice(x.a, x.b)) + '</b><br>' + esc(String(x.say).replace(/`/g, "\u201d").replace(/\u201d([^\u201d]*)\u201d/g, "\u201c$1\u201d")) + '</p>' + x.fix.map(function (f, i) { return '<button type="button" class="gm-ne-row" data-gm="gmNoteFix" data-arg="' + i + '">' + (f ? esc(f) : "Remove it") + '</button>'; }).join("")
+      + '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmNoteFix" data-arg="keep">Keep mine</button>' + (_chk.length > 1 ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmNoteFix" data-arg="all">Put all ' + _chk.length + ' right</button>' : "");
+    try { bd.setSelectionRange(x.a, x.b); } catch (e) {}
+  }
+  window.gmWriteLive = function () { S_(WR_K, !G(WR_K, false)); neCheckShow(); };
+  window.gmWriteHelp = function () { window.gmNoteEditor(); gmToast("Write or paste here, then More, Check my writing"); };
+  var _fixWas = null;
+  window.gmNoteFix = function (how) {
+    var bd = document.getElementById("gmNoteBody"), x = _chk[0]; if (!bd || !x) return;
+    if (how === "keep") { var w = bd.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { var l = G(WR_W, []); l = Array.isArray(l) ? l : []; if (l.indexOf(w.toLowerCase()) < 0) S_(WR_W, l.concat(w.toLowerCase()).slice(-500)); _chk = _chk.filter(function (y) { return bd.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _chk.shift(); return neCheckShow(); }
+    if (how === "all") { _fixWas = bd.value; _chk.slice().reverse().forEach(function (y) { bd.setRangeText(y.fix[0], y.a, y.b, "preserve"); }); _chk = []; neGrow(); neNow(); neCheckShow(); document.getElementById("gmNotePop").insertAdjacentHTML("beforeend", '<button type="button" class="gm-ne-row" data-gm="gmNoteUnfix">Put it back as I wrote it</button>'); return; }
+    var f = x.fix[+how], by = f.length - (x.b - x.a); bd.setRangeText(f, x.a, x.b, "end"); _chk.shift(); _chk.forEach(function (y) { y.a += by; y.b += by; }); neGrow(); neNow(); neCheckShow();
+  };
+  window.gmNoteUnfix = function () { var bd = document.getElementById("gmNoteBody"); if (bd && _fixWas !== null) { bd.value = _fixWas; _fixWas = null; neGrow(); neNow(); window.gmNoteCheck(); } };
   function neLater() { clearTimeout(_neT); _neT = setTimeout(neNow, 700); }
   function neNow() { clearTimeout(_neT); _neT = null; if (neEl()) neSave(); }
   document.addEventListener("visibilitychange", function () { if (document.hidden) neNow(); });
@@ -25241,7 +25328,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmNoteColour = function () { nePanel("gmNoteColour", "Colour", NOTE_COL.map(function (n, i) { return '<button type="button" class="gm-ne-dot gm-nc' + i + '" aria-label="' + n + '" title="' + n + '" aria-pressed="' + (i === _neCol) + '" data-gm="gmNoteTint" data-arg="' + i + '"></button>'; }).join("")); };
   window.gmNoteTint = function (i) { _neCol = NOTE_COL[+i] ? +i : 0; neTint(); neNow(); window.gmNoteColour(); };
   window.gmNoteMore = function () {
-    nePanel("gmNoteMore", "More", '<button type="button" class="gm-ne-row" data-gm="gmNoteShare">Share</button><button type="button" class="gm-ne-row" data-gm="gmNoteCopy">Copy the words</button><button type="button" class="gm-ne-row" data-gm="gmNoteAct">Make it an action</button><button type="button" class="gm-ne-row gm-ne-del" data-gm="gmNoteDelete">Delete</button>');
+    nePanel("gmNoteMore", "More", '<button type="button" class="gm-ne-row" data-gm="gmNoteCheck">Check my writing</button><button type="button" class="gm-ne-row" data-gm="gmNoteShare">Share</button><button type="button" class="gm-ne-row" data-gm="gmNoteCopy">Copy the words</button><button type="button" class="gm-ne-row" data-gm="gmNoteAct">Make it an action</button><button type="button" class="gm-ne-row gm-ne-del" data-gm="gmNoteDelete">Delete</button>');
   };
   function neText() { return (neTitle() ? neTitle() + "\n" : "") + neBody().replace(/^- \[ \] /gm, "\u2610 ").replace(/^- \[x\] /gm, "\u2611 "); }
   window.gmNoteShare = function () { var t = neText(); if (!t.trim()) return; if (navigator.share) navigator.share({ text: t }).catch(function () {}); else window.gmNoteCopy(); };
@@ -25310,6 +25397,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (window.SXType) (neTitle() + "\n" + neBody()).split("\n").some(function (l) { w = SXType.when(l.replace(/^\s*-\s\[[ x]\]\s*/i, "")); line = l; return !!(w && w.rest); });
     var bdy = document.getElementById("gmNoteBody"), p = bdy && !_cl ? bdy.selectionStart : 0, ln = p ? bdy.value.slice(bdy.value.lastIndexOf("\n", p - 1) + 1, p) : "", sm = /=\s*$/.test(ln) && window.SXType ? SXType.sum(ln.replace(/=\s*$/, "").replace(/^.*?(?=[\d(])/, "")) : null;
     if (sm) w = { rest: "=" };
+    if (w && !sm && w.date === ymd() && !w.time) w = null;   // "today" is being done, not to be reminded of
     if (!w || !w.rest) { if (old) old.remove(); _neW = null; return; }
     _neW = sm ? { sum: sm.text, at: p, key: "" } : { line: line.replace(/^\s*-\s\[[ x]\]\s*/i, ""), key: w.date + w.rest };
     if (!old) { old = document.createElement("button"); old.type = "button"; old.id = "gmNoteWhen"; old.className = "gm-ne-tool"; old.style.cssText = "flex:0 0 auto;margin:8px 0;width:100%"; old.setAttribute("data-gm", "gmNoteRemind"); tools.parentNode.insertBefore(old, tools); }
@@ -25334,7 +25422,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<button type="button" class="gm-ne-tool gm-ne-ic" id="gmNotePin" aria-pressed="' + (_nePin ? "true" : "false") + '" data-gm="gmNotePin" aria-label="Pin" title="Pin">' + SXI.pin + '</button></div>'
       + '<div class="gm-ne-page">'
       + '<input id="gmNoteTitle" class="gm-ne-title" type="text" placeholder="Title" aria-label="Title" autocomplete="off">'
-      + '<textarea id="gmNoteBody" class="gm-ne-body" placeholder="Note" aria-label="Note body" maxlength="' + NOTE_MAX + '"></textarea></div>'
+      + '<textarea id="gmNoteBody" class="gm-ne-body" placeholder="Note" aria-label="Note body" spellcheck="true" autocapitalize="sentences" maxlength="' + NOTE_MAX + '"></textarea></div>'
       + '<div class="gm-ne-tools">'
       + '<button type="button" class="gm-ne-tool" data-gm="gmNoteChecklist" aria-label="Checklist">' + SXI.list + 'List</button>'
       + '<button type="button" class="gm-ne-tool" data-gm="gmNoteSpend" aria-label="Spend">' + SXI.spend + 'Spend</button>'
@@ -25349,6 +25437,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     bd.value = body;
     bd.addEventListener("input", neGrow);
     var wt = null, look = function () { clearTimeout(wt); wt = setTimeout(neWhen, 350); }; bd.addEventListener("input", look); document.getElementById("gmNoteTitle").addEventListener("input", look); neWhen(); neTint(); window.gmFindLoad().then(neWhen);
+    _help = []; bd.addEventListener("input", neWords);
     el.addEventListener("input", neLater); if (_neOff) _neOff(); _neOff = neFit(el);
     bd.addEventListener("beforeinput", function (e) {   // Enter in a list goes on with the list; Enter on an empty point ends it
       if (e.inputType !== "insertLineBreak" && e.inputType !== "insertParagraph") return; var p = bd.selectionStart, a = bd.value.lastIndexOf("\n", p - 1) + 1, m = /^(\s*)([-*\u2022]|(\d{1,3})[.)])\s(.*)$/.exec(bd.value.slice(a, p)); if (!m || bd.selectionEnd !== p) return;
@@ -30928,6 +31017,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Family checklist", "IDs, schemes, vaccines and pensions, for each person", "gmVitalOpen", "aadhaar pan senior citizen scheme pension jeevan pramaan life certificate vaccine vaccination polio baby child sukanya ssy ppf cibil credit score nominee doctor ca lawyer parents family member");
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
+      act("PDF tools", "Join, keep some pages, or sign, on this device", "gmDocs", "pdf join merge combine split pages extract sign signature document compress photo jpg convert papers");
+      act("Check my writing", "Spelling and grammar, on this device", "gmWriteHelp", "grammar spelling checker spell check correct english writing grammarly proofread mistakes");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list wifi password remember");
       act("Our promise to you", "Five things you may hold us to", "gmPromise", "promise trust privacy sold tracking offline export everything");
       act("See it with an example family", "A made-up life to explore. Yours is not touched", "gmDemo", "demo example sample dummy tour explore try");
@@ -33949,6 +34040,85 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       return next(1);
     });
   };
+  /* PDF tools (owner 2026-12-29: "find more tools ... that will make life easier"): join, keep some pages, sign. People upload these papers to unknown
+     sites for it; here pdf-lib (pdf/, MIT) does it on the device, and nothing is kept unless the person saves it. */
+  var _pl = null;
+  function pdfLib() { return window.PDFLib ? Promise.resolve(window.PDFLib) : _pl || (_pl = new Promise(function (yes, no) { var s = document.createElement("script"); s.src = "pdf/pdf-lib.min.js"; s.onload = function () { yes(window.PDFLib); }; s.onerror = function () { _pl = null; s.remove(); no(new Error("absent")); }; document.head.appendChild(s); })); }
+  function pdfOpen(L, b) { return L.PDFDocument.load(b).catch(function (e) { throw new Error(/encrypt/i.test(String(e && e.message)) ? "locked" : "bad"); }); }
+  function isPdfB(b) { return b[0] === 37 && b[1] === 80 && b[2] === 68 && b[3] === 70; }
+  // "1-3, 5" of 8 pages -> [0,1,2,4]; an order the person types is kept; null when it says nothing usable. Pure.
+  window.gmPages = function (text, n) {
+    var out = [], bad = false; String(text || "").replace(/\s*[-\u2013]\s*(?=\d|$|[,;])/g, "-").split(/[,;\s]+/).filter(Boolean).forEach(function (x) { var m = /^(\d{1,4})(?:\s*[-\u2013]\s*(\d{1,4})?)?$/.exec(x.trim()); if (!m) { bad = true; return; } var a = +m[1], b = /[-\u2013]/.test(x) ? +(m[2] || n) : a; if (a < 1 || b < 1 || a > n || b > n) { bad = true; return; } for (var i = a; a <= b ? i <= b : i >= b; a <= b ? i++ : i--) if (out.indexOf(i - 1) < 0) out.push(i - 1); });
+    return bad || !out.length ? null : out;
+  };
+  window.gmPdfJoin = function (parts) {   // [Uint8Array] of PDFs and pictures, in order -> one PDF
+    return pdfLib().then(function (L) { return L.PDFDocument.create().then(function (doc) {
+      return parts.reduce(function (p, b) { return p.then(function () {
+        if (isPdfB(b)) return pdfOpen(L, b).then(function (s) { return doc.copyPages(s, s.getPageIndices()); }).then(function (ps) { ps.forEach(function (x) { doc.addPage(x); }); });
+        return (b[0] === 0x89 ? doc.embedPng(b) : doc.embedJpg(b)).then(function (im) { var land = im.width > im.height, W = land ? 842 : 595, H = land ? 595 : 842, k = Math.min(W / im.width, H / im.height, 1.6), pg = doc.addPage([W, H]); pg.drawImage(im, { x: (W - im.width * k) / 2, y: (H - im.height * k) / 2, width: im.width * k, height: im.height * k }); });
+      }); }, Promise.resolve()).then(function () { return doc.save(); });
+    }); });
+  };
+  window.gmPdfKeep = function (b, pick) { return pdfLib().then(function (L) { return pdfOpen(L, b).then(function (s) { return L.PDFDocument.create().then(function (d) { return d.copyPages(s, pick).then(function (ps) { ps.forEach(function (x) { d.addPage(x); }); return d.save(); }); }); }); }); };
+  // Where: fractions of the page as it is seen (0,0 the top left). The page's own turn is honoured, so a scan lying on its side is signed upright.
+  window.gmPdfSign = function (b, png, page, fx, fy, fw) {
+    return pdfLib().then(function (L) { return pdfOpen(L, b).then(function (d) { return d.embedPng(png).then(function (im) {
+      var p = d.getPage(page), c = p.getCropBox ? p.getCropBox() : { x: 0, y: 0, width: p.getWidth(), height: p.getHeight() }, r = ((p.getRotation().angle % 360) + 360) % 360, side = r === 90 || r === 270, W = side ? c.height : c.width, H = side ? c.width : c.height;
+      var w = W * fw, h = w * im.height / im.width, x = fx * W - w / 2, y = H - fy * H - h / 2, at = r === 90 ? [c.width - y, x] : r === 180 ? [c.width - x, c.height - y] : r === 270 ? [y, c.height - x] : [x, y];
+      p.drawImage(im, { x: c.x + at[0], y: c.y + at[1], width: w, height: h, rotate: L.degrees(r) }); return d.save();
+    }); }); });
+  };
+  function bytesIn(f) {   // a PDF as it is; any picture the phone can show, as a JPEG
+    return f.arrayBuffer().then(function (a) { var b = new Uint8Array(a); if (isPdfB(b) || (b[0] === 0xff && b[1] === 0xd8 && f.size < 3e6)) return b; return bitmap(f).then(function (c) { return bytesOf(c, "image/jpeg", 0.88); }); });
+  }
+  function giveFile(bytes, name) {   // the share sheet where there is one (WhatsApp, mail, Drive), else a download
+    var blob = new Blob([bytes], { type: "application/pdf" }), kb = Math.ceil(bytes.length / 1024), size = kb > 999 ? (kb / 1024).toFixed(1) + " MB" : kb + " KB"; _doc = { blob: blob, name: name };
+    pdfSay("<b>" + esc(name) + "</b> is ready, " + size + ".", '<button type="button" class="btn btn-p" data-gm="gmDocSave">Save it</button>' + (navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: blob.type })] }) ? '<button type="button" class="btn btn-s" data-gm="gmDocShare">Share it</button>' : ""));
+  }
+  var _doc = null, _sg = null;
+  window.gmDocSave = function () { if (!_doc) return; var a = document.createElement("a"); a.href = URL.createObjectURL(_doc.blob); a.download = _doc.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000); };
+  window.gmDocShare = function () { if (_doc) navigator.share({ files: [new File([_doc.blob], _doc.name, { type: _doc.blob.type })] }).catch(function () {}); };
+  function pdfSay(html, more) { var o = document.getElementById("gmDocOut"); if (o) { o.innerHTML = '<p style="font-size:16px;line-height:1.5;margin:12px 0" role="status">' + html + '</p>' + (more ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + more + '</div>' : ""); try { o.scrollIntoView({ block: "nearest" }); } catch (e) {} } }
+  function pdfWrong(e) { pdfSay({ locked: "That PDF has a password. Open it with the password, print it to a new PDF, then use that one.", big: "Those files are over 40 MB together. Do it in two parts.", absent: "The tool could not be fetched. Connect once and try again." }[e && e.message] || "That file could not be read here. Try another copy of it."); }
+  window.gmDocs = function () {
+    _doc = _sg = null; var pick = function (id, t, sub, acc, many) { return '<label class="sx-row" style="cursor:pointer;min-height:56px"><div><b>' + t + '</b><span>' + sub + '</span></div><input type="file" id="' + id + '" accept="' + acc + '"' + (many ? " multiple" : "") + ' style="position:absolute;width:1px;height:1px;opacity:0"></label>'; };
+    gmDlg('<div style="font-weight:800;font-size:18px;margin-bottom:4px">PDF tools</div><p style="font-size:14px;color:var(--muted);margin:0 0 10px">Done on this device. Your papers are not sent anywhere.</p><div class="sx-rows sx-group" id="gmDocPick">'
+      + pick("gmDocJoin", "Join into one PDF", "PDFs and photos, in the order you choose them", "application/pdf,image/*", true) + pick("gmDocKeep", "Keep some pages", "Take out only the pages a form asks for", "application/pdf") + pick("gmDocSign", "Sign a PDF", "Draw your signature and tap where it goes", "application/pdf")
+      + '<button type="button" class="sx-row" data-gm="gmDocFit"><div><b>Photo or signature to a form\u2019s size</b><span>The exact KB and pixels it asks for</span></div></button></div><div id="gmDocOut"></div>');
+    var box = document.getElementById("gmOverlay"); if (box && box.firstElementChild) { box.firstElementChild.style.maxHeight = "88vh"; box.firstElementChild.style.overflow = "auto"; }
+    document.getElementById("gmDocJoin").addEventListener("change", function () { var fs = [].slice.call(this.files || [], 0, 30); this.value = ""; if (!fs.length) return; if (fs.reduce(function (a, f) { return a + f.size; }, 0) > 4e7) return pdfWrong({ message: "big" }); pdfSay("Joining " + fs.length + (fs.length === 1 ? " file\u2026" : " files\u2026")); Promise.all(fs.map(bytesIn)).then(window.gmPdfJoin).then(function (b) { giveFile(b, "joined.pdf"); }, pdfWrong); });
+    document.getElementById("gmDocKeep").addEventListener("change", function () { var f = this.files && this.files[0]; this.value = ""; if (!f) return; if (f.size > 4e7) return pdfWrong({ message: "big" }); f.arrayBuffer().then(function (a) { var b = new Uint8Array(a); return pdfLib().then(function (L) { return pdfOpen(L, b); }).then(function (d) { var n = d.getPageCount(); _sg = { b: b, n: n };
+      pdfSay('<label>It has ' + n + (n === 1 ? " page" : " pages") + '. Which to keep?<input id="gmDocPages" type="text" inputmode="text" placeholder="1-3, 5" autocomplete="off" style="display:block;width:100%;margin-top:8px;font-size:16px;min-height:44px"></label>', '<button type="button" class="btn btn-p" data-gm="gmDocKeepGo">Keep these</button>'); }); }).catch(pdfWrong); });
+    document.getElementById("gmDocSign").addEventListener("change", function () { var f = this.files && this.files[0]; this.value = ""; if (!f) return; if (f.size > 4e7) return pdfWrong({ message: "big" }); f.arrayBuffer().then(function (a) { var b = new Uint8Array(a); return pdfLib().then(function (L) { return pdfOpen(L, b); }).then(function (d) { _sg = { b: b, n: d.getPageCount(), at: d.getPageCount() - 1 }; signPad(); }); }).catch(pdfWrong); });
+  };
+  window.gmDocFit = function () { gmClose(); if (window.gmFindShow) window.gmFindShow("work", "Photo, signature and papers, made to fit"); };
+  window.gmDocKeepGo = function () { var i = document.getElementById("gmDocPages"), pick = _sg && i ? window.gmPages(i.value, _sg.n) : null; if (!pick) return gmToast("Type page numbers up to " + (_sg ? _sg.n : 1) + ", such as 1-3, 5"); window.gmPdfKeep(_sg.b, pick).then(function (b) { giveFile(b, "pages.pdf"); }, pdfWrong); };
+  function signPad() {
+    pdfSay("Sign in the box with a finger.", ""); var o = document.getElementById("gmDocOut"), c = document.createElement("canvas"); c.id = "gmSignPad"; c.width = 900; c.height = 330; c.setAttribute("aria-label", "Signature box"); c.style.cssText = "display:block;width:100%;aspect-ratio:900/330;background:#fff;border:1px solid var(--border);border-radius:14px;touch-action:none"; o.appendChild(c);
+    o.insertAdjacentHTML("beforeend", '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn btn-p" data-gm="gmSignUse">Use this</button><button type="button" class="btn btn-s" data-gm="gmSignClear">Clear</button></div><p style="font-size:14px;color:var(--muted);margin-top:10px">A drawn signature, as on paper. Where a form asks for a digital signature certificate or Aadhaar eSign, use that instead.</p>');
+    var x = c.getContext("2d"), last = null; _sg.ink = false; if (!x) return; x.lineWidth = 7; x.lineCap = x.lineJoin = "round"; x.strokeStyle = "#14213d";
+    var pt = function (e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+    c.addEventListener("pointerdown", function (e) { last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (z) {} e.preventDefault(); });
+    c.addEventListener("pointermove", function (e) { if (!last) return; var p = pt(e); x.beginPath(); x.moveTo(last[0], last[1]); x.lineTo(p[0], p[1]); x.stroke(); last = p; _sg.ink = true; });
+    ["pointerup", "pointercancel"].forEach(function (k) { c.addEventListener(k, function () { last = null; }); });
+  }
+  window.gmSignClear = function () { if (_sg) signPad(); };
+  window.gmSignUse = function () {
+    var c = document.getElementById("gmSignPad"); if (!c || !_sg) return; if (!_sg.ink) return gmToast("Sign in the box first");
+    var x = c.getContext("2d"), d = x.getImageData(0, 0, c.width, c.height).data, L = c.width, R = 0, T = c.height, B = 0, i, j; for (j = 0; j < c.height; j += 2) for (i = 0; i < c.width; i += 2) if (d[(j * c.width + i) * 4 + 3] > 20) { L = Math.min(L, i); R = Math.max(R, i); T = Math.min(T, j); B = Math.max(B, j); }
+    var o = document.createElement("canvas"); o.width = R - L + 16; o.height = B - T + 16; o.getContext("2d").drawImage(c, 8 - L, 8 - T); bytesOf(o, "image/png").then(function (p) { _sg.png = p; signPage(); }, pdfWrong);
+  };
+  function signPage() {
+    pdfSay("Tap where the signature goes. Page " + (_sg.at + 1) + " of " + _sg.n + ".", _sg.n > 1 ? '<button type="button" class="btn btn-s" data-gm="gmSignTurn" data-arg="-1">Page before</button><button type="button" class="btn btn-s" data-gm="gmSignTurn" data-arg="1">Page after</button>' : "");
+    pdfDoc(_sg.b.slice().buffer).then(function (d) { return d.getPage(_sg.at + 1); }).then(function (p) { var v = p.getViewport({ scale: 1 }); v = p.getViewport({ scale: Math.min(2, 900 / v.width) }); var c = document.createElement("canvas"); c.id = "gmSignOn"; c.width = v.width; c.height = v.height; c.style.cssText = "display:block;width:100%;margin-top:10px;border:1px solid var(--border);cursor:crosshair";
+      return p.render({ canvasContext: c.getContext("2d"), viewport: v }).promise.then(function () { var o = document.getElementById("gmDocOut"); if (!o || !_sg) return; o.appendChild(c); c.addEventListener("click", function (e) { var r = c.getBoundingClientRect(); window.gmPdfSign(_sg.b, _sg.png, _sg.at, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, 0.28).then(function (b) { giveFile(b, "signed.pdf"); showSigned(b); }, pdfWrong); }); }); }).catch(pdfWrong);
+  }
+  function showSigned(b) {
+    var o = document.getElementById("gmDocOut"); o.insertAdjacentHTML("beforeend", '<div style="margin-top:8px"><button type="button" class="gm-quiet" style="min-height:44px" data-gm="gmSignAgain">Move it</button></div>');
+    pdfDoc(b.slice().buffer).then(function (d) { return d.getPage(_sg.at + 1); }).then(function (p) { var v = p.getViewport({ scale: 1 }); v = p.getViewport({ scale: Math.min(2, 900 / v.width) }); var c = document.createElement("canvas"); c.width = v.width; c.height = v.height; c.style.cssText = "display:block;width:100%;margin-top:10px;border:1px solid var(--border)"; return p.render({ canvasContext: c.getContext("2d"), viewport: v }).promise.then(function () { o.appendChild(c); }); }).catch(function () {});
+  }
+  window.gmSignAgain = function () { if (_sg && _sg.png) signPage(); };
+  window.gmSignTurn = function (by) { if (!_sg) return; _sg.at = Math.max(0, Math.min(_sg.n - 1, _sg.at + (+by))); signPage(); };
   function bitmap(f) { return new Promise(function (yes, no) { var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { URL.revokeObjectURL(u); var k = Math.min(1, 3000 / Math.max(im.width, im.height)), c = canvas(im.width * k, im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); yes(c); }; im.onerror = function () { URL.revokeObjectURL(u); no(new Error("picture")); }; im.src = u; }); }
   function canvas(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); return c; }
   function pdfPages(buf) { return pdfDoc(buf).then(function (d) { if (d.numPages > 20) throw new Error("long"); var out = [], next = function (i) { if (i > d.numPages) return out; return d.getPage(i).then(function (p) { var v = p.getViewport({ scale: 1 }), s = Math.min(3, 1650 / Math.min(v.width, v.height)), w = p.getViewport({ scale: s }), c = canvas(w.width, w.height); return p.render({ canvasContext: c.getContext("2d"), canvas: c, viewport: w }).promise.then(function () { out.push(c); return next(i + 1); }); }); }; return next(1); }); }

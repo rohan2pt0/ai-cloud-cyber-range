@@ -263,6 +263,9 @@ self.addEventListener("fetch", e => {
   // The search engine and its index: named by content, so the kept copy is always the right one, with or without a signal.
   if (/\/find\.js$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
+  // The writing checker keeps its own 8 MB in a store that outlives an update (write/harper.worker.js): never a second copy here.
+  if (/\/write\/harper\.wasm\.gz$/.test(url.pathname)) return;
+
   // A language the person chose: from the device first, so the app opens in it at once and with no signal. Each build brings its own copy.
   if (/\/i18n\/more\/[a-z]{2}\.json$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 

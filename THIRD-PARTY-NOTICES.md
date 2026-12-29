@@ -29,6 +29,24 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/wanasit/chrono
 - **Where it is used:** the Life OS, entirely on the device.
 
+## Harper
+
+- **What:** the spelling and grammar checker for notes, with Indian English.
+- **Files:** `guiding-map/write/harper.worker.js` (bundled from `tools/harper/worker.source.mjs` and the package), `guiding-map/write/harper.wasm.gz`
+- **Name and version:** Harper 3.2.0 (Automattic)
+- **Licence:** Apache License 2.0; the full text is in `guiding-map/write/LICENSE-APACHE-2.0.txt`
+- **Upstream:** https://github.com/Automattic/harper
+- **Where it is used:** the Life OS, entirely on the device, fetched only when the person first asks for a check.
+
+## pdf-lib
+
+- **What:** joins, picks pages from and signs PDFs.
+- **Files:** `guiding-map/pdf/pdf-lib.min.js`
+- **Name and version:** pdf-lib 1.17.1 (Andrew Dillon)
+- **Licence:** MIT License; the full text is in `guiding-map/pdf/pdf-lib-LICENSE.md`
+- **Upstream:** https://github.com/Hopding/pdf-lib
+- **Where it is used:** the Life OS, entirely on the device.
+
 ## English tessdata language file
 
 - **What:** the English trained language data the text reader needs.
