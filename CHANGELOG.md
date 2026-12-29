@@ -32,6 +32,7 @@ for the versioning and release policy.
 - **A legal step needs you present.** A T3 action (a signature, an identity record change) asks your finger or face once, and that proof lets exactly that one action through within two minutes — never a second, never a different one, and never on a phone with no lock.
 - **Pending agent tickets wait as one calm yes/no card at the top of Notes.** Each card is drawn only from its own purpose, cap, count, expiry and tier, riskiest first; Allow refuses if the ticket changed since it was shown, Not now leaves nothing allowed, and a T4 ticket cannot be handed to an agent (owner 2026-12-22; queue ticket-card, slice 2 of 5). test376 holds it.
 ### Changed
+- Strong-tier autobuilds try Gemini 4 Neon first on opencode's native Google provider, while ordinary builds keep the cheap chain; `GEMINI_STRONG_MODELS` overrides or turns it off.
 - Changelog fragments are folded during the release cut, and fitness `changelog-fragments` counts waiting fragments and fails invalid ones.
 
 ### Changed
