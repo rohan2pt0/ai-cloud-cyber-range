@@ -51,13 +51,16 @@ function clean(c, look) {
   x.putImageData(im, 0, 0); return c;
 }
 const turned = (c, r) => { if (!r) return c; const side = r % 2, o = canvas(side ? c.height : c.width, side ? c.width : c.height), x = o.getContext("2d"); x.translate(o.width / 2, o.height / 2); x.rotate(r * Math.PI / 2); x.drawImage(c, -c.width / 2, -c.height / 2); return o; };
+// Covered for good: solid black in the picture itself, before it is saved, shared or read, so nothing lies under it. Kept as parts of the page before it is turned.
+const cover = (c, all) => { const x = c.getContext("2d"); x.fillStyle = "#000"; (all || []).forEach(b => x.fillRect(Math.floor(b.x * c.width), Math.floor(b.y * c.height), Math.ceil(b.w * c.width) + 1, Math.ceil(b.h * c.height) + 1)); return c; };
+const unturn = (b, r) => r === 1 ? { x: b.y, y: 1 - b.x - b.w, w: b.h, h: b.w } : r === 2 ? { x: 1 - b.x - b.w, y: 1 - b.y - b.h, w: b.w, h: b.h } : r === 3 ? { x: 1 - b.y - b.h, y: b.x, w: b.h, h: b.w } : b;   // from the page as seen to the page before its turn
 async function render(p) {
   const im = await imageOf(p.src); let c;
   if (p.corners) { const r = await extractDocument(im, p.corners, { output: "canvas" }); c = r && r.output; }
-  c = small(c || im, 2600); clean(c, p.look); c = turned(c, p.turn); const b = await blobOf(c, 0.9); if (p.url) URL.revokeObjectURL(p.url); p.out = b; p.w = c.width; p.h = c.height; p.url = URL.createObjectURL(b); return p;
+  c = small(c || im, 2600); clean(c, p.look); cover(c, p.cover); c = turned(c, p.turn); const b = await blobOf(c, 0.9); if (p.url) URL.revokeObjectURL(p.url); p.out = b; p.w = c.width; p.h = c.height; p.url = URL.createObjectURL(b); return p;
 }
 async function add(im) {   // a picture in, a finished page out
-  const c = small(im, 4000), s = small(c, 900), f = await corners(s), q = f && await closer(c, scale(f, c.width / s.width)), p = { src: await blobOf(c, 0.94), corners: q, found: !!q, look: q ? "clean" : "asis", turn: 0 };
+  const c = small(im, 4000), s = small(c, 900), f = await corners(s), q = f && await closer(c, scale(f, c.width / s.width)), p = { src: await blobOf(c, 0.94), corners: q, found: !!q, look: q ? "clean" : "asis", turn: 0, cover: [] };
   await render(p); pages.push(p); saved = false; count(); return p;
 }
 
@@ -107,7 +110,7 @@ async function photos(input) {
 
 // ---- the pages ----
 function show(id, back) {
-  const order = ["cam", "rev", "edit"], now = order.find(k => !$(k).hidden), up = order.indexOf(now) - order.indexOf(id); if (now === id) return; if (editor) { editor.destroy(); editor = null; }
+  const order = ["cam", "rev", "edit"], now = order.find(k => !$(k).hidden), up = order.indexOf(now) - order.indexOf(id); if (now === id) return; if (editor) { editor.destroy(); editor = null; } hiding = null;
   ["cam", "rev", "edit"].forEach(k => { $(k).hidden = k !== id; }); if (!back && up > 0) { quiet = true; history.go(-up); } else if (!back) history.pushState({ s: id }, "");   // going back is going back: the phone's own Back then leads on up, never down again
   if (id === "cam") start(); else stop(); if (id === "rev") list(); if (id === "edit") one();
 }
@@ -122,14 +125,27 @@ function list() {
   chips($("size"), SIZES, limit, v => { limit = v; made = null; list(); });
 }
 function one() {
-  const p = pages[at]; $("et").textContent = "Page " + (at + 1); const im = new Image(); im.src = p.url; im.alt = "Page " + (at + 1); $("stage").replaceChildren(im); $("up").hidden = !at; $("crop").textContent = "Move the corners"; $("ok").textContent = "Done"; $("look").hidden = $("turn").hidden = false;
+  const p = pages[at]; $("et").textContent = "Page " + (at + 1); const im = new Image(); im.src = p.url; im.alt = "Page " + (at + 1); $("stage").replaceChildren(im); $("up").hidden = !at; $("crop").textContent = "Move the corners"; $("ok").textContent = "Done"; $("look").hidden = $("turn").hidden = $("hide").hidden = false; $("crop").hidden = p.cover.length > 0; $("tip").textContent = ""; $("hide").textContent = p.cover.length ? "Covered: change" : "Cover a number";   // moving the corners would move what lies under a cover: take the covers off first
   chips($("look"), LOOKS, p.look, async v => { p.look = v; await redo(p); });
 }
 async function redo(p) { saved = false; made = null; $("edit").setAttribute("aria-busy", "true"); await render(p); $("edit").removeAttribute("aria-busy"); if (!$("edit").hidden) one(); }
 async function crop() {
-  const p = pages[at], im = await imageOf(p.src), host = document.createElement("div"); host.className = "host"; $("stage").replaceChildren(host); $("look").hidden = $("turn").hidden = $("up").hidden = true; $("crop").textContent = "Whole picture"; $("ok").textContent = "Use these corners";
+  const p = pages[at], im = await imageOf(p.src), host = document.createElement("div"); host.className = "host"; $("stage").replaceChildren(host); $("look").hidden = $("turn").hidden = $("up").hidden = $("hide").hidden = true; $("crop").textContent = "Whole picture"; $("ok").textContent = "Use these corners";
   editor = createCornerEditor({ container: host, image: im, corners: p.corners || undefined, toolbar: { enabled: false }, theme: { accent: "#9ec5ff" }, magnifier: { zoom: 2, size: 120 } });
 }
+// Cover what the reader does not need (an ID number, an account number): drag over it; tap a cover to take it off.
+let hiding = null;
+function hide() {
+  const p = pages[at], box = document.createElement("div"), im = new Image(), st = $("stage"), k = Math.min((st.clientWidth - 32) / p.w, (st.clientHeight - 16) / p.h), turn = p.turn, back = (4 - turn) % 4;
+  hiding = p.cover.map(b => unturn(b, back)); box.className = "hide"; box.style.width = p.w * k + "px"; box.style.height = p.h * k + "px"; im.src = p.url; im.alt = "Page " + (at + 1); im.draggable = false; st.replaceChildren(box);
+  $("look").hidden = $("turn").hidden = $("up").hidden = $("crop").hidden = $("hide").hidden = true; $("ok").textContent = "Cover for good"; $("tip").textContent = "Drag over what nobody else needs, such as an ID or account number." + (/Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? " On an Aadhaar card: the first eight digits and the square code." : "") + " Tap a cover to take it off.";
+  const paint = extra => box.replaceChildren(im, ...hiding.concat(extra || []).map((b, i) => { const e = document.createElement("button"); e.type = "button"; e.className = "cov"; e.setAttribute("aria-label", "Cover " + (i + 1) + ": take it off"); e.style.cssText = `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%`; if (!extra) e.onclick = () => { hiding.splice(i, 1); paint(); }; return e; }));
+  const where = e => { const r = box.getBoundingClientRect(), f = v => Math.min(1, Math.max(0, v)); return [f((e.clientX - r.left) / r.width), f((e.clientY - r.top) / r.height)]; }; let from = null, now = null;
+  box.onpointerdown = e => { if (e.target.className === "cov" || from) return; from = where(e); now = null; try { box.setPointerCapture(e.pointerId); } catch (x) { /* a finger that is already gone */ } };
+  box.onpointermove = e => { if (!from) return; const [x, y] = where(e); now = { x: Math.min(x, from[0]), y: Math.min(y, from[1]), w: Math.abs(x - from[0]), h: Math.abs(y - from[1]) }; paint(now); };
+  box.onpointerup = box.onpointercancel = () => { if (!from) return; if (now && now.w > 0.015 && now.h > 0.006) hiding.push(now); from = now = null; paint(); }; paint();
+}
+async function useCovers() { const p = pages[at]; p.cover = hiding.map(b => unturn(b, p.turn)); hiding = null; await redo(p); $("tip").textContent = p.cover.length ? "Covered. It is gone from the PDF, not only hidden." : ""; }
 async function useCorners(whole) { const p = pages[at]; p.corners = whole ? null : editor.getCorners(); editor.destroy(); editor = null; await redo(p); }
 
 // ---- the file ----
@@ -161,7 +177,7 @@ $("take").onclick = () => { taken = was; take(); }; $("done").onclick = () => sh
 $("auto").onclick = () => { auto = !auto; $("auto").setAttribute("aria-pressed", auto); $("auto").textContent = auto ? "Takes it by itself" : "You take it"; };
 $("lamp").onclick = () => { const on = $("lamp").getAttribute("aria-pressed") !== "true", t = stream && stream.getVideoTracks()[0]; if (t) t.applyConstraints({ advanced: [{ torch: on }] }).then(() => $("lamp").setAttribute("aria-pressed", on), () => {}); };
 $("pick").onchange = e => photos(e.target); $("shot").onchange = $("pick2").onchange = e => photos(e.target);
-$("eb").onclick = () => { if (editor) { editor.destroy(); editor = null; one(); } else show("rev"); }; $("ok").onclick = () => editor ? useCorners() : show("rev"); $("crop").onclick = () => editor ? useCorners(true) : crop();
+$("hide").onclick = hide; $("eb").onclick = () => { if (hiding) { hiding = null; one(); } else if (editor) { editor.destroy(); editor = null; one(); } else show("rev"); }; $("ok").onclick = () => hiding ? useCovers() : editor ? useCorners() : show("rev"); $("crop").onclick = () => editor ? useCorners(true) : crop();
 $("turn").onclick = () => { const p = pages[at]; p.turn = (p.turn + 1) % 4; redo(p); }; $("up").onclick = () => { if (!at) return; [pages[at - 1], pages[at]] = [pages[at], pages[at - 1]]; at--; made = null; one(); };
 let gone = null; const undo = (t, back) => { gone = back; $("out").replaceChildren(t + " "); const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "Undo"; b.onclick = () => { back(); gone = null; count(); made = null; list(); }; $("out").append(b); };
 $("del").onclick = () => { const p = pages.splice(at, 1)[0], i = at; made = null; count(); show("rev"); undo("Page removed.", () => pages.splice(i, 0, p)); };
@@ -172,5 +188,5 @@ $("read").hidden = !(navigator.serviceWorker && navigator.serviceWorker.controll
 $("name").placeholder = "Scan " + new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date());
 try { $("share").hidden = !(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch (e) { /* no share sheet here: Save is enough */ }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!$("cam").hidden && $("no").hidden) start(); });
-window.SXScan = { add, closer, clean, pages, corners, small, make, imageOf, show };   // for the test
+window.SXScan = { cover, unturn, turned, add, closer, clean, pages, corners, small, make, imageOf, show };   // for the test
 start();
