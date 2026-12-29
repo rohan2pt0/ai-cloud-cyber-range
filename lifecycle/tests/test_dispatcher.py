@@ -96,6 +96,29 @@ def test_deepseek_is_a_last_paid_fallback_with_its_own_cap():
             assert provider in BUDGET["provider_daily_runs"]
 
 
+def test_monthly_dollar_cap_stops_a_paid_provider():
+    assert BUDGET["provider_monthly_usd"] == {"gemini": 20, "deepseek": 5, "openrouter": 10}
+    assert BUDGET["cost_per_run_usd"] == {"gemini": 1.0, "deepseek": 0.1, "openrouter": 0.5}
+    runs = ([run(f"p{i}", 1, "success", provider="gemini", day="2026-11-30") for i in range(5)]
+            + [run(f"m{i}", 1, "success", provider="gemini", day="2026-12-01") for i in range(10)]
+            + [run(f"n{i}", 1, "success", provider="gemini", day="2026-12-02") for i in range(10)])
+    assert d.provider_month_use(runs, TODAY) == {"gemini": 20}
+    out = {"gocode": False, "openrouter": False, "gemini": True, "deepseek": False}
+    prov, why = d.pick_provider(1, BUDGET, out, {}, month_used={"gemini": 20})
+    assert prov is None and "gemini at its monthly cap (20 USD)" in why
+    # the plan passes this month's use: 20 gemini builds earlier this month, none today
+    p = plan([item("x")], runs=runs, health=out)
+    assert not p["builds"] and "monthly cap" in p["held"][0]["why"]
+    # a provider with no monthly cap is unchanged (gocode is a flat plan)
+    assert "gocode" not in BUDGET["provider_monthly_usd"]
+    assert d.pick_provider(1, BUDGET, {"gocode": True}, {}, month_used={"gocode": 1000})[0] == "gocode"
+    # the daily cap still applies first
+    out2 = {"gocode": False, "openrouter": False, "gemini": True, "deepseek": False}
+    _, why2 = d.pick_provider(1, BUDGET, out2, {"gemini": BUDGET["provider_daily_runs"]["gemini"]},
+                              month_used={"gemini": 20})
+    assert "daily cap" in why2 and "monthly cap" not in why2
+
+
 def test_more_builds_than_the_cap_never_run_at_once(monkeypatch):
     monkeypatch.setitem(BUDGET, "in_flight_builds", 3)                   # full mode (owner 2026-12-04): three at once
     p = plan([item("a"), item("b"), item("c"), item("d")])
