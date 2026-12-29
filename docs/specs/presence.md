@@ -1,7 +1,7 @@
 # Presence: what it teaches, why in this order, and what it refuses to say
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟢 Built.** Slice 1 built: twelve skills in the order of evidence, twenty hard moments, a voice mirror and the lock (test_presence); tried on recorded speech, not yet on people's own phones and rooms. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟢 Built.** Slice 1 built: twelve skills in the order of evidence, twenty hard moments, a voice mirror and the lock (test_presence); Face the room with its first meeting (test_room). Tried on recorded and made-up sound, not yet on people's own phones and rooms. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 Owner, 2026-12-29: how a person looks, speaks, walks, dresses, eats, writes and answers decides much of a career, and the places that teach it are closed to most
@@ -41,3 +41,20 @@ Letters, table manners and being easy to work with are custom, and the page says
 A known text is read aloud. The device measures the pace, the pauses at the full stops and whether the last words fade, and gives one thing to change. The
 recording lives in memory until the page is left. Only the pace and the pauses are remembered. Tried on recorded speech in English, Hindi and Marathi; people's own
 phones and rooms are still to be tried.
+
+## Face the room
+
+A hard meeting before the real one, open to everyone, lock or no lock (`presence.html#room`; Find, then Face the room). The first room is the board on the
+morning after a breach: three people of light, five questions, and two of them break in while you speak. After each answer: one thing to change, what a strong
+answer holds, and one good way to say it.
+
+- **Why this one.** Of everything people do with VR and AR, rehearsing a feared moment has the best evidence we found. Self-guided practice in virtual reality
+  lowered the fear of public speaking by a large amount across a few trials (SMD −1.47, 95% interval −2.56 to −0.37; the authors rate the certainty low):
+  [review of 13 trials, 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13785570/). Most used a headset or a phone in a holder. **We found no trial of a phone
+  screen alone, so the app makes no promise about fear.**
+- **What it measures.** Loudness, twenty times a second: how long you took to begin, how long you spoke, where you stopped for breath, whether the end faded.
+  Never the words, and it says so. The limits (a minute, one breath in twelve seconds) are our own careful defaults, not a study's.
+- **What it cannot know.** Whether the answer was right. That is why the three things a strong answer holds stand beside it.
+- **How it is made.** Only the shape of the natural person we already ship is used; `tools/figures/room3d.js` seats three of them, dresses them in light and
+  moves them. Where 3D cannot run, the same meeting is held in words. On Android they can sit at your own table (WebXR); an iPhone or iPad shows them on the
+  screen, because Safari has no such view.
