@@ -1,0 +1,1 @@
+**Your year, in review.** From 26 December to 10 January one calm card on Today tells your year from what this device holds: the days you kept the daily three, goals that moved, threats rehearsed, the share of income kept. Share sends it without any money.
