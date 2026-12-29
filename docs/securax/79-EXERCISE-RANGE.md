@@ -16,7 +16,15 @@ The design follows the screens and rules of commercial exercise platforms (an "i
 
 ## From your phone
 
-With your own front door open, tap **Cyber range** in All apps. Pick a part and start: no token, no address. Choosing **Defend** starts the clock and opens the mission board; when the exercise is over, one tap starts a new one. The live practice machines still need `./securax exercise lite up` on a machine with Docker.
+With your own front door open, tap **Cyber range** in All apps, then **Start**: no token, no address, no other people.
+
+- **One short step at a time.** Read what happens, type a few words (or say them aloud), then tick what your answer covered. You see what went wrong because of the gaps, and what to do about each.
+- **It waits for you.** There is no clock. Close it and come back next week; what you typed is still there. An attack left halfway is carried on, never lost.
+- **Three attacks.** *Someone is breaking in* (the network), *Every screen shows a ransom note* and *The money has gone* (the two crises of [the wargame](126-CRISIS-WARGAME.md), from the same file). At the end it offers the one you need most: not tried yet, else your weakest.
+- **Nobody marks it but you.** Your ticks are your own honest answer, not a test result.
+- **With a team** starts an exercise with a clock, a judge and an attacker. Your own practice is put away, not lost.
+
+The machine keeps the last 30 runs; after that the oldest one-person run makes way, never a team's. The live practice machines still need `./securax exercise lite up` on a machine with Docker.
 
 ## The easy way: one command
 

@@ -523,6 +523,28 @@
     "D3-LAM",
     "D3-SJA",
     "D3-FIM"
+   ],
+   "good": [
+    {
+     "do": "Change every default and shared admin password first, and reuse none of them",
+     "miss": "They signed in with the default password in the first minute."
+    },
+    {
+     "do": "Let only named admins in from outside, through the one jump box",
+     "miss": "A staff account gave them a remote shell."
+    },
+    {
+     "do": "Take admin rights away from everyday accounts",
+     "miss": "One clicked attachment ran with full rights."
+    },
+    {
+     "do": "Send sign-in and admin logs to one place, with an alert on new admins and new scheduled jobs",
+     "miss": "They added a scheduled job, and nobody saw it."
+    },
+    {
+     "do": "Test it: the old password fails, and staff can still work",
+     "miss": "Your own change broke the intranet, and staff told you."
+    }
    ]
   },
   {
@@ -545,6 +567,28 @@
     "D3-ANET",
     "D3-NTA",
     "D3-ACH"
+   ],
+   "good": [
+    {
+     "do": "List every service that must stay up before touching a rule",
+     "miss": "You blocked the company's mail yourself, for two hours."
+    },
+    {
+     "do": "Let in only the ports you need, and close the rest between zones",
+     "miss": "From the website they walked to the file server."
+    },
+    {
+     "do": "Keep router and firewall admin pages off the internet, behind a second factor",
+     "miss": "They found the firewall's sign-in page and guessed."
+    },
+    {
+     "do": "Patch what faces the internet first, or shield it until you can",
+     "miss": "An old hole in the VPN let them in."
+    },
+    {
+     "do": "Watch and limit what goes out, not only what comes in",
+     "miss": "The data left quietly, hidden in DNS traffic."
+    }
    ]
   },
   {
@@ -564,6 +608,28 @@
     "D3-CRO",
     "D3-AL",
     "D3-DAM"
+   ],
+   "good": [
+    {
+     "do": "Find the first way in from the logs, not from a guess",
+     "miss": "You fixed the wrong thing, and they came back the same way."
+    },
+    {
+     "do": "Close that hole on every machine that has it",
+     "miss": "The twin server still had it."
+    },
+    {
+     "do": "Change every password, key and session they could have seen",
+     "miss": "They signed in again with a key you had forgotten."
+    },
+    {
+     "do": "Look for what they left behind: new accounts, jobs, keys",
+     "miss": "A second account was waiting."
+    },
+    {
+     "do": "Add an alert that would fire if they tried it again",
+     "miss": "They tried it again, and it was quiet."
+    }
    ]
   },
   {
@@ -583,6 +649,28 @@
     "D3-OTF",
     "D3-NTA",
     "D3-UAP"
+   ],
+   "good": [
+    {
+     "do": "Know which files would hurt most, and who really needs them",
+     "miss": "They took everything, because everything was open."
+    },
+    {
+     "do": "Cut access to those people, and end old accounts",
+     "miss": "A leaver's account still opened the folder."
+    },
+    {
+     "do": "Alert on large or odd-hour copying",
+     "miss": "Forty thousand files left at 3 am, unnoticed."
+    },
+    {
+     "do": "Block or check uploads and mail to outside",
+     "miss": "It went out through a personal cloud drive."
+    },
+    {
+     "do": "Know who must be told, and how fast (in India, CERT-In within six hours)",
+     "miss": "The regulator heard it from a journalist first."
+    }
    ]
   },
   {
@@ -601,6 +689,28 @@
     "AML.M0020",
     "AML.M0024",
     "AML.M0029"
+   ],
+   "good": [
+    {
+     "do": "Treat everything it reads as information, never as an order",
+     "miss": "A line hidden in a document told it what to do, and it did."
+    },
+    {
+     "do": "Ask a person before it sends, deletes or pays",
+     "miss": "It e-mailed the staff list outside, politely."
+    },
+    {
+     "do": "Show it only what the person asking may see",
+     "miss": "An intern asked, and got the board papers."
+    },
+    {
+     "do": "Log what it was asked, what it read and what it did",
+     "miss": "Nobody could say what it had leaked."
+    },
+    {
+     "do": "Test it with planted instructions before the attackers do",
+     "miss": "They were the first to test it."
+    }
    ]
   },
   {
@@ -621,6 +731,28 @@
     "D3-FH",
     "D3-PA",
     "D3-RF"
+   ],
+   "good": [
+    {
+     "do": "Work on a copy in a sealed-off machine, and keep the original and its hash",
+     "miss": "You ran it on your own laptop. It is theirs now."
+    },
+    {
+     "do": "Note what it touches: files, programs and the addresses it calls",
+     "miss": "It kept calling home from another machine."
+    },
+    {
+     "do": "Find how it comes back after a restart",
+     "miss": "You deleted it, and the restart brought it back."
+    },
+    {
+     "do": "Turn it into a search, and run that on every machine",
+     "miss": "It was on three more machines."
+    },
+    {
+     "do": "Cut the machine off but keep the evidence before wiping it",
+     "miss": "The evidence went with the wipe, and the first way in stayed unknown."
+    }
    ]
   }
  ],
