@@ -124,3 +124,12 @@ def test_only_the_scanner_may_run_a_compiled_part_and_never_eval():
     assert "'wasm-unsafe-eval'" in pages_csp.policy("app/scan.html", "<html></html>")
     assert "'unsafe-eval'" not in pages_csp.policy("app/scan.html", "<html></html>").replace("'wasm-unsafe-eval'", "")
     assert "wasm" not in pages_csp.policy("app/story.html", "<html></html>")
+
+
+def test_only_the_retry_of_a_missing_program_is_allowed_and_only_where_it_is():
+    """The published Life OS is split in two files; its one handler fetches the program again (found by Lighthouse on 2026-12-29)."""
+    page = '<html><head></head><script src="ops.0.js" onerror="gmOpsLost()"></script></html>'
+    script = pages_csp.policy("app/index.html", page).split("script-src ")[1].split(";")[0]
+    assert "'unsafe-hashes'" in script and pages_csp._sha("gmOpsLost()") in script and "'unsafe-inline'" not in script
+    assert "'unsafe-hashes'" not in pages_csp.policy("app/index.html", page.replace("gmOpsLost()", "alert(1)"))
+    assert "'unsafe-hashes'" not in pages_csp.policy("app/hub.html", page)

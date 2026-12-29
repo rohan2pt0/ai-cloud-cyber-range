@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-lD+qbMNzbJACM2TXOrk6M/LHZmYJQmuJ5Gs15kaDqrI=' 'sha256-me70NTsLHHCvxMqEuGa0Lwz+L+mTmy3QpGMqtRKct6s=' 'sha256-qa5wNkl+LcVYCIho5gq1DpxzKCWKVRf6AK1pLYDtQoY=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-lD+qbMNzbJACM2TXOrk6M/LHZmYJQmuJ5Gs15kaDqrI=' 'sha256-me70NTsLHHCvxMqEuGa0Lwz+L+mTmy3QpGMqtRKct6s=' 'sha256-oeXjaSAbn6mOEFlywzsSHU18/ywDxvC+eelRp0Z6KCE=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -17007,7 +17007,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
      Microsoft gives a browser app a 24-hour sign-in that cannot be extended, and browsers do not run a closed web app on a
      schedule, so this never claims to run unattended: it runs whenever the app is used, and says plainly when it cannot. */
   var BK_RE = /^guiding-map-(\d{4}-\d{2}-\d{2})\.enc\.json$/, BK_PLAIN = /^(guiding-map-\d{4}-\d{2}-\d{2}|monthly-\d{4}-\d{2})\.json$/;
-  var BK_VOL = /^(gm_ms_|gm_access_|gm_sync|gm_undo|gm_bk_|gm_last_|gm_od|gm_friction_seen)/;   // housekeeping, not the person's data
+  var BK_VOL = /^(gm_ms_|gm_access_|gm_mic_try|gm_sync|gm_undo|gm_bk_|gm_last_|gm_od|gm_friction_seen)/;   // housekeeping, not the person's data
   var BK_GAP = 6 * 3600000, bkBusy = false;
   function bkWeek(d) { var t = new Date(d + "T00:00:00Z"), wd = (t.getUTCDay() + 6) % 7; return new Date(t.getTime() - wd * 864e5).toISOString().slice(0, 10); }
   window.gmBkLadder = function (names, wrote) {
@@ -25352,12 +25352,21 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // used, and that choice is remembered in gm_mic_ok. Typing is untouched, and no API means no mic button at all.
   var _micAsk = false;
   function ibMicWord(s) { try { return window.gmT ? window.gmT(s) : s; } catch (e) { return s; } }
-  var _micOn = null;
+  var _micOn = null, _micFar = false, _micDied = null;
   function ibMicSay(s) { var n = document.getElementById("ibMicNote"); if (n) n.textContent = s ? ibMicWord(s) : ""; }
   function ibMicLit(on) { var b = document.querySelector(".ibcap .gm-mic"); if (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("title", ibMicWord(on ? "Listening. Tap to stop" : "Speak")); } }
+  var MIC_FAR = "Voice goes to your browser's speech service. Tap the mic again to allow it.";
+  // Listening on the device itself: only where it is known to be built in. In a browser made from Chrome's parts without that service, touching it (or asking whether it is there)
+  // ends the whole page (seen 2026-12-29); so there, and on a device where a page once ended this way (gm_mic_try left behind), the browser's own service is offered instead.
+  function ibMicNear(rec) {
+    if (!("processLocally" in rec)) return false;
+    var u = navigator.userAgentData, b = u && u.brands; if (u && !(b || []).some(function (x) { return x.brand === "Google Chrome"; })) return false;
+    if (_micDied === null) _micDied = G("gm_mic_try", false) === true;   // read once each time the app opens: a mark from now is only this try
+    return !_micDied;
+  }
   function ibMicStart(rec, code, local) {
     if (!local && G("gm_mic_ok", false) !== true) {
-      if (!_micAsk) { _micAsk = true; ibMicSay("Voice goes to your browser's speech service. Tap the mic again to allow it."); return; }
+      if (!_micAsk) { _micAsk = true; ibMicSay(MIC_FAR); return; }
       S_("gm_mic_ok", true);
     }
     _micAsk = false; rec.lang = code; rec.interimResults = false; if (local) rec.processLocally = true;
@@ -25370,11 +25379,13 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     };
     rec.onerror = function (ev) {
       var c = (ev && ev.error) || "";
+      if (local && (c === "language-not-supported" || c === "service-not-allowed")) { _micFar = true; if (G("gm_mic_ok", false) !== true) _micAsk = true; why = G("gm_mic_ok", false) === true ? "This device cannot listen in this language by itself. Tap the mic again." : MIC_FAR; return; }
       why = c === "not-allowed" || c === "service-not-allowed" ? "The microphone is blocked for this page. Allow it in the browser's settings, or type instead."
         : c === "language-not-supported" ? "This browser cannot listen in this language yet. Type instead."
         : c === "network" ? "The browser's speech service did not answer. Try again, or type instead." : c === "aborted" ? "" : "Nothing was heard. Tap the mic and try again.";
     };
     rec.onend = function () { _micOn = null; ibMicLit(false); ibMicSay(heard ? "" : why); };
+    if (local) { S_("gm_mic_try", true); setTimeout(function () { S_("gm_mic_try", false); }, 1500); }   // still here after a moment: it is safe on this device
     try { rec.start(); } catch (e) { ibMicSay("The microphone did not start. Type instead."); return; }
     _micOn = rec; ibMicLit(true); ibMicSay("");
   }
@@ -25382,10 +25393,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec; if (!SR) return;
     if (_micOn) { try { _micOn.stop(); } catch (e) { /* it had already ended */ } return; }
     try { rec = new SR(); } catch (e) { ibMicSay("The microphone did not start. Type instead."); return; }
-    var code = GM_SPEECH_CODES[gmVoiceLang()] || "en-IN", local = "processLocally" in rec;
-    if (!local || typeof SR.available !== "function") { ibMicStart(rec, code, local); return; }
-    // The browser may know how to listen on the device and still lack this language there: ask it, and only then say where the voice goes.
-    SR.available({ langs: [code], processLocally: true }).then(function (a) { return a === "available"; }, function () { return false; }).then(function (yes) { ibMicStart(rec, code, yes); });
+    ibMicStart(rec, GM_SPEECH_CODES[gmVoiceLang()] || "en-IN", !_micFar && ibMicNear(rec));
   };
   /* ── The shared bottom sheet (owner 2026-12-01). gmSheet(inner, {label}) opens it as #gmOverlay, so everything that
      already knows the dialog (gmClose, the + hiding itself, Escape) knows the sheet. It rises from the bottom, has a handle

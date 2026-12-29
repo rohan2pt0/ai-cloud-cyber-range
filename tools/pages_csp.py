@@ -44,6 +44,10 @@ CONNECT_OWN = ["https:", "wss:", "http://localhost:*", "http://127.0.0.1:*", "ht
 # Pages that run a compiled part from our own files (the scanner's page finder, the reader of papers). This allows WebAssembly only, never eval of text.
 WASM = {"app/scan.html", "app/index.html"}
 
+# One handler, word for word, on the published Life OS: it fetches the app's program again when the host has not got it yet (tools/pwa_publish.py split).
+# Allowed by its fingerprint alone; the browser refuses every other handler.
+RETRY = 'onerror="gmOpsLost()"'
+
 # Pages that may not yet use a strict script-src, why, and the inline-handler ceiling. Empty since 2026-12-29, and it stays empty (the test holds it).
 INTERIM: dict[str, dict] = {}
 
@@ -90,6 +94,8 @@ def policy(rel: str, html: str) -> str:
         script = " ".join(["'self'", *script_hashes(html)])
         if rel in WASM:
             script += " 'wasm-unsafe-eval'"
+        if rel == "app/index.html" and RETRY in html:
+            script += f" 'unsafe-hashes' {_sha('gmOpsLost()')}"
     return "; ".join([
         "default-src 'self'",
         f"script-src {script}",
