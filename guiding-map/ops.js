@@ -16818,6 +16818,139 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function nbFold(id, title, val, body, extra, cls) {
     return '<details class="sx-fold gm-nb-fold' + (cls ? " " + cls : "") + '" id="' + id + '"' + (extra || "") + '><summary class="sx-row"><div><b>' + title + '</b></div><span class="sx-val">' + val + SXI.chev + '</span></summary><div class="gm-nb-in">' + body + '</div></details>';
   }
+  /* ── Pending agent tickets (owner 2026-12-22; queue id ticket-card, slice 2 of 5): one calm yes/no card at the top of
+     the Inbox, drawn only from the ticket's own fields, never AI text; riskiest tier first; Allow checks the shown hash. */
+  var TKC_RANK = { T0: 0, T1: 1, T2: 2, T3: 3, T4: 4 };
+  var tkcShown = {};
+  function tkcT(s) { return window.gmT ? window.gmT(s) : s; }
+  function tkcEsc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;";
+    });
+  }
+  function tkcMoney(n) {
+    try { return window.gmRs ? window.gmRs(n) : ("\u20b9" + Math.round(n).toLocaleString("en-IN")); } catch (e) { return "\u20b9" + Math.round(n); }
+  }
+  function tkcTierOf(ticket) {
+    var sc = ticket && ticket.scopes && typeof ticket.scopes === "object" && !Array.isArray(ticket.scopes) ? ticket.scopes : {};
+    var best = "T0";
+    Object.keys(sc).forEach(function (k) {
+      var tier = (window.gmTicket && window.gmTicket.TIER && Object.prototype.hasOwnProperty.call(window.gmTicket.TIER, k))
+        ? window.gmTicket.TIER[k] : (window.gmTicket && window.gmTicket.tier ? window.gmTicket.tier({ type: k }) : "T4");
+      if (TKC_RANK[tier] > TKC_RANK[best]) best = tier;
+    });
+    return best;
+  }
+  function tkcWords(ticket) {
+    var t = ticket && typeof ticket === "object" ? ticket : {};
+    var sc = t.scopes && typeof t.scopes === "object" && !Array.isArray(t.scopes) ? t.scopes : {};
+    var caps = [], counts = [];
+    Object.keys(sc).forEach(function (k) {
+      var s = sc[k];
+      if (!s || typeof s !== "object") return;
+      if (typeof s.max_inr === "number" && isFinite(s.max_inr)) caps.push(s.max_inr);
+      if (typeof s.max_count === "number" && isFinite(s.max_count)) counts.push(s.max_count);
+    });
+    var lines = [];
+    lines.push(tkcT("An agent asks to act") + ": " + String(t.purpose == null ? "" : t.purpose));
+    lines.push(tkcT("Tier") + " " + tkcTierOf(t));
+    lines.push(caps.length ? (tkcT("Up to") + " " + tkcMoney(Math.max.apply(null, caps))) : tkcT("No money limit"));
+    if (counts.length) { var n = Math.max.apply(null, counts); lines.push(tkcT("At most") + " " + n + " " + tkcT(n === 1 ? "time" : "times")); }
+    else lines.push(tkcT("No count limit"));
+    lines.push(t.expiry ? (tkcT("Good until") + " " + (window.gmDayWords ? window.gmDayWords(t.expiry) : String(t.expiry))) : tkcT("No expiry"));
+    return lines.join("\n");
+  }
+  function tkcCardHTML(ticket) {
+    if (!ticket || typeof ticket !== "object" || Array.isArray(ticket)) return "";
+    var id = ibSafe(tktId(ticket));
+    var hash = String(ticket.hash == null ? "" : ticket.hash);
+    var tier = tkcTierOf(ticket);
+    var words = tkcWords(ticket);
+    var arg = tkcEsc(id + "|" + hash);
+    tkcShown[id] = hash;
+    var h = '<div class="gm-ticket-card" data-ticket-id="' + tkcEsc(id) + '" data-tier="' + tkcEsc(tier) + '" data-shown-hash="' + tkcEsc(hash) + '">'
+      + '<div class="gm-ticket-words">' + tkcEsc(words) + '</div>';
+    if (tier === "T4") h += '<div class="gm-ticket-line">' + tkcEsc(tkcT("This can't be handed to an agent")) + '</div>';
+    h += '<div class="gm-ticket-actions">';
+    if (tier !== "T4") h += '<button type="button" class="sx-b-fill" data-gm="gmTicketAllow" data-arg="' + arg + '" data-shown-hash="' + tkcEsc(hash) + '">' + tkcEsc(tkcT("Allow")) + '</button>';
+    h += '<button type="button" class="sx-quiet" data-gm="gmTicketNotNow" data-arg="' + tkcEsc(id) + '">' + tkcEsc(tkcT("Not now")) + '</button></div></div>';
+    return h;
+  }
+  function tkcPendingRaw() {
+    var a = G("gm_tickets_pending", []);
+    return Array.isArray(a) ? a.filter(function (x) { return x && typeof x === "object"; }) : [];
+  }
+  function tkcPendingTicket(x) {
+    return x && typeof x === "object" && !x.hash && x.ticket && typeof x.ticket === "object" ? x.ticket : x;
+  }
+  function tkcPendingList() {
+    var rows = [];
+    tkcPendingRaw().forEach(function (x) {
+      var t = tkcPendingTicket(x);
+      if (t && typeof t === "object" && !Array.isArray(t)) rows.push(t);
+    });
+    rows.sort(function (a, b) {
+      var dr = (TKC_RANK[tkcTierOf(b)] || 0) - (TKC_RANK[tkcTierOf(a)] || 0);
+      if (dr) return dr;
+      var ea = String(a.expiry || ""), eb = String(b.expiry || "");
+      return ea < eb ? -1 : ea > eb ? 1 : 0;
+    });
+    return rows;
+  }
+  function tkcPendingHTML() {
+    var list = tkcPendingList();
+    return list.length ? '<div class="gm-ticket-list">' + list.map(tkcCardHTML).join("") + '</div>' : "";
+  }
+  function tkcParseArg(arg) {
+    var s = String(arg == null ? "" : arg), i = s.indexOf("|");
+    return i < 0 ? { id: s, hash: "" } : { id: s.slice(0, i), hash: s.slice(i + 1) };
+  }
+  function tkcFindPending(id) {
+    var want = ibSafe(id), list = tkcPendingRaw();
+    for (var i = 0; i < list.length; i++) {
+      var t = tkcPendingTicket(list[i]);
+      if (ibSafe(tktId(t)) === want) return { index: i, ticket: t };
+    }
+    return null;
+  }
+  function tkcIntact(ticket, shownHash) {
+    if (!ticket || typeof ticket !== "object" || Array.isArray(ticket)) return false;
+    if (typeof shownHash !== "string" || !shownHash) return false;
+    if (String(ticket.hash || "") !== shownHash) return false;
+    var signedForm = Object.prototype.hasOwnProperty.call(ticket, "sig") || shownHash.slice(0, 4) !== "tkt-";
+    if (signedForm) {
+      try { return String(window.gmTicket.digest(ticket)) === shownHash; } catch (e) { return false; }
+    }
+    try { return tktSign(ticket) === shownHash; } catch (e) { return false; }
+  }
+  window.gmTicketCard = tkcCardHTML;
+  window.gmTicketPending = tkcPendingList;
+  window.gmTicketAllow = function (arg) {
+    var p = tkcParseArg(arg), found = tkcFindPending(p.id);
+    if (!found) return false;
+    var ticket = found.ticket, shownHash = p.hash || tkcShown[ibSafe(p.id)] || "";
+    if (tkcTierOf(ticket) === "T4") return false;
+    if (window.gmTicket.isRevoked && window.gmTicket.isRevoked(ticket)) return false;
+    if (!tkcIntact(ticket, shownHash)) return false;
+    var want = ibSafe(p.id);
+    S_("gm_tickets_pending", tkcPendingRaw().filter(function (x) {
+      return ibSafe(tktId(tkcPendingTicket(x))) !== want;
+    }));
+    var al = G("gm_tickets_allowed", []);
+    if (!Array.isArray(al)) al = [];
+    if (al.indexOf(shownHash) < 0) al.push(shownHash);
+    S_("gm_tickets_allowed", al);
+    if (typeof renderAll === "function") { try { renderAll(); } catch (e) {} }
+    return true;
+  };
+  window.gmTicketNotNow = function (arg) {
+    var want = ibSafe(tkcParseArg(arg).id), list = tkcPendingRaw();
+    var kept = list.filter(function (x) { return ibSafe(tktId(tkcPendingTicket(x))) !== want; });
+    if (kept.length === list.length) return false;
+    S_("gm_tickets_pending", kept);
+    if (typeof renderAll === "function") { try { renderAll(); } catch (e) {} }
+    return true;
+  };
   function inboxHTML() {
     var a = ibAll(), today = ymd();
     var decide = a.filter(function (x) { return !x.done && !x.due && x.kind !== "note"; });
@@ -16826,6 +16959,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var late = actions.filter(function (x) { return x.due < today; }).length;
     var ropen = G("gm_review_open", ""), r = RITUALS.filter(function (x) { return x.id === ropen; })[0];
     var h = '<div class="section active gm-notes"><h2>Notes</h2>'
+      + tkcPendingHTML()
       + '<div class="gm-nb-top"><input id="ibFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search notes" aria-label="Search notes" oninput="gmNoteFind(this.value)">'
       + '<button type="button" class="' + (r ? "btn" : "sx-b-fill") + '" data-gm="gmNoteEditor">New note</button></div>'
       + '<div id="ibFindOut" class="sx-group" hidden></div><div id="ibMain">';
@@ -17008,6 +17142,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gm-nb-top .sx-b-fill,.gm-nb-top .btn{flex:0 0 auto;width:auto;margin:0;font-size:15px}"
       + ".gm-nb-cards{margin:0 0 10px}.gm-nb-card span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}"
       + ".gm-nb-grid{columns:2 150px;column-gap:10px}.gm-nb-grid .gm-nb-card{display:flex;width:100%;break-inside:avoid;margin:0 0 10px;border-radius:16px!important;border:1px solid var(--border)!important;align-items:flex-start;text-align:start;padding:12px}.gm-nb-grid .gm-nb-card>svg{display:none}.gm-nb-grid .gm-nb-card b{overflow-wrap:anywhere}.gm-nb-grid .gm-nb-card span{-webkit-line-clamp:8;white-space:pre-line;font-size:14px;overflow-wrap:anywhere}"
+      + ".gm-ticket-card{display:block;padding:14px 16px;border-radius:24px;background:var(--sx-tile-bg);border:1px solid var(--line);margin:0 0 10px}"
+      + ".gm-ticket-words{font-size:15px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}.gm-ticket-line{margin-top:8px;font-size:14px;color:var(--muted)}"
+      + ".gm-ticket-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gm-ticket-actions button{width:auto;flex:0 0 auto;margin:0;min-height:44px}"
       + ".gm-nb-fold{background:var(--sx-tile-bg);border-radius:24px;margin:0 0 8px;overflow:hidden}.gm-nb-fold>summary.sx-row{min-height:56px}"
       + ".gm-nb-fold .sx-val{display:inline-flex;align-items:center;gap:6px}.gm-nb-late{font-style:normal;font-weight:600;color:var(--red)}"
       + ".gm-nb-in{padding:0 12px 12px}.gm-nb-in h3{font-size:15px;margin:12px 0 4px}"
