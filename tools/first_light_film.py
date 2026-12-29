@@ -10,6 +10,22 @@ every phone decodes on its own chip), first-light-lite.mp4 (30 a second, 540 wid
 (a browser without H.264):
     ffmpeg -framerate 60 -i film/%03d.png -vf scale=720:1560:flags=lanczos -c:v libx264 -profile:v high -crf 21 -bf 0 -pix_fmt yuv420p -movflags +faststart first-light-phone.mp4
 """
+# How the app plays it (the scene at the top of guiding-map/index.html).
+# The opening scene, First light (owner 2026-12-25: "the sun must rise, earth must rotate with the stars"). Every open plays one
+# real shot, first-light.webm: we orbit towards the dawn, the Earth turns below, the stars climb, and the sun breaks over the edge;
+# then its light carries the person into the app. It is computed by tools/first_light_film.py from NASA's public maps with the
+# true geometry, and kept on the device by sw.js, so it starts at once and works offline. It begins in the dark that the phone's
+# icon screen ends in. It plays at its own 60 frames a second in 2.9 seconds, never sped up (that made it judder),
+# lighter on a phone than on a wide screen; a tap skips it. A short score of our own (tools/first_light_score.py) opens as the sun
+# breaks (its heart beats 65 times a minute and the light of the horizon beats with it: gmoBeat), where the browser allows it (an installed app); Settings turns it off, and it is silent when less motion is asked for. If the film has not started
+# within 1.1 s (2 s once the app is on the device; an old browser, a data saver, a first visit on a slow line), three pictures of the same place play the
+# sunrise instead; the first is inside the page. Three points under the name are today's three small things (gold when done); they
+# light on three soft notes, then one after another while the app gets ready.
+# The film has the phone to itself (owner 2026-12-25: "lagging a lot"): until the sun is up the page behind is not drawn, its
+# animation frames wait, and its skies and metals start afterwards (gmAfterOpen). The scene then melts into the app once the
+# app answers quickly again. A phone that still drops frames gets a lighter film the next time.
+# In the page only opacity and transform move. The scene sits outside the body, above both veils, shows no private word, and
+# lights no point when the app is locked. --x, --y: where the sun of the picture lands on this screen.
 import os
 import sys
 from multiprocessing import Pool
