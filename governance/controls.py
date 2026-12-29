@@ -516,7 +516,7 @@ def detail(c: dict, cls: str, sx: dict, lv: str, st: str) -> str:
     rows += [(k, v) for k, v in (c.get("citations") or {}).items()]
     rows += [(k, v) for k, v in (c.get("frameworks") or {}).items()]
     body = "".join(f"<tr><th>{E(k)}</th><td>{E(str(v))}</td></tr>" for k, v in rows if v)
-    return (f"<div class='det' id='c-{E(c['id'])}'><div class='box'><a class='x' href='#_'>Close ✕</a>"
+    return (f"<div class='det' id='c-{E(c['id'])}'><div class='box'><a class='x' href='#closed'>Close ✕</a>"
             f"<h2>{E(c['id'])} · {E(DOMAINS.get(c['domain'], c['domain']))}</h2><h1>{E(c['title'])}</h1><table class='t'>{body}</table></div></div>")
 
 
@@ -534,7 +534,7 @@ def page(data: dict, cls: str, sx: dict, dom: dict, risks: list | None = None, r
     misses = [] if cls == CEILING else dom.get(cls, []) if cls != top else []
     stamp = dt.datetime.now().strftime("%d %b %Y %H:%M")
     h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-         f"<title>Control navigator · {E(cls)}</title><meta name='description' content='Which security controls apply to {E(cls)}, what SecuRAX proves by itself and what the organisation still has to do.'><style>{CSS}</style></head><body><main>"]
+         f"<title>Control navigator · {E(cls)}</title><meta name='description' content='Which security controls apply to {E(cls)}, what SecuRAX proves by itself and what the organisation still has to do.'><style>{CSS}</style></head><body><span id='closed' style='position:fixed;top:0'></span><main>"]
     more = lambda title, note, body: f"<details class='card'><summary><span>{title} <small>{note}</small></span></summary>{body}</details>"   # everything but the next step waits under one line
     def row(c):
         return (f"<a class='row' href='#c-{E(c['id'])}'><span><b>{E(c['title'])}</b><small>{E(c['id'])} · {E(c['tier'])}"
