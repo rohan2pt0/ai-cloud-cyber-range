@@ -24,7 +24,7 @@ With your own front door open, tap **Cyber range** in All apps, then **Start**: 
 - **Nobody marks it but you.** Your ticks are your own honest answer, not a test result.
 - **With a team** starts an exercise with a clock, a judge and an attacker. Your own practice is put away, not lost.
 
-The machine keeps the last 30 runs; after that the oldest one-person run makes way, never a team's. The live practice machines still need `./securax exercise lite up` on a machine with Docker.
+The range lists the last 30 runs (each well under a megabyte); after that the oldest one-person run is moved to the `put-away` folder beside them, never erased, and never a team's. The live practice machines still need `./securax exercise lite up` on a machine with Docker.
 
 ## The easy way: one command
 

@@ -119,4 +119,5 @@ def test_one_left_halfway_is_carried_on_and_old_runs_make_way(monkeypatch, tmp_p
     team = portal.again(team=True)
     c = portal.again(story="network")
     d = sorted(p.parent for p in cli.HOME.glob("*/game.db"))
+    assert len(list((cli.HOME / "put-away").glob("*/game.db"))) == 1, "put away, not erased"
     assert len(d) == 3 and team.dir in d and c.dir in d, "the cap holds, and a team's exercise is never removed for practice"

@@ -296,7 +296,7 @@ def played() -> list[dict]:
 
 
 def _room() -> None:
-    """Practice runs are small but not free: past KEEP, the oldest one-person run makes way. A team's exercise is never removed for them."""
+    """Practice runs are small but not free: past KEEP, the oldest one-person run is put away (moved, never erased). A team's exercise stays where it is."""
     games = _games()
     old = next((g for g in games if g.solo and not g.live), None) if len(games) >= KEEP else None
     for g in games:
@@ -305,8 +305,11 @@ def _room() -> None:
         return
     if not old:
         raise ValueError(f"This machine holds {KEEP} team exercises already. Remove an old one first.")
-    shutil.rmtree(old.dir)
-    (old.dir.parent / f"{old.dir.name}.tokens.txt").unlink(missing_ok=True)
+    away = old.dir.parent / "put-away"                               # its way back: move the folder up again
+    away.mkdir(mode=0o700, exist_ok=True)
+    for p in (old.dir, old.dir.parent / f"{old.dir.name}.tokens.txt"):
+        if p.exists():
+            shutil.move(str(p), str(away / p.name))
 
 
 def again(team: bool = False, story: str | None = None) -> engine.Game:
