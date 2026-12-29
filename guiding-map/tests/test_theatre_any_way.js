@@ -52,6 +52,6 @@ function icon(o) {
   ok("All apps shows the Theatre with the network off, by the front door", !!row && row.href === DOOR + "/theatre/", row && row.href);
   ok("and not the vault, which stays on the private network", ![...h.document.querySelectorAll("#apps a")].some(x => /Vault/.test(x.textContent) && x.href.startsWith(DOOR))); h.close();
   ok("the app and the list of apps both ask the machine for it", ["ops.js", "hub.html"].every(f => /SXWay\.learnHere/.test(read(f))));
-  ok("the app's own menu asks before it leaves", /SXWay\.away\(url\)\) SXWay\.go\(url\)/.test(read("ops.js")));
+  ok("the app's own menu asks before it leaves", /SXWay\.away\(url\)\) SXWay\.go\(url, _leave\)/.test(read("ops.js")));
   console.log("test_theatre_any_way: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
 })();

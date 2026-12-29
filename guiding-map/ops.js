@@ -15723,7 +15723,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     for (i = 0; Array.isArray(list) && i < list.length; i++) { try { u = new URL(list[i].url); if (u.protocol === "https:" && !u.port && own.test(u.hostname)) return u.origin; } catch (e) { /* not an address */ } }
     return "";
   };
-  window.gmGo = function (url) { _ovBack = true; ovClose(); if (window.SXWay && SXWay.away(url)) SXWay.go(url); else location.href = url; };   // the watcher clears _ovBack once it has seen the close
+  window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
+  // A page of the private network is asked first, and with that network off it opens by the front door (shared/way.js).
+  var _leave = window.gmGo; window.gmGo = function (url) { if (window.SXWay && SXWay.away(url)) SXWay.go(url, _leave); else _leave(url); };
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
     var x = document.createElement("button");
