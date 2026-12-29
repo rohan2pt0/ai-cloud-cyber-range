@@ -5247,8 +5247,8 @@
       "ask": "Owner 2026-12-22: nothing is shared by default (whitepaper 9.3, privacy by design)",
       "added": "2026-12-22",
       "due": "2027-01-08",
-      "state": "open",
-      "next": "every sharing and long-term memory setting starts off; a test holds the defaults",
+      "state": "done",
+      "next": "Done 2026-12-29: the app shares nothing until switched on; the borrowed programs that report their use or offer public sharing by default (Grafana, Loki, n8n, Open WebUI, AnythingLLM, Mattermost) are told not to (test_nothing_shared_by_default); a new program must be read and listed there",
       "spec": "docs/specs/agent-one-adoption.md"
     },
     {
