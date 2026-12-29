@@ -1,0 +1,1 @@
+**The figure looks like a person, and shows muscles without frightening anyone.** Broader shoulders, tailored clothes, natural hair. Tap Muscles: the same person in a training suit with his muscles drawn on it, the working ones from copper to amber. Clinicians choose Anatomy: calm clay colours, a sculpted head, and a finder by nerve and by spinal root.

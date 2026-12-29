@@ -3,7 +3,7 @@
 //   f.move("squat"); f.time(1.2)                    a move, and the moment in it (seconds)
 //   f.effort({vast_lat: {at: .48}, glut_max: {}})    which muscles work and how hard (a share of their strongest, where a study measured it)
 //   f.layer("all" | "deep" | "bone"); f.only("lat"); f.pick(raycaster) -> the muscle under a finger, with origin, insertion, action, nerve
-// The look: red chalk and ivory. A muscle is flesh where it is thick and pearl where it is tendon, and its grain runs the way its fibres run.
+// The look: a sculptor's study in clay and ivory, never raw flesh. A muscle is flesh where it is thick and pearl where it is tendon, and its grain runs the way its fibres run.
 import { AnimationMixer, BufferAttribute, BufferGeometry, CylinderGeometry, DataTexture, FloatType, Group, Matrix4, Mesh, MeshStandardMaterial, NearestFilter, RGBAFormat, Skeleton, SkinnedMesh, Vector3 } from "three";
 
 const N = 256;
@@ -27,7 +27,7 @@ grain = vKind < .5 ? (n3(q * 620.) * .62 + n3(q * 1500.) * .38) * fade + .5 * (1
 float flesh = smoothstep(.12, .72, vBelly + (grain - .5) * .35);
 vec3 c = mix(uTendon, mix(uDeep, uFlesh, smoothstep(.15, .85, grain)), flesh);
 if (vKind > .5) c = vKind > 1.5 && vKind < 2.5 ? uHead : uBone * (.93 + .07 * n3(vRest * 240.));
-float sky = clamp(vSky, 0., 1.); c *= mix(vec3(.16, .085, .075), vec3(1.), pow(sky, .85));
+float sky = clamp(vSky, 0., 1.); c *= mix(vec3(.22, .13, .11), vec3(1.), pow(sky, .85));
 float work = vState.x * uSwell * smoothstep(.05, .75, vBelly) * (vKind < .5 ? 1. : 0.); c = mix(c, uGlow * (.55 + .75 * grain) * mix(.45, 1., sky), clamp(work * 1.05, 0., .94));   // light that has been between muscles comes back red
 diffuseColor.rgb = mix(c, vec3(dot(c, vec3(.33))) * .9 + .12, vState.w);`;
 const FNORM = `#include <normal_fragment_maps>
@@ -36,7 +36,7 @@ if (vKind < .5) { float hh = grain * .00022; vec3 dpx = dFdx(-vViewPosition), dp
 const FGLOW = `#include <emissivemap_fragment>
 totalEmissiveRadiance += uGlow * work * (.10 + .30 * grain) * mix(.25, 1., vSky) + vec3(.35, .5, .9) * vState.z * .35;`;
 
-export const LOOK = { uFlesh: [0.42, 0.105, 0.066], uDeep: [0.17, 0.030, 0.022], uTendon: [0.52, 0.415, 0.30], uBone: [0.66, 0.56, 0.42], uHead: [0.46, 0.31, 0.23], uGlow: [0.98, 0.30, 0.035] };
+export const LOOK = { uFlesh: [0.40, 0.165, 0.105], uDeep: [0.215, 0.078, 0.052], uTendon: [0.60, 0.51, 0.40], uBone: [0.68, 0.60, 0.49], uHead: [0.56, 0.44, 0.34], uGlow: [0.98, 0.30, 0.035] };
 
 // The half that was left out of the file: the mirror of the right side, hung on the left side's bones
 function both(g, swap) {
