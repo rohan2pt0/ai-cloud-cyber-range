@@ -16,6 +16,7 @@ import json
 import os
 import pathlib
 import re
+import secrets
 import shutil
 import threading
 import time
@@ -322,7 +323,7 @@ def again(team: bool = False, story: str | None = None) -> engine.Game:
             os.utime(half.dir / "game.db")
             return half
     _room()
-    g = engine.Game(cli.create(str(path) if path else None, name=f"practice-{time.strftime('%H%M%S')}-{time.time_ns() % 1000:03}")[0])
+    g = engine.Game(cli.create(str(path) if path else None, name=f"practice-{time.strftime('%H%M%S')}-{secrets.token_hex(4)}")[0])
     if team:
         g.set_meta("solo", "0")
     else:
