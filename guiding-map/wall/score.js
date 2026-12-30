@@ -53,8 +53,12 @@ export function fill(ctx, how, { back, all, voice, last }) {
   behind.channelCount = 2; behind.channelCountMode = "explicit"; top.connect(behind); behind.connect(rear); rear.connect(out, 0, 4); rear.connect(out, 1, 5); out.connect(ctx.destination); return [mid, behind];
 }
 
+// Does the sound keep up with the clock? Each reading is [seconds heard, seconds gone by]. Two readings in a row below nine tenths: this device cannot carry what it is given
+export const behind = l => l.length > 1 && l.slice(-2).every(([heard, gone]) => gone > 0.5 && heard / gone < 0.9);
+const kind = b => { const u = new Uint8Array(b, 0, Math.min(4, b.byteLength)), t = String.fromCharCode(...u); return t === "RIFF" ? "audio/wav" : t === "OggS" ? "audio/ogg" : "audio/mpeg"; };
+
 export function open(ctx, how) {   // inside a tap; null where a device cannot
-  const live = !ctx; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (!ctx.createConvolver || !ctx.createStereoPanner) return null; } catch (e) { return null; } if (live && ctx.state === "suspended") ctx.resume().catch(() => {});
+  const live = !ctx, onTv = live && typeof navigator !== "undefined" && TV.test(navigator.userAgent); try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(onTv ? { latencyHint: "playback" } : undefined); if (!ctx.createConvolver || !ctx.createStereoPanner) return null; } catch (e) { return null; } if (live && ctx.state === "suspended") ctx.resume().catch(() => {});
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, limit = ctx.createDynamicsCompressor(); limit.threshold.value = -14; limit.ratio.value = 3.5; limit.attack.value = 0.02; limit.release.value = 0.35; const tape = ctx.createWaveShaper(); tape.curve = Float32Array.from({ length: 2049 }, (x, i) => Math.tanh((i / 1024 - 1) * 1.7) / 1.45); tape.oversample = "2x"; tape.connect(limit); limit.connect(ctx.destination);
   const all = gain(wanted() ? 1 : 0, tape), music = gain(0, all), speech = gain(1.05, all), fx = gain(0.8, all), wet = ctx.createConvolver(), wetOut = gain(0.55, all); let seed = 20261229, over = false, M = null, name = "", chord = 0, nextChord = 0, nextKey = 0, nextPulse = 0, quiet = false, phrase = 0, bar = 0; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, lines = new Set(), cut = (x, a, b) => Math.max(a, Math.min(b, x));
   // The hall the music stands in: 34 by 19 by 14 metres of plaster and wood. Each early echo is a true reflection (the source mirrored in the walls, its delay the metres it
@@ -101,8 +105,34 @@ export function open(ctx, how) {   // inside a tap; null where a device cannot
   const theme = today(); seed = theme.seed;
   function sing(t, c, stay, k) { const K = M.tune || M.keys, tones = K.map((n, i) => (c.some(x => (n - x) % 12 === 0) ? i : -1)).filter(i => i >= 0); if (!tones.length) return t; const beat = Math.min(1.15, stay / 9), home = tones[Math.floor(tones.length / 2) - (k % 4 === 1 ? 1 : 0)] ?? tones[0], who = M.voice || "piano"; let end = t; theme.shape.forEach((s, j) => { let i = cut(home + s - 1 + (k % 4 === 3 ? 1 : 0), 0, K.length - 1); if (!j || j === 4) i = tones.reduce((a, b) => (Math.abs(b - i) < Math.abs(a - i) ? b : a)); const at = t + stay * 0.16 + theme.beat[j] * beat + (rnd() - 0.5) * 0.03, v = [0.62, 0.46, 0.5, 0.56, 0.42][j] + rnd() * 0.08, long = ((theme.beat[j + 1] ?? 5.5) - theme.beat[j]) * beat; if (who === "piano") key(at, K[i], v); else if (who === "harp") struck("harp", K[i], at, 0.35 + v * 0.75); else { held(who, K[i], at, long * 1.15, 0.5, 0.22, 5200); } end = at + long; }); if (who !== "piano" && k % 2) key(end, K[tones[0]], 0.35); return end; }
   let tempo = 0;
+  // The hall and the sound behind you ask three quarters of the work. The owner's TV managed a third of its speed with them (2026-12-30: "I can not hear the lady telling news"), so a device that falls
+  // behind loses first those two, then the music; the one who speaks is never lost. It is remembered for two weeks, then tried in full again
+  let light = 0; const lighten = n => {
+    if (n <= light) return; const was = light; light = n; if (was < 1) { wet.disconnect(); fx.disconnect(fxBack); back.disconnect(); tape.oversample = "none"; }
+    if (n > 1) { all.disconnect(); if (room !== 6) { speech.disconnect(); speech.gain.value = wanted() ? 1 : 0; speech.connect(ctx.destination); mains.push(speech); } }
+  };
+  if (live) {
+    const K = "sx-sound-light", had = (() => { try { return JSON.parse(localStorage.getItem(K)); } catch (e) { return null; } })(); if (had && Date.now() - had.at < 12096e5) lighten(had.n === 2 ? 2 : 1);
+    let from = null, l = []; const watch = setInterval(() => {
+      if (over || light > 1) return clearInterval(watch); const now = [ctx.currentTime, performance.now() / 1000]; if (ctx.state !== "running" || !now[0] || document.hidden) { from = null; l = []; return; }
+      if (from) l.push([now[0] - from[0], now[1] - from[1]]); from = now; if (behind(l)) { l = []; lighten(light + 1); try { localStorage.setItem(K, JSON.stringify({ n: light, at: Date.now() })); } catch (e) {} }
+    }, 1500);
+  }
+  // On a TV the words go through its own player, made for films, not through the page's sound engine: whatever else is slow, they are whole. If that player stays silent, the engine says them
+  async function player_(bytes, pace) {
+    const blob = new Blob([bytes], { type: kind(bytes) }), url = URL.createObjectURL(blob), a = new Audio(); a.preload = "auto"; a.src = url;
+    const ok = await new Promise(y => { a.onloadeddata = () => y(true); a.onerror = () => y(false); setTimeout(() => y(false), 4000); }); if (!ok || !(a.duration > 0)) { a.removeAttribute("src"); URL.revokeObjectURL(url); return null; }
+    let end, v = null, gone = false; const done = new Promise(y => { end = y; }), fin = () => { if (gone) return; gone = true; lines.delete(me); a.pause(); a.removeAttribute("src"); URL.revokeObjectURL(url); end(); };
+    const other = async () => { if (gone || v || a.currentTime > 0) return; a.pause(); try { v = await line(await blob.arrayBuffer(), 0, pace); if (gone) return; v.done.then(fin); v.play(); } catch (e) { fin(); } };
+    const me = { secs: a.duration, done, by: () => (v ? "engine" : "player"), play() { a.playbackRate = pace; a.muted = !wanted(); a.onended = fin; a.onerror = other; const p = a.play(); if (p && p.catch) p.catch(other); setTimeout(other, 2500); }, at: () => (v ? v.at() : a.currentTime), mute(m) { a.muted = m; }, stop() { if (v) v.stop(); fin(); } };
+    lines.add(me); return me;
+  }
+  async function line(b, pan, pace) {
+    b = await ctx.decodeAudioData(b); const s = ctx.createBufferSource(), p = ctx.createStereoPanner(); s.buffer = b; s.playbackRate.value = pace; p.pan.value = pan; s.connect(p); p.connect(speech); let t0 = 0, end;
+    const done = new Promise(y => { end = y; }), me = { secs: b.duration, done, play() { t0 = ctx.currentTime + 0.05; s.start(t0); }, at: () => (t0 ? (ctx.currentTime - t0 - (ctx.outputLatency || 0)) * pace : 0), stop() { try { s.stop(); } catch (e) {} end(); } }; s.onended = () => { lines.delete(me); end(); }; lines.add(me); return me;
+  }
   function tick(now) {   // writes the next moments; called often, well ahead of the sound
-    if (!M) return; const ahead = now + 0.9; if (nextChord < ahead) { const t = Math.max(now + 0.03, nextChord); const c = M.chords[chord % M.chords.length]; strings(t, c, M.stay, M.bright); if (band && !M.still && chord % 4 !== 2) nextKey = Math.max(nextKey, sing(t, c, M.stay, chord) + M.every * 0.6); chord++; nextChord = t + M.stay * 0.98; }
+    if (!M || light > 1) return; const ahead = now + 0.9; if (nextChord < ahead) { const t = Math.max(now + 0.03, nextChord); const c = M.chords[chord % M.chords.length]; strings(t, c, M.stay, M.bright); if (band && !M.still && chord % 4 !== 2) nextKey = Math.max(nextKey, sing(t, c, M.stay, chord) + M.every * 0.6); chord++; nextChord = t + M.stay * 0.98; }
     if (nextKey < ahead) { const t = Math.max(now + 0.05, nextKey), c = M.chords[Math.max(0, chord - 1) % M.chords.length], ok = M.keys.filter(k => c.some(x => (k - x) % 12 === 0)), from = ok.length && rnd() < 0.72 ? ok : M.keys, n = from[Math.floor(rnd() * from.length)], v = 0.45 + rnd() * 0.45; key(t, n, v); if (phrase > 0 || rnd() < 0.4) { phrase = phrase > 0 ? phrase - 1 : 1 + Math.floor(rnd() * 2); nextKey = t + 0.42 + rnd() * 0.5; } else nextKey = t + M.every * (0.7 + rnd() * 0.9); }
     if (M.beat && nextPulse < ahead) { const t = Math.max(now + 0.03, nextPulse), h = M.pulse / 2; groove(t, h, bar++, M.chords[Math.max(0, chord - 1) % M.chords.length][0]); nextPulse = t + M.pulse; }
     else if (M.pulse && nextPulse < ahead) { const t = Math.max(now + 0.03, nextPulse), p = tempo || M.pulse; thud(t, 0.20); thud(t + Math.min(0.33, p * 0.36), 0.12, 56); nextPulse = t + p; }
@@ -128,9 +158,9 @@ export function open(ctx, how) {   // inside a tap; null where a device cannot
   const ready = !live || typeof navigator === "undefined" || (navigator.deviceMemory || 8) > 2 ? come(new URL("band.bin", import.meta.url).href).catch(() => false) : Promise.resolve(false);
   return {
     ctx, tick, ready, on: () => ctx.state === "running", mood(m, s = 4) { if (m === name) return; const was = M; name = m; M = MOODS[m] ? compose(MOODS[m], theme) : null; if (M) { chord = 0; nextChord = Math.min(nextChord, ctx.currentTime + (was ? 1.2 : 0)); nextKey = Math.max(ctx.currentTime + 1.6, nextKey - 2); nextPulse = ctx.currentTime + 1; tempo = 0; fade(airG.gain, M.air, s); } level(s); }, now: () => name, pace(sec, from) { tempo = sec; if (from !== undefined) nextPulse = Math.max(ctx.currentTime + 0.02, from); },
-    hush(on, s = on ? 0.9 : 2.5) { quiet = on; level(s); }, hit(k, a) { if (HIT[k]) HIT[k](ctx.currentTime + 0.02, a); }, room, sound(on) { want(on); mains.forEach(m => fade(m.gain, on ? 1 : 0, 0.4)); if (on && ctx.state === "suspended") ctx.resume().catch(() => {}); }, wake: () => ctx.resume().catch(() => {}),
+    hush(on, s = on ? 0.9 : 2.5) { quiet = on; level(s); }, hit(k, a) { if (HIT[k]) HIT[k](ctx.currentTime + 0.02, a); }, room, sound(on) { want(on); mains.forEach(m => fade(m.gain, on ? 1 : 0, 0.4)); lines.forEach(l => l.mute && l.mute(!on)); if (on && ctx.state === "suspended") ctx.resume().catch(() => {}); }, wake: () => ctx.resume().catch(() => {}),
     // A spoken line, from where that person sits. at() is the second being heard, for the lips; done settles when it ends or is stopped
-    async line(url, pan = 0, pace = 1) { const b = await (typeof url === "string" ? fetch(url).then(r => { if (!r.ok) throw new Error("no line"); return r.arrayBuffer(); }) : Promise.resolve(url)).then(a => ctx.decodeAudioData(a)); const s = ctx.createBufferSource(), p = ctx.createStereoPanner(); s.buffer = b; s.playbackRate.value = pace; p.pan.value = pan; s.connect(p); p.connect(speech); let t0 = 0, end; const done = new Promise(y => { end = y; }), me = { secs: b.duration, done, play() { t0 = ctx.currentTime + 0.05; s.start(t0); }, at: () => (t0 ? (ctx.currentTime - t0 - (ctx.outputLatency || 0)) * pace : 0), stop() { try { s.stop(); } catch (e) {} end(); } }; s.onended = () => { lines.delete(me); end(); }; lines.add(me); return me; },
+    async line(url, pan = 0, pace = 1) { const b = await (typeof url === "string" ? fetch(url).then(r => { if (!r.ok) throw new Error("no line"); return r.arrayBuffer(); }) : Promise.resolve(url)); return (onTv && (await player_(b, pace).catch(() => null))) || line(b, pan, pace); }, light: () => light, lighten,
     end() { if (over) return; over = true; clearInterval(timer); mains.forEach(m => fade(m.gain, 0, 0.5)); lines.forEach(l => l.stop()); if (live) setTimeout(() => ctx.close().catch(() => {}), 900); }
   };
 }

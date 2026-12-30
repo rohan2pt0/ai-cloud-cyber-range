@@ -10387,7 +10387,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         var f = q('[data-feel="0"]'); if (f) f.focus();
       }
       function close() {
-        if (!C) return; C = null; if (onTv) setTimeout(function () { location.replace("wall/index.html?tv"); }, 0); var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
+        if (!C) return; C = null; if (onTv) setTimeout(function () { if (/\/wall\/gym\//.test(location.pathname)) location.replace("../index.html?tv"); else location.replace("wall/index.html?tv"); }, 0); var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
         run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); no3d = true; if (inRoom) try { inRoom.end(); } catch (e) {} if (view3) try { view3.end(); } catch (e) {} view3 = live = null; snd.end(); Object.keys(shots).forEach(free);
         document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
       }

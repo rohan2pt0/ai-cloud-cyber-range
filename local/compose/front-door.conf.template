@@ -212,6 +212,36 @@ server {
         set $home http://guiding-map:80;
         proxy_pass $home;
     }
+    # The trainer on a TV that was let in (wall.py, gym): the app's page and his own pictures, voice and figures, by name. The page is the public program and holds nothing
+    # of the person; everything it could ask the machine for stays behind the sign-in. Without a pass the globe opens.
+    location = /wall/may-train { return 404; }
+    location = /wall/may-gym {
+        internal;
+        set $door http://front-door:8090;
+        proxy_pass $door/wall/may-train;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Connection "";
+    }
+    location ^~ /wall/gym/ {
+        location ~ "^/wall/gym/(?:|moves/(?:hi/)?[a-z-]{1,30}\.webp|moves/3d/(?:[a-z-]{1,30}\.glb|view\.js)|moves/coach/(?:[0-9a-f]{10}\.mp3|lines\.json))$" {
+            limit_except GET { deny all; }
+            auth_request /wall/may-gym;
+            error_page 401 403 = @globe;
+            set $home http://guiding-map:80;                    # before the rewrite, which ends such lines
+            rewrite ^/wall/gym/(.*)$ /$1 break;
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            proxy_set_header Host $http_host;
+            proxy_set_header Connection "";
+            proxy_set_header Cookie "";
+            proxy_set_header Tailscale-User-Login "";
+            proxy_pass $home;
+        }
+        return 404;
+    }
+    location @globe { return 302 /wall/?tv; }
     location ^~ /wall/ {
         location ~ ^/wall/(?:|index\.html|wand\.html|hands\.html|[a-z]+\.(?:js|css|webp|bin|txt)|places/[a-z0]\.txt|places/names\.json)$ {
             limit_except GET { deny all; }
@@ -270,6 +300,7 @@ server {
     location @signin {
         add_header Cache-Control "no-store" always;
         add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Door "signin" always;                 # the app's own worker reads it: a page it asked for leads to the sign-in too, never to a bare 401
         if ($door_nav) { return 302 /door/; }
         return 401;
     }
