@@ -40,6 +40,11 @@ space station, the moon, and one line to take along. It is another person each t
 - **And Marathi** (`wall/marathi.js`; मराठीत). No open voice engine small enough for a home machine speaks natural Marathi, so its 126 sentences were spoken once by an
   open model (Svara TTS, Apache-2.0; `tools/figures/tongues.py`) and ship with the app: about 2 MB, no connection, nothing for the machine to do. Each take was checked by a
   hearing model that had not seen the words. `test_marathi.js` fails if a sentence changes and its recording does not. Another language is one file of sentences and one run.
+- **Real light** (`tools/globe/light.js`). The colour of the air is worked out for each point of the screen: sunlight is followed through the air, which turns blue aside more than red, through haze and
+  through ozone, with published numbers (Hillaire 2020; the path to the sun by Schueler's Chapman function, held against a full walk of the path in `test_real_light.js`). So the day is blue, the
+  low sun is red and the air is a thin band. Seen from far away the band is drawn 1.7 times as deep as it is, or it would be a hair. A screen that cannot keep up lowers its sharpness by itself.
+- **The people** (`tools/figures/room3d.js`, `round.js`): flat facets are split and curved on the device, light goes under the skin, hair shines along its strands, painted hair included. The light
+  under the skin had been written before but was never on: the 3D library had renamed the line it hooks into. Each hook now fails loudly. The faces are still the makers' models, not made for the region.
 - **Sound all round the room** (`fill` in `wall/score.js`), with nothing to choose. Samsung's pages list Dolby 5.1 for finished video files; a page that makes its sound as it goes should count on two
   channels only. So the hall, half the wind and whatever flies past are folded into those two (90 degrees apart, opposite in left and right: the published 5-2-5 matrix) and a receiver in its
   surround mode unfolds them. Measured with ffmpeg's own upmixer: a note behind on the left comes out 9 dB stronger behind than in front, on its own side; the sum of both channels, which is what one
