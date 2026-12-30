@@ -16561,7 +16561,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // A voice note or a recording: its words land in the open note, or in a new one. What does not fit in one note goes on in the next, never cut off.
   window.gmIsVoice = function (f) { return !!f && (/^(audio\/|application\/ogg)/.test(f.type) || /\.(opus|ogg|mp3|m4a|aac|wav|amr)$/i.test(f.name || "")); };
   window.gmNoteVoice = function (f) {
-    if (!neEl()) window.gmNoteEditor(); if (_cl) clClose();
+    if (!neEl()) window.gmNoteEditor(); if (_cl) clClose(); try { document.activeElement.blur(); } catch (e) {}
     SXEars.load().then(function () { var tools = document.querySelector("#gmNoteEditor .gm-ne-tools"); if (!tools) return; speakAt(tools, function (t) {
       var bd = document.getElementById("gmNoteBody"), ti = document.getElementById("gmNoteTitle"); if (!bd) return; if (!ti.value.trim()) ti.value = "Voice note, " + new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" });
       var had = bd.value.trim() ? bd.value.replace(/\s+$/, "") + "\n\n" : "", parts = [], room = NOTE_MAX - 200 - had.length - ti.value.length; if (room < 500) { room = NOTE_MAX - 400; parts.push(""); }
