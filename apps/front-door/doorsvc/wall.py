@@ -26,7 +26,7 @@ from .store import sha
 
 MAX_ROOMS, WAIT_S, IDLE_S, LONGEST_S, QUEUE, PER_S = 24, 900, 7200, 43200, 48, 40
 SPOKEN, SPOKEN_ALL, SPOKEN_S = 20, 60, 600                  # lines one screen, and all screens, may ask this machine's voice for in ten minutes
-SHOWS = {"news", "morning", "morning-hi", "morning-mr", "hands", "wander", "station", "quake", "home", "sound"}
+SHOWS = {"news", "news-hi", "news-mr", "morning", "morning-hi", "morning-mr", "hands", "wander", "station", "quake", "home", "sound"}
 _KEY = re.compile(r"[A-Za-z0-9_-]{22,64}")
 GONE = "This code has ended. Look at the TV for a new one."
 

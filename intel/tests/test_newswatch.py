@@ -138,3 +138,58 @@ def test_a_busy_ai_is_asked_again_and_the_headlines_never_wait_for_it(made, tmp_
         raise OSError("never")
     r, f = made(slow)
     assert r["notes"] and json.loads(f.read_text("utf-8"))["stories"][0]["what"] == ""
+
+
+# In Hindi and Marathi
+SAID = {"title": "Bank holds rates", "what": "The bank kept its rate at 5.25 percent. Two of six members wanted a cut.", "why": "Home loans stay as they are."}
+HI = {"title": "बैंक ने दरें नहीं बदलीं", "what": "बैंक ने अपनी दर 5.25 प्रतिशत पर रखी है। छह में से दो सदस्य कटौती चाहते थे।", "why": "घर के कर्ज़ की किस्त वही रहेगी।"}
+MR = {"title": "बँकेने दर बदलले नाहीत", "what": "बँकेने आपला दर 5.25 टक्के ठेवला आहे. सहापैकी दोन सदस्यांना कपात हवी होती.", "why": "घरकर्जाचे हप्ते आहेत तेवढेच राहतील."}
+
+
+def test_code_guards_each_language():
+    assert N.fair_in(dict(HI), SAID, "hi") == "" == N.fair_in(dict(MR), SAID, "mr")
+    assert N.fair_in({**HI, "what": HI["what"].replace("5.25", "५.२५")}, SAID, "hi") == "", "the same number in its own digits"
+    for bad, why in (({**HI, "what": HI["what"].replace("5.25", "5.75")}, "numbers"), ({**HI, "title": "Bank ने दरें रोकीं"}, "script"), ({**HI, "what": "दर वही है।"}, "shorter"), ({k: v for k, v in HI.items() if k != "why"}, "fit"), (MR, "not Hindi")):
+        assert why in N.fair_in(dict(bad), SAID, "hi")
+    assert "not Marathi" in N.fair_in(dict(HI), SAID, "mr")
+    t = {**HI, "why": "मन से जोड़ा गया कारण"}
+    assert N.fair_in(t, {**SAID, "why": ""}, "hi") == "" and t["why"] == "", "no reason is added in translation"
+
+
+def stories(n=2):
+    return [{"say": dict(SAID)} for _ in range(n)]
+
+
+def talk(*answers):
+    said = iter(answers)
+    return lambda prompt, how: json.dumps(next(said), ensure_ascii=False)
+
+
+def test_a_second_reading_decides_and_a_doubtful_story_is_left_out():
+    s = stories()
+    both = {"stories": [{"n": 1, **HI}, {"n": 2, **HI}]}
+    notes = N.turn(s, "hi", talk(both, {"wrong": [{"n": 2, "why": "says a cut happened"}]}, {"stories": [{"n": 2, **HI}]}, {"wrong": []}))
+    assert s[0]["hi"] == s[1]["hi"] == HI and len(notes) == 1
+    s = stories(1)
+    N.turn(s, "hi", talk(*[{"stories": [{"n": 1, **HI}]}, {"wrong": [{"n": 1}]}] * 3))
+    assert "hi" not in s[0]
+
+
+def test_an_answer_that_is_not_one_never_passes_for_nothing_wrong():
+    s = stories(1)
+    assert N.turn(s, "mr", talk({"stories": [{"n": 1, **MR}]}, {"fine": True})) and "mr" not in s[0]
+    assert N.turn(s, "mr", lambda p, how: "I cannot help with that") and "mr" not in s[0]
+
+
+def test_the_page_carries_each_language_and_nothing_is_asked_twice(made, tmp_path):
+    asked = []
+
+    def turner(prompt, how):
+        asked.append(how)
+        return "no"
+    r = N.page([{"id": "a", "kind": "India", "of": [{"title": "T", "name": "The Hindu", "link": "https://x.test/1"}], "at": None, "say": SAID, "hi": HI}], NOW)
+    assert r["stories"][0]["hi"] == HI and "mr" not in r["stories"][0]
+    s = [{"say": SAID, "hi": HI, "mr": MR}]
+    N.turn(s, "hi", turner)
+    N.turn(s, "mr", turner)
+    assert asked == []

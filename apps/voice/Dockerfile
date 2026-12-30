@@ -2,6 +2,9 @@
 FROM python:3.13-slim AS build
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+# The Marathi voice (CC-BY-4.0), checked against its fingerprints as it arrives
+COPY fetch_marathi.py .
+RUN python fetch_marathi.py /marathi
 
 FROM python:3.13-slim
 LABEL org.opencontainers.image.source="https://github.com/rohan2pt0/ai-cloud-cyber-range" \
@@ -19,6 +22,7 @@ ADD --chmod=644 --checksum=sha256:c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73
 ADD --chmod=644 --checksum=sha256:1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1 https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_michael.bin /models/am_michael.bin
 # The Hindi voice of the same model travels with the code: half a megabyte, one download fewer (its fingerprint is held by tests/test_voice.py)
 COPY --chmod=644 voices/hf_beta.bin /models/hf_beta.bin
+COPY --from=build /marathi /models/marathi
 COPY --from=build /install /usr/local
 WORKDIR /app
 COPY voicesvc ./voicesvc

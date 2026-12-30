@@ -1,0 +1,1 @@
+**The news in Hindi and Marathi.** The same few stories, translated on your own machine from the checked English, with the numbers held by code and the meaning read a second time, and told by a Hindi voice and a voice made from Marathi recordings. The TV remembers the language you chose last.
