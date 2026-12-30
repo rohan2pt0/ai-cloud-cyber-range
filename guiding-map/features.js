@@ -1337,11 +1337,27 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/specs/presence/"
   },
   {
+   "id": "remember-for-good",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "Remember for good",
+   "what": "A fact, a word in a new language, or the steps that save a life: keep it here, or from any note, and it comes back just before you would forget it. Three a day at most, about a minute. When each returns is worked out by an open, well-tested method. Nothing leaves your device.",
+   "cmd": "./securax open",
+   "path": "/",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-30",
+   "outcome": "What you learn is still there in a year, and the emergency steps are there when they are needed.",
+   "shows": "My SecuRAX: Find, then Remember for good; and one line on Today when something is due",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
    "id": "face-the-room",
    "group": "Your own tools",
    "icon": "book",
    "name": "Face the room: a hard meeting before the real one",
-   "what": "Three real-looking people sit round a table, look at you and ask, in voices of their own, what a board asks the morning after a breach. Who they are, where they sit and which room it is change every time, and you choose the cast: a boardroom or a design studio. You answer aloud; they nod, lose patience and break in. After each answer you get one thing to change and what a strong answer holds. On an Android phone they can sit at your own table. Your voice is only measured, on the device: nothing is recorded or sent.",
+   "what": "Three real-looking people sit round a table, look at you and ask, in voices of their own, what a board asks the morning after a breach. Who they are, where they sit and which room it is change every time, and you choose the cast: a boardroom or a design studio. You answer aloud; they nod, lose patience and break in. After each answer you get one thing to change and what a strong answer holds. On an Android phone they can sit at your own table. What you say becomes words on your own device and they answer it: a figure, a promise, blame, a day. No recording is kept or sent.",
    "cmd": "./securax open",
    "path": "/presence.html#room",
    "port": 0,
