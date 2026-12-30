@@ -22735,6 +22735,16 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       return '<button data-g="' + gi + '" data-i="' + i + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;background:var(--cardAlt);color:var(--text);border:1px solid var(--border);border-radius:10px;cursor:pointer">'
         + '<span style="font-weight:600;font-size:16px;line-height:1.35">' + hot(it.t) + '</span><span style="font-size:14px;color:var(--muted)">' + esc(it.sub) + '</span></button>';
     }
+    // Nothing typed yet: what was opened from here before, and the page of things to walk into. Only a title is kept, on this device, six at most; one that is
+    // gone, or locked away, is not found again and so not shown.
+    function lately() {
+      var seen = {}, a = G("gm_find_last", []), hit = []; (Array.isArray(a) ? a : []).forEach(function (t) {
+        var n = norm(t), it = null; if (!n || seen[n] || hit.length > 3) return; seen[n] = 1;
+        gmFind(String(t)).some(function (g) { return g.items.some(function (x) { return norm(x.t) === n && (it = x); }); }); if (it && norm(it.t) !== "explore") hit.push(it);
+      });
+      return (hit.length ? [{ kind: "Opened lately", items: hit }] : []).concat(window.gmExplore ? [{ kind: "Worth a look", items: [{ t: "Explore", sub: "The living earth, your heart, your council and more", run: window.gmExplore }] }] : []);
+    }
+    function keep(it) { var a = G("gm_find_last", []), t = String(it.t || "").slice(0, 80); if (!t) return; a = [t].concat((Array.isArray(a) ? a : []).filter(function (x) { return x !== t; })).slice(0, 6); try { localStorage.setItem("gm_find_last", JSON.stringify(a)); } catch (e) {} }
     function render() {
       last = window.gmFind ? gmFind(inp.value) : [];
       var mk = window.gmTypeDo(inp.value); shown = last;
@@ -22743,13 +22753,15 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       }
       if (mk.first.length) shown = [{ kind: "Straight away", items: mk.first }].concat(shown);
       if (mk.last.length) shown = shown.concat([{ kind: "Do something with it", items: mk.last }]);
-      out.innerHTML = shown.length ? shown.map(function (g) {
+      var bare = !inp.value.trim(); if (bare) try { shown = lately(); } catch (e) {}
+      out.innerHTML = (bare ? '<p class="gm-find-tip" style="font-size:14px;line-height:1.45;color:var(--muted);margin:0 2px 4px">Any word, a sum like 18% of 5400, or a reminder like call the bank tomorrow.</p>' : "") + (shown.length ? shown.map(function (g) {
         return '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:8px 0 5px">' + g.kind + '</div>'
           + g.items.map(function (it, i) { return row(it, shown.indexOf(g), i); }).join("");
-      }).join("") : '<div style="font-size:12.5px;color:var(--muted);padding:4px 2px">' + (inp.value.trim().length < 2 ? "Two letters or more." : "Nothing found.") + '</div>';
+      }).join("") : '<div style="font-size:12.5px;color:var(--muted);padding:4px 2px">' + (bare ? "" : inp.value.trim().length < 2 ? "Two letters or more." : "Nothing found.") + '</div>');
     }
     function openIt(it) {
       if (!it) return;
+      if (last.some(function (g) { return g.items.indexOf(it) >= 0; })) keep(it);
       gmClose();
       if (typeof it.run === "function") { try { it.run(); } catch (e) {} return; }
       if (typeof goTab === "function" && it.go) { try { goTab(it.go); } catch (e) {} }
@@ -22757,7 +22769,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     inp.addEventListener("input", render);
     inp.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.preventDefault(); gmClose(); }
-      else if (e.key === "Enter") { e.preventDefault(); openIt(shown.length && shown[0].items.length ? shown[0].items[0] : null); if (!shown.length) gmClose(); }
+      else if (e.key === "Enter") { e.preventDefault(); openIt(inp.value.trim() && shown.length && shown[0].items.length ? shown[0].items[0] : null); if (!shown.length || !inp.value.trim()) gmClose(); }
     });
     out.addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("[data-g][data-i]") : null; if (!b) return;
