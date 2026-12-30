@@ -294,6 +294,10 @@ self.addEventListener("fetch", e => {
   // The writing checker keeps its own 8 MB in a store that outlives an update (write/harper.worker.js): never a second copy here.
   if (/\/write\/harper\.wasm\.gz$/.test(url.pathname)) return;
 
+  // The ears: the engine from the device first; a language is kept by the engine itself (hear/hear.js), so never a second 34 MB copy here.
+  if (/\/hear\/packs\//.test(url.pathname)) return;
+  if (/\/hear\/((hear|tinyasr)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
+
   // A language the person chose: from the device first, so the app opens in it at once and with no signal. Each build brings its own copy.
   if (/\/i18n\/more\/[a-z]{2}\.json$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 

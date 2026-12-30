@@ -1,0 +1,13 @@
+tinyasr-web
+
+This package includes the WebAssembly build of TinyASR.
+https://github.com/dkaraush/tinyasr
+Licensed under the Apache License, Version 2.0.
+The thread pool in src/worker.ts and src/helper.ts is adapted from its web demo.
+
+Models are downloaded at run time and are not part of this package:
+TinyASR speech models, Apache License 2.0, https://huggingface.co/TelegramMessenger/TinyASR
+Silero VAD, MIT License, https://github.com/snakers4/silero-vad
+
+The repository's test transcripts in test/baseline come from the FLEURS dataset by Google, CC BY 4.0:
+https://huggingface.co/datasets/google/fleurs
