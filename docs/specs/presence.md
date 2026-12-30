@@ -86,6 +86,10 @@ Three meetings where the people hear you and answer (`presence.html#council`, `#
 spoken. Only the money lines you leave switched on go with your words, through your own machine's gateway; in sealed mode they go no further than that machine.
 Words of self-harm stop the scene and name real people to call. Without an AI the same three meetings run in written words, with voices that ship with the app.
 
+**A paid AI, only by your word.** `PEOPLE_PAID_RUPEES` in `local/compose/.env` lets these meetings use a paid model, up to that many rupees a day; 0, the default,
+means never. The gateway holds the limit: it sets the most a call can cost aside before sending it, and refuses at the limit, when the people answer by rule until
+midnight. Only suppliers that promise to keep nothing and train on nothing may answer. In a trial on 2026-12-30 a whole council cost five to ten paise.
+
 **The voice.** `apps/voice` is Kokoro-82M (Apache-2.0) on your own machine's processor: about 3.5 seconds of work for 9 seconds of speech on two cores (measured
 2026-12-29). It keeps nothing, has no way out to the internet, and answers its own pages only. `./securax voice on|off|status`; behind your own front door it starts by
 itself on a machine with 6 GB of memory or more.
