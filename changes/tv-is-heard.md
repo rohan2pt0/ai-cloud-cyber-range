@@ -1,0 +1,1 @@
+On a TV the news is heard whole: the words go through the TV's own player, and a device that cannot keep up sheds the hall and the surround first; Exercise opens the trainer on any screen that was let in, without a sign-in; and a sign-in that ran out leads to the sign-in page, never to a bare 401
