@@ -164,6 +164,10 @@ def provider_params(p: dict, env: dict, baseline: bool = False) -> dict:
         params["api_base"] = f"os.environ/{p['api_base_env']}"            # an endpoint that is per account (e.g. E2E TIR), kept in .env
     elif p.get("api_base"):
         params["api_base"] = p["api_base"]                       # an OpenAI-compatible endpoint that is not the vendor default (e.g. OpenCode Go)
+    if p.get("extra_body"):
+        params["extra_body"] = p["extra_body"]
+    if p.get("usd_per_million"):                                 # a model LiteLLM has no price for: the gateway's rupee ledger counts with this
+        params["input_cost_per_token"], params["output_cost_per_token"] = (f"{p['usd_per_million'][k] / 1e6:.10f}" for k in ("in", "out"))
     if p.get("headers"):
         params["extra_headers"] = {k: v.replace("{install}", install_id(env)) for k, v in p["headers"].items()}
     return params

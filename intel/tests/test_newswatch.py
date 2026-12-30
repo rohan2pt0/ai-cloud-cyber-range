@@ -216,3 +216,56 @@ def test_only_the_languages_a_screen_asked_for_are_translated():
     def gone(*a, **k):
         raise OSError("no docker")
     assert N.asked(gone) == ("hi", "mr")
+
+
+@pytest.fixture
+def purse(monkeypatch, tmp_path):
+    monkeypatch.setattr(N, "SPENT", tmp_path / "spent.json")
+    return {"NEWS_PAID_RUPEES": "5"}
+
+
+def test_the_paid_ai_is_asked_only_with_a_yes_and_never_past_the_day(purse, monkeypatch):
+    seen = []
+
+    def call(prompt, model, secs, env):
+        seen.append(model)
+        return "said"
+    assert N.ask("x", {"NEWS_PAID_RUPEES": "0"}, call, lambda s: None) == "said" and seen == ["openrouter"], "no yes, no rupee"
+    assert N.ask("x", purse, call, lambda s: None) == "said" and seen[-1] == "news"
+    N.Purse(purse).pay(4.3)
+    assert N.ask("x", purse, call, lambda s: None) == "said" and seen[-1] == "news"
+    N.Purse(purse).pay(0.2)
+    assert not N.Purse(purse).may() and N.ask("x", purse, call, lambda s: None) == "said" and seen[-1] == "openrouter", "the day is spent: the free one again"
+    assert N.Purse(purse, today=lambda: "2099-01-01").may(), "a new day starts at nothing"
+    for slip in ("nan", "inf", "-5", "five", "5000"):
+        assert not N.Purse({"NEWS_PAID_RUPEES": slip}, today=lambda: "2099-01-01").may()
+    N.SPENT.write_text(json.dumps({"day": N.Purse(purse).day, "rupees": "lots"}), "utf-8")
+    assert not N.Purse(purse).may(), "a count that cannot be read is a full one"
+
+
+def test_each_answer_is_paid_at_its_cost_and_a_failed_one_at_the_most(purse, monkeypatch):
+    class Answer:
+        headers = {"X-AI-Cost-INR": "0.1500"}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"choices": [{"message": {"content": "said"}}]}).encode()
+    monkeypatch.setattr(N.urllib.request, "urlopen", lambda *a, **k: Answer())
+    assert N._call("x", "news", 5, purse) == "said" and N.Purse(purse).spent() == 0.15
+    N._call("x", "openrouter", 5, purse)
+    assert N.Purse(purse).spent() == 0.15, "the free ones cost nothing"
+
+    def dead(*a, **k):
+        raise OSError("timed out")
+    monkeypatch.setattr(N.urllib.request, "urlopen", dead)
+    for n in range(20):
+        try:
+            N.ask("x", purse, rest=lambda s: None)
+        except OSError:
+            pass
+    assert N.Purse(purse).spent() <= 5, "whatever happens, not a rupee past the day"

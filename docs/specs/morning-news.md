@@ -56,7 +56,9 @@ On the phone, under **More**, tap **समाचार** or **बातम्य
   The door remembers a language code and a day, never which screen asked.
 - **Their voices** come from the same maker, one small model each, and only one is open at a time. Numbers come from AI4Bharat's [indic-numtowords](https://github.com/AI4Bharat/indic-numtowords);
   our test found that it says eighty-two for eighty-three in Kannada and loses tens after a hundred, so Kannada is put together by our own code.
-- **No AI free at that hour?** Then the news is told in English, as before.
+- **No AI free at that hour?** Then the news is told in English, as before. A free AI is refused more often than not in the morning, so an owner may let a paid one do it: `NEWS_PAID_RUPEES=5` in
+  `local/compose/.env` is both the yes and the most it may cost in a day. Only the news job uses it, only public news goes to it, the gateway counts each answer in rupees, a failed one is counted at
+  the most it could have cost, and when the day is spent the free AI is asked again. Expect a rupee or two a day.
 
 ## Exercise, from the same place
 
