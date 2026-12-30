@@ -70,6 +70,11 @@ def test_a_telling_is_said_only_when_every_name_and_number_was_reported(made):
     assert "does not fit" in N.fair({"title": "US ships strike", "what": "Read it at https://evil.example now.", "why": "The matter is at the UN."}, r["chosen"][0])
 
 
+def test_it_tells_what_happened_not_what_a_text_says(made):
+    r, _ = made()
+    assert "speaks of the text" in N.fair({"title": "US ships strike", "what": "Peru reports that ships burned, the text says.", "why": "The matter is at the UN."}, r["chosen"][0])
+
+
 def test_the_makers_own_words_are_refused(made):
     r, _ = made()
     s = next(s for s in r["chosen"] if "River" in s["of"][0]["title"])
@@ -115,3 +120,21 @@ def test_what_a_feed_says_is_material_and_never_leaves_its_own_site():
 def test_it_runs_by_itself():
     jobs = {j["id"]: j for j in json.loads((pathlib.Path(N.ROOT) / "routines" / "jobs.json").read_text("utf-8"))}
     assert jobs["news"]["enabled"] and jobs["news"]["command"] == ["./securax", "news", "make"]
+
+
+def test_a_busy_ai_is_asked_again_and_the_headlines_never_wait_for_it(made, tmp_path):
+    asked = []
+
+    def call(prompt, model, secs, env):
+        asked.append(model)
+        assert secs <= 75, "nobody waits long"
+        if len(asked) < 3:
+            raise OSError("busy")
+        return "said"
+    assert N.ask("x", {}, call, lambda s: None) == "said" and asked == ["openrouter"] * 3
+
+    def slow(prompt):
+        assert len(json.loads((tmp_path / "news.json").read_text("utf-8"))["stories"]) >= 3, "the headlines are there already"
+        raise OSError("never")
+    r, f = made(slow)
+    assert r["notes"] and json.loads(f.read_text("utf-8"))["stories"][0]["what"] == ""

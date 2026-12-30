@@ -1,0 +1,17 @@
+// The trainer on the TV (owner 2026-12-30: "I would love to have an exercise trainer on TV rather than on phone"), and one tap instead of four ticks everywhere.
+const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom"), D = path.join(__dirname, ".."), rd = f => fs.readFileSync(path.join(D, f), "utf8");
+let P = 0, F = 0; const ok = (n, c, d) => { c ? P++ : (F++, console.log("  ✗ " + n + (d === undefined ? "" : " :: " + String(d).slice(0, 300)))); };
+const lines = require("./coach_lines.js")(), book = JSON.parse(rd("moves/coach/lines.json")), files = fs.readdirSync(path.join(D, "moves/coach")).filter(f => f.endsWith(".mp3"));
+ok("every sentence of every workout is recorded (else run tools/figures/coach_voice.py)", lines.every(l => book[l] && files.includes(book[l] + ".mp3")), lines.filter(l => !book[l])); ok("and nothing else is shipped", files.length === Object.keys(book).length && Object.keys(book).length === lines.length);
+const size = files.reduce((s, f) => s + fs.statSync(path.join(D, "moves/coach", f)).size, 0); ok("the whole voice is about a megabyte", size < 1.2e6, size);
+const open = url => new JSDOM(rd("index.html"), { runScripts: "dangerously", pretendToBeVisual: true, url, beforeParse(w) { w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); w.HTMLCanvasElement.prototype.getContext = () => null; w.localStorage.setItem("gm_mine_done", "true"); } });
+const wait = ms => new Promise(y => setTimeout(y, ms));
+(async () => {
+  const tv = open("https://x.test/?app=tv#workout"); await wait(1500); const w = tv.window, d = w.document, co = d.getElementById("gmCoach"), q = s => co.querySelector(s), press = k => d.activeElement.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  ok("the trainer opens by itself, at the safety question", co && /Is it safe for you today/.test(co.textContent)); ok("nothing of the person's own pages is drawn", [...d.head.querySelectorAll("style")].some(s => /body>\*:not\(#gmCoach\)\{visibility:hidden!important\}/.test(s.textContent)) && !d.getElementById("gmOpen"));
+  ok("OK alone answers", (d.activeElement.blur(), press("Enter"), /Before you start/.test(co.textContent)), co.textContent.slice(0, 80)); ok("and OK again starts, no ticks", (d.activeElement.blur(), press("Enter"), !!w.gmCoach.now.plan()), co.textContent.slice(0, 80)); ok("all five moves are in it", w.gmCoach.now.plan().moves === 5);
+  const ph = open("https://x.test/"); await wait(1200); const p = ph.window, c = () => p.document.getElementById("gmCoach"); p.gmCoach(); c().querySelector('[data-co="start"]').click(); c().querySelector('[data-co="asked"]').click(); c().querySelector('[data-co="all"]').click(); ok("on a phone one tap says it all too", !!p.gmCoach.now.plan());
+  p.gmCoach.now.close(); p.gmCoach(); c().querySelector('[data-co="start"]').click(); c().querySelector('[data-have="well"]').click(); c().querySelector('[data-have="space"]').click(); c().querySelector('[data-co="begin"]').click(); ok("whoever has no mat and no band still ticks what is there", p.gmCoach.now.plan().moves < 5);
+  const wall = rd("wall/wall.js"); ok("one button on the TV leads to him, and closing him leads back", /textContent = "Exercise"/.test(wall) && /\.\.\/\?app=tv#workout/.test(wall) && /location\.replace\("wall\/index\.html\?tv"\)/.test(rd("ops.js")));
+  console.log("test_trainer_tv: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
+})().catch(e => { console.log("FAIL threw " + e.stack); process.exit(1); });
