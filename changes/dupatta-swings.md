@@ -1,0 +1,1 @@
+**A dupatta that swings.** When the person telling the day shifts their weight, turns or moves a hand, the dupatta and the pallu stay behind for a moment, swing past and settle, each part with the period of a pendulum of its own length. It rests for anyone who asked for less motion
