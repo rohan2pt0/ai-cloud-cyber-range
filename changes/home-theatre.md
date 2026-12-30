@@ -1,0 +1,1 @@
+**Sound all round the room on a home theatre.** The hall, the wind and whatever flies past now come from behind you on a TV with a surround receiver: the dive to a town, the space station, the ground when it moves. Nothing to set up in the app; tap Sound on the phone and a note goes left, right, then behind you. On plain speakers it sounds as full as before

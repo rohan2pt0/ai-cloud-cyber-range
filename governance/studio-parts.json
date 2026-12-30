@@ -125,7 +125,7 @@
   {
    "id": "score",
    "name": "The score",
-   "gives": "music written on the device as a scene goes on and played by recorded strings, horn, harp and piano in a hall worked out from its walls: nine moods, a theme of the day, small true sounds, spoken lines from where a person sits; silent while someone speaks",
+   "gives": "music written on the device as a scene goes on and played by recorded strings, horn, harp and piano in a hall worked out from its walls: nine moods, a theme of the day, small true sounds, spoken lines from where a person sits; the hall, the wind and what flies past come from behind on a home theatre; silent while someone speaks",
    "source": [
     "guiding-map/wall/score.js",
     "tools/band/band.py"

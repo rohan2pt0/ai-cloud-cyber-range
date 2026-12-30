@@ -40,6 +40,10 @@ space station, the moon, and one line to take along. It is another person each t
 - **And Marathi** (`wall/marathi.js`; मराठीत). No open voice engine small enough for a home machine speaks natural Marathi, so its 124 sentences were spoken once by an
   open model (Svara TTS, Apache-2.0; `tools/figures/tongues.py`) and ship with the app: about 2 MB, no connection, nothing for the machine to do. Each take was checked by a
   hearing model that had not seen the words. `test_marathi.js` fails if a sentence changes and its recording does not. Another language is one file of sentences and one run.
+- **Sound all round the room** (`fill` in `wall/score.js`), with nothing to choose. Samsung's pages list Dolby 5.1 for finished video files; a page that makes its sound as it goes should count on two
+  channels only. So the hall, half the wind and whatever flies past are folded into those two (90 degrees apart, opposite in left and right: the published 5-2-5 matrix) and a receiver in its
+  surround mode unfolds them. Measured with ffmpeg's own upmixer: a note behind on the left comes out 9 dB stronger behind than in front, on its own side; the sum of both channels, which is what one
+  small speaker plays, stays as loud as before. Where a device offers six channels it gets six. Sound on the phone's wand plays a note left, right, then behind. Not yet heard on a real receiver.
 - A TV's browser may want one press of OK before it plays any sound; the screen says so.
 
 ## Why not Google Earth

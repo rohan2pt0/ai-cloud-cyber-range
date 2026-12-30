@@ -19,7 +19,7 @@ function sound() { if (!M) { Score.want(true); M = Score.open(); if (M) M.mood("
 let told = 0; async function soundCheck() {
   if (day && day.on() && M && M.on()) { sound(); return; } const again = M && M.on() && Score.wanted() && performance.now() - told < 20000; if (again) sound(); else { if (!M) sound(); if (M) { M.wake(); M.sound(true); M.mood("space", 1); } } await new Promise(y => setTimeout(y, 700)); at = 0; rest = performance.now() + 12000;
   if (again) { told = 0; return words("Sound", "Off", "Tap Sound on the phone to bring it back."); } if (!M) return words("Sound", "This TV’s browser has no sound for pages", "The words stay on the screen."); if (!M.on()) return words("Sound", "Press OK on the remote once", "Point at this screen first. The browser waits for that press.");
-  told = performance.now(); M.hush(false); M.hit("arrive"); words("Sound", "On. Did you hear a chime?", "If not, the TV is sending its sound somewhere else: look at Settings, Sound, Sound Output, and at the volume.");
+  told = performance.now(); M.hush(false); M.hit("round"); words("Sound", "On. Did you hear a chime?", "It goes left, right, then behind you. If it stays in front, press Surround on the home theatre's remote. If there is no sound, look at Settings, Sound, Sound Output, and at the volume.");
 }
 // One press starts everything (owner 2026-12-30: "Make it simpler and easy to use, we can't expect a person to be so much technical"). A TV's browser plays no sound and fills no screen before a press, so
 // that press is the choice itself: big buttons on the TV, the best one already chosen, and OK gives the sound, the whole screen and the story. No phone is needed on a TV that is signed in or kept
