@@ -1337,6 +1337,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/specs/presence/"
   },
   {
+   "id": "trainer-that-sees",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "The trainer watches, counts and corrects",
+   "what": "Lean the phone against a wall and begin: it counts your squats and push-ups aloud, times your plank, and tells you one thing to put right, such as knees out or hips down. The camera's picture is looked at on the phone and forgotten. It is never kept and never sent.",
+   "cmd": "./securax open",
+   "path": "/scan.html#train",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-30",
+   "outcome": "You train with someone watching your form, at home, for nothing.",
+   "shows": "My SecuRAX: Menu, then Explore, then Let the trainer watch you",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
    "id": "translate-here",
    "group": "Your own tools",
    "icon": "book",

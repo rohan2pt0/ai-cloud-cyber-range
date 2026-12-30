@@ -11,7 +11,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from governance import hear, online, synclink, translate  # noqa: E402
+from governance import hear, online, see, synclink, translate  # noqa: E402
 
 COMPOSE, ENVF = ROOT / "local" / "compose", ROOT / "local" / "compose" / ".env"
 ROOMY_GB = 6
@@ -42,6 +42,7 @@ def ears() -> int:
     print(f"Phones can write down speech by themselves in {len(got)} languages." if got else "The languages could not be fetched. The app listens the way it did before.")
     told = translate.fetch()
     print(f"Phones can translate by themselves between {len(told)} languages." if told else "The languages to translate could not be fetched. The app does not offer it yet.")
+    print("Phones can watch a workout by themselves." if see.fetch() else "The trainer's eyes could not be fetched. The trainer works the way it did before.")
     return 0 if got else 1
 
 

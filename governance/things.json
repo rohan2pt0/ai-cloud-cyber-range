@@ -23,6 +23,7 @@
     "emergency-page": "none: where a code is hidden must never show on a thing in a room",
     "remember-for-good": "none: what a person is learning is private, and Today says it once",
     "translate-here": "none: what a person translates is private",
+    "trainer-that-sees": "none: the finished set joins today's workout, which is shown already",
     "face-the-room": "none: how a person sounds under pressure is private",
     "people-who-answer": "none: a decision and a hard talk are private, and no device in a room has a part in them",
     "your-heart": "none: a pulse is the person's own, and no device in the home is told of it",
