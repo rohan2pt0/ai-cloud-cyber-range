@@ -130,6 +130,16 @@ server {
     # The living globe (wall.py, threat model living-globe): a TV cannot sign in, so its page and the public earth's own files are open to anyone.
     # Only these files, by name; nothing here knows the person. The link carries turns and places, and a phone this door knows must open it first.
     location = /tv { return 302 /wall/?tv; }
+    location = /wall/taste {
+        limit_except GET POST { deny all; }
+        client_max_body_size 1k;
+        error_page 500 502 504 =503 /kind/resting.html;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Connection "";
+        set $door http://front-door:8090;
+        proxy_pass $door;
+    }
     location ^~ /wall/link/ {
         client_max_body_size 1k;
         error_page 500 502 504 =503 /kind/resting.html;

@@ -43,6 +43,12 @@ The TV holds a word of its own that opens a screen and nothing else. It ends aft
   always work with the browser; then it is one press on the browser's icon.
 - **The browser wants one press of OK** before a page may sound. The screen asks for it, and after three quarters of a minute shows the news in written words.
 
+## What you hear
+
+On a phone your own door knows, under the news, open **What you hear** and choose **Less**, **As it is** or **More** for each of four kinds: the world, India, science and technology, money. It counts from the
+next news on. More lets three stories of a kind in, Less only one, and a liking moves a story as far as one more newsroom would. What four of them agree on is told to everyone. The door keeps four small numbers: no
+story you opened, no time, no person.
+
 ## In Hindi and Marathi
 
 On the phone, under **More**, tap **समाचार** or **बातम्या**. The TV remembers the language you chose last, for the news and for the day in a minute, and its News button changes with it.

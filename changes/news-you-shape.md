@@ -1,0 +1,1 @@
+**Shape the morning news.** On your phone, under the news, choose less or more of the world, India, science and technology, or money. What everyone reports is always told, and your own machine keeps only those four choices.

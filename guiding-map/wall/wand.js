@@ -1,6 +1,6 @@
 // The phone as the wand: the TV's code brought it here. The key stays in the part of the link a browser never sends to anyone, and goes only to this door.
 import { controls } from "./controls.js";
-import { get, more } from "./news.js";
+import { get, more, taste } from "./news.js";
 const $ = id => document.getElementById(id), [id, key] = location.hash.slice(1).split("."), say = (h, s) => { $("h").textContent = h; $("s").textContent = s; }; let q = [], busy = false, dead = false, wake = null;
 const ask = m => fetch("link/" + encodeURIComponent(id) + "/say", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(m ? { key, m } : { key }) });
 function over(h, s, link) { dead = true; say(h, s); $("hand").replaceChildren(); if (link) { const a = document.createElement("a"); a.className = "b"; a.href = "/door/"; a.textContent = "Sign in here"; $("hand").append(a); } }
@@ -11,7 +11,7 @@ function send(m) { if (/^news/.test(m.v)) read(); else if (m.t === "show") { con
 async function read() {
   if ($("more")) return; const p = await get(); if (!p) return; const box = more(p), b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = "Tell me every morning on this TV";
   b.onclick = async () => { b.disabled = true; try { const r = await fetch("link/" + encodeURIComponent(id) + "/keep", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ key }) }); b.textContent = r.ok ? "Done. It greets you with the news from tomorrow" : r.status === 401 || r.status === 403 ? "Only a phone your door knows can do this" : "That did not work. Try again"; b.disabled = r.ok; } catch (e) { b.textContent = "No connection. Try again"; b.disabled = false; } };
-  const c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.textContent = "Back to the globe"; c.onclick = () => box.remove(); box.prepend(b); box.append(c); $("hand").prepend(box);
+  const c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.textContent = "Back to the globe"; c.onclick = () => box.remove(); box.prepend(b); box.append(c); $("hand").prepend(box); taste(box, c);
 }
 // While the big screen tells the world's day, this phone offers the way to yours: it opens here, and nothing of it is sent to the screen
 function mine(on) { let a = $("mine"); if (!on) { if (a) a.remove(); return; } if (a) return; a = document.createElement("a"); a.id = "mine"; a.className = "b"; a.href = "../"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Your own day, on this phone only"; $("hand").append(a); }
