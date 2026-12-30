@@ -1,0 +1,1 @@
+**A music for each day.** The score behind the globe now takes its key, its harmony, its lead player and its tune from the date, so no two mornings of a year sound alike. It is the same in every language: no instrument stands for a people

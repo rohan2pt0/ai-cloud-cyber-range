@@ -58,6 +58,9 @@ space station, the moon, and one line to take along. It is another person each t
 - **A dupatta that swings** (`tools/figures/sway.js`). Around the shape it fell into, a net of 182 points moves as pendulums: a point that hangs L metres of cloth below the shoulder has the period
   2 pi sqrt(L / 9.81). Air slows it by the square of its speed (light cloth falls flat at about 0.8 m/s), a hand that passes stirs it, and it never enters the body. The fine cloth and its light follow
   the net on the graphics chip. Movements are true to size: one or two centimetres when she shifts her weight, which she now does every several seconds, as people do. Not simulated: an arm lifting the cloth.
+- **A music for each day** (`today` and `compose` in `wall/score.js`). From the date alone come the key, the order of the harmony, how broadly it breathes, which of five players carries the tune, and the
+  tune itself; no two days of a year are alike. It is the same whoever speaks and in whatever language: the owner's rule is that no instrument stands for a people, so the plan to add a tanpura, a bansuri
+  and a tabla for the Indian languages was dropped. The heart, the saving hands and the runway keep their pace.
 - **Sound all round the room** (`fill` in `wall/score.js`), with nothing to choose. Samsung's pages list Dolby 5.1 for finished video files; a page that makes its sound as it goes should count on two
   channels only. So the hall, half the wind and whatever flies past are folded into those two (90 degrees apart, opposite in left and right: the published 5-2-5 matrix) and a receiver in its
   surround mode unfolds them. Measured with ffmpeg's own upmixer: a note behind on the left comes out 9 dB stronger behind than in front, on its own side; the sum of both channels, which is what one
