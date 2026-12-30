@@ -151,6 +151,31 @@ server {
         proxy_set_header Content-Length "";
         proxy_set_header Connection "";
     }
+    # The news (news.js): made by this machine from public feeds. Only for a screen that was let in or a device that is signed in, never for a passer-by.
+    location = /wall/may-read { return 404; }
+    location = /wall/may-news {
+        internal;
+        set $door http://front-door:8090;
+        proxy_pass $door/wall/may-read;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Connection "";
+    }
+    location = /wall/news {
+        limit_except GET { deny all; }
+        auth_request /wall/may-news;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host $http_host;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Tailscale-User-Login "";
+        proxy_set_header X-Room "";
+        proxy_set_header X-Screen "";
+        set $home http://guiding-map:80;
+        proxy_pass $home;
+    }
     location = /wall/voice {
         limit_except POST { deny all; }
         auth_request /wall/may;

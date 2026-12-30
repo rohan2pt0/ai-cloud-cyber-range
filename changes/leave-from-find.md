@@ -1,0 +1,1 @@
+**Pages open from Find again.** The living globe, your council, the hard talk, the heart, the clock and the scanner opened from Find went back to the app instead; closing Find no longer cancels the trip.

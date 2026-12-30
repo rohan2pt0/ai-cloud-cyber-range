@@ -14,11 +14,13 @@ LONGEST_S = 7 * 86400         # and at least once a week whatever happens
 CODE_S = 600                  # a code for a new device lives ten minutes and works once
 FRESH_S = 600                 # adding or removing a device needs a sign-in this recent
 MAX_DEVICES, MAX_SESSIONS, MAX_EVENTS = 20, 50, 200
+TV_IDLE_S, TV_LONGEST_S, MAX_TVS = 45 * 86400, 180 * 86400, 4     # a TV somebody kept: it only opens a screen
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY, cred BLOB NOT NULL, count INTEGER NOT NULL, name TEXT NOT NULL, added REAL NOT NULL, used REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(h TEXT PRIMARY KEY, device TEXT NOT NULL, made REAL NOT NULL, seen REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS tvs(h TEXT PRIMARY KEY, device TEXT NOT NULL, made REAL NOT NULL, seen REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS codes(h TEXT PRIMARY KEY, until REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS spent(h TEXT PRIMARY KEY, until REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS events(at REAL NOT NULL, what TEXT NOT NULL);
@@ -98,6 +100,7 @@ class Store:
         return self._do("UPDATE devices SET count=?, used=? WHERE id=? AND (count<? OR (count=0 AND ?=0))", count, self.clock(), i, count, count) == 1
 
     def remove_device(self, i: str) -> bool:
+        self._do("DELETE FROM tvs WHERE device=?", i)
         self._do("DELETE FROM sessions WHERE device=?", i)  # signed out at once, everywhere that passkey was used
         return self._do("DELETE FROM devices WHERE id=?", i) == 1
 
@@ -124,5 +127,18 @@ class Store:
     def sign_out(self, token: str) -> None:
         self._do("DELETE FROM sessions WHERE h=?", sha(token))
 
+    # ── TVs that need no code
+    def keep_tv(self, device: str) -> str:
+        token, now = secrets.token_urlsafe(32), self.clock()
+        self._do("DELETE FROM tvs WHERE h IN (SELECT h FROM tvs ORDER BY seen DESC LIMIT -1 OFFSET ?)", MAX_TVS - 1)
+        self._do("INSERT INTO tvs VALUES(?,?,?,?)", sha(token), device, now, now)
+        return token
+
+    def tv_ok(self, token: str) -> bool:
+        now = self.clock()
+        self._do("DELETE FROM tvs WHERE seen<? OR made<?", now - TV_IDLE_S, now - TV_LONGEST_S)
+        return bool(token) and len(token) <= 200 and self._do("UPDATE tvs SET seen=? WHERE h=?", now, sha(token)) == 1
+
     def sign_out_all(self) -> int:
+        self._do("DELETE FROM tvs")
         return self._do("DELETE FROM sessions")

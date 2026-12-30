@@ -147,6 +147,7 @@
   "hands-that-save": {"from": "community", "uses": ["identity"], "enterprise": "a yearly practice minute for every office, on the lobby screen, counted by site and never by name"},
   "the-atelier": {"from": "community", "uses": ["continuity"], "enterprise": "a house's own cloths, palettes and patterns, and looks shared with a team or a buyer"},
   "living-globe": {"from": "community", "uses": ["identity"], "enterprise": "the same wall for a lobby or an operations room: the company's own sites on the globe, opened by a signed-in colleague's phone"},
+    "morning-news": {"from": "community", "uses": ["identity", "updates"], "enterprise": "an organisation's own sources and subjects, with written permission from each maker, on the wall of its operations room"},
   "presence": {"from": "community", "uses": ["continuity"], "enterprise": "the same course for new joiners and officers, with the organisation's own dress, letters and hard moments; who practised is never reported"},
   "share-safely": {"from": "community", "uses": ["identity", "export"], "enterprise": "links by department with their own longest life, a required purpose, and a record of what was opened and when for the auditor"},
   "front-door": {"from": "community", "uses": ["identity", "audit"], "enterprise": "the same door for a team: the company's own sign-in beside passkeys, access by role, and the record of who opened what kept for the auditor"},

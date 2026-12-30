@@ -32,18 +32,18 @@ let last = ""; async function teller(box, calm, hindi) {
     draw(ms) { if (!me.up) return; const gap = ms - before; before = ms; if (gap < 1000) slow = slow * 0.97 + gap * 0.03; if (slow > 110) { me.end(); return; } R.draw(ms / 1000); }, end() { if (me.gone) return; me.gone = true; me.up = false; box.classList.remove("on"); setTimeout(() => { R.end(); c.remove(); }, 700); } };
   me.ready.then(ok => { me.up = !!ok; }, () => me.end()); return me;
 }
-// ctx: facts(), look(look), words(k, h, s), voice(text, name) -> {sound, lips} or null, music(), box, calm, over()
+// ctx: facts() or lines already made (news.js), look(look), words(k, h, s), voice(text, name) -> {sound, lips} or null, music(), box, calm, over()
 export function begin(ctx) {
-  let on = true, who = null, line = null; const L = lines(ctx.facts()), M = ctx.music(); let heard = false;
+  let on = true, who = null, line = null; const L = ctx.lines || lines(ctx.facts()), M = ctx.music(); let heard = false;
   const run = (async () => {
     for (let i = 0; M && !heard && i < 8; i++) { heard = M.on(); if (!heard) await rest(60); }   // a sound just opened needs a moment
     if (M) M.mood("dawn", 2); ctx.look(L[0].look); ctx.words(L[0].k, L[0].h, "");
     if (heard) who = await teller(ctx.box, ctx.calm, ctx.hindi).catch(() => null); if (!on) { if (who) who.end(); return; }
     // One line is made while the one before is being said, so a small machine keeps up. The first silence means there is no voice here: the words are then read
-    const name = who ? who.voice : ctx.hindi ? "hf_beta" : "bf_emma"; let mute = !heard; const make = t => (mute ? Promise.resolve(null) : ctx.voice(t, name).catch(() => null).then(async v => { if (!v) { mute = true; return null; } return v; })); let next = make(L[0].say);
+    const name = who ? who.voice : ctx.hindi ? "hf_beta" : "bf_emma"; let mute = !heard; const make = l => (mute ? Promise.resolve(null) : ctx.voice(l.say, name).catch(() => null).then(async v => { if (!v) { mute = true; return null; } return v; })); let next = make(L[0]);
     if (who) await Promise.race([who.ready.catch(() => 0), rest(9000)]);
     for (let i = 0; i < L.length && on; i++) {
-      const l = L[i], v = await next; next = L[i + 1] ? make(L[i + 1].say) : null; if (!on) break; if (i) ctx.look(l.look); if (v && i) await rest(900); if (!on) break; ctx.words(l.k, l.h, l.say);
+      const l = L[i], v = await next; next = L[i + 1] ? make(L[i + 1]) : null; if (!on) break; if (i) ctx.look(l.look); if (v && i) await rest(900); if (!on) break; ctx.words(l.k, l.h, l.say);
       if (v && M) { M.hush(0.34); line = await M.line(Uint8Array.from(atob(v.sound), c => c.charCodeAt(0)).buffer, 0.12).catch(() => null); } if (!on) { if (line) line.stop(); break; }
       if (line) { const a = line; a.lips = () => (who ? who.lipsAt(v.lips, a.at()) : {}); if (who && !who.gone) who.says(a); a.play(); await Promise.race([a.done, rest(30000)]); if (who && !who.gone) who.says(null); if (M && on) M.hush(false, 1.2); line = null; await rest(700); } else await rest(read(l.say));
     }

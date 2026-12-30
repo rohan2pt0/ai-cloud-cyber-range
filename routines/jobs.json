@@ -483,5 +483,17 @@
     "description": "Every morning: fetch the public lists of weaknesses attackers use right now, so the estate can judge what matters with no network. A failed fetch keeps the last good copy.",
     "enabled": true,
     "kind": "guard"
+  },
+  {
+    "id": "news",
+    "cron": "20 */3 * * *",
+    "command": [
+      "./securax",
+      "news",
+      "make"
+    ],
+    "description": "Every three hours: read the feeds of India's civil service teachers and three newsrooms, choose the few stories that matter and tell them anew, ready for the TV. Nothing new means no AI is asked; a failed read keeps the last news.",
+    "enabled": true,
+    "kind": "guard"
   }
 ]

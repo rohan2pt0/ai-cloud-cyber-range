@@ -1,0 +1,1 @@
+**The TV, made simple.** Open your own address on the TV and press OK: the news starts, with sound and on the whole screen, no phone needed. Your private pages stay off the TV until you choose them, and the phone shows two buttons with the rest under More.

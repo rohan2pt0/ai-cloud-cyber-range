@@ -1,0 +1,1 @@
+**The morning news on your TV: only what matters.** At most five stories, picked by counting who agrees among India's civil service teachers, The Hindu, The Indian Express and the BBC, told in two sentences each by a person before the turning earth. Keep the TV once and it greets you each morning without a code.

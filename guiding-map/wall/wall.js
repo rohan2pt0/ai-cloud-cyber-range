@@ -6,13 +6,39 @@ import { controls } from "./controls.js";
 import * as Score from "./score.js";
 import * as Hindi from "./hindi.js";
 import { begin } from "./morning.js";
+import * as News from "./news.js";
 import { hands, word } from "./press.js";
 const $ = id => document.getElementById(id), lang = navigator.language, tv = new URLSearchParams(location.search).has("tv") || /Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent), slow = matchMedia("(prefers-reduced-motion: reduce)").matches, QUAKES = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson", GROUND = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg", HILLS = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", STATION = "https://api.wheretheiss.at/v1/satellites/25544/tles";
-let G = null, Q = [], S = null, step = 0, at = 0, rest = 0, turnQ = 0, live = null, cities = [], skyOf = "", M = null, soon = 0, link = null, day = null, save = null;
+let G = null, Q = [], S = null, step = 0, at = 0, rest = 0, turnQ = 0, live = null, cities = [], skyOf = "", M = null, soon = 0, link = null, day = null, save = null, waits = false, retell = null;
 // The music of what is on the screen. A phone or a tablet starts it only when asked; the TV tries by itself, and says how when its browser wants a press first
 const play = (mood, hit, after = 0, secs) => { clearTimeout(soon); if (!M) return; M.mood(mood, 5); if (hit) soon = setTimeout(() => M && M.hit(hit, secs), after); };
 function sound() { if (!M) { Score.want(true); M = Score.open(); if (M) M.mood("space", 5); return !!M; } if (!M.on()) { M.wake(); M.sound(true); return true; } const on = !Score.wanted(); M.sound(on); return on; }
-function tvSound() { if (Score.wanted()) M = Score.open(); if (M) setTimeout(() => { if (!M.on()) $("src").dataset.sound = "Press OK for sound"; }, 1500); addEventListener("keydown", () => { if (M && !M.on()) M.wake(); delete $("src").dataset.sound; }, { once: true }); }
+// Asked for from a phone, the big screen says what became of it, with a chime to hear; nobody has to guess whether it was on (the owner's TV, 2026-12-30)
+let told = 0; async function soundCheck() {
+  if (day && day.on() && M && M.on()) { sound(); return; } const again = M && M.on() && Score.wanted() && performance.now() - told < 20000; if (again) sound(); else { if (!M) sound(); if (M) { M.wake(); M.sound(true); M.mood("space", 1); } } await new Promise(y => setTimeout(y, 700)); at = 0; rest = performance.now() + 12000;
+  if (again) { told = 0; return words("Sound", "Off", "Tap Sound on the phone to bring it back."); } if (!M) return words("Sound", "This TV’s browser has no sound for pages", "The words stay on the screen."); if (!M.on()) return words("Sound", "Press OK on the remote once", "Point at this screen first. The browser waits for that press.");
+  told = performance.now(); M.hush(false); M.hit("arrive"); words("Sound", "On. Did you hear a chime?", "If not, the TV is sending its sound somewhere else: look at Settings, Sound, Sound Output, and at the volume.");
+}
+// One press starts everything (owner 2026-12-30: "Make it simpler and easy to use, we can't expect a person to be so much technical"). A TV's browser plays no sound and fills no screen before a press, so
+// that press is the choice itself: big buttons on the TV, the best one already chosen, and OK gives the sound, the whole screen and the story. No phone is needed on a TV that is signed in or kept
+let inside = null, fresh = false; const PICKS = [["news", "The news"], ["morning", "The day in a minute"], ["morning-hi", "हिन्दी में"], ["home", "Just the globe"]];
+function menu(on) {
+  const old = $("menu"); if (!on || !inside || (day && day.on()) || save) { if (old) old.remove(); document.body.classList.remove("choosing"); return; } if (old) return; const n = document.createElement("nav"); n.id = "menu"; n.setAttribute("aria-label", "What would you like?");
+  for (const [v, name] of PICKS) { if (v === "news" && !fresh) continue; const b = document.createElement("button"); b.type = "button"; b.textContent = name; if (v === "morning-hi") b.lang = "hi"; b.onclick = () => { waits = false; menu(false); move({ t: "show", v }); }; n.append(b); } if (/(^|; )sx_door=1(;|$)/.test(document.cookie)) { const b = document.createElement("button"); b.type = "button"; b.className = "me"; b.textContent = "My SecuRAX"; b.onclick = () => { try { sessionStorage.setItem("sx_tv_app", "1"); } catch (e) {} location.href = "../?app"; }; n.append(b); } document.body.append(n); document.body.classList.add("choosing"); n.firstChild.focus({ preventScroll: true });
+}
+async function ready(r) { inside = r; const p = await News.get(r); fresh = !!(p && p.stories.length); menu(true); if (fresh) greet(); }
+function tvSound() {
+  if (Score.wanted()) M = Score.open(); const de = document.documentElement, full = () => !!(document.fullscreenElement || document.webkitFullscreenElement), can = () => (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !full(), quiet = () => M && !M.on(); let b = null, tried = 0, off = 0;
+  const show = () => { const t = quiet() && day && day.on() ? "Press OK to hear it" : ""; if (!t) { if (b) { b.remove(); b = null; } return; } if (b) return; b = document.createElement("button"); b.id = "ok"; b.type = "button"; b.textContent = t; document.body.append(b); b.focus({ preventScroll: true }); };
+  // The remote's OK arrives as a click of its pointer on one TV and as a key on another; an arrow does not count as a press
+  const press = e => {
+    const key = e.type === "keydown", m = $("menu"); if (key && m && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) { const l = [...m.children], at = l.indexOf(document.activeElement); l[(at + (/Right|Down/.test(e.key) ? 1 : l.length - 1)) % l.length].focus(); e.preventDefault(); e.stopPropagation(); return; }
+    if (key && !/^(Enter|OK| |Accept|Select)$/.test(e.key)) return; const was = quiet(); if (M) M.wake(); if (can() && tried < 3) { tried++; try { const p = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (p && p.catch) p.catch(() => {}); } catch (x) {} }
+    if (m && m.contains(e.target)) return; e.preventDefault(); e.stopPropagation(); if (m && key) { m.firstChild.click(); return; } if (!b && inside && !(day && day.on())) return menu(true); setTimeout(() => { show(); if (was && M.on() && day && day.on() && retell) { day.stop(); retell(); } }, 700);
+  };
+  for (const k of ["click", "keydown"]) addEventListener(k, press, true); setInterval(show, 1000);
+  addEventListener("pointermove", () => { de.classList.remove("still"); clearTimeout(off); off = setTimeout(() => de.classList.add("still"), 3000); });   // the arrow leaves the picture when nobody moves it
+}
 const keep = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
 function words(k, h, s, now) { live = now || null; $("k").textContent = k; $("h").textContent = h; $("s").textContent = s; }
 const sea = (lat, lon) => { let b = null, d = 1e9; for (const c of cities) { const x = (c[1] - lat) ** 2 + ((c[2] - lon) * Math.cos(lat * Math.PI / 180)) ** 2; if (x < d) { d = x; b = c; } } return b && d < 49 ? "near " + b[0] : "over open country or sea"; };
@@ -26,12 +52,23 @@ const SHOW = {
 }, TOUR = ["whole", "station", "quake", "night", "dawn", "quake"];
 function wander() { const n = TOUR[step++ % TOUR.length]; if ((n === "quake" && !Q.length) || (n === "station" && !S)) return wander(); at = performance.now() + (SHOW[n]() || 12) * 1000; }
 // The day in a minute: someone tells it before the globe (morning.js). Any other move ends it, and the globe is yours
-function morning(hindi) {
+const TOLD = { "morning-hi": Hindi };   // the languages it is told in beside English; each file says all it says
+function morning(hindi, told) {
+  menu(false);
+  retell = () => morning(hindi, told);
   if (day && day.on()) { day.stop(); return over(); } if (!M && !tv && Score.wanted() && sound() && $("snd")) $("snd").setAttribute("aria-pressed", "true");   // to ask for someone who speaks is to ask for sound
-  at = rest = 0; document.body.classList.add("told"); $("say").lang = hindi ? "hi" : "en"; const p = S && S.now(new Date());
-  day = begin({ box: $("who"), calm: slow, music: () => M, over, words: (k, h, s) => words(k, h, s), hindi, facts: () => ({ hindi: hindi ? Hindi : null, now: new Date(), cities, quakes: Q, station: p ? { km: p.km, over: sea(p.lat, p.lon) } : null }),
+  at = rest = 0; document.body.classList.add("told"); $("say").lang = hindi ? hindi.LANG : "en"; const p = S && S.now(new Date());
+  day = begin({ box: $("who"), calm: slow, music: () => M, over, words: (k, h, s) => words(k, h, s), lines: told, hindi, facts: () => ({ hindi: hindi || null, now: new Date(), cities, quakes: Q, station: p ? { km: p.km, over: sea(p.lat, p.lon) } : null }),
     look(l) { if (l.station) G.follow(); else G.go(l.lat, ((l.lon + 540) % 360) - 180, l.far, 5); if (l.mood) play(l.mood, l.hit, l.hit === "ground" ? 4600 : 2600); },
     async voice(text, voice) { const r = await fetch(link ? "voice" : "../voice/say", { method: "POST", headers: { "Content-Type": "application/json", ...(link ? { "X-Room": link.id, "X-Screen": link.screen } : {}) }, body: JSON.stringify({ text, voice }) }); return r.ok && /json/.test(r.headers.get("content-type") || "") ? r.json() : null; } });
+}
+// The news, from this machine's own page of it. A screen that was not let in gets none; one the owner keeps says good morning with it, once a day
+async function news() {
+  if (day && day.on()) { day.stop(); return over(); } const p = await News.get(link); if (!p) { rest = performance.now() + 9000; return words("The news", "It is not here yet", "It is made on your own SecuRAX, every few hours."); }
+  keep("sx-news-day", new Date().toDateString()); if (!tv) { const o = $("more"); if (o) o.remove(); $("hand").prepend(News.more(p)); } morning(null, News.lines(p, new Date()));
+}
+async function greet() {   // the browser may want one press before it lets a page sound; it is asked for once, and after a while the news comes in written words
+  const h = new Date().getHours(); if (h < 4 || h > 11 || keep("sx-news-day") === new Date().toDateString() || (day && day.on())) return; for (let i = 0; i < 90 && M && !M.on(); i++) { if (day && day.on()) { waits = false; return; } if (!i) { at = rest = 0; words("Good morning", "Press OK to hear the news", ""); } waits = true; await new Promise(y => setTimeout(y, 500)); if (!waits) return; } waits = false; if (day && day.on()) return; menu(false); news();
 }
 // Hands that save, on the big screen: the see-through body answers each push a phone in the room feels (hands.js). The music stays with the phone, close to the hands
 async function rescue() {
@@ -41,12 +78,12 @@ async function rescue() {
 function pushed(r) { if (!save) rescue(); save.h.push(performance.now() / 1000); if (r) save.h.rate = r; }
 function saved() { const s = save; save = null; $("body").classList.remove("on"); if (M) M.hush(false); setTimeout(() => { if (s.B) s.B.end(); s.c.remove(); }, 1500); }
 function bodyDraw() { const s = save, now = performance.now() / 1000; s.h.step(Math.min(0.1, now - s.last), now); s.last = now; if (s.h.count > 2) { const w = s.h.since > 2.2 ? "Push. Do not stop." : word(s.h.rate), t = s.h.flow > 0.55 ? "The blood reaches the brain. " + Math.round(s.h.rate) + " a minute." : "The brain is waiting."; if ($("h").textContent !== w) $("h").textContent = w; if ($("s").textContent !== t) $("s").textContent = t; } if (s.h.since > 90 && s.h.count) return over(); if (s.B) s.B.draw({ bpm: 0, press: slow ? 25 : s.h.down * 54, flow: s.h.flow, wave: s.h.wave, sway: Math.sin(now * 0.15) * 0.25 + 0.15, shift: [0, 6] }); }
-function over() { if (save) saved(); document.body.classList.remove("told"); rest = 0; wander(); }
+function over() { if (save) saved(); document.body.classList.remove("told"); rest = 0; wander(); if (tv) menu(true); }
 // A move, from a wand or from this screen's own controls. After one, the globe waits for you a while before it wanders on
 function move(m) {
-  if (!G) return; if (m.t === "push") return pushed(m.r); if (save && m.v !== "sound" && m.v !== "hands") { saved(); document.body.classList.remove("told"); } if (m.v === "morning" || m.v === "morning-hi") return morning(m.v === "morning-hi"); if (day && day.on() && m.v !== "sound") { day.stop(); document.body.classList.remove("told"); } if (m.v !== "sound") { rest = performance.now() + (m.t === "go" ? 90000 : 60000); at = 0; }
+  if (!G) return; if (m.t === "push") return pushed(m.r); if (save && m.v !== "sound" && m.v !== "hands") { saved(); document.body.classList.remove("told"); } if (m.v === "news") return news(); if (m.v === "morning" || TOLD[m.v]) return morning(TOLD[m.v]); if (day && day.on() && m.v !== "sound") { day.stop(); document.body.classList.remove("told"); } if (m.v !== "sound" && m.v !== "home") menu(false); if (m.v !== "sound") { rest = performance.now() + (m.t === "go" ? 90000 : 60000); at = 0; }
   if (m.t === "turn") { G.turn(m.x, m.y); return; } if (m.t === "zoom") return G.zoom(m.k);
-  if (m.t === "show") { if (m.v === "sound") return sound(); if (m.v === "hands") return rescue(); if (m.v === "wander" || m.v === "home") { rest = 0; return wander(); } if (SHOW[m.v]) SHOW[m.v](); return; }
+  if (m.t === "show") { if (m.v === "sound") return tv ? soundCheck() : sound(); if (m.v === "hands") return rescue(); if (m.v === "wander" || m.v === "home") { rest = 0; return wander(); } if (SHOW[m.v]) SHOW[m.v](); return; }
   if (m.t === "go") { const now = new Date(), h = height(now, m.lat, m.lon); G.here(m.lat, m.lon); G.go(m.lat, m.lon, 0.0042, 8); play("ground", "dive", 0, 7.5); setTimeout(() => M && $("h").textContent === m.n && M.hit("arrive"), 8200); words(m.in || "Here", m.n, "", null); const said = "It is " + (m.tz ? clock(now, m.tz, lang) + " there, " : "") + light(h) + "; the ground is shown as by day. "; $("s").textContent = said; setTimeout(() => { if ($("h").textContent !== m.n) return; const p = S && S.next(m.lat, m.lon, now); if (p) $("s").textContent = said + pass(p, now, m.tz, lang); }, 60); }
 }
 
@@ -62,9 +99,9 @@ async function facts() {   // two public lists, asked by this screen itself; the
   const old = keep("sx-globe-s"); if (!S || !old || Date.now() - old.at > 6 * 36e5) { let t = null; try { const d = await (await fetch(STATION, { referrerPolicy: "no-referrer", credentials: "omit" })).json(); if (/^1 25544/.test(d.line1) && /^2 25544/.test(d.line2)) { t = { at: Date.now(), l1: d.line1, l2: d.line2 }; keep("sx-globe-s", t); } } catch (e) {} t = t || (old && Date.now() - old.at < 7 * 864e5 ? old : null); if (t) { S = station(t.l1, t.l2); if (G) G.station(S); } }
 }
 async function listen() {   // a code on the big screen, and an open ear for the wands; where this address has no door there is simply no code
-  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_"), post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }); let room; try { const r = await post("link/new", { key }); if (r.status === 404 || r.status === 405 || !/json/.test(r.headers.get("content-type") || "")) return false; if (!r.ok) throw new Error("busy"); room = await r.json(); link = room; } catch (e) { setTimeout(listen, 30000); return true; }
-  $("qr").innerHTML = window.SXQR.svg(new URL("wand.html#" + room.id + "." + key, location.href).href, "Scan to turn the globe with your phone"); $("ct").textContent = "Scan it. Your phone becomes the wand."; $("card").hidden = false; let lost = 0;
-  while (lost < 5) { try { const r = await post("link/" + room.id + "/hear", { screen: room.screen }); if (r.status === 404) break; if (!r.ok) throw new Error("line"); const rd = r.body.getReader(), dec = new TextDecoder(); let buf = ""; for (;;) { const { value, done } = await rd.read(); if (done) break; lost = 0; buf += dec.decode(value, { stream: true }); let k; while ((k = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, k); buf = buf.slice(k + 1); if (!l) continue; const m = JSON.parse(l); if (m.t === "open" || (m.t === "ready" && m.open)) { $("ct").textContent = "Anyone here can scan it too."; $("card").classList.add("open"); } else if (m.t !== "ready" && m.t !== "over") move(m); } } } catch (e) {} lost++; await new Promise(y => setTimeout(y, 1200 * lost)); }
+  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_"), post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }); let room; try { const r = await post("link/new", { key, ...(keep("sx-tv") ? { tv: keep("sx-tv") } : {}) }); if (r.status === 404 || r.status === 405 || !/json/.test(r.headers.get("content-type") || "")) return false; if (!r.ok) throw new Error("busy"); room = await r.json(); link = room; } catch (e) { setTimeout(listen, 30000); return true; }
+  $("qr").innerHTML = window.SXQR.svg(new URL("wand.html#" + room.id + "." + key, location.href).href, "Scan to turn the globe with your phone"); inside = null; $("ct").textContent = "Scan it with your phone to begin."; $("card").hidden = false; let lost = 0; if (link.open) ready(link);
+  while (lost < 5) { try { const r = await post("link/" + room.id + "/hear", { screen: room.screen }); if (r.status === 404) break; if (!r.ok) throw new Error("line"); const rd = r.body.getReader(), dec = new TextDecoder(); let buf = ""; for (;;) { const { value, done } = await rd.read(); if (done) break; lost = 0; buf += dec.decode(value, { stream: true }); let k; while ((k = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, k); buf = buf.slice(k + 1); if (!l) continue; const m = JSON.parse(l); if (m.t === "open" || (m.t === "ready" && m.open)) { $("ct").textContent = "Anyone here can scan it too."; $("card").classList.add("open"); if (!inside) ready(link); } else if (m.t === "keep") keep("sx-tv", m.v || null); else if (m.t !== "ready" && m.t !== "over") move(m); } } } catch (e) {} lost++; await new Promise(y => setTimeout(y, 1200 * lost)); }
   $("card").hidden = true; setTimeout(listen, 1500); return true;
 }
 async function start() {
@@ -77,7 +114,7 @@ async function start() {
   if (!tv) { document.body.classList.add("near"); $("x").hidden = false; $("hand").hidden = false; controls($("hand"), move, { sound }); } else { tvSound(); }
   const c = $("c"), F = new Map(); let gap = 0; c.onpointerdown = e => { c.setPointerCapture(e.pointerId); F.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; G.stop(); if (document.activeElement) document.activeElement.blur(); }; c.onpointerup = c.onpointercancel = e => { F.delete(e.pointerId); gap = 0; };
   c.onpointermove = e => { const o = F.get(e.pointerId); if (!o) return; F.set(e.pointerId, [e.clientX, e.clientY]); if (F.size === 2) { const [a, b] = [...F.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) move({ t: "zoom", k: gap / g }); gap = g; } else move({ t: "turn", x: (e.clientX - o[0]) * 0.006, y: (e.clientY - o[1]) * 0.006 }); }; c.onwheel = e => { e.preventDefault(); move({ t: "zoom", k: Math.exp(e.deltaY * 0.001) }); };
-  addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; const k = { ArrowLeft: ["turn", 0.12, 0], ArrowRight: ["turn", -0.12, 0], ArrowUp: ["turn", 0, 0.12], ArrowDown: ["turn", 0, -0.12] }[e.key]; if (k) { e.preventDefault(); move({ t: "turn", x: k[1], y: k[2] }); } else if (e.key === "Enter" && e.target === document.body) { if (day && day.on()) return; rest = 0; wander(); } else if (e.key === "+" || e.key === "=") move({ t: "zoom", k: 0.7 }); else if (e.key === "-") move({ t: "zoom", k: 1.4 }); });
+  addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; const k = { ArrowLeft: ["turn", 0.12, 0], ArrowRight: ["turn", -0.12, 0], ArrowUp: ["turn", 0, 0.12], ArrowDown: ["turn", 0, -0.12] }[e.key]; if (k) { e.preventDefault(); move({ t: "turn", x: k[1], y: k[2] }); } else if (e.key === "Enter" && e.target === document.body) { if (waits || (day && day.on())) return; rest = 0; wander(); } else if (e.key === "+" || e.key === "=") move({ t: "zoom", k: 0.7 }); else if (e.key === "-") move({ t: "zoom", k: 1.4 }); });
   try { await navigator.wakeLock.request("screen"); } catch (e) {}
 }
 start();

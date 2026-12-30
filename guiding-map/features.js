@@ -1433,6 +1433,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/specs/living-globe/"
   },
   {
+   "id": "morning-news",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "The morning news on your TV: only what matters",
+   "what": "At most five stories, told aloud by a person before the turning earth, which flies to each place. A story counts when the teachers of India's civil service exams picked it, or two newsrooms report it: Vajiram & Ravi, ForumIAS, Insights, The Hindu, The Indian Express and the BBC. Your own machine chooses by counting who agrees, and writes each one anew in two sentences: what happened, and why it matters. Any telling with a number or a name nobody reported is thrown away. The sources stand on the screen, the full stories on your phone. Keep the TV once, and it greets you with the news each morning without a code.",
+   "cmd": "./securax news",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-30",
+   "outcome": "You know what matters in two minutes, and then you are done.",
+   "shows": "On the TV at your own address with /tv: tap The news on the phone that is its wand",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/specs/morning-news/"
+  },
+  {
    "id": "share-safely",
    "group": "Your own tools",
    "icon": "key",

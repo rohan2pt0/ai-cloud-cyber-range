@@ -169,7 +169,7 @@ def let_in(device: str) -> Response:
 sends = Sends(os.path.join(os.path.dirname(store.path) or ".", "sends"), lambda: store.clock())
 put_on(app, sends, STATIC, signed_in, tries, body)
 rooms = Rooms(time.monotonic)
-put_wall_on(app, rooms, signed_in, body, tries)
+put_wall_on(app, rooms, signed_in, body, tries, store)
 
 
 def tidy(name) -> str:

@@ -5,6 +5,12 @@
    self-score, per-key sync (no blob overwrite), auto-backup nudge.
    Nothing here rewrites your existing logic. It only adds.
    ═══════════════════════════════════════════════════════════════════ */
+/* On a TV your own address opens the big screen: the globe, the news, one press (owner 2026-12-30). Your private pages stay off the wall of the room until My SecuRAX is chosen there. */
+(function () {
+  try {
+    if (/Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent) && /(^|; )sx_door=1(;|$)/.test(document.cookie) && location.pathname === "/" && !location.hash && !/[?&]app\b/.test(location.search) && !sessionStorage.getItem("sx_tv_app")) location.replace("wall/index.html?tv");
+  } catch (e) {}
+})();
 /* Why something did not work, for a person (principle kind-in-trouble): never the machine's own words. A reason this app wrote itself passes as it is. */
 window.gmWhy = function (e) {
   var n = String((e && e.name) || ""), m = String((e && e.message) || e || "");
@@ -1807,9 +1813,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     STACK.slice(0, 2).forEach(function (L) { L.items.forEach(function (t, i) { if (isVital(L.id, i) && !(st[L.id] || {})[i] && !autoTicked(L.id, i) && !stackSkip(t)) left.push(t); }); });
     return { at: Date.now(), left: left };
   };
-  window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html"; };
-  window.gmHeart = function () { location.href = "scan.html#heart"; }; window.gmHands = function () { location.href = "wall/hands.html"; };   // a finger on the camera (threat model your-heart); practice anyone may open
-  window.gmGlobe = function () { location.href = "wall/index.html"; };   // the public earth: nothing of the person is on it (threat model living-globe)
+  window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} window.gmToPage("presence.html"); };
+  window.gmHeart = function () { window.gmToPage("scan.html#heart"); }; window.gmHands = function () { window.gmToPage("wall/hands.html"); };   // a finger on the camera (threat model your-heart); practice anyone may open
+  window.gmGlobe = function () { window.gmToPage("wall/index.html"); };   // the public earth: nothing of the person is on it (threat model living-globe)
   // People who answer (presence/people.js). What they may know goes with the person for this one visit, in this tab, line by line, and each line can be switched off there
   window.gmMeetPeople = function (kind) {
     var f = [], n = {}, m = function (v) { return rupees(Math.round(v / 1000) * 1000); };
@@ -1822,16 +1828,16 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       n.cur = String(rupees(1)).replace(/[\d\s.,]/g, "").charAt(0) || "\u20b9";
       sessionStorage.setItem("sx-people", JSON.stringify({ facts: f, n: n, ai: !HOSTED_ORIGIN, sealed: askSealed(), key: G("gm_ask_key", "") })); localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate()));
     } catch (e) {}
-    gmTouch("You sat down with " + ({ council: "your council", talk: "a hard talk", eighty: "yourself, at eighty" })[kind], "your own AI, if it is on"); location.href = "presence.html#" + kind;
+    gmTouch("You sat down with " + ({ council: "your council", talk: "a hard talk", eighty: "yourself, at eighty" })[kind], "your own AI, if it is on"); window.gmToPage("presence.html#" + kind);
   };
-  window.gmCouncil = function () { window.gmMeetPeople("council"); }; window.gmHardTalk = function () { window.gmMeetPeople("talk"); }; window.gmAtEighty = function () { window.gmMeetPeople("eighty"); }; window.gmAtelier = function () { window.gmFaceRoom(); location.href = "presence.html#atelier"; };
+  window.gmCouncil = function () { window.gmMeetPeople("council"); }; window.gmHardTalk = function () { window.gmMeetPeople("talk"); }; window.gmAtEighty = function () { window.gmMeetPeople("eighty"); }; window.gmAtelier = function () { window.gmFaceRoom("atelier"); };
   // What they left you with comes back once and opens as a note, to read and change. It waits until the app is unlocked
   if (/^#kept$/.test(location.hash)) (function put() {
     if (document.documentElement.classList.contains("gm-locked") || !window.gmNoteEditor || document.getElementById("gmLock")) return void setTimeout(put, 500);
     var k = null; try { k = JSON.parse(sessionStorage.getItem("sx-keep")); sessionStorage.removeItem("sx-keep"); history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (!k || typeof k.text !== "string") return;
     window.gmNoteEditor(); var t = document.getElementById("gmNoteTitle"), b = document.getElementById("gmNoteBody"); if (t) t.value = String(k.title || "").slice(0, 80); if (b) { b.value = k.text.slice(0, 4000); b.dispatchEvent(new Event("input", { bubbles: true })); }
   })();
-  window.gmFaceRoom = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html#room"; };   // no lock on this one: a hard meeting does not wait
+  window.gmFaceRoom = function (at) { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} window.gmToPage(at === "atelier" ? "presence.html#atelier" : "presence.html#room"); };   // no lock on this one: a hard meeting does not wait
   function stackHTML() {
     var h = '<div class="section active">';
     var total = STACK.length ? Math.round(STACK.reduce(function (sum, L) { return sum + layerPct(L); }, 0) / STACK.length) : 0;
@@ -15450,6 +15456,14 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmThoughtHTML = gmThoughtHTML;
   // To another page of the app from an open sheet. Closing the sheet first also steps Back, and that step cancelled the jump (owner 2026-12-26:
   // "How SecuRAX is built doesn't yield anything"), so the page takes the sheet's own place in the history instead.
+  // The same from a sheet that closes itself first, as Find does (owner 2026-12-30, on the TV: the globe would not open): the step Back is not taken, or is waited for.
+  window.gmToPage = function (u) {
+    if (!/^[a-z-]+(\/[a-z-]+)?\.html(#[\w-]*)?$/.test(u)) return;
+    _ovLeave = true;
+    var gone = false, go = function () { if (gone) return; gone = true; try { if (history.state && history.state.gmOv) return location.replace(u); } catch (e) {} location.href = u; };
+    if (_ovSelf) { window.addEventListener("popstate", function () { setTimeout(go, 0); }, { once: true }); setTimeout(go, 600); } else setTimeout(go, 0);
+  };
+  window.addEventListener("pageshow", function () { _ovLeave = false; });   // come back to: the sheets behave as before
   window.gmGoPage = function (u) { if (/^[a-z-]+\.html(#[\w-]*)?$/.test(u)) location.replace(u); };
   window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
   window.gmMenu = function () {
@@ -15839,7 +15853,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   /* Every pop-up can be closed the obvious ways (owner 2026-12-01: "no mechanism to close the pop-up"): a visible Close
      button in its top corner, the phone's Back button, a tap outside and Escape. One watcher adds them to every dialog and
      sheet as it opens, so no pop-up can ship without them. */
-  var _ovBack = false, _ovSelf = false;   // _ovSelf: a Back we made ourselves after a close, to be ignored when it lands
+  var _ovBack = false, _ovSelf = false, _ovLeave = false;   // _ovLeave: another page is opening, so no step Back is taken
+    // _ovSelf: a Back we made ourselves after a close, to be ignored when it lands
   function ovClose() { if (typeof window.gmClose === "function") window.gmClose(); }
   // Leave for another page from a pop-up (owner 2026-12-02: "All apps doesn't yield anything"): closing a pop-up steps
   // Back to undo its own history entry, and that Back cancelled the page we were going to. gmGo closes without it.
@@ -15885,7 +15900,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       ms.forEach(function (m) {
         [].forEach.call(m.addedNodes, function (n) { if (n.id === "gmOverlay") ovDress(n); });
         [].forEach.call(m.removedNodes, function (n) {
-          if (n.id === "gmOverlay" && !document.getElementById("gmOverlay") && !_ovBack) {
+          if (n.id === "gmOverlay" && !document.getElementById("gmOverlay") && !_ovBack && !_ovLeave) {
             try { if (history.state && history.state.gmOv) { _ovSelf = true; history.back(); } } catch (e) {}
           }
         });
@@ -25402,8 +25417,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmDocSend = function () { if (_doc) window.gmShareSafe(_doc.blob, _doc.name); };
   function pdfSay(html, more) { var o = document.getElementById("gmDocOut"); if (o) { o.innerHTML = '<p style="font-size:16px;line-height:1.5;margin:12px 0" role="status">' + html + '</p>' + (more ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + more + '</div>' : ""); try { o.scrollIntoView({ block: "nearest" }); } catch (e) {} } }
   function pdfWrong(e) { pdfSay({ locked: "That PDF has a password. Open it with the password, print it to a new PDF, then use that one.", big: "Those files are over 40 MB together. Do it in two parts.", absent: "The tool could not be fetched. Connect once and try again." }[e && e.message] || "That file could not be read here. Try another copy of it."); }
-  window.gmClockPage = function () { location.href = "clock.html"; };   // its own page too (clock/)
-  window.gmScanPage = function () { location.href = "scan.html"; };   // its own page (scan/), so the app carries none of it
+  window.gmClockPage = function () { window.gmToPage("clock.html"); };   // its own page too (clock/)
+  window.gmScanPage = function () { window.gmToPage("scan.html"); };   // its own page (scan/), so the app carries none of it
   window.gmDocs = function () {
     _doc = _sg = null; var pick = function (id, t, sub, acc, many) { return '<label class="sx-row" style="cursor:pointer;min-height:56px"><div><b>' + t + '</b><span>' + sub + '</span></div><input type="file" id="' + id + '" accept="' + acc + '"' + (many ? " multiple" : "") + ' style="position:absolute;width:1px;height:1px;opacity:0"></label>'; };
     gmDlg('<div style="font-weight:800;font-size:18px;margin-bottom:4px">PDF tools</div><p style="font-size:14px;color:var(--muted);margin:0 0 10px">Done on this device. Your papers are not sent anywhere.</p><div class="sx-rows sx-group" id="gmDocPick"><a class="sx-row" href="scan.html" style="text-decoration:none;color:inherit"><div><b>Scan papers</b><span>Point the camera: it finds the page, straightens it and clears the shadows</span></div></a>'
