@@ -9,8 +9,8 @@ import subprocess
 
 import numpy as np
 
-VOICES = {"bf_emma": 0.98, "af_heart": 1.0, "bm_george": 0.95, "am_michael": 1.0, "hf_beta": 0.95}      # two women and two men, each at an easy pace; the fifth speaks Hindi
-ENGLISH = [v for v in VOICES if v[0] != "h"]
+VOICES = {"bf_emma": 0.98, "af_heart": 1.0, "bm_george": 0.95, "am_michael": 1.0, "hf_beta": 0.95, "mr_rasa": 1.0}      # two women and two men, each at an easy pace; the fifth speaks Hindi, the sixth Marathi (marathi.py)
+ENGLISH = [v for v in VOICES if v[0] not in "hm"]
 RATE = 24000
 # The model's own alphabet of sounds: each letter and its number (Kokoro's config, Apache-2.0)
 VOCAB = dict(zip(";:,.!?—…\"()“” ̃ʣʥʦʨᵝꭧAIOQSTWYᵊabcdefhijklmnopqrstuvwxyzɑɐɒæβɔɕçɖðʤəɚɛɜɟɡɥɨɪʝɯɰŋɳɲɴøɸθœɹɾɻʁɽʂʃʈʧʊʋʌɣɤχʎʒʔˈˌːʰʲ↓→↗↘ᵻ",
@@ -54,8 +54,11 @@ def plain(text: str) -> str:
 
 def plain_hi(text: str) -> str:
     """Hindi as it is said: signs in words, and the dot over a letter as the nasal its neighbour asks for, so Mumbai keeps its m."""
-    t = re.sub(r"\u20b9\s?([\d.,]+)", r"\1 रुपये", text)
-    t = re.sub(r"(\d),(?=\d)", r"\1", t).replace("%", " प्रतिशत").replace("।", ".")
+    t = text.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+    for sign, name in (("\u20b9", "रुपये"), (r"\$", "डॉलर")):
+        t = re.sub(sign + r"\s?([\d.,]*\d)(\s?(?:(?:लाख )?करो(?:\u095c|\u0921\u093c)|लाख|ह(?:\u095b|\u091c\u093c?)ार|अरब))?", rf"\1\2 {name}", t)
+    t = re.sub(r"(\d)\s?[–-]\s?(?=\d)", r"\1 से ", t)
+    t = re.sub(r"(\d),(?=\d)", r"\1", t).replace("%", " प्रतिशत").replace("।", ".").replace("किमी", "किलोमीटर")
     t = re.sub(r"(\d+)\.(\d+)", r"\1 दशमलव \2", t)
     for near, nasal in (("पफबभम", "म्"), ("तथदधन", "न्"), ("टठडढण", "ण्"), ("चछजझ", "न्"), ("कखगघ", "ङ्")):
         t = re.sub(f"ं(?=[{near}])", nasal, t)
@@ -84,9 +87,12 @@ class Speaker:
         o.intra_op_num_threads = threads
         self.net = ort.InferenceSession(str(folder / "model.onnx"), o)
         self.names = [i.name for i in self.net.get_inputs()]
-        self.book = {v: np.fromfile(folder / f"{v}.bin", np.float32).reshape(-1, 1, 256) for v in VOICES}
+        self.book = {v: np.fromfile(folder / f"{v}.bin", np.float32).reshape(-1, 1, 256) for v in VOICES if v[0] != "m"}
+        self.folder, self.threads, self.mr = folder, threads, None
 
     def say(self, text: str, voice: str) -> tuple[np.ndarray, list]:
+        if voice[0] == "m":
+            return self.marathi(text)
         ph = (sounds(plain_hi(text), False, "hi") if voice[0] == "h" else sounds(plain(text), voice[0] == "b"))[:500]
         ids = [VOCAB[c] for c in ph]
         if not ids:
@@ -98,6 +104,27 @@ class Speaker:
         pcm = pcm[max(0, on[0] - 1200):on[-1] + 4800]
         pcm = level(pcm)
         return pcm, lips(ph, pcm, RATE)
+
+    def marathi(self, text: str) -> tuple[np.ndarray, list]:
+        """Its own small model, opened the first time somebody asks for it; the lips follow the lengths that voice chose, not a guess."""
+        from .marathi import Marathi
+        if self.mr is None:
+            self.mr = Marathi(self.folder / "marathi", self.threads)
+        pcm, shapes = self.mr.say(text)
+        on = np.nonzero(np.abs(pcm) > 0.01)[0]
+        if not len(on):
+            raise ValueError("nothing to say")
+        first = max(0, on[0] - 1200)
+        pcm = level(pcm[first:on[-1] + 4800])
+        step = RATE // 50
+        e = np.array([np.sqrt(np.mean(pcm[i:i + step] ** 2)) for i in range(0, len(pcm) - step, step)])
+        top, out = np.percentile(e, 95), []
+        for t, shape in shapes:
+            i = min(len(e) - 1, max(0, int((t - first / RATE) / 0.02)))
+            loud = float(np.clip(e[max(0, i - 1):i + 3].max() / top, 0, 1))
+            out.append([round(i * 0.02, 2), shape, round(min(1.0, (0.55 if shape in ("PP", "FF", "SS", "CH") else 0.25) + 0.7 * loud ** 0.7), 2)])
+        out += [[round((i + 1) * 0.02, 2), "", 0] for i in range(len(e) - 9) if e[i] > top * 0.07 and (e[i + 1:i + 9] <= top * 0.07).all()]
+        return pcm, sorted(out) + [[round(len(pcm) / RATE, 2), "", 0]]
 
 
 def level(pcm: np.ndarray) -> np.ndarray:

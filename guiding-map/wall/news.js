@@ -4,9 +4,30 @@ const PART = h => (h < 4 ? "Hello" : h < 12 ? "Good morning" : h < 17 ? "Good af
 export const both = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
 // As a voice says it: money and shares in words, no sign it would stumble on
 export const aloud = s => String(s).replace(/₹\s?([\d.,]*\d)(\s?(?:lakh crore|crore|lakh|thousand|billion|million))?/g, "$1$2 rupees").replace(/\$\s?([\d.,]*\d)(\s?(?:billion|million|trillion))?/g, "$1$2 dollars").replace(/(\d),(?=\d)/g, "$1").replace(/(\d)\s?%/g, "$1 percent").replace(/&/g, " and ").replace(/(\d)[–-](?=\d)/g, "$1 to ").replace(/[^\p{L}\p{N} .,'’?!:;()-]/gu, " ").replace(/\s+/g, " ").trim();
-const cut = s => (s.length <= 380 ? s : s.slice(0, 380).replace(/[^.!?]*$/, "") || s.slice(0, 380));
+const cut = s => (s.length <= 380 ? s : s.slice(0, 380).replace(/[^.!?।]*$/, "") || s.slice(0, 380));
 export function fit(p) { return p && Array.isArray(p.stories) && p.made > 0 ? { made: p.made, stories: p.stories.filter(s => s && typeof s.title === "string" && s.title && Array.isArray(s.from) && s.from.length).slice(0, 7) } : null; }
-export function lines(p, now) {
+// The same news in Hindi and Marathi (owner 2026-12-30). The stories come already told in them (intel/newswatch.py); here is only what stands around them. The voice says numbers and money in words by itself
+const DAYS = { hi: "रविवार सोमवार मंगलवार बुधवार गुरुवार शुक्रवार शनिवार", mr: "रविवार सोमवार मंगळवार बुधवार गुरुवार शुक्रवार शनिवार" }, MONTHS = { hi: "जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर", mr: "जानेवारी फेब्रुवारी मार्च एप्रिल मे जून जुलै ऑगस्ट सप्टेंबर ऑक्टोबर नोव्हेंबर डिसेंबर" };
+const date = (d, c, mid) => DAYS[c].split(" ")[d.getDay()] + mid + ", " + d.getDate() + " " + MONTHS[c].split(" ")[d.getMonth()];
+export const IN = {
+  hi: { name: "समाचार", press: ["सुप्रभात", "समाचार सुनने के लिए OK दबाइए"], n: " एक दो तीन चार पाँच छह सात".split(" "), hello: d => (d.getHours() > 3 && d.getHours() < 12 ? "सुप्रभात। " : "नमस्ते। ") + "आज " + date(d, "hi", " है") + "। ", late: d => "ये ख़बरें " + date(d, "hi", "") + " की हैं; उसके बाद की पढ़ी नहीं जा सकीं। ",
+    few: n => (n === "एक" ? "जानने लायक एक बात, और बस।" : "जानने लायक " + n + " बातें, और बस।"), many: n => (n === "एक" ? "एक ख़बर" : n + " ख़बरें"), of: (i, n) => n + " में से " + i, and: " और ", kinds: { "The world": "दुनिया", India: "भारत", "Science and technology": "विज्ञान और तकनीक", Money: "पैसा" },
+    left: n => (n === "एक" ? "एक और ख़बर अभी सिर्फ़ अंग्रेज़ी में है। " : n + " और ख़बरें अभी सिर्फ़ अंग्रेज़ी में हैं। "), end: "बस इतना ही। पूरी ख़बरें आपके फ़ोन पर हैं। आपका दिन शुभ हो।", done: "बस इतना ही", quiet: ["शांत दिन", "आज ऐसी कोई ख़बर नहीं है जिसे शिक्षकों ने चुना हो या दो समाचार संस्थाओं ने बताया हो। यह भी अच्छी ख़बर है।"] },
+  mr: { name: "बातम्या", press: ["सुप्रभात", "बातम्या ऐकण्यासाठी OK दाबा"], n: " एक दोन तीन चार पाच सहा सात".split(" "), hello: d => (d.getHours() > 3 && d.getHours() < 12 ? "सुप्रभात. " : "नमस्कार. ") + "आज " + date(d, "mr", "") + ". ", late: d => "या बातम्या " + date(d, "mr", "") + " या दिवशीच्या आहेत; त्यानंतरच्या वाचता आल्या नाहीत. ",
+    few: n => (n === "एक" ? "जाणून घ्यावी अशी एक गोष्ट, आणि मग झालं." : "जाणून घ्याव्यात अशा " + n + " गोष्टी, आणि मग झालं."), many: n => (n === "एक" ? "एक बातमी" : n + " बातम्या"), of: (i, n) => n + " पैकी " + i, and: " आणि ", kinds: { "The world": "जग", India: "भारत", "Science and technology": "विज्ञान आणि तंत्रज्ञान", Money: "पैसा" },
+    left: n => (n === "एक" ? "आणखी एक बातमी सध्या फक्त इंग्रजीत आहे. " : "आणखी " + n + " बातम्या सध्या फक्त इंग्रजीत आहेत. "), end: "एवढंच. सविस्तर बातम्या तुमच्या फोनवर आहेत. तुमचा दिवस छान जावो.", done: "एवढंच", quiet: ["शांत दिवस", "आज शिक्षकांनी निवडलेली किंवा दोन वृत्तसंस्थांनी दिलेली एकही बातमी नाही. हीसुद्धा चांगलीच बातमी आहे."] },
+};
+const told = (s, c) => !!(s[c] && ["title", "what"].every(k => typeof s[c][k] === "string" && s[c][k].trim()));
+// The language the news can be told in now: the one asked for, or none when no story of today has it yet (it is then told in English)
+export const has = (p, c) => !!(p && IN[c] && (!p.stories.length || p.stories.some(s => told(s, c)))), tidy = s => String(s).replace(/[^\p{L}\p{M}\p{N}\u200c\u200d .,'’?!:;()₹%$/–।-]/gu, " ").replace(/\s+/g, " ").trim();
+function linesIn(p, now, c) {
+  const T = IN[c], all = p.stories.filter(s => told(s, c)), n = all.length, left = p.stories.length - n, made = new Date(p.made * 1000), whole = { lat: 14, lon: 78, far: 3, mood: "dawn" };
+  if (!n) return [{ look: whole, k: T.name, h: T.quiet[0], say: T.hello(now) + T.quiet[1] }]; const out = [{ look: whole, k: T.name, h: T.many(T.n[n]), say: T.hello(now) + (now - made > 30 * 36e5 ? T.late(made) : "") + T.few(T.n[n]) }];
+  all.forEach((s, i) => { const look = s.at ? { lat: s.at[0], lon: s.at[1], far: 0.62, mood: i % 2 ? "night" : "space", hit: "arrive" } : { ...whole, mood: "space" }, k = T.of(i + 1, n) + " · " + (T.kinds[s.kind] || T.name) + " · " + s.from.join(", ").replace(/, ([^,]*)$/, T.and + "$1"), h = s[c].title; out.push({ look, k, h, say: cut(tidy(s[c].what)) }); if (s[c].why) out.push({ look: { ...look, far: look.far * 0.8, hit: "" }, k, h, say: cut(tidy(s[c].why)) }); });
+  out.push({ look: { ...whole, far: 3.2, hit: "good" }, k: T.name, h: T.done, say: (left ? T.left(T.n[left]) : "") + T.end }); return out;
+}
+export function lines(p, now, lang) {
+  if (has(p, lang)) return linesIn(p, now, lang);
   const day = d => d.toLocaleDateString("en-GB", { weekday: "long" }) + ", the " + nth(d.getDate()) + " of " + d.toLocaleDateString("en-GB", { month: "long" }), made = new Date(p.made * 1000), late = now - made > 30 * 36e5, n = p.stories.length, out = [];
   const whole = { lat: 14, lon: 78, far: 3, mood: "dawn" }, w = COUNT[n] || String(n), hi = PART(now.getHours()) + ". It is " + day(now) + ". ";
   if (!n) return [{ look: whole, k: "The news", h: "A quiet day", say: hi + "Nothing today was picked by the teachers or reported by two newsrooms. That is good news too." }];

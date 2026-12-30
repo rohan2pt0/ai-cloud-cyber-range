@@ -1,7 +1,7 @@
 # The morning news on your TV
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟡 Partly built.** Built, and run in a browser with the real feeds (test_newswatch, test_news, test_wall_news); not yet on a real TV. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟡 Partly built.** Built, and run in a browser with the real feeds (test_newswatch, test_news, test_news_tongues, test_wall_news), in English, Hindi and Marathi; not yet on a real TV, and no native speaker has listened. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 At most five stories, told aloud in about two minutes, and then you are done.
@@ -43,6 +43,16 @@ The TV holds a word of its own that opens a screen and nothing else. It ends aft
   always work with the browser; then it is one press on the browser's icon.
 - **The browser wants one press of OK** before a page may sound. The screen asks for it, and after three quarters of a minute shows the news in written words.
 
+## In Hindi and Marathi
+
+On the phone, under **More**, tap **समाचार** or **बातम्या**. The TV remembers the language you chose last, for the news and for the day in a minute, and its News button changes with it.
+
+- **Who translates.** Your own machine's AI, from the English telling that was already checked. Code then holds it: the same numbers, only Devanagari letters, about the same length, and really that
+  language. A second reading compares the meaning with the English. A story that fails three times is not told in that language; the screen says how many wait in English.
+- **Who speaks.** Hindi: a voice of Kokoro. Marathi: [Indic Tiny TTS](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-marathi), made from recordings in Marathi, so it does not speak with a Hindi tongue.
+  Both run on your own machine. Only the woman's voice is used in Marathi, because the card of the man's voice does not say that he agreed.
+- **No AI free at that hour?** Then the news is told in English, as before.
+
 ## Exercise, from the same place
 
 **Exercise** on the TV opens the trainer at once, full screen: the safety question (every 90 days), one press to say you are well and the floor is clear, then five moves in about nine minutes, with a
@@ -55,4 +65,4 @@ at the same address gets nothing. This is for one household. Offering it to othe
 
 ## Not known yet
 
-It has run in a browser with the real feeds of 30 December 2026, not on a real TV. Hindi and Marathi for the news come later.
+It has run in a browser with the real feeds of 30 December 2026, not on a real TV. Ten test stories passed the checks in both languages on 30 December 2026; no native speaker has listened yet.
