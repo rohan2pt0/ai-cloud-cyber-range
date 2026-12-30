@@ -5,7 +5,7 @@
 MODEL_DIR holds svara.gguf (huggingface.co/mradermacher/svara-tts-v1-GGUF, Q4_K_M) and snac.onnx (huggingface.co/onnx-community/snac_24khz-ONNX, decoder_model, MIT).
 Needs llama-cpp-python, onnxruntime, faster-whisper, espeak-ng and ffmpeg, on the machine that makes them only; the app needs none of these.
 
-Every sentence of guiding-map/wall/LANGUAGE.js is said several times, and a hearing model that has not seen the words writes down what it hears. The take it hears best is kept;
+Every sentence of guiding-map/wall/marathi.js and wall/tongues.js is said several times, and a hearing model that has not seen the words writes down what it hears. The take it hears best is kept;
 a sentence it never hears well is printed for a person to listen to, never passed over in silence.
 """
 import difflib
@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "apps" / "voice"))
 from voicesvc.speak import lips  # noqa: E402
 
 RATE, TAKES, GOOD = 24000, 5, 0.93
-LANGS = {"marathi": ("Marathi", "mr")}
+LANGS = {"marathi": ("Marathi", "mr"), "gujarati": ("Gujarati", "gu"), "bengali": ("Bengali", "bn"), "tamil": ("Tamil", "ta"), "telugu": ("Telugu", "te"), "kannada": ("Kannada", "kn")}
 
 
 class Svara:
@@ -80,7 +80,7 @@ def main() -> None:
     src, name = pathlib.Path(sys.argv[1]), sys.argv[2]
     only = sys.argv[3:]
     who, code = LANGS[name]
-    clips = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import(process.argv[1]).then(m=>console.log(JSON.stringify(m.CLIPS)))", "data:text/javascript," + __import__("urllib.parse").parse.quote((ROOT / f"guiding-map/wall/{name}.js").read_text("utf-8"))], capture_output=True, text=True, check=True).stdout)
+    clips = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import(process.argv[1]).then(m=>console.log(JSON.stringify(m.CLIPS||m.TONGUES[process.argv[2]].CLIPS)))", "data:text/javascript," + __import__("urllib.parse").parse.quote((ROOT / f"guiding-map/wall/{'marathi' if code == 'mr' else 'tongues'}.js").read_text("utf-8")), code], capture_output=True, text=True, check=True).stdout)
     out = ROOT / "guiding-map/moves/people/voice" / code
     out.mkdir(parents=True, exist_ok=True)
     f = out / "lips.json"
