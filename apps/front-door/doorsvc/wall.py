@@ -12,15 +12,17 @@ to say good morning with the news. That word opens a screen and nothing else; it
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import hmac
 import json
 import math
 import re
 import secrets
+import time
 from collections import OrderedDict, deque
 
 from fastapi import HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from .store import sha
 
@@ -30,6 +32,7 @@ SHOWS = {"news", "news-hi", "news-mr", "morning", "morning-hi", "morning-mr", "m
 NEWS_KINDS = ("The world", "India", "Science and technology", "Money")
 NEWS_IN = {"hi", "mr", "gu", "bn", "ta", "te", "kn", "ml", "pa"}
 _KEY = re.compile(r"[A-Za-z0-9_-]{22,64}")
+GYM, GYM_S = "sx_gym", 6 * 3600                              # the pass for the trainer's page alone, for an evening
 GONE = "This code has ended. Look at the TV for a new one."
 
 
@@ -133,6 +136,16 @@ class Rooms:
         yield json.dumps({"t": "over"}) + "\n"
 
 
+def gym_pass(store, until: int) -> str:
+    """A pass this door signed: when it ends, and nothing about whose it is. The word before the number keeps it apart from anything else the secret signs."""
+    return f"{until}." + hmac.new(store.fixed("secret"), f"gym|{until}".encode(), hashlib.sha256).hexdigest()
+
+
+def gym_ok(store, given: str) -> bool:
+    until = given.partition(".")[0]
+    return bool(store and re.fullmatch(r"[0-9]{1,12}", until) and int(until) > time.time() and hmac.compare_digest(given.encode(), gym_pass(store, int(until)).encode()))
+
+
 def put_on(app, rooms: Rooms, signed_in, body, tries, store=None) -> None:
     @app.post("/wall/link/new")
     async def new(request: Request):
@@ -168,6 +181,22 @@ def put_on(app, rooms: Rooms, signed_in, body, tries, store=None) -> None:
     async def hear(i: str, request: Request):
         r = rooms.get(i, "screen", (await body(request)).get("screen"))
         return StreamingResponse(rooms.hear(r, request), media_type="application/x-ndjson")
+
+    @app.post("/wall/link/{i}/gym")
+    async def gym(i: str, request: Request):
+        """The trainer, for a screen that was let in: a pass that opens his page and nothing else, sent only to that page."""
+        r = rooms.get(i, "screen", (await body(request)).get("screen"))
+        if not store or not r["open"]:
+            raise HTTPException(403, "Scan the code with your phone first.")
+        resp = JSONResponse({"ok": True})
+        resp.set_cookie(GYM, gym_pass(store, int(time.time()) + GYM_S), max_age=GYM_S, secure=True, httponly=True, samesite="strict", path="/wall/gym/")
+        return resp
+
+    @app.get("/wall/may-train")                                # asked by the door's web server before each file of the trainer's page
+    async def may_train(request: Request):
+        if not gym_ok(store, request.cookies.get(GYM, "")):
+            signed_in(request)
+        return {"ok": True}
 
     @app.get("/wall/may-speak")                                # the door's web server asks this before it lets a screen reach the voice; nobody outside can
     async def may(request: Request):
