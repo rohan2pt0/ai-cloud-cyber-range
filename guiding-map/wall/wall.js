@@ -9,11 +9,19 @@ import { begin } from "./morning.js";
 import * as News from "./news.js";
 import { hands, word } from "./press.js";
 const $ = id => document.getElementById(id), lang = navigator.language, tv = new URLSearchParams(location.search).has("tv") || /Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent), slow = matchMedia("(prefers-reduced-motion: reduce)").matches, QUAKES = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson", GROUND = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg", HILLS = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", STATION = "https://api.wheretheiss.at/v1/satellites/25544/tles";
-let G = null, Q = [], S = null, step = 0, at = 0, rest = 0, turnQ = 0, live = null, cities = [], skyOf = "", M = null, soon = 0, link = null, day = null, save = null, waits = false;
+let G = null, Q = [], S = null, step = 0, at = 0, rest = 0, turnQ = 0, live = null, cities = [], skyOf = "", M = null, soon = 0, link = null, day = null, save = null, waits = false, retell = null;
 // The music of what is on the screen. A phone or a tablet starts it only when asked; the TV tries by itself, and says how when its browser wants a press first
 const play = (mood, hit, after = 0, secs) => { clearTimeout(soon); if (!M) return; M.mood(mood, 5); if (hit) soon = setTimeout(() => M && M.hit(hit, secs), after); };
 function sound() { if (!M) { Score.want(true); M = Score.open(); if (M) M.mood("space", 5); return !!M; } if (!M.on()) { M.wake(); M.sound(true); return true; } const on = !Score.wanted(); M.sound(on); return on; }
-function tvSound() { if (Score.wanted()) M = Score.open(); if (M) setTimeout(() => { if (!M.on()) $("src").dataset.sound = "Press OK for sound"; }, 1500); addEventListener("keydown", () => { if (M && !M.on()) M.wake(); delete $("src").dataset.sound; }, { once: true }); }
+function tvSound() {
+  // A TV's browser plays no sound and fills no screen before one press. The remote's OK arrives as a click of its pointer on one TV and as a key on another, and an arrow does not count (the owner's
+  // Samsung, 2026-12-30: silent, with its bars on). So a plain button waits in sight until both are done, and a day already being told in silence starts again with its voice
+  if (Score.wanted()) M = Score.open(); const de = document.documentElement, full = () => !!(document.fullscreenElement || document.webkitFullscreenElement), can = () => (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !full(), quiet = () => M && !M.on(); let b = null, tried = 0, off = 0;
+  const show = () => { const t = quiet() ? "Press OK for sound" + (can() && !tried ? " and full screen" : "") : can() && !tried ? "Press OK for full screen" : ""; if (!t) { if (b) { b.remove(); b = null; } return; } if (!b) { b = document.createElement("button"); b.id = "ok"; b.type = "button"; document.body.append(b); b.focus({ preventScroll: true }); } if (b.textContent !== t) b.textContent = t; };
+  const press = e => { if (e.type === "keydown" && !/^(Enter|OK| |Accept|Select)$/.test(e.key)) return; if (!b) return; e.preventDefault(); e.stopPropagation(); const was = quiet(); if (M) M.wake(); if (can()) { tried++; try { const p = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (p && p.catch) p.catch(() => {}); } catch (x) {} } setTimeout(() => { show(); if (was && M.on() && day && day.on() && retell) { day.stop(); retell(); } }, 700); };
+  for (const k of ["click", "keydown"]) addEventListener(k, press, true); setInterval(show, 1500);
+  addEventListener("pointermove", () => { de.classList.remove("still"); clearTimeout(off); off = setTimeout(() => de.classList.add("still"), 3000); });   // the arrow leaves the picture when nobody moves it
+}
 const keep = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
 function words(k, h, s, now) { live = now || null; $("k").textContent = k; $("h").textContent = h; $("s").textContent = s; }
 const sea = (lat, lon) => { let b = null, d = 1e9; for (const c of cities) { const x = (c[1] - lat) ** 2 + ((c[2] - lon) * Math.cos(lat * Math.PI / 180)) ** 2; if (x < d) { d = x; b = c; } } return b && d < 49 ? "near " + b[0] : "over open country or sea"; };
@@ -29,6 +37,7 @@ function wander() { const n = TOUR[step++ % TOUR.length]; if ((n === "quake" && 
 // The day in a minute: someone tells it before the globe (morning.js). Any other move ends it, and the globe is yours
 const TOLD = { "morning-hi": Hindi };   // the languages it is told in beside English; each file says all it says
 function morning(hindi, told) {
+  retell = () => morning(hindi, told);
   if (day && day.on()) { day.stop(); return over(); } if (!M && !tv && Score.wanted() && sound() && $("snd")) $("snd").setAttribute("aria-pressed", "true");   // to ask for someone who speaks is to ask for sound
   at = rest = 0; document.body.classList.add("told"); $("say").lang = hindi ? hindi.LANG : "en"; const p = S && S.now(new Date());
   day = begin({ box: $("who"), calm: slow, music: () => M, over, words: (k, h, s) => words(k, h, s), lines: told, hindi, facts: () => ({ hindi: hindi || null, now: new Date(), cities, quakes: Q, station: p ? { km: p.km, over: sea(p.lat, p.lon) } : null }),

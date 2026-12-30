@@ -1,0 +1,1 @@
+**One press of OK on the TV: sound and full screen.** A plain button waits on the screen until both are on, whether the remote sends a click or a key, and a day already being told in silence starts again with its voice.
