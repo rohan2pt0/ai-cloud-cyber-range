@@ -1,0 +1,121 @@
+"""The day in a minute in a language of India, spoken once and shipped: Svara TTS v1 (Apache-2.0), an open voice model of nineteen languages, run on our own machine. No voice of a real person is copied.
+
+    python3 tools/figures/tongues.py MODEL_DIR marathi
+
+MODEL_DIR holds svara.gguf (huggingface.co/mradermacher/svara-tts-v1-GGUF, Q4_K_M) and snac.onnx (huggingface.co/onnx-community/snac_24khz-ONNX, decoder_model, MIT).
+Needs llama-cpp-python, onnxruntime, faster-whisper, espeak-ng and ffmpeg, on the machine that makes them only; the app needs none of these.
+
+Every sentence of guiding-map/wall/LANGUAGE.js is said several times, and a hearing model that has not seen the words writes down what it hears. The take it hears best is kept;
+a sentence it never hears well is printed for a person to listen to, never passed over in silence.
+"""
+import difflib
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+import numpy as np
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "apps" / "voice"))
+from voicesvc.speak import lips  # noqa: E402
+
+RATE, TAKES, GOOD = 24000, 5, 0.93
+LANGS = {"marathi": ("Marathi", "mr")}
+
+
+class Svara:
+    def __init__(self, src: pathlib.Path):
+        import onnxruntime
+        from llama_cpp import Llama
+        self.words = Llama(str(src / "svara.gguf"), n_ctx=2048, n_threads=4, verbose=False)
+        self.sound = onnxruntime.InferenceSession(str(src / "snac.onnx"), providers=["CPUExecutionProvider"])
+
+    def say(self, text: str, who: str, seed: int) -> np.ndarray | None:
+        """One take, or None when the model ran on or lost its place."""
+        ids = [128259, *self.words.tokenize(f"{who}: {text}".encode(), add_bos=True), 128009, 128260]
+        self.words.reset()
+        self.words.set_seed(seed)
+        out, most = [], int(83 * (2.5 + len(text) * 0.13))                       # 83 marks are a second of sound
+        for t in self.words.generate(ids, temp=0.6, top_p=0.9, top_k=0, min_p=0.0, repeat_penalty=1.1):
+            if t == 128258:
+                break
+            out.append(t)
+            if len(out) > most:
+                return None
+        code = [t - 128266 for t in out if t >= 128266]
+        n = len(code) // 7
+        if n < 4:
+            return None
+        a = np.array(code[:n * 7]).reshape(n, 7) - np.arange(7) * 4096
+        if a.min() < 0 or a.max() > 4095:
+            return None
+        layers = [a[:, 0], a[:, [1, 4]].ravel(), a[:, [2, 3, 5, 6]].ravel()]
+        feed = {i.name: x[None].astype(np.int64) for i, x in zip(self.sound.get_inputs(), layers, strict=True)}
+        return self.sound.run(None, feed)[0].squeeze().astype(np.float32)
+
+
+def tidy(y: np.ndarray, rest: float = 0.24) -> np.ndarray:
+    """Silence off both ends, one loudness for all, and the short rest that follows a sentence."""
+    step = RATE // 100
+    e = np.sqrt(np.convolve(y ** 2, np.ones(step) / step, "same"))
+    heard = np.nonzero(e > np.percentile(e, 95) * 0.04)[0]
+    y = y[max(0, heard[0] - 4 * step):heard[-1] + 8 * step].copy()
+    y *= min(0.09 / np.sqrt(np.mean(y[np.abs(y) > 0.01] ** 2)), 0.89 / np.abs(y).max())
+    y[:step] *= np.linspace(0, 1, step)
+    y[-6 * step:] *= np.linspace(1, 0, 6 * step)
+    return np.concatenate([y, np.zeros(int(rest * RATE), np.float32)])
+
+
+def save(y: np.ndarray, f: pathlib.Path) -> None:
+    raw = (np.clip(y, -1, 1) * 32767).astype("<i2").tobytes()
+    # Bare frames and no header, so files can simply follow each other (guiding-map/wall/spoken.js)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "48k", "-write_xing", "0", "-id3v2_version", "0", "-map_metadata", "-1", str(f)], input=raw, check=True)
+
+
+def main() -> None:
+    from faster_whisper import WhisperModel
+    src, name = pathlib.Path(sys.argv[1]), sys.argv[2]
+    only = sys.argv[3:]
+    who, code = LANGS[name]
+    clips = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import(process.argv[1]).then(m=>console.log(JSON.stringify(m.CLIPS)))", "data:text/javascript," + __import__("urllib.parse").parse.quote((ROOT / f"guiding-map/wall/{name}.js").read_text("utf-8"))], capture_output=True, text=True, check=True).stdout)
+    out = ROOT / "guiding-map/moves/people/voice" / code
+    out.mkdir(parents=True, exist_ok=True)
+    f = out / "lips.json"
+    book = json.loads(f.read_text("utf-8")) if f.exists() else {}
+    voice, ear = Svara(src), WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=4)
+
+    def bare(s: str) -> str:
+        return re.sub(r"[\W\d_]", "", re.sub(r"[\u093c\u0901]", "\u0902", s))
+    for key, text in clips.items():
+        of = hashlib.sha256(text.encode()).hexdigest()[:12]
+        if (only and key not in only) or (not only and book.get(key, {}).get("of") == of and (out / f"{key}.mp3").exists()):
+            continue
+        best = (0.0, None, "")
+        for seed in range(1, TAKES + 1):
+            y = voice.say(text, f"{who} (Female)", seed + (100 if only else 0))
+            if y is None or not len(y):
+                continue
+            y = tidy(y)
+            said = " ".join(s.text for s in ear.transcribe(np.interp(np.arange(0, len(y), 1.5), np.arange(len(y)), y).astype(np.float32), language=code, beam_size=1, condition_on_previous_text=False)[0])
+            score = difflib.SequenceMatcher(None, bare(text), bare(said)).ratio()
+            if score > best[0]:
+                best = (score, y, said)
+            if score >= GOOD:
+                break
+        score, y, said = best
+        if y is None:
+            print("NOT SAID", key, text, flush=True)
+            continue
+        ph = subprocess.run(["espeak-ng", "-q", "--ipa", "-v", code, text], capture_output=True, text=True, check=True).stdout
+        save(y, out / f"{key}.mp3")
+        secs = len(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(out / f"{key}.mp3"), "-f", "s16le", "-"], capture_output=True, check=True).stdout) / 2 / RATE
+        book[key] = {"of": of, "secs": round(secs, 3), "lips": lips(ph, y, RATE)}
+        f.write_text(json.dumps(book, ensure_ascii=False, separators=(",", ":")), "utf-8")
+        print("ok   " if score >= 0.8 else "CHECK", f"{score:.2f}", key, "|", text, "|", said.strip(), flush=True)
+
+
+if __name__ == "__main__":
+    main()

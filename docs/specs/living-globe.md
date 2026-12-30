@@ -37,6 +37,9 @@ space station, the moon, and one line to take along. It is another person each t
 - **It speaks English and Hindi** (`wall/hindi.js`; the button हिन्दी में on the wand). The Hindi is written as it is spoken, not translated word for word: रात के
   12 बजकर 20 मिनट, a town in its own spelling or not at all, and a teller from the Indian cast. A spelling engine built for other voices got nasal sounds wrong
   (Mumbai came out as Moobi), so `apps/voice` puts the true nasal in first. Not yet heard by a native speaker's ear in a room.
+- **And Marathi** (`wall/marathi.js`; मराठीत). No open voice engine small enough for a home machine speaks natural Marathi, so its 124 sentences were spoken once by an
+  open model (Svara TTS, Apache-2.0; `tools/figures/tongues.py`) and ship with the app: about 2 MB, no connection, nothing for the machine to do. Each take was checked by a
+  hearing model that had not seen the words. `test_marathi.js` fails if a sentence changes and its recording does not. Another language is one file of sentences and one run.
 - A TV's browser may want one press of OK before it plays any sound; the screen says so.
 
 ## Why not Google Earth

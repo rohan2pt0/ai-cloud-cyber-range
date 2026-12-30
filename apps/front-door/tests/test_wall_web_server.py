@@ -58,3 +58,12 @@ def test_the_voice_answers_only_a_screen_that_was_opened(site):  # noqa: F811
     assert code == 200 and got["path"] == "/voice/say" and not {"cookie", "x-screen", "x-room"} & set(got["head"])
     assert site("/wall/voice", "POST", body=b"x" * 3000, **h, **who)[0] == 413 and site("/wall/voice", **who)[0] == 403
     assert room["screen"] not in site.log.read_text()
+
+
+def test_a_recorded_language_reaches_the_tv_and_nothing_beside_it(site):  # noqa: F811
+    for path in ("/moves/people/voice/mr/lips.json", "/moves/people/voice/mr/day-1.mp3", "/moves/people/voice/mr/t-hong-kong.mp3"):
+        code, _, body = site(path, signed=True, Tailscale_User_Login="owner@example.test")
+        assert code == 200 and not json.loads(body)["head"].get("cookie") and site(path)[0] == 200 and site(path, "POST", body=b"{}")[0] == 403
+    for path in ("/moves/people/voice/mr/", "/moves/people/voice/mr/x.json", "/moves/people/voice/af_heart/lips.json", "/moves/people/voice/mr/../af_heart/lips.json"):
+        code, _, body = site(path)
+        assert code in (400, 401, 404) and b'"path"' not in body, path
