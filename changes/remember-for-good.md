@@ -1,0 +1,1 @@
+Remember for good: keep a fact, a word or a life-saving step, on its own or from any note, and it comes back just before you would forget it, three a day at most; the schedule is FSRS-6, held to the original's own numbers

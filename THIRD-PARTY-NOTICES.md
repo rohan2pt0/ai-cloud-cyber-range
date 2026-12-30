@@ -29,6 +29,15 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/lucaong/minisearch
 - **Where it is used:** the Life OS, entirely on the device; nothing typed into Find is sent anywhere.
 
+## FSRS-6
+
+- **What:** the open method that works out when a thing you want to remember comes back (Remember for good).
+- **Files:** `guiding-map/remember.js` (its published formula and weights, written again here and held to the original's numbers by `guiding-map/tests/test_remember.js`)
+- **Name and version:** FSRS-6, as in ts-fsrs 6.0.1 (Open Spaced Repetition)
+- **Licence:** MIT License; the full text is in `guiding-map/vendor/fsrs-LICENSE.txt`
+- **Upstream:** https://github.com/open-spaced-repetition/ts-fsrs
+- **Where it is used:** the Life OS, entirely on the device.
+
 ## chrono
 
 - **What:** the reader that turns "next Friday at 5" into a date, in Find, in notes and in what is shared or scanned.
