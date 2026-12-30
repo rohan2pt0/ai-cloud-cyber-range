@@ -1,0 +1,19 @@
+// The same safe link from every place that hands a paper to a person (queue share-safely-everywhere), and the quarterly drill one tap from the range (drill-row-to-range). Only at the own front door. Invented data only.
+const fs = require("fs"), path = require("path"), { JSDOM, VirtualConsole } = require("jsdom"), D = path.join(__dirname, ".."), rd = f => fs.readFileSync(path.join(D, f), "utf8");
+let P = 0, F = 0; const ok = (n, c, d) => { if (c) P++; else { F++; console.log("FAIL " + n + (d !== undefined ? " :: " + String(d).slice(0, 300) : "")); } }, rest = ms => new Promise(r => setTimeout(r, ms));
+const page = (html, url, door, keep = {}) => new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url, virtualConsole: new VirtualConsole(), beforeParse(w) { for (const [k, v] of Object.entries(keep)) w.localStorage.setItem(k, v); if (door) w.document.cookie = "sx_door=1"; w.fetch = () => Promise.reject(new Error("offline")); w.scrollTo = () => {}; w.HTMLCanvasElement.prototype.getContext = () => null; w.Element.prototype.scrollIntoView = () => {}; w.URL.createObjectURL = () => "blob:x"; w.URL.revokeObjectURL = () => {}; w.HTMLAnchorElement.prototype.click = function () { w.saved = (w.saved || []).concat(this.download); }; } }).window;
+const words = (w, b) => new Promise(y => { const r = new w.FileReader(); r.onload = () => y(r.result); r.readAsText(b); });
+(async () => {
+  for (const door of [true, false]) {
+    const n = door ? "at the own door" : "anywhere else", w = page(rd("index.html"), "https://hub.securax.localhost/", door, { gm_mine_done: "true", gm_intro_seen: "true", gm_props: JSON.stringify([{ n: "Made-up House", use: "self", loan: "12" }]) }); await rest(1300);
+    const sent = []; w.gmShareSafe = (blob, name) => sent.push([blob, name]);
+    w.gmFileMake = () => Promise.resolve({ name: "photo.jpg", bytes: new w.Uint8Array(30000), type: "image/jpeg", w: 200, h: 230 }); await w.gmFileGo({ files: [{ size: 5, name: "a.jpg", type: "image/jpeg" }] });
+    w.gmFileSend(); ok(n + ": the file just made to fit is the one handed over", sent.length === 1 && sent[0][1] === "photo.jpg" && sent[0][0].type === "image/jpeg" && sent[0][0].size === 30000); w.gmFileKind("paper"); w.gmFileSend(); ok(n + ": and none is left over for the next kind", sent.length === 1);
+    w.gmEmergencyShare(); const t = await words(w, sent[1][0]); ok(n + ": the emergency page goes as plain words", sent[1][0].type === "text/plain" && /^EMERGENCY.*\.txt$/.test(sent[1][1]) && /^If you are reading this, start here/.test(t) && /\n- Wills, deeds/.test(t) && !/<|&[a-z]+;/.test(t), t.slice(0, 200)); ok(n + ": and it is written down in who touched my data", /Share safely/.test(Object.keys(w.localStorage).filter(k => /^gm_access_/.test(k)).map(k => w.localStorage.getItem(k)).join("")));
+    ok(n + ": the saved page says the same as before", (w.gmEmergencyExport(), /^EMERGENCY.*\.html$/.test(w.saved[w.saved.length - 1]))); w.close();
+    const v = page(rd("vantage/index.html"), "https://hub.securax.localhost/vantage/", door); await rest(700); v.OSK._cad = ""; v.OSK.go("cadence"); v.OSK.acts.cadOpen("q-drill"); await rest(50); const h = v.document.getElementById("oskMain").innerHTML;
+    ok(n + ": the quarterly drill " + (door ? "is one tap from the range" : "still names the command"), /href="\/range\/"/.test(h) === door && /continuity tabletop/.test(h) === !door, h.slice(0, 200)); v.close();
+  }
+  const app = rd("ops.js"), src = rd("index.html"); ok("offered only where the own door is", /_made && gmAtDoor\(\) \? '<button[^>]*data-gm="gmFileSend"/.test(app) && /gmAtDoor\(\) \? bkOpt\("gmEmergencyShare\(\)"/.test(src));
+  console.log("test_share_everywhere: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
+})().catch(e => { console.log("FAIL threw " + e.stack); process.exit(1); });

@@ -321,6 +321,7 @@
   };
   K.icsDays = CAL_DAYS;
   K.edition = function () { return ED; };
+  K.atDoor = function () { return /(^|; )sx_door=1(;|$)/.test(document.cookie); };                // the owner's own front door: what else it holds is one tap away
   K.download = function (name, text, type) {
     try {
       var a = document.createElement("a");

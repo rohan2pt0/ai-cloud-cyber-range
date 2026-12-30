@@ -1,0 +1,1 @@
+**Share safely, from more places.** At your own front door, a file made to fit a form and the emergency page for your family can be sent by the same link that ends, says when it was opened and can be taken back. The quarterly drill in Vantage opens the cyber range in one tap.

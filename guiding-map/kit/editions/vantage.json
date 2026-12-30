@@ -115,7 +115,7 @@
       "checklist": ["Fill the 40,000-ft table (Govern template 12)", "Maturity and the plan from ./securax govern", "Anything outside the risk appetite?", "Decisions and support needed from the Board", "Record the decisions in the decision log"] },
     { "id": "q-okr", "name": "Quarter reset: goals and wheel", "every": "quarter", "first": 3, "why": "Honest grading beats optimistic plans.",
       "checklist": ["Grade last quarter's goals honestly", "Re-score the programme wheel", "Set at most three goals, starting with the lowest area"] },
-    { "id": "q-drill", "name": "Drill or tabletop exercise", "every": "quarter", "first": 45, "why": "A plan never rehearsed fails when it is needed.", "cmd": "./securax continuity tabletop",
+    { "id": "q-drill", "name": "Drill or tabletop exercise", "every": "quarter", "first": 45, "why": "A plan never rehearsed fails when it is needed.", "cmd": "./securax continuity tabletop", "door": "/range/", "door_say": "Practise a crisis now, on this phone",
       "checklist": ["Pick a scenario: ransomware, DDoS, insider, vendor breach", "Run it with the crisis team (60 to 90 minutes)", "Check the reporting clocks with ./securax incident", "Log each lesson with an owner and a date"] },
     { "id": "q-tprm", "name": "Third-party risk refresh", "every": "quarter", "first": 40, "why": "Many breaches arrive through a supplier.",
       "checklist": ["Re-tier the critical vendors", "Chase overdue assessments", "Contracts: right to audit, breach notice, data location"] },
