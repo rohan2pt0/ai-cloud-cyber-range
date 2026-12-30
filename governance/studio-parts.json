@@ -69,11 +69,37 @@
    "threat_model": "presence"
   },
   {
+   "id": "living-body",
+   "name": "The living body",
+   "gives": "one clock for heart, breath, eyelids and eyes, with the numbers physiology gives: whoever breathes, blinks or looks takes it from here",
+   "source": [
+    "guiding-map/living/alive.js"
+   ],
+   "file": "guiding-map/living/alive.js",
+   "use": "const a = alive({ seed, rest: 66 }); each frame a.step(dt, { talking, sound, listening, effort }); then a.lungs, a.beat, a.lid, a.eye, a.bpm",
+   "needs": [
+    "export function alive(",
+    "me.step =",
+    "export const wave"
+   ],
+   "used_by": [
+    "tools/figures/room3d.js"
+   ],
+   "next": [
+    "The trainer breathes with the effort of the move",
+    "The person's own pulse and breath, in Your heart"
+   ],
+   "queue": "living-body",
+   "licence": "our own",
+   "threat_model": null
+  },
+  {
    "id": "score",
    "name": "The score",
-   "gives": "music written on the device as a scene goes on: nine moods, small true sounds, spoken lines from where a person sits; silent while someone speaks",
+   "gives": "music written on the device as a scene goes on and played by recorded strings, horn, harp and piano in a hall worked out from its walls: nine moods, a theme of the day, small true sounds, spoken lines from where a person sits; silent while someone speaks",
    "source": [
-    "guiding-map/wall/score.js"
+    "guiding-map/wall/score.js",
+    "tools/band/band.py"
    ],
    "file": "guiding-map/wall/score.js",
    "use": "const s = open() inside a tap; s.mood('space'); s.hush(true); s.hit('arrive'); const l = await s.line(url, pan); s.end()",
@@ -94,7 +120,7 @@
     "The workout, the evening and the morning page of the Life OS: one switch, starts only after a tap"
    ],
    "queue": "sound-everywhere",
-   "licence": "our own; no borrowed tune and no sound file",
+   "licence": "the tunes are our own; the recorded notes are VSCO 2 Community Edition (CC0) and the Salamander Grand Piano (CC BY 3.0, Alexander Holm)",
    "threat_model": null
   },
   {

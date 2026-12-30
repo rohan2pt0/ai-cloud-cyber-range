@@ -117,6 +117,13 @@ the MIT licence, with some parts in the public domain or CC0, the Splendid grand
 - **How words sound:** espeak-ng (GPL-3.0), https://github.com/espeak-ng/espeak-ng, a separate program inside the voice's container, called as one and never joined to our code.
 - **Made by:** `tools/figures/people.py`, `tools/figures/room3d.js`, `tools/figures/voices.py`.
 
+## The band: recorded instruments for the music (guiding-map/wall/band.bin)
+
+- **Strings, horn and harp:** VSCO 2 Community Edition by Versilian Studios and Sam Gossner, CC0 1.0: https://versilian-studios.com/vsco-community/
+- **Piano:** Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0: https://creativecommons.org/licenses/by/3.0/ (the recordings: https://archive.org/details/SalamanderGrandPianoV3)
+- **What we changed:** 39 notes chosen, trimmed, made even in loudness and packed small; held notes are made to go round without a seam. The tunes and the hall are our own.
+- **Made by:** `tools/band/band.py`.
+
 ## The bigger PDF tools (apps/pdf-suite)
 
 - **What:** BentoPDF, a separate program served at an address of its own and only linked from the app. Its published image is used as it is, but for where its parts are
