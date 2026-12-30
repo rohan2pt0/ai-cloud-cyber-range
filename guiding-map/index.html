@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-JEWWnjom0sksP/ev22F1k/SANYBb3BGBBA4e7kXfvjU=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-mM4kgl3D52DoHHWwpGaHyOO969MomiFls5fA3rZQlq0=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -9822,6 +9822,12 @@ window.GM_FIND_SRC = "find.js?h=33b1e5cc782e";
    self-score, per-key sync (no blob overwrite), auto-backup nudge.
    Nothing here rewrites your existing logic. It only adds.
    ═══════════════════════════════════════════════════════════════════ */
+/* On a TV your own address opens the big screen: the globe, the news, one press (owner 2026-12-30). Your private pages stay off the wall of the room until My SecuRAX is chosen there. */
+(function () {
+  try {
+    if (/Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent) && /(^|; )sx_door=1(;|$)/.test(document.cookie) && location.pathname === "/" && !location.hash && !/[?&]app\b/.test(location.search) && !sessionStorage.getItem("sx_tv_app")) location.replace("wall/index.html?tv");
+  } catch (e) {}
+})();
 /* Why something did not work, for a person (principle kind-in-trouble): never the machine's own words. A reason this app wrote itself passes as it is. */
 window.gmWhy = function (e) {
   var n = String((e && e.name) || ""), m = String((e && e.message) || e || "");

@@ -140,7 +140,14 @@ def put_on(app, rooms: Rooms, signed_in, body, tries, store=None) -> None:
         if not isinstance(key, str) or not _KEY.fullmatch(key):
             raise HTTPException(400, "The screen sent no key.")
         room = rooms.new(key)
-        if store and isinstance(kept, str) and store.tv_ok(kept):
+        may = bool(store and isinstance(kept, str) and store.tv_ok(kept))
+        if not may:
+            try:
+                signed_in(request)                                         # a screen its owner signed in on needs no phone to let it in
+                may = True
+            except HTTPException:
+                pass
+        if may:
             rooms.rooms[room["id"]]["open"] = room["open"] = True
         return room
 

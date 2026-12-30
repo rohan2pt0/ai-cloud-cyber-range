@@ -79,3 +79,11 @@ def test_the_web_server_shows_the_news_to_nobody_else(site):  # noqa: F811
         got = json.loads(body)
         assert code == 200 and got["path"] == "/wall/news" and not {"cookie", "x-screen", "x-room"} & set(got["head"])
     assert site("/wall/news", "POST", body=b"{}", signed=True)[0] == 403
+
+
+def test_a_screen_its_owner_signed_in_on_needs_no_phone(door):  # noqa: F811
+    owner, stranger = new(door), new(door)
+    assert enrol(door, owner, Key()).status_code == 200
+    assert owner.post("/wall/link/new", headers=JSONH, json={"key": KEY}).json()["open"] is True
+    assert "open" not in stranger.post("/wall/link/new", headers=JSONH, json={"key": KEY}).json()
+    assert owner.post("/wall/link/new", headers={**JSONH, "Origin": "https://evil.example"}, json={"key": KEY}).status_code == 403

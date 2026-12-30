@@ -5,6 +5,12 @@
    self-score, per-key sync (no blob overwrite), auto-backup nudge.
    Nothing here rewrites your existing logic. It only adds.
    ═══════════════════════════════════════════════════════════════════ */
+/* On a TV your own address opens the big screen: the globe, the news, one press (owner 2026-12-30). Your private pages stay off the wall of the room until My SecuRAX is chosen there. */
+(function () {
+  try {
+    if (/Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent) && /(^|; )sx_door=1(;|$)/.test(document.cookie) && location.pathname === "/" && !location.hash && !/[?&]app\b/.test(location.search) && !sessionStorage.getItem("sx_tv_app")) location.replace("wall/index.html?tv");
+  } catch (e) {}
+})();
 /* Why something did not work, for a person (principle kind-in-trouble): never the machine's own words. A reason this app wrote itself passes as it is. */
 window.gmWhy = function (e) {
   var n = String((e && e.name) || ""), m = String((e && e.message) || e || "");

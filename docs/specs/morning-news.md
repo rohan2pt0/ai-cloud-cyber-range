@@ -4,7 +4,10 @@
 > **Status: 🟡 Partly built.** Built, and run in a browser with the real feeds (test_newswatch, test_news, test_wall_news); not yet on a real TV. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
-At most five stories, told aloud in about two minutes, and then you are done. On the TV open your own address with `/tv`; on the phone that is its wand, tap **The news**.
+At most five stories, told aloud in about two minutes, and then you are done.
+
+**On the TV:** open your own address and press **OK**. That one press chooses The news, turns on the sound and fills the screen. On a TV you signed in on, no phone is needed; on another TV, scan its
+code once. Your private pages stay off the TV until you choose My SecuRAX there. **On the phone:** two buttons, The news and The day in a minute; everything else is under More.
 
 ## Who chooses
 
@@ -38,7 +41,7 @@ The TV holds a word of its own that opens a screen and nothing else. It ends aft
 - **A page cannot switch itself on.** A Samsung TV can open its last app at start:
   [Settings, Start Screen Options, Autorun Last App](https://www.samsung.com/au/support/tv-audio-video/use-autorun-start-screen-options-on-your-samsung-tv/). Owners report that it does not
   always work with the browser; then it is one press on the browser's icon.
-- **The browser may want one press of OK** before a page may sound. The screen asks for it, and after half a minute shows the news in written words.
+- **The browser wants one press of OK** before a page may sound. The screen asks for it, and after three quarters of a minute shows the news in written words.
 
 ## What is not done with the makers' work
 
