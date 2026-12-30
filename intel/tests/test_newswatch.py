@@ -193,3 +193,26 @@ def test_the_page_carries_each_language_and_nothing_is_asked_twice(made, tmp_pat
     N.turn(s, "hi", turner)
     N.turn(s, "mr", turner)
     assert asked == []
+
+
+def test_other_scripts_are_held_too():
+    say = {"title": "Bank holds rates", "what": "The bank kept its rate at 5.25 percent. Two wanted a cut.", "why": ""}
+    ta = {"title": "வட்டி மாறவில்லை", "what": "வங்கி தன் வட்டியை 5.25 சதவீதத்தில் வைத்தது. இருவர் குறைக்க விரும்பினர்.", "why": ""}
+    assert N.fair_in(dict(ta), say, "ta") == "" == N.fair_in({**ta, "what": ta["what"].replace("5.25", "௫.௨௫")}, say, "ta")
+    assert "script" in N.fair_in(dict(ta), say, "te") and "numbers" in N.fair_in({**ta, "what": ta["what"].replace("5.25", "5.52")}, say, "ta")
+    assert set(N.TONGUES) == set(N.BLOCK) == {"hi", "mr", "gu", "bn", "ta", "te", "kn", "ml", "pa"}
+
+
+def test_only_the_languages_a_screen_asked_for_are_translated():
+    class Got:
+        def __init__(self, out):
+            self.stdout = out
+
+    def docker(said, box="abc"):
+        return lambda cmd, **k: Got(box if cmd[1] == "ps" else said)
+    assert N.asked(docker("")) == ("hi", "mr") and N.asked(docker("ta", box="")) == ("hi", "mr")
+    assert N.asked(docker("ta mr kn rm-rf ta gu bn te")) == ("hi", "mr", "ta", "kn", "gu"), "three more at most, the last asked for first"
+
+    def gone(*a, **k):
+        raise OSError("no docker")
+    assert N.asked(gone) == ("hi", "mr")

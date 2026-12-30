@@ -32,7 +32,7 @@ function menu(on, langs) {
   const old = $("menu"); if (!on || !inside || (day && day.on()) || save) { if (old) old.remove(); document.body.classList.remove("choosing"); return; } if (old) return; const n = document.createElement("nav"); n.id = "menu"; if (langs) n.className = "langs"; n.setAttribute("aria-label", "What would you like?");
   for (const [v, name] of picks(langs)) { if (v === "news" && !fresh) continue; const b = document.createElement("button"); b.type = "button"; b.textContent = name; if (TOLD[v]) b.lang = TOLD[v].LANG; if (v === "news" && tongue()) { b.lang = tongue().LANG; b.textContent = News.IN[b.lang].name; b.setAttribute("aria-label", "The news: " + b.textContent); } if (v === "langs") b.setAttribute("aria-label", "In another language"); b.onclick = () => { waits = false; menu(false); if (v === "langs") return menu(true, true); if (v !== "news") keep("sx-day-in", v); move({ t: "show", v }); }; n.append(b); } if (!langs && /(^|; )sx_door=1(;|$)/.test(document.cookie)) { const g = document.createElement("button"); g.type = "button"; g.textContent = "Exercise"; g.onclick = () => { location.href = "../?app=tv#workout"; }; n.insertBefore(g, n.children[1] || null); const b = document.createElement("button"); b.type = "button"; b.className = "me"; b.textContent = "My SecuRAX"; b.onclick = () => { try { sessionStorage.setItem("sx_tv_app", "1"); } catch (e) {} location.href = "../?app"; }; n.append(b); } document.body.append(n); document.body.classList.add("choosing"); n.firstChild.focus({ preventScroll: true }); clearTimeout(rests); rests = setTimeout(() => { if (!waits) menu(false); }, 45000);   // left alone, the buttons go and the globe stays; OK brings them back
 }
-async function ready(r) { inside = r; const p = await News.get(r); fresh = !!(p && p.stories.length); paper = p; menu(true); if (fresh) greet(); }
+async function ready(r) { inside = r; const p = await News.get(r, liked()); fresh = !!(p && p.stories.length); paper = p; menu(true); if (fresh) greet(); }
 function tvSound() {
   if (Score.wanted()) M = Score.open(); const de = document.documentElement, full = () => !!(document.fullscreenElement || document.webkitFullscreenElement), can = () => (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !full(), quiet = () => M && !M.on(); let b = null, tried = 0, off = 0;
   const show = () => { const t = quiet() && day && day.on() ? "Press OK to hear it" : ""; if (!t) { if (b) { b.remove(); b = null; } return; } if (b) return; b = document.createElement("button"); b.id = "ok"; b.type = "button"; b.textContent = t; document.body.append(b); b.focus({ preventScroll: true }); };
@@ -60,7 +60,8 @@ function wander() { const n = TOUR[step++ % TOUR.length]; if ((n === "quake" && 
 // The day in a minute: someone tells it before the globe (morning.js). Any other move ends it, and the globe is yours
 const TOLD = { "morning-hi": Hindi, "morning-mr": Marathi, ...Object.fromEntries(Object.keys(TONGUES).map(c => ["morning-" + c, TONGUES[c]])) };   // the languages it is told in beside English; each file says all it says
 // The news follows the language chosen last, when stories of today are ready in it; else it is told in English
-const tongue = () => { const T = TOLD[keep("sx-day-in")]; return T && News.has(paper, T.LANG) ? T : null; };
+for (const c of Object.keys(TONGUES)) News.learn(c, TONGUES[c].NEWS);
+const liked = () => (TOLD[keep("sx-day-in")] || {}).LANG, tongue = () => { const T = TOLD[keep("sx-day-in")]; return T && News.has(paper, T.LANG) ? T : null; };
 function morning(hindi, told) {
   menu(false);
   retell = () => morning(hindi, told);
@@ -72,8 +73,8 @@ function morning(hindi, told) {
 }
 // The news, from this machine's own page of it. A screen that was not let in gets none; one the owner keeps says good morning with it, once a day
 async function news() {
-  if (day && day.on()) { day.stop(); return over(); } const p = await News.get(link); if (!p) { rest = performance.now() + 9000; return words("The news", "It is not here yet", "It is made on your own SecuRAX, every few hours."); }
-  keep("sx-news-day", new Date().toDateString()); if (!tv) { const o = $("more"); if (o) o.remove(); $("hand").prepend(News.more(p)); } paper = p; const T = tongue(); morning(T, News.lines(p, new Date(), T && T.LANG));
+  if (day && day.on()) { day.stop(); return over(); } const p = await News.get(link, liked()); if (!p) { rest = performance.now() + 9000; return words("The news", "It is not here yet", "It is made on your own SecuRAX, every few hours."); }
+  keep("sx-news-day", new Date().toDateString()); if (!tv) { const o = $("more"); if (o) o.remove(); $("hand").prepend(News.more(p)); } paper = p; const T = tongue(); const L = News.lines(p, new Date(), T && T.LANG), like = News.IN[liked()]; morning(T, !T && link && like && like.en ? News.soon(L, like.en) : L);
 }
 async function greet() {   // the browser may want one press before it lets a page sound; it is asked for once, and after a while the news comes in written words
   const h = new Date().getHours(); if (h < 4 || h > 11 || keep("sx-news-day") === new Date().toDateString() || (day && day.on())) return; for (let i = 0; i < 90 && M && !M.on(); i++) { if (day && day.on()) { waits = false; return; } if (!i) { at = rest = 0; const T = tongue(), g = T ? News.IN[T.LANG].press : ["Good morning", "Press OK to hear the news"]; $("say").lang = T ? T.LANG : "en"; words(g[0], g[1], ""); } waits = true; await new Promise(y => setTimeout(y, 500)); if (!waits) return; } waits = false; if (day && day.on()) return; menu(false); news();

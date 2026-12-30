@@ -51,6 +51,11 @@ On the phone, under **More**, tap **समाचार** or **बातम्य
   language. A second reading compares the meaning with the English. A story that fails three times is not told in that language; the screen says how many wait in English.
 - **Who speaks.** Hindi: a voice of Kokoro. Marathi: [Indic Tiny TTS](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-marathi), made from recordings in Marathi, so it does not speak with a Hindi tongue.
   Both run on your own machine. Only the woman's voice is used in Marathi, because the card of the man's voice does not say that he agreed.
+- **Seven more languages.** Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam and Punjabi. Choose one on the TV and **The news** follows it. Hindi and Marathi are always ready; any other language is
+  made only once a screen has asked for it in the last 30 days, three at most, because a free AI gives only so many answers a day. The first time, the news is in English and says that yours is being prepared.
+  The door remembers a language code and a day, never which screen asked.
+- **Their voices** come from the same maker, one small model each, and only one is open at a time. Numbers come from AI4Bharat's [indic-numtowords](https://github.com/AI4Bharat/indic-numtowords);
+  our test found that it says eighty-two for eighty-three in Kannada and loses tens after a hundred, so Kannada is put together by our own code.
 - **No AI free at that hour?** Then the news is told in English, as before.
 
 ## Exercise, from the same place

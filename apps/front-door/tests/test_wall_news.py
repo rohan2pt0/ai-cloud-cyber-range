@@ -40,6 +40,23 @@ def test_the_news_is_for_a_screen_that_was_let_in_or_a_signed_in_device(door):  
     assert screen.get("/wall/may-read", headers=who).status_code == 200 and owner.get("/wall/may-read").status_code == 200
 
 
+def test_the_door_remembers_which_language_the_news_was_asked_in_and_nothing_else(door, tmp_path):  # noqa: F811
+    owner, stranger = new(door), new(door)
+    assert enrol(door, owner, Key()).status_code == 200
+    assert stranger.get("/wall/may-read", headers={"X-News-In": "ta"}).status_code == 401 and door.store.news_tongues() == []
+    for code in ("ta", "kn", "xx", "ta'; DROP TABLE meta", ""):
+        assert owner.get("/wall/may-read", headers={"X-News-In": code}).status_code == 200
+    assert sorted(door.store.news_tongues()) == ["kn", "ta"]
+    now = [1e9]
+    s = Store(str(tmp_path / "t.db"), lambda: now[0])
+    s.news_in("ta")
+    now[0] += 5
+    s.news_in("gu")
+    assert s.news_tongues() == ["gu", "ta"]
+    now[0] += 31 * 86400
+    assert s.news_tongues() == []
+
+
 def test_a_kept_tv_ends(tmp_path):
     now = [1e9]
     s = Store(str(tmp_path / "d.db"), lambda: now[0])

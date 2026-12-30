@@ -164,7 +164,8 @@ server {
     }
     location = /wall/news {
         limit_except GET { deny all; }
-        auth_request /wall/may-news;
+        auth_request /wall/may-news;                           # it also hears which language the screen wants (X-News-In), and remembers only that
+        proxy_set_header X-News-In "";
         proxy_pass_request_body off;
         proxy_set_header Content-Length "";
         proxy_set_header Host $http_host;
