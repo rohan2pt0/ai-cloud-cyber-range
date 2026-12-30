@@ -768,6 +768,10 @@ URLS
     python3 "$ROOT/learning/self_improve.py" ${2:+--ai}
     C "Antifragility (past failures now defended):"; python3 "$ROOT/learning/antifragile.py" verify
     ;;
+  news)
+    # ./securax news [make|why]: the few stories that matter today, for the big screen, see intel/newswatch.py
+    shift; exec python3 "$ROOT/intel/newswatch.py" "$@"
+    ;;
   intel)
     # ./securax intel threats [list|fetch|pack|sources]: red-team your life from the news (OSINT), see intel/threatwatch.py
     if [ "${2:-}" = threats ]; then shift 2; exec python3 "$ROOT/intel/threatwatch.py" "${@:-list}"; fi
@@ -2827,6 +2831,7 @@ REGULATORY & EVIDENCE (any regulator: RBI, SEBI, CERT-In, IRDAI, DPDP, others as
   finish         what is left to set up, with the steps (also on the Command Center)
   postmortem ... blameless postmortem after an outage; tracks the fix-it actions to done
   regwatch ...   new RBI/SEBI circulars: fetch, list, monthly digest (titles + links only)
+  news           the few stories that matter today, told on your TV each morning (news why: how they were chosen)
   intel threats  red-team your life from the news: live threats (honeytrap, digital arrest, cloned voice...) with drills
   intel waves    six horizon waves ranked by how hot each is in the forums' news (titles and links only)
   regulated on   ONE switch: sign-in + data residency + strict cockpit (then fine-tune with the two below)

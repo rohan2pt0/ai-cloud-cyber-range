@@ -3,8 +3,11 @@
 A TV opens /tv, which needs no sign-in: it shows the public earth and a code to scan. The code holds a key the TV made, in the part of the link a browser
 never sends. Nothing moves until a phone THIS DOOR ALREADY KNOWS uses that key once; from then on, anyone in the room who scans the code can turn the globe.
 
-What travels is a short list of plain moves (turn, zoom, go to a place, show one of six things, a push of someone who practises), checked here field by field. A screen can ask for nothing
+What travels is a short list of plain moves (turn, zoom, go to a place, show one of a few things, a push of someone who practises), checked here field by field. A screen can ask for nothing
 and is told nothing about the estate, so the worst a stranger can do is turn a picture of the earth. All of it lives in memory, small and short.
+
+A phone the door knows may keep a TV (owner 2026-12-30): the TV then holds a word of its own, of which the door remembers only a hash, and opens without a scan
+to say good morning with the news. That word opens a screen and nothing else; it ends when it is not used, when its device is removed, and on sign out everywhere.
 """
 from __future__ import annotations
 
@@ -23,7 +26,7 @@ from .store import sha
 
 MAX_ROOMS, WAIT_S, IDLE_S, LONGEST_S, QUEUE, PER_S = 24, 900, 7200, 43200, 48, 40
 SPOKEN, SPOKEN_ALL, SPOKEN_S = 20, 60, 600                  # lines one screen, and all screens, may ask this machine's voice for in ten minutes
-SHOWS = {"morning", "morning-hi", "hands", "wander", "station", "quake", "home", "sound"}
+SHOWS = {"news", "morning", "morning-hi", "hands", "wander", "station", "quake", "home", "sound"}
 _KEY = re.compile(r"[A-Za-z0-9_-]{22,64}")
 GONE = "This code has ended. Look at the TV for a new one."
 
@@ -128,14 +131,29 @@ class Rooms:
         yield json.dumps({"t": "over"}) + "\n"
 
 
-def put_on(app, rooms: Rooms, signed_in, body, tries) -> None:
+def put_on(app, rooms: Rooms, signed_in, body, tries, store=None) -> None:
     @app.post("/wall/link/new")
     async def new(request: Request):
         tries(request)
-        key = (await body(request)).get("key")
+        doc = await body(request)
+        key, kept = doc.get("key"), doc.get("tv")
         if not isinstance(key, str) or not _KEY.fullmatch(key):
             raise HTTPException(400, "The screen sent no key.")
-        return rooms.new(key)
+        room = rooms.new(key)
+        if store and isinstance(kept, str) and store.tv_ok(kept):
+            rooms.rooms[room["id"]]["open"] = room["open"] = True
+        return room
+
+    @app.post("/wall/link/{i}/keep")
+    async def keep(i: str, request: Request):
+        r = rooms.get(i, "key", (await body(request)).get("key"))
+        s = signed_in(request)
+        if not store or not r["open"]:
+            raise HTTPException(403, "Turn the globe once first.")
+        r["q"].append({"t": "keep", "v": store.keep_tv(s["device"])})       # told to the screen alone, over the line it already listens on
+        r["bell"].set()
+        store.note("A TV was kept: it greets you without a code")
+        return {"ok": True}
 
     @app.post("/wall/link/{i}/hear")
     async def hear(i: str, request: Request):
@@ -150,6 +168,16 @@ def put_on(app, rooms: Rooms, signed_in, body, tries) -> None:
             raise HTTPException(403, GONE) from None
         if not rooms.speak(r):
             raise HTTPException(403, "Not now.")
+        return {"ok": True}
+
+    @app.get("/wall/may-read")                                 # the same question for the news: a screen that was let in, or a device that is signed in
+    async def may_read(request: Request):
+        try:
+            if rooms.get(request.headers.get("x-room", ""), "screen", request.headers.get("x-screen", ""))["open"]:
+                return {"ok": True}
+        except HTTPException:
+            pass
+        signed_in(request)
         return {"ok": True}
 
     @app.post("/wall/link/{i}/say")

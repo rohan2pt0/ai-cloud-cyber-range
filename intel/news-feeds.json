@@ -1,0 +1,13 @@
+{
+ "note": "Who picks and who reports, for the morning news (intel/newswatch.py). Each maker publishes this feed for readers. Only which stories they chose is used, their names are shown, and every story is told in our own words. For one household on its own machine: selling it to others needs each maker's written permission first.",
+ "feeds": [
+  {"id": "vajiram", "name": "Vajiram & Ravi", "role": "picks", "url": "https://vajiramandravi.com/current-affairs/upsc-mains-current-affairs/feed/", "link_hosts": ["vajiramandravi.com"]},
+  {"id": "forumias", "name": "ForumIAS", "role": "picks", "url": "https://forumias.com/blog/feed/", "link_hosts": ["forumias.com"], "exclude_title": "quiz|answer writing|marathon|daily|\\bPM\\b|syllabus|test series|admission|batch|result|topper|strategy|pdf"},
+  {"id": "insights", "name": "Insights IAS", "role": "picks", "url": "https://www.insightsonindia.com/feed/", "link_hosts": ["insightsonindia.com"], "exclude_title": "quiz|compilation|current affairs|answer writing|test|syllabus|magazine|secure|topper|admission|motivation"},
+  {"id": "hindu-national", "name": "The Hindu", "role": "reports", "url": "https://www.thehindu.com/news/national/feeder/default.rss", "link_hosts": ["thehindu.com"]},
+  {"id": "hindu-world", "name": "The Hindu", "role": "reports", "url": "https://www.thehindu.com/news/international/feeder/default.rss", "link_hosts": ["thehindu.com"]},
+  {"id": "hindu-economy", "name": "The Hindu", "role": "reports", "url": "https://www.thehindu.com/business/Economy/feeder/default.rss", "link_hosts": ["thehindu.com"]},
+  {"id": "express", "name": "The Indian Express", "role": "reports", "url": "https://indianexpress.com/section/explained/feed/", "link_hosts": ["indianexpress.com"]},
+  {"id": "bbc", "name": "BBC News", "role": "reports", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "link_hosts": ["bbc.co.uk", "bbc.com"]}
+ ]
+}

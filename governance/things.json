@@ -27,6 +27,7 @@
     "hands-that-save": "none: it is a lesson; in an emergency it asks people to call, never a device",
     "the-atelier": "none: it is a picture on a screen, with no state a device could use",
     "living-globe": "none: it is a screen of its own, turned by a phone, and has no state a device could use",
+    "morning-news": "none: it is told on the living globe, and has no state a device could use",
     "presence": "none: what a person practises about themselves is private",
     "share-safely": "none: what you shared and whether it was opened is private",
     "front-door": "none: who opened your door and when is private, and a device in a room must not show it",

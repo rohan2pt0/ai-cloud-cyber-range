@@ -1,0 +1,50 @@
+# The morning news on your TV
+
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** Built, and run in a browser with the real feeds (test_newswatch, test_news, test_wall_news); not yet on a real TV. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
+At most five stories, told aloud in about two minutes, and then you are done. On the TV open your own address with `/tv`; on the phone that is its wand, tap **The news**.
+
+## Who chooses
+
+People who train India's civil servants read the papers all day and pick what matters. Newsrooms say what happened. `intel/newswatch.py` reads their public feeds every three hours
+(`intel/news-feeds.json`) and counts who agrees.
+
+| Hand | Role |
+|---|---|
+| [Vajiram & Ravi](https://vajiramandravi.com/current-affairs/upsc-mains-current-affairs/), [ForumIAS](https://forumias.com/blog/), [Insights IAS](https://www.insightsonindia.com/) | picks |
+| [The Hindu](https://www.thehindu.com/), [The Indian Express](https://indianexpress.com/section/explained/), [BBC News](https://www.bbc.com/news/world) | reports |
+
+- A story counts when a teacher picked it **or** two newsrooms report it. The more agree, the higher it stands.
+- At most five, and never more than two of one kind (India, the world, money, science). A quiet day has fewer.
+- A story you heard yesterday waits, unless more of them report it today.
+- `./securax news why` shows every story that was weighed and its score.
+
+Vision IAS publishes no feed that we could find, so it is not read by the machine.
+
+## Who tells it
+
+An AI says each story again in two sentences: what happened, and why it matters. Code then checks the telling. It is thrown away when it holds a number or a name nobody reported, an address, or
+nine words in a row from the maker. After three tries only the headline is said, with its source. No AI at all: headlines only.
+
+The one who tells it stands before the living globe, which flies to the place. The sources stand on the screen the whole time, and the full stories open on the phone at the maker's own page.
+
+## Every morning, by itself
+
+On the phone, below the news, tap **Tell me every morning on this TV**. From then on the TV needs no code, and between 4 and noon it greets you with the news once a day when the page opens.
+The TV holds a word of its own that opens a screen and nothing else. It ends after 45 days unused, after half a year, when the phone that kept it is removed, and when you sign out everywhere.
+
+- **A page cannot switch itself on.** A Samsung TV can open its last app at start:
+  [Settings, Start Screen Options, Autorun Last App](https://www.samsung.com/au/support/tv-audio-video/use-autorun-start-screen-options-on-your-samsung-tv/). Owners report that it does not
+  always work with the browser; then it is one press on the browser's icon.
+- **The browser may want one press of OK** before a page may sound. The screen asks for it, and after half a minute shows the news in written words.
+
+## What is not done with the makers' work
+
+Their text is copied nowhere: not shown, not said, not kept in the repository. Only which story they chose is used, with their name and a link to their page. The page is for your own screens: a stranger
+at the same address gets nothing. This is for one household. Offering it to others needs each maker's written permission first.
+
+## Not known yet
+
+It has run in a browser with the real feeds of 30 December 2026, not on a real TV. Hindi and Marathi for the news come later.

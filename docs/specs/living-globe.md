@@ -48,4 +48,4 @@ Google's own 3D earth needs an account with a card and a key in the page, and gi
 ## What a stranger can do
 
 See the public earth, and nothing else. The TV's page is open because a TV cannot sign in. The first phone must be one the door already knows; then anyone in the
-room can scan the code. Only turns, zooms, places and the names of five things to see pass (threat model `living-globe`).
+room can scan the code. Only turns, zooms, places and the names of a few things to see pass (threat model `living-globe`).
