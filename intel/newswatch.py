@@ -34,6 +34,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FEEDS, PLACES = ROOT / "intel" / "news-feeds.json", ROOT / "intel" / "places.json"
 OUT, STATE = ROOT / "portal" / "news.json", ROOT / "vault" / "newswatch.json"
 SPENT = ROOT / "vault" / "newswatch-spent.json"             # what the paid AI cost today, in rupees
+BIG = 4                                                # so many agree that it is told to everyone
 MOST, A_KIND, OLD_H, REST_H, KEEP = 5, 2, 40, 20, 60      # stories, of one kind, hours a story is news, hours before it is old to you, stories remembered
 
 _spec = importlib.util.spec_from_file_location("securax_regwatch", ROOT / "governance" / "regwatch.py")
@@ -153,8 +154,10 @@ def kind(s: dict, land: str) -> str:
     return land
 
 
-def choose(stories: list[dict], told: dict, now: float, book: dict) -> list[dict]:
-    """The few. Agreement first; then no kind takes the whole morning; then what you heard yesterday waits unless it grew."""
+def choose(stories: list[dict], told: dict, now: float, book: dict, taste: dict | None = None) -> list[dict]:
+    """The few. Agreement first; then no kind takes the whole morning; then what you heard yesterday waits unless it grew.
+    taste: kinds the owner wants less (-1) or more (1) of. It moves a story as far as one more newsroom would, never further, and what four agree on is told whatever one likes."""
+    taste = taste or {}
     out, count = [], {}
     for s in stories:
         s["score"] = score(s, now)
@@ -163,8 +166,8 @@ def choose(stories: list[dict], told: dict, now: float, book: dict) -> list[dict
         s["kind"] = kind(s, land)
         old = next((t for t in told.values() if len(s["w"] & set(t["w"])) >= max(2, 0.6 * min(len(s["w"]), len(t["w"])))), None)
         s["old"] = bool(old and now - old["at"] > REST_H * 3600 and s["agree"] < old["agree"] + 2)
-    for s in sorted((s for s in stories if s["score"] > 0 and not s["old"]), key=lambda s: -s["score"]):
-        if len(out) < MOST and count.get(s["kind"], 0) < A_KIND:
+    for s in sorted((s for s in stories if s["score"] > 0 and not s["old"]), key=lambda s: -s["score"] - 1.5 * taste.get(s["kind"], 0) * (s["agree"] < BIG)):
+        if len(out) < MOST and (count.get(s["kind"], 0) < A_KIND + taste.get(s["kind"], 0) or s["agree"] >= BIG and count.get(s["kind"], 0) < A_KIND):
             count[s["kind"]] = count.get(s["kind"], 0) + 1
             out.append(s)
     return out
@@ -394,13 +397,27 @@ def turn(chosen: list[dict], code: str, asker) -> list[str]:
     return notes
 
 
-def asked(run=subprocess.run) -> tuple[str, ...]:
-    """Hindi and Marathi, and up to three languages a screen asked for in the last month: the door remembers them. An AI that is free has only so many answers in a day."""
+def _door(word: str, run=subprocess.run) -> str:
+    """One question to the own front door, from this machine only; '' when there is no door."""
     try:
         box = run(["docker", "ps", "-q", "--filter", "label=com.docker.compose.service=front-door"], capture_output=True, text=True, timeout=20, check=True).stdout.split()
-        said = run(["docker", "exec", box[0], "python", "-m", "doorsvc.admin", "tongues"], capture_output=True, text=True, timeout=30, check=True).stdout.split() if box else []
-    except (OSError, subprocess.SubprocessError):       # no door on this machine: the two are still told
-        said = []
+        return run(["docker", "exec", box[0], "python", "-m", "doorsvc.admin", word], capture_output=True, text=True, timeout=30, check=True).stdout if box else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def liked(run=subprocess.run) -> dict:
+    """Which kinds the owner wants less or more of (the phone's What you hear); nothing said, nothing moved."""
+    try:
+        d = json.loads(_door("taste", run) or "{}")
+    except ValueError:
+        return {}
+    return {k: v for k, v in d.items() if v in (-1, 1)} if isinstance(d, dict) else {}
+
+
+def asked(run=subprocess.run) -> tuple[str, ...]:
+    """Hindi and Marathi, and up to three languages a screen asked for in the last month: the door remembers them. An AI that is free has only so many answers in a day."""
+    said = _door("tongues", run).split()                # no door on this machine: the two are still told
     return ALWAYS + tuple([c for c in dict.fromkeys(said) if c in TONGUES and c not in ALWAYS][:AT_MOST])
 
 
@@ -442,14 +459,14 @@ def _keep(p: pathlib.Path, d: dict) -> None:
     tmp.replace(p)
 
 
-def make(now: float | None = None, getter=RW.fetch_url, asker=ask, out: pathlib.Path = OUT, state: pathlib.Path = STATE, turner=None, tongues=ALWAYS) -> dict:
+def make(now: float | None = None, getter=RW.fetch_url, asker=ask, out: pathlib.Path = OUT, state: pathlib.Path = STATE, turner=None, tongues=ALWAYS, taste=None) -> dict:
     now = dt.datetime.now(dt.timezone.utc).timestamp() if now is None else now
     items, bad = collect(now, getter)
     if not items:
         return {"bad": bad, "chosen": [], "all": [], "notes": []}                      # the last page stays; the screen says how old it is
     told = _load(state).get("told", {})
     stories = gather(items)
-    chosen = choose(stories, told, now, places())
+    chosen = choose(stories, told, now, places(), taste)
     before = {s["id"]: s for s in _load(out).get("stories", []) if s.get("what")}
     for s in chosen:                                                                    # said already today: the same words, and no AI is asked again
         if s["id"] in before:
@@ -482,12 +499,12 @@ def main(argv: list[str]) -> int:
         now = dt.datetime.now(dt.timezone.utc).timestamp()
         items, bad = collect(now)
         stories = gather(items)
-        got = {id(s) for s in choose(stories, _load(STATE).get("told", {}), now, places())}
+        got = {id(s) for s in choose(stories, _load(STATE).get("told", {}), now, places(), liked())}
         for s in sorted(stories, key=lambda s: -s["score"])[:25]:
             print(f"{'✔' if id(s) in got else ' '} {s['score']:5.2f}  {s['kind']:<22} {s['of'][0]['title'][:80]}  ({len(s['of'])}: {', '.join(names(s))}){'  told before' if s['old'] else ''}")
         return 0 if items else 1
     tongues = asked()
-    r = make(turner=lambda prompt, how: ask(prompt, how=how), tongues=tongues)
+    r = make(turner=lambda prompt, how: ask(prompt, how=how), tongues=tongues, taste=liked())
     for b in r["bad"] + r["notes"]:
         print("  note:", b)
     ready = ", ".join(f"{sum(c in s for s in r['chosen'])} in {lang}" for c, (lang, _) in TONGUES.items() if c in tongues)

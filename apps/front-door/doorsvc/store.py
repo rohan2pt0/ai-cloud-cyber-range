@@ -72,6 +72,12 @@ class Store:
         rows = [(int(bytes(v)), k[8:]) for k, v in self._all("SELECT k, v FROM meta WHERE k LIKE 'news-in:%'")]
         return [c for at, c in sorted(rows, reverse=True) if self.clock() - at < days * 86400]
 
+    # What the owner likes to hear: a kind of news and less, as it is or more. No story, no day, no person
+    def taste(self, kind: str = "", much: int = 0) -> dict[str, int]:
+        if kind:
+            self._do("INSERT INTO meta VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", "news-taste:" + kind, str(much).encode())
+        return {k[11:]: int(bytes(v)) for k, v in self._all("SELECT k, v FROM meta WHERE k LIKE 'news-taste:%'")}
+
     def events(self, n: int = 10) -> list[dict]:
         return [{"at": int(a), "what": w} for a, w in self._all("SELECT at, what FROM events ORDER BY rowid DESC LIMIT ?", n)]
 

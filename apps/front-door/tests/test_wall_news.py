@@ -104,3 +104,20 @@ def test_a_screen_its_owner_signed_in_on_needs_no_phone(door):  # noqa: F811
     assert owner.post("/wall/link/new", headers=JSONH, json={"key": KEY}).json()["open"] is True
     assert "open" not in stranger.post("/wall/link/new", headers=JSONH, json={"key": KEY}).json()
     assert owner.post("/wall/link/new", headers={**JSONH, "Origin": "https://evil.example"}, json={"key": KEY}).status_code == 403
+
+
+def test_what_this_home_hears_more_of_is_set_by_a_signed_in_device_only(door):  # noqa: F811
+    owner, stranger = new(door), new(door)
+    assert enrol(door, owner, Key()).status_code == 200
+    room = tv(stranger)
+    who = {"X-Room": room["id"], "X-Screen": room["screen"]}
+    for h in ({}, who):
+        assert stranger.get("/wall/taste", headers=h).status_code == 401
+        assert stranger.post("/wall/taste", headers={**JSONH, **h}, json={"kind": "Money", "much": 1}).status_code == 401
+    assert [k["much"] for k in owner.get("/wall/taste").json()["kinds"]] == [0, 0, 0, 0]
+    for bad in ({"kind": "Money", "much": 2}, {"kind": "Money", "much": True}, {"kind": "Money", "much": "1"}, {"kind": "Cricket", "much": 1}, {}):
+        assert owner.post("/wall/taste", headers=JSONH, json=bad).status_code == 400
+    assert owner.post("/wall/taste", headers=JSONH, json={"kind": "Money", "much": 1}).status_code == 200
+    assert owner.post("/wall/taste", headers=JSONH, json={"kind": "India", "much": -1}).status_code == 200
+    assert {k["kind"]: k["much"] for k in owner.get("/wall/taste").json()["kinds"]} == {"The world": 0, "India": -1, "Science and technology": 0, "Money": 1}
+    assert door.store.taste() == {"Money": 1, "India": -1}

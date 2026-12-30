@@ -269,3 +269,24 @@ def test_each_answer_is_paid_at_its_cost_and_a_failed_one_at_the_most(purse, mon
         except OSError:
             pass
     assert N.Purse(purse).spent() <= 5, "whatever happens, not a rupee past the day"
+
+
+def test_less_or_more_of_a_kind_moves_the_order_but_never_hides_what_everyone_reports():
+    def tale(n, kind_word, papers, picks=()):
+        return {"w": {f"w{n}a", f"w{n}b"}, "wide": set(), "of": [{"feed": f, "name": f, "role": "picks", "title": f"{kind_word} {n} India", "at": NOW, "link": "https://x.test"} for f in picks] + [{"feed": p, "name": p, "role": "reports", "title": f"{kind_word} {n} India", "at": NOW, "link": "https://x.test"} for p in papers]}
+
+    def pick(taste, big=False):
+        s = [tale(n, "bank inflation", ["a", "b"]) for n in range(4)] + [tale(9 + n, "festival", ["a", "b"]) for n in range(3)]
+        if big:
+            s = [tale(20, "bank inflation", ["a", "b", "c", "d"])] + s
+        return [x["kind"] for x in N.choose(s, {}, NOW, N.places(), taste)]
+    assert pick({}).count("Money") == 2 and pick({"Money": 1}).count("Money") == 3 and pick({"Money": -1}).count("Money") == 1
+    assert pick({"Money": 1})[0] == "Money" and pick({"Money": -1})[0] == "India"
+    assert pick({"Money": -1}, big=True)[0] == "Money", "what four newsrooms agree on is told first, whatever one likes"
+
+
+def test_what_the_door_says_is_checked():
+    def docker(said):
+        return lambda cmd, **k: type("R", (), {"stdout": "abc" if cmd[1] == "ps" else said})()
+    assert N.liked(docker('{"Money": 1, "India": -1, "The world": 0, "x": 99}')) == {"Money": 1, "India": -1}
+    assert N.liked(docker("nonsense")) == {} == N.liked(docker("[1]")) == N.liked(docker(""))

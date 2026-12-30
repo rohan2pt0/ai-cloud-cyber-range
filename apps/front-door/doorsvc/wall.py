@@ -27,6 +27,7 @@ from .store import sha
 MAX_ROOMS, WAIT_S, IDLE_S, LONGEST_S, QUEUE, PER_S = 24, 900, 7200, 43200, 48, 40
 SPOKEN, SPOKEN_ALL, SPOKEN_S = 20, 60, 600                  # lines one screen, and all screens, may ask this machine's voice for in ten minutes
 SHOWS = {"news", "news-hi", "news-mr", "morning", "morning-hi", "morning-mr", "morning-gu", "morning-bn", "morning-ta", "morning-te", "morning-kn", "morning-ml", "morning-pa", "hands", "wander", "station", "quake", "home", "sound"}
+NEWS_KINDS = ("The world", "India", "Science and technology", "Money")
 NEWS_IN = {"hi", "mr", "gu", "bn", "ta", "te", "kn", "ml", "pa"}
 _KEY = re.compile(r"[A-Za-z0-9_-]{22,64}")
 GONE = "This code has ended. Look at the TV for a new one."
@@ -192,6 +193,22 @@ def put_on(app, rooms: Rooms, signed_in, body, tries, store=None) -> None:
             pass
         signed_in(request)
         return yes()
+
+    @app.get("/wall/taste")                                    # what this home likes to hear: a signed-in device may read it and set it, a screen may not
+    async def taste(request: Request):
+        signed_in(request)
+        now = store.taste() if store else {}
+        return {"kinds": [{"kind": k, "much": now.get(k, 0)} for k in NEWS_KINDS]}
+
+    @app.post("/wall/taste")
+    async def set_taste(request: Request):
+        signed_in(request)
+        doc = await body(request)
+        kind, much = doc.get("kind"), doc.get("much")
+        if not store or kind not in NEWS_KINDS or type(much) is not int or much not in (-1, 0, 1):
+            raise HTTPException(400, "Less, as it is, or more, of one of the four kinds.")
+        store.taste(kind, much)
+        return {"ok": True}
 
     @app.post("/wall/link/{i}/say")
     async def say(i: str, request: Request):

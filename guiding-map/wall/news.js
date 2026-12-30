@@ -43,6 +43,14 @@ export function lines(p, now, lang) {
 }
 // lang: what this screen likes to hear. The door remembers that somebody asked for it, and the machine then has it ready (intel/newswatch.py)
 export async function get(link, lang) { try { const r = await fetch("news", { cache: "no-store", headers: { ...(link ? { "X-Room": link.id, "X-Screen": link.screen } : {}), ...(lang ? { "X-News-In": lang } : {}) } }); return r.ok && /json/.test(r.headers.get("content-type") || "") ? fit(await r.json()) : null; } catch (e) { return null; } }
+// What this home hears more or less of: four kinds, folded under one line, set once and kept at the own door. Only a signed-in phone gets it; anywhere else the line is not there
+export async function taste(box, before) {
+  let l; try { const r = await fetch("taste", { cache: "no-store", credentials: "same-origin" }); if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return; l = (await r.json()).kinds; } catch (e) { return; }
+  const d = document.createElement("details"), s = document.createElement("summary"), note = document.createElement("small"); d.className = "taste"; s.className = "chip"; s.textContent = "What you hear"; note.setAttribute("role", "status"); note.textContent = "From the next news on. What everyone reports is always told."; d.append(s);
+  for (const k of l) { const row = document.createElement("div"), name = document.createElement("b"); name.textContent = k.kind; row.setAttribute("role", "group"); row.setAttribute("aria-label", k.kind); const all = [[-1, "Less"], [0, "As it is"], [1, "More"]].map(([v, t]) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.setAttribute("aria-pressed", String(v === k.much));
+    b.onclick = async () => { let ok = false; try { ok = (await fetch("taste", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: k.kind, much: v }) })).ok; } catch (e) {} if (ok) all.forEach(x => x.setAttribute("aria-pressed", String(x === b))); note.textContent = ok ? "Kept. From the next news on." : "That was not kept. Try again."; }; return b; }); row.append(name, ...all); d.append(row); }
+  d.append(note); box.insertBefore(d, before || null);
+}
 // On the phone: each story's own page, at the maker's, to read in full
 export function more(p) {
   const box = document.createElement("div"); box.id = "more"; box.className = "more"; for (const s of p.stories) { if (!/^https:\/\//.test(s.link || "")) continue; const a = document.createElement("a"), q = document.createElement("small"); a.href = s.link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = s.title; q.textContent = s.from[0]; a.append(q); box.append(a); } return box;
