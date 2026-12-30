@@ -382,6 +382,7 @@ case "$cmd" in
       printf '%s\n' "$MOUT" | grep -E "gone|REJECTED" || true
     fi
     if command -v python3 >/dev/null 2>&1; then
+      ROUTER_WAS="$(cksum < "$GENCFG" 2>/dev/null || true)"
       GENERR="$(router_config 2>&1 >/dev/null)" || {
         C "Could not generate the router config from your .env / plugin catalog:"; echo "  $GENERR"; }
       if [ -n "$(ev REMOTE_OLLAMA_BASE)" ] && [ "$(cat "$ROOT/local/compose/.home-state" 2>/dev/null)" = off ]; then
@@ -419,7 +420,10 @@ case "$cmd" in
     fi
     chat_mark; SVCS="$(less_chat "$SVCS")"; CORE="$(less_chat "$CORE")"
     UPLOG="$(mktemp)"; trap 'rm -f "$UPLOG"' EXIT
-    dc_up(){ keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d "$@" ) 2>&1 | tee -a "$UPLOG"; return "${PIPESTATUS[0]}"; }
+    dc_up(){ keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d "$@" ) 2>&1 | tee -a "$UPLOG"; _dc="${PIPESTATUS[0]}"; [ "$_dc" = 0 ] && router_reread; return "$_dc"; }
+    # Compose does not see a change inside a file it mounts: a router already running kept its old list of models, so one newly allowed did not answer (2026-12-30).
+    router_reread(){ [ -n "${ROUTER_WAS:-}" ] && [ "$ROUTER_WAS" != "$(cksum < "$GENCFG" 2>/dev/null || true)" ] || return 0; ROUTER_WAS=""
+      ( cd "$ROOT/local/compose" && docker compose --profile ai restart litellm >/dev/null 2>&1 ) || C "The list of AI models changed but the router did not restart: run  ./securax down  and then  ./securax up"; return 0; }
     clash(){ grep -qiE "ports are not available|port is already allocated|address already in use" "$UPLOG"; }
     if ! dc_up --build $SVCS; then
       # Another program holds a port. With the HTTPS names on (ports 80/443), go back to the plain addresses by itself:
