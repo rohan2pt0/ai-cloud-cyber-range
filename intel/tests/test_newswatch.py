@@ -290,3 +290,14 @@ def test_what_the_door_says_is_checked():
         return lambda cmd, **k: type("R", (), {"stdout": "abc" if cmd[1] == "ps" else said})()
     assert N.liked(docker('{"Money": 1, "India": -1, "The world": 0, "x": 99}')) == {"Money": 1, "India": -1}
     assert N.liked(docker("nonsense")) == {} == N.liked(docker("[1]")) == N.liked(docker(""))
+
+
+def test_the_week_is_kept_for_seven_days_and_only_what_a_question_needs():
+    def told(n, why="Because.", **more):
+        return {"id": n, "kind": "India", "at": None, "of": [{"title": "T", "name": "The Hindu", "link": "https://x.test/1"}], "say": {"title": f"Title {n}", "what": "It happened.", "why": why}, **more}
+    first = N.page([told("a", hi=HI), told("b", why="")], NOW)
+    assert [w["id"] for w in first["week"]] == ["a"] and set(first["week"][0]) == {"id", "told", "kind", "title", "why", "hi"} and set(first["week"][0]["hi"]) == {"title", "why"}
+    later = N.page([told("c"), told("a")], NOW + 86400, first)
+    assert {w["id"]: w["told"] for w in later["week"]} == {"c": int(NOW + 86400), "a": int(NOW)}, "told once, on the day it was first told"
+    assert [w["id"] for w in N.page([], NOW + 7.5 * 86400, later)["week"]] == ["c"]
+    assert N.page([], NOW, {"week": ["x", {}, {"id": "z"}]})["week"] == [] and len(N.page([told(str(n)) for n in range(50)], NOW)["week"]) == 30

@@ -43,9 +43,9 @@ export function begin(ctx) {
     const name = who ? who.voice : ctx.hindi ? ctx.hindi.SPEAKS || "hf_beta" : "bf_emma"; let mute = !heard; const make = l => (mute ? Promise.resolve(null) : (l.clips && ctx.kept ? ctx.kept(l.clips) : ctx.voice(l.say, name)).catch(() => null).then(async v => { if (!v) { mute = true; return null; } return v; })); let next = make(L[0]);
     if (who) await Promise.race([who.ready.catch(() => 0), rest(9000)]);
     for (let i = 0; i < L.length && on; i++) {
-      const l = L[i], v = await next; next = L[i + 1] ? make(L[i + 1]) : null; if (!on) break; if (i) ctx.look(l.look); if (v && i) await rest(900); if (!on) break; ctx.words(l.k, l.h, l.say);
+      const l = L[i], v = await next; next = L[i + 1] ? make(L[i + 1]) : null; if (!on) break; if (i) ctx.look(l.look); if (v && i) await rest(900); if (!on) break; ctx.words(l.k, l.h, l.show || l.say);
       if (v && M) { M.hush(0.34); line = await M.line(v.bytes || Uint8Array.from(atob(v.sound), c => c.charCodeAt(0)).buffer, 0.12).catch(() => null); } if (!on) { if (line) line.stop(); break; }
-      if (line) { const a = line; a.lips = () => (who ? who.lipsAt(v.lips, a.at()) : {}); if (who && !who.gone) who.says(a); a.play(); await Promise.race([a.done, rest(30000)]); if (who && !who.gone) who.says(null); if (M && on) M.hush(false, 1.2); line = null; await rest(700); } else await rest(read(l.say));
+      if (line) { const a = line; a.lips = () => (who ? who.lipsAt(v.lips, a.at()) : {}); if (who && !who.gone) who.says(a); a.play(); await Promise.race([a.done, rest(30000)]); if (who && !who.gone) who.says(null); if (M && on) M.hush(false, 1.2); line = null; await rest(700); } else await rest(read(l.say)); for (let t = 0; on && t < (l.wait || 0); t += 250) await rest(250);   // time to call out an answer
     }
   })().catch(() => {}).then(() => { if (who) who.end(); if (M) M.hush(false); if (on) { on = false; ctx.over(); } });
   return { draw: ms => who && who.draw(ms), stop() { if (!on) return; on = false; if (line) line.stop(); if (who) who.end(); if (M) M.hush(false); }, on: () => on, run };
