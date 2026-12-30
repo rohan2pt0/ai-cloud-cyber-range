@@ -16510,7 +16510,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
      and never in sealed mode, where nothing may leave their machines. */
   var _hear = null;
   function canHear() {
-    if (askSealed() || !askGw() || !(location.protocol === "https:" || /^(localhost|127\.)/.test(location.hostname))) return Promise.resolve(false);
+    if (typeof window.fetch !== "function" || askSealed() || !askGw() || !(location.protocol === "https:" || /^(localhost|127\.)/.test(location.hostname))) return Promise.resolve(false);
     return _hear || (_hear = fetch(askGw().replace(/\/$/, "") + "/v1/models", { headers: askHdrs(false) }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return (j.data || []).some(function (m) { return m.id === "hearing"; }); }, function () { _hear = null; return false; }));
   }
   // The device's own ears (hear/hear.js): the languages this machine can hand over, fetched once when asked for. No voice leaves, so sealed mode may use them too.
@@ -16518,7 +16518,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function earsHere() { var m = G("gm_ears", {}); return m && typeof m === "object" ? m : {}; }
   function ears() {
     if (_earsAsk) return _earsAsk;
-    if (!window.WebAssembly || !window.Worker || !window.caches || !navigator.mediaDevices || location.protocol === "file:") return Promise.resolve(null);
+    if (typeof window.fetch !== "function" || !window.WebAssembly || !window.Worker || !window.caches || !navigator.mediaDevices || location.protocol === "file:") return Promise.resolve(null);
     var kept = Object.keys(earsHere()), known = {}; kept.forEach(function (l) { known[l] = { mb: 0 }; });
     return _earsAsk = fetch("hear/packs/ready.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { _earsAsk = null; return {}; }).then(function (j) {
       var l = Object.assign({}, known, j && j.langs || {}); if (!Object.keys(l).length) return null; var mod = function () { return import("./hear/hear.js"); };
