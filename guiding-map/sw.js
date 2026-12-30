@@ -244,7 +244,8 @@ self.addEventListener("fetch", e => {
       const home = new URL("./#shared", req.url).href;
       try {
         const f = await req.formData(), c = await caches.open("gm-share"), t = ["st", "sx", "su"].map(k => f.get(k)).filter(x => typeof x === "string" && x).join("\n").slice(0, 20000);
-        const file = f.getAll("sf").find(x => x && typeof x !== "string" && x.size > 0 && x.size <= 15e6 && /^(image\/|application\/pdf|text\/plain)/.test(x.type));
+        const voice = f.getAll("sa").concat(f.getAll("sf")).find(x => x && typeof x !== "string" && x.size > 0 && x.size <= 2e8 && /^(audio\/|application\/ogg)/.test(x.type));   // a voice note or a recording
+        const file = voice || f.getAll("sf").find(x => x && typeof x !== "string" && x.size > 0 && x.size <= 15e6 && /^(image\/|application\/pdf|text\/plain)/.test(x.type));
         if (t) await c.put("./shared-text", new Response(t));
         if (file) await c.put("./shared-file", new Response(file, { headers: { "Content-Type": file.type } }));
       } catch (err) { /* nothing readable was shared: the app simply opens */ }
@@ -296,7 +297,7 @@ self.addEventListener("fetch", e => {
 
   // The ears: the engine from the device first; a language is kept by the engine itself (hear/hear.js), so never a second 34 MB copy here.
   if (/\/hear\/packs\//.test(url.pathname)) return;
-  if (/\/hear\/((hear|tinyasr)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
+  if (/\/hear\/((hear|cut|tinyasr)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
   // A language the person chose: from the device first, so the app opens in it at once and with no signal. Each build brings its own copy.
   if (/\/i18n\/more\/[a-z]{2}\.json$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }

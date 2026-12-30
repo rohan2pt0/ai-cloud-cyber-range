@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-3de4SgMd1tMP4Lzn+1Cq55eyARme+LLyR5OxZccsV1g=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-mBxPE+JUPQLxnrhpAGh0W3n3TXsC74hu2eNLQ9kRRn0=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-3de4SgMd1tMP4Lzn+1Cq55eyARme+LLyR5OxZccsV1g=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-cVAZUP1z/zXYwm1smHAvnK6+KGQkty0K1Lfeh+CVReI=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -11640,6 +11640,18 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} window.gmToPage("presence.html"); };
   window.gmHeart = function () { window.gmToPage("scan.html#heart"); }; window.gmHands = function () { window.gmToPage("wall/hands.html"); };   // a finger on the camera (threat model your-heart); practice anyone may open
   window.gmGlobe = function () { window.gmToPage("wall/index.html"); };   // the public earth: nothing of the person is on it (threat model living-globe)
+  // Everything you can walk into, on one page of pictures (owner 2026-12-30: "I could not find any options to do so": the globe and the heart were only in Find).
+  // One list: a new scene is added here with its own picture, and More, the Menu and Find lead to it.
+  var EXPLORE = [["globe", "The living earth", "As it is this minute", "gmGlobe"], ["heart", "Your heart", "Your own pulse in a true heart", "gmHeart"], ["hands", "Hands that save", "Learn CPR in one minute", "gmHands"], ["workout", "Follow a workout", "A trainer shows each move", "gmCoach"],
+    ["council", "Your council", "A decision, argued aloud", "gmCouncil"], ["room", "Face the room", "A hard meeting, before the real one", "gmFaceRoom"], ["atelier", "The atelier", "Dress a person your way", "gmAtelier"]];
+  window.GM_EXPLORE = EXPLORE;
+  window.gmExploreGo = function (i) { var x = EXPLORE[+i]; if (!x) return; gmClose(); window[x[3]](); };
+  window.gmExplore = function () {
+    if (window.gmNavMore) gmNavMore(false);
+    gmSheet('<style>.sx-xp{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:8px}.sx-xp button{position:relative;display:block;padding:0;border:0;border-radius:18px;overflow:hidden;background:#0b1220;color:#fff;text-align:start;font:inherit;cursor:pointer;aspect-ratio:8/7}.sx-xp button:first-child{grid-column:1/-1;aspect-ratio:2/1}.sx-xp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
+      + '.sx-xp span{position:absolute;inset-inline:0;bottom:0;padding:34px 12px 11px;background:linear-gradient(transparent,rgba(5,9,18,.72) 42%,rgba(5,9,18,.92));font-size:14px;line-height:1.35}.sx-xp b{display:block;font-size:16px}.sx-xp button:active{transform:scale(.98)}.sx-xp button:focus-visible{outline:3px solid var(--sx-sel-solid,#8ab4f8);outline-offset:2px}@media(min-width:700px){.sx-xp{grid-template-columns:1fr 1fr 1fr}}</style>'
+      + '<div class="sx-sheet-t">Explore</div><div class="sx-xp">' + EXPLORE.map(function (x, i) { return '<button type="button" data-gm="gmExploreGo" data-arg="' + i + '"><img src="explore/' + x[0] + '.webp" alt="" decoding="async"><span><b>' + x[1] + '</b>' + x[2] + '</span></button>'; }).join("") + '</div>', { label: "Explore" });
+  };
   // People who answer (presence/people.js). What they may know goes with the person for this one visit, in this tab, line by line, and each line can be switched off there
   window.gmMeetPeople = function (kind) {
     var f = [], n = {}, m = function (v) { return rupees(Math.round(v / 1000) * 1000); };
@@ -25494,6 +25506,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<button type="button" class="sx-tile" data-onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
       + '<button type="button" class="sx-tile" data-gm="gmGo" data-arg="hub.html">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
       + '</div>'
+      // The one picture here: what you can walk into (owner 2026-12-30: "I could not find any options to do so")
+      + '<button type="button" class="sx-xp-door" data-onclick="gmClose();gmExplore()" style="position:relative;display:block;width:100%;min-height:92px;margin:0 0 12px;padding:0;border:0;border-radius:18px;overflow:hidden;background:#0b1220;color:#fff;font:inherit;text-align:start;cursor:pointer"><img src="explore/globe.webp" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 42%">'
+      + '<span style="position:relative;display:block;margin-inline-start:44%;padding:18px 14px;text-shadow:0 1px 8px #000"><b style="display:block;font-size:17px">Explore in 3D</b><span style="font-size:14px">The earth, your heart, CPR</span></span></button>'
       // You: what is used most, first
       + '<div class="sx-rows sx-group">'
       + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
@@ -26344,17 +26359,17 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var kept = Object.keys(earsHere()), known = {}; kept.forEach(function (l) { known[l] = { mb: 0 }; });
     return _earsAsk = fetch("hear/packs/ready.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { _earsAsk = null; return {}; }).then(function (j) {
       var l = Object.assign({}, known, j && j.langs || {}); if (!Object.keys(l).length) return null; var mod = function () { return import("./hear/hear.js"); };
-      return _ears = { langs: l, ready: function (c) { return earsHere()[c] === 1; }, write: function (c, x) { return mod().then(function (m) { return m.write(c, x); }); },
+      return _ears = { langs: l, ready: function (c) { return earsHere()[c] === 1; }, write: function (c, x) { return mod().then(function (m) { return m.write(c, x); }); }, file: function (c, b, tell, sig) { return mod().then(function (m) { return m.file(c, b, tell, sig); }); },
         get: function (c, tell) { return mod().then(function (m) { return m.get(c, tell).then(function () { return Promise.all(Object.keys(l).map(function (k) { return m.has(k).then(function (y) { return y ? k : ""; }); })); }); }).then(function (a) { var o = {}; a.filter(Boolean).forEach(function (k) { o[k] = 1; }); S_("gm_ears", o); }); } };
     });
   }
   window.gmEarsForget = function () { import("./hear/hear.js").then(function (m) { return m.forget(); }).then(function () { S_("gm_ears", {}); gmToast("Removed. It can be fetched again any time"); }).catch(function () { gmToast("It could not be removed just now. Nothing changed"); }); };
   // One bar for speaking, wherever words are wanted: `at` is what it stands before, `put` takes the words.
-  function speakAt(at, put) {
+  function speakAt(at, put, file) {
     var go = function () {
       window.SXSpeak.open({ at: at, ear: _ears, far: _farOk && !askSealed(), langs: function () { return window.GM_TONGUES; }, mine: function () { return window.gmTongues(G("gm_voice_lang", "")).concat("en").filter(function (c, i, a) { return a.indexOf(c) === i; }).slice(0, 4); }, lang: function () { var l = G("gm_voice_lang", null); return typeof l === "string" ? l : window.gmTongues("")[0] || ""; }, setLang: function (l) { S_("gm_voice_lang", l); }, ok: function () { return !!G("gm_voice_ok", 0); }, say: function () { S_("gm_voice_ok", 1); },
         send: function (b) { gmTouch("Your voice went to be written down", "your own gateway, then Google\u2019s model"); return fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(false), body: JSON.stringify(b) }); },
-        put: put });
+        put: put }, file);
     };
     if (window.SXSpeak) return go(); var s = document.createElement("script"); s.src = "speak.js"; s.onload = go; s.onerror = function () { s.remove(); gmToast("That part could not be fetched. Try again when you are connected"); }; document.head.appendChild(s);
   }
@@ -26364,6 +26379,17 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var tools = document.querySelector("#gmNoteEditor .gm-ne-tools"), bd = document.getElementById("gmNoteBody"); if (!tools || !bd || askSealed() && !_ears) return; if (_cl) { gmToast("Turn the list off to speak into the note"); return; } var at = [bd.selectionStart, bd.selectionEnd];
     if (!document.getElementById("sxSpeak")) try { bd.blur(); } catch (e) {}
     speakAt(tools, function (w) { var x = document.getElementById("gmNoteBody"); if (!x) return; var r = window.SXSpeak.into(x.value, at[0], at[1], w); x.value = r.text.slice(0, NOTE_MAX); x.setSelectionRange(r.at, r.at); x.dispatchEvent(new Event("input", { bubbles: true })); gmToast(/\[[A-Z_-]*(REDACTED|MASKED)[^\]]*\]/i.test(w) ? "Typed. A private number was left out: type it yourself" : "Typed. Read it once"); });
+  };
+  // A voice note or a recording: its words land in the open note, or in a new one. What does not fit in one note goes on in the next, never cut off.
+  window.gmIsVoice = function (f) { return !!f && (/^(audio\/|application\/ogg)/.test(f.type) || /\.(opus|ogg|mp3|m4a|aac|wav|amr)$/i.test(f.name || "")); };
+  window.gmNoteVoice = function (f) {
+    if (!neEl()) window.gmNoteEditor(); if (_cl) clClose();
+    SXEars.load().then(function () { var tools = document.querySelector("#gmNoteEditor .gm-ne-tools"); if (!tools) return; speakAt(tools, function (t) {
+      var bd = document.getElementById("gmNoteBody"), ti = document.getElementById("gmNoteTitle"); if (!bd) return; if (!ti.value.trim()) ti.value = "Voice note, " + new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" });
+      var had = bd.value.trim() ? bd.value.replace(/\s+$/, "") + "\n\n" : "", parts = [], room = NOTE_MAX - 200 - had.length - ti.value.length; if (room < 500) { room = NOTE_MAX - 400; parts.push(""); }
+      while (t) { var n = t.length <= room ? t.length : Math.max(t.lastIndexOf("\n\n", room), t.lastIndexOf(" ", room) > room - 400 ? t.lastIndexOf(" ", room) : 0) || room; parts.push(t.slice(0, n).trim()); t = t.slice(n).trim(); room = NOTE_MAX - 400; }
+      bd.value = (had + parts[0]).trim(); neGrow(); bd.dispatchEvent(new Event("input", { bubbles: true })); parts.slice(1).forEach(function (p, i) { window.gmInboxAdd(ti.value.trim() + " (" + (i + 2) + " of " + parts.length + ")\n" + p, "note", { from: "voice" }); });
+      gmToast(parts.length > 1 ? "Written in " + parts.length + " notes, because it is long" : "Written down on this device. Read it once"); }, f); });
   };
   window.gmNotePut = function (i) {
     var h = _help[+i], bd = document.getElementById("gmNoteBody"); if (!h || !bd) return;
@@ -26463,8 +26489,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     window.gmNoteEditSave(); if (was) gmToast("Deleted. Undo is on Today.");
   };
   window.gmNotePhoto = function () {   // a picture or a paper: its words land in this note, read on the device
-    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.style.display = "none"; document.body.appendChild(inp);
-    inp.onchange = function () { var f = inp.files && inp.files[0]; inp.remove(); if (!f) return; gmToast("Reading it on this device\u2026");
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf,audio/*,.opus"; inp.style.display = "none"; document.body.appendChild(inp);
+    inp.onchange = function () { var f = inp.files && inp.files[0]; inp.remove(); if (!f) return; if (gmIsVoice(f)) return gmNoteVoice(f); gmToast("Reading it on this device\u2026");
       window.gmReadFile(f).then(function (t) { t = String(t || "").trim(); if (!t) return gmToast("No words found in that picture."); if (!neEl()) return; if (_cl) clClose(); var bd = document.getElementById("gmNoteBody"); bd.value = (bd.value.trim() ? bd.value.replace(/\s+$/, "") + "\n\n" : "") + t; neGrow(); neWhen(); neNow(); gmToast("The words are in your note"); }).catch(function () { gmToast("That could not be read here. Try a clearer picture."); }); };
     inp.click(); setTimeout(function () { if (inp.parentNode && !(inp.files && inp.files.length)) inp.remove(); }, 120000);
   };
@@ -26549,7 +26575,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div class="gm-ne-tools">'
       + '<button type="button" class="gm-ne-tool" data-gm="gmNoteChecklist" aria-label="Checklist">' + SXI.list + 'List</button>'
       + '<button type="button" class="gm-ne-ic" id="gmNoteMic" hidden data-gm="gmNoteSpeak" aria-label="Speak, and it is typed" title="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v2.800"/></svg></button>'
-      + '<button type="button" class="gm-ne-ic" data-gm="gmNotePhoto" aria-label="Words from a picture or PDF" title="Words from a picture or PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9.5" r="1.2"/></svg></button>'
+      + '<button type="button" class="gm-ne-ic" data-gm="gmNotePhoto" aria-label="Words from a picture or PDF" title="Words from a picture, PDF or recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9.5" r="1.2"/></svg></button>'
       + '<button type="button" class="gm-ne-ic" data-gm="gmNoteColour" aria-label="Colour" title="Colour" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.5-1-2.5 0-.8.7-1.3 1.5-1.3H16a4 4 0 0 0 4-4c0-3.7-3.6-6.5-8-6.5z"/><circle cx="8.300" cy="10" r=".6"/><circle cx="12" cy="8" r=".6"/><circle cx="15.700" cy="10" r=".6"/></svg></button>'
       + '<button type="button" class="gm-ne-ic" data-gm="gmNoteMore" aria-label="More" title="More" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.500" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="12" cy="18.500" r="1.700"/></svg></button>'
       + '</div>';
@@ -27095,6 +27121,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return /^text\//.test(b.type) ? b.text() : /pdf/.test(b.type) ? b.arrayBuffer().then(window.gmPdfText) : window.gmOcr(b);
   };
   window.gmSharedFile = function (b) {
+    if (window.gmIsVoice && gmIsVoice(b)) { goTab("inbox"); return gmNoteVoice(b); }
     if (!/pdf|^text\/|^image\//.test(b.type)) return;
     goTab("inbox"); gmToast("Reading it on this device\u2026");
     var read = window.gmReadFile(b);
@@ -32375,6 +32402,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
       act("Presence", "How you look, speak, write and carry yourself: two minutes a day", "gmPresence", "personality development grooming etiquette manners speaking voice posture walk communication presentation interview skin glow face dress clothes confidence table dining diplomatic listening soft skills");
+      act("Explore", "The living earth, your heart, CPR, a trainer and people who answer, in pictures", "gmExplore", "3d models model three dimensional heart cpr globe body anatomy virtual reality vr ar immersive wonders");
       act("The living globe", "The earth as it is this minute, on this screen or your TV", "gmGlobe", "earth globe world map satellite space station iss earthquake tv television samsung wand village fly google earth nasa clouds night lights 3d");
       act("Your council", "A real decision, argued aloud by a sceptic, the numbers and someone on your side", "gmCouncil", "decide decision advice should i advisers board mentors second opinion devil's advocate pros cons choice dilemma avatar talk speak voice jarvis");
       act("The hard talk", "Say it here first: a raise, a resignation, a no to family, news at home", "gmHardTalk", "rehearse difficult conversation raise salary resign quit boss manager say no loan family parents doctor negotiate confront role play practice avatar");
