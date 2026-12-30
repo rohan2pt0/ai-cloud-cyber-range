@@ -7,6 +7,7 @@ import * as Score from "./score.js";
 import * as Hindi from "./hindi.js";
 import * as Marathi from "./marathi.js";
 import { spoken } from "./spoken.js";
+import { TONGUES } from "./tongues.js";
 import { begin } from "./morning.js";
 import * as News from "./news.js";
 import { hands, word } from "./press.js";
@@ -23,13 +24,13 @@ let told = 0; async function soundCheck() {
 }
 // One press starts everything (owner 2026-12-30: "Make it simpler and easy to use, we can't expect a person to be so much technical"). A TV's browser plays no sound and fills no screen before a press, so
 // that press is the choice itself: big buttons on the TV, the best one already chosen, and OK gives the sound, the whole screen and the story. No phone is needed on a TV that is signed in or kept
-let inside = null, fresh = false, paper = null; const DAYS = [["morning", "English"], ["morning-hi", "हिन्दी"], ["morning-mr", "मराठी"]]; let rests = 0;
+let inside = null, fresh = false, paper = null; const DAYS = [["morning", "English"], ["morning-hi", "हिन्दी"], ["morning-mr", "मराठी"], ["morning-gu", "ગુજરાતી"], ["morning-bn", "বাংলা"], ["morning-ta", "தமிழ்"], ["morning-te", "తెలుగు"], ["morning-kn", "ಕನ್ನಡ"], ["morning-ml", "മലയാളം"], ["morning-pa", "ਪੰਜਾਬੀ"]]; let rests = 0;
 // Five buttons at most: the day comes in the language chosen last, and the other languages wait behind one button
-const PICKS = [["news", "The news"], ["morning", "The day in a minute"], ["langs", "हिन्दी · मराठी"]];
-const picks = langs => { const now = DAYS.find(d => d[0] === keep("sx-day-in")) || DAYS[0]; return langs ? DAYS : now === DAYS[0] ? PICKS : [PICKS[0], [now[0], "The day: " + now[1]], ["langs", DAYS.filter(d => d !== now).map(d => d[1]).join(" · ")]]; };
+const PICKS = [["news", "The news"], ["morning", "The day in a minute"], ["langs", "अ · த · A"]];
+const picks = langs => { const now = DAYS.find(d => d[0] === keep("sx-day-in")) || DAYS[0]; return langs ? DAYS : now === DAYS[0] ? PICKS : [PICKS[0], [now[0], "The day: " + now[1]], PICKS[2]]; };
 function menu(on, langs) {
-  const old = $("menu"); if (!on || !inside || (day && day.on()) || save) { if (old) old.remove(); document.body.classList.remove("choosing"); return; } if (old) return; const n = document.createElement("nav"); n.id = "menu"; n.setAttribute("aria-label", "What would you like?");
-  for (const [v, name] of picks(langs)) { if (v === "news" && !fresh) continue; const b = document.createElement("button"); b.type = "button"; b.textContent = name; if (TOLD[v]) b.lang = TOLD[v].LANG; if (v === "news" && tongue()) { b.lang = tongue().LANG; b.textContent = News.IN[b.lang].name; b.setAttribute("aria-label", "The news: " + b.textContent); } if (v === "langs") b.setAttribute("aria-label", "In another language: " + name); b.onclick = () => { waits = false; menu(false); if (v === "langs") return menu(true, true); if (v !== "news") keep("sx-day-in", v); move({ t: "show", v }); }; n.append(b); } if (!langs && /(^|; )sx_door=1(;|$)/.test(document.cookie)) { const g = document.createElement("button"); g.type = "button"; g.textContent = "Exercise"; g.onclick = () => { location.href = "../?app=tv#workout"; }; n.insertBefore(g, n.children[1] || null); const b = document.createElement("button"); b.type = "button"; b.className = "me"; b.textContent = "My SecuRAX"; b.onclick = () => { try { sessionStorage.setItem("sx_tv_app", "1"); } catch (e) {} location.href = "../?app"; }; n.append(b); } document.body.append(n); document.body.classList.add("choosing"); n.firstChild.focus({ preventScroll: true }); clearTimeout(rests); rests = setTimeout(() => { if (!waits) menu(false); }, 45000);   // left alone, the buttons go and the globe stays; OK brings them back
+  const old = $("menu"); if (!on || !inside || (day && day.on()) || save) { if (old) old.remove(); document.body.classList.remove("choosing"); return; } if (old) return; const n = document.createElement("nav"); n.id = "menu"; if (langs) n.className = "langs"; n.setAttribute("aria-label", "What would you like?");
+  for (const [v, name] of picks(langs)) { if (v === "news" && !fresh) continue; const b = document.createElement("button"); b.type = "button"; b.textContent = name; if (TOLD[v]) b.lang = TOLD[v].LANG; if (v === "news" && tongue()) { b.lang = tongue().LANG; b.textContent = News.IN[b.lang].name; b.setAttribute("aria-label", "The news: " + b.textContent); } if (v === "langs") b.setAttribute("aria-label", "In another language"); b.onclick = () => { waits = false; menu(false); if (v === "langs") return menu(true, true); if (v !== "news") keep("sx-day-in", v); move({ t: "show", v }); }; n.append(b); } if (!langs && /(^|; )sx_door=1(;|$)/.test(document.cookie)) { const g = document.createElement("button"); g.type = "button"; g.textContent = "Exercise"; g.onclick = () => { location.href = "../?app=tv#workout"; }; n.insertBefore(g, n.children[1] || null); const b = document.createElement("button"); b.type = "button"; b.className = "me"; b.textContent = "My SecuRAX"; b.onclick = () => { try { sessionStorage.setItem("sx_tv_app", "1"); } catch (e) {} location.href = "../?app"; }; n.append(b); } document.body.append(n); document.body.classList.add("choosing"); n.firstChild.focus({ preventScroll: true }); clearTimeout(rests); rests = setTimeout(() => { if (!waits) menu(false); }, 45000);   // left alone, the buttons go and the globe stays; OK brings them back
 }
 async function ready(r) { inside = r; const p = await News.get(r); fresh = !!(p && p.stories.length); paper = p; menu(true); if (fresh) greet(); }
 function tvSound() {
@@ -57,7 +58,7 @@ const SHOW = {
 }, TOUR = ["whole", "station", "quake", "night", "dawn", "quake"];
 function wander() { const n = TOUR[step++ % TOUR.length]; if ((n === "quake" && !Q.length) || (n === "station" && !S)) return wander(); at = performance.now() + (SHOW[n]() || 12) * 1000; }
 // The day in a minute: someone tells it before the globe (morning.js). Any other move ends it, and the globe is yours
-const TOLD = { "morning-hi": Hindi, "morning-mr": Marathi };   // the languages it is told in beside English; each file says all it says
+const TOLD = { "morning-hi": Hindi, "morning-mr": Marathi, ...Object.fromEntries(Object.keys(TONGUES).map(c => ["morning-" + c, TONGUES[c]])) };   // the languages it is told in beside English; each file says all it says
 // The news follows the language chosen last, when stories of today are ready in it; else it is told in English
 const tongue = () => { const T = TOLD[keep("sx-day-in")]; return T && News.has(paper, T.LANG) ? T : null; };
 function morning(hindi, told) {

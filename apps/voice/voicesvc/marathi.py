@@ -59,14 +59,14 @@ def breaths(text: str, most: int = 140) -> list[str]:
 
 
 class Marathi:
-    def __init__(self, folder: pathlib.Path, threads: int = 0):
+    def __init__(self, folder: pathlib.Path, threads: int = 0, voice: str = "female"):
         import onnxruntime as ort
         options = ort.SessionOptions()
         options.intra_op_num_threads = threads
         options.enable_cpu_mem_arena = False             # it shares a small machine with the other voice: what a line needed is given back
         c = json.loads((folder / "config.json").read_text("utf-8"))
         self.words, self.flow, self.sound = (ort.InferenceSession(str(folder / f"{n}.onnx"), options) for n in ("text_encoder", "flow_decoder", "vocoder"))
-        who = c["voices"]["female"]
+        who = c["voices"][voice]
         self.letters = {s[2:]: i for i, s in enumerate(c["vocab"]["symbols"]) if s.startswith("c:")}
         self.lang, self.who, self.pace, (self.mean, self.std) = c["ids"]["language"], c["ids"]["speakers"][who], c["synthesis"]["length_scale"][who], c["mel_stats"]
 
