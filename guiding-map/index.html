@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-3de4SgMd1tMP4Lzn+1Cq55eyARme+LLyR5OxZccsV1g=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-Z7T2EKxXhv6G4WmJuerzBE9veEXKg3Zx/OU3kjpy4GE=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-3de4SgMd1tMP4Lzn+1Cq55eyARme+LLyR5OxZccsV1g=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-v/f4aEvTp4e7NuyfpZwk93uE3ghWu1Bitzm1lazgu68=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -20209,7 +20209,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         var f = q('[data-feel="0"]'); if (f) f.focus();
       }
       function close() {
-        if (!C) return; C = null; if (onTv) setTimeout(function () { location.replace("wall/index.html?tv"); }, 0); var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
+        if (!C) return; C = null; if (onTv) setTimeout(function () { if (/\/wall\/gym\//.test(location.pathname)) location.replace("../index.html?tv"); else location.replace("wall/index.html?tv"); }, 0); var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
         run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); no3d = true; if (inRoom) try { inRoom.end(); } catch (e) {} if (view3) try { view3.end(); } catch (e) {} view3 = live = null; snd.end(); Object.keys(shots).forEach(free);
         document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
       }

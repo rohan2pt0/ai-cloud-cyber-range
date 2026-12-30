@@ -319,6 +319,8 @@ self.addEventListener("fetch", e => {
             headers: { "Cache-Control": "no-store" }
           });
         }
+        // Behind a front door whose sign-in has run out, a page leads to the sign-in, never to the web server's bare 401 (the owner's TV, 2026-12-30)
+        if (req.mode === "navigate" && res.status === 401 && res.headers.get("X-Door") === "signin") { signedOut = true; return Response.redirect(new URL("/door/", url).href, 302); }
         const mine = !cacheable(res) && !res.redirected || await ours(res);   // a newer version's page is shown, but this version's store stays whole
         if (res.redirected) {
           // A page load must never be answered with a redirected response: the browser refuses it (ERR_FAILED on the phone,
@@ -353,7 +355,7 @@ self.addEventListener("fetch", e => {
       if (back) kept = back;
       // Asked at once: the page, and whose turn it is.
       const turn = published().then(p => back && (!p.b || p.b.commit === BUILD) ? false : due(p.b, p.now)).catch(() => true);
-      const live = net().then(async r => r.status === 401 || await turn ? r : kept.clone());
+      const live = net().then(async r => r.status === 401 || signedOut || await turn ? r : kept.clone());
       e.waitUntil(live.catch(() => {}));
       return Promise.race([live, new Promise(r => setTimeout(() => r(kept.clone()), 250))]);
     })());
