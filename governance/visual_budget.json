@@ -99,7 +99,12 @@
    "controls": 8,
    "note": "4.1 screens, 847 words, 71 numbers, 16 buttons before the calm tab, 2026-12-14"
   },
-  "stack": {
+  "prop": {"screens": 0.5, "words": 42, "numbers": 2, "buttons": 2, "buttons_first_screen": 2, "controls": 2, "boxes": 0, "words_two_homes": 290, "note": "no home yet; two fake homes are held in jsdom by test_home_ask (one question at a time, never a form: 2.9 screens before, 2026-12-30)"},
+    "risk": {"screens": 3.3, "words": 425, "numbers": 33, "buttons": 2, "buttons_first_screen": 1, "controls": 4, "boxes": 0, "note": "4.9 screens, 580 words and a 3-box form open before 2026-12-30"},
+    "systems": {"screens": 1.6, "words": 122, "numbers": 6, "buttons": 4, "buttons_first_screen": 4, "controls": 7, "boxes": 0},
+    "plan": {"screens": 2.3, "words": 330, "numbers": 13, "buttons": 4, "buttons_first_screen": 4, "controls": 5, "boxes": 0},
+    "score": {"screens": 1.2, "words": 170, "numbers": 28, "buttons": 0, "buttons_first_screen": 0, "controls": 3, "boxes": 0},
+    "stack": {
    "screens": 0.6,
    "words": 75,
    "numbers": 12,

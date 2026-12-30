@@ -26,7 +26,7 @@ exe = str(_pre[0]) if _pre else None          # CI: playwright's own chromium
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BUDGET = json.loads((ROOT / "governance" / "visual_budget.json").read_text()).get("now", {})
-TABS = ["today", "money", "okr", "wheel", "life", "prop", "ops", "career", "stack"]
+TABS = ["today", "money", "okr", "wheel", "life", "prop", "ops", "career", "stack", "risk", "ask", "systems", "plan", "score"]
 WIDE = {"overview_wide": ("home", 1440, 900)}   # budget key: (the screen, width, height)
 DATE = os.environ.get("CLUTTER_DATE", "2026-12-17T09:00:00+05:30")
 PROFILE = {"name": "Fake", "dob": "1990-05-15", "gross": 300000, "net": 200000, "exp": 120000, "sav": 300000, "earners": 2,
@@ -47,7 +47,8 @@ MEASURE = """() => {
   const btns = all.filter(e => e.matches('button, a.btn, .btn, .btn-sm, a.primary')).length;
   const cards = all.filter(e => e.matches('.road-col, .card, .ws-lead, .cat-t')).length;
   const words = txt.split(/\\s+/).filter(Boolean).length;
-  return { screens: +(sec.scrollHeight / H).toFixed(1), words, nums, btns, cards, aboveBtns: above.filter(e => e.matches('button, .btn, .btn-sm')).length };
+  const boxes = all.filter(e => e.matches('input:not([type=checkbox]):not([type=radio]), select, textarea')).length;
+  return { boxes, screens: +(sec.scrollHeight / H).toFixed(1), words, nums, btns, cards, aboveBtns: above.filter(e => e.matches('button, .btn, .btn-sm')).length };
 }"""
 
 
@@ -88,7 +89,7 @@ def check(pg, t, key, errors):
     over = []
     if lim:
         for k, v in (("screens", r["screens"]), ("words", r["words"]), ("numbers", r["nums"]), ("buttons", r["btns"]),
-                     ("buttons_first_screen", r["aboveBtns"])):
+                     ("buttons_first_screen", r["aboveBtns"]), ("boxes", r["boxes"])):
             if isinstance(lim.get(k), (int, float)) and v > lim[k]:
                 over.append(f"{k} {v} > {lim[k]}")
         if key == "today":

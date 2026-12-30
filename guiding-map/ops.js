@@ -3273,6 +3273,154 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmPropAdd = function () {
     var p = props(); p.push({ n: "Property " + (p.length + 1), use: "letout", val: "", rent: "", trend: "", loan: "", rate: "", emi: "", out: "", vac: "1", owner: "me" });
     S_("gm_props", p); renderAll();
+    if (window.gmHomeAsk) gmHomeAsk(p.length - 1, "new");
+  };
+  /* A home, one question at a time (one-open-action, ask-by-frequency; owner 2026-12-30: "reduce all such frictions"). It was a form of up
+     to 21 boxes a home. Now each fact the sums need is one plain question, biggest first; what a loan in the profile already says is never
+     asked again; a loan statement or a rent agreement can answer several at once, read on this device. Every fact stays one tap away. */
+  function homeEx(p) { return exampleProp(p) || /^Example\b/i.test(String((p && p.n) || "")); }
+  var HOME_Q = [
+    { k: "use", t: "Used as", q: "How is this home used?", pick: [["letout", "Let out to a tenant"], ["empty", "Ours, empty"], ["self", "We live in it"], ["rented", "We rent it from someone"]] },
+    { k: "n", t: "Name", q: "What do you call this home?", ph: "The flat by the park", text: 1 },
+    { k: "owner", t: "In whose name", q: "On whose name is it?", pick: 1, own: 1, extra: 1 },
+    { k: "val", t: "Worth", q: "What would it sell for today?", unit: "\u20b9 lakh. A rough guess is fine.", ph: "75", own: 1 },
+    { k: "rent", t: "Rent", q: "How much rent comes in each month?", unit: "\u20b9 a month", ph: "18000", own: 1, letout: 1, scan: 1 },
+    { k: "loan", t: "Loan left", q: "How much home loan is left on it?", unit: "\u20b9 lakh", ph: "32", own: 1, none: "No loan", scan: 1 },
+    { k: "emi", t: "EMI", q: "What is the EMI?", unit: "\u20b9 a month", ph: "26000", own: 1, loan: 1, scan: 1 },
+    { k: "rate", t: "Loan rate", q: "What interest rate is the loan at?", unit: "% a year", ph: "7.25", own: 1, loan: 1, scan: 1 },
+    { k: "out", t: "Yearly costs", q: "Society, property tax and repairs: how much in a year?", unit: "\u20b9 a year, all together", ph: "48000", own: 1, none: "Nothing" },
+    { k: "trend", t: "Price trend", q: "How has its price been moving?", unit: "% a year, minus if falling", ph: "5", own: 1, taps: [["Falling", "-2"], ["Flat", "0"], ["Rising slowly, about 3% a year", "3"], ["Rising well, about 6% a year", "6"]] },
+    { k: "rentDay", t: "Rent day", q: "On which day of the month is the rent due?", unit: "1 to 28", ph: "5", own: 1, letout: 1, taps: [["The 1st", "1"], ["The 5th", "5"], ["The 10th", "10"]] },
+    { k: "start", t: "Agreement from", q: "When did the rent agreement start?", unit: "It reminds you before it ends", own: 1, letout: 1, date: 1, scan: 1 },
+    { k: "vac", t: "Empty months", q: "How many months a year does it stay empty?", unit: "months, realistic not hoped-for", ph: "1", own: 1, letout: 1, extra: 1 },
+    { k: "taxDue", t: "Property tax due", q: "When is the property tax next due?", unit: "It reminds you in time", own: 1, date: 1, extra: 1 },
+    { k: "deposit", t: "Deposit held", q: "How much deposit do you hold?", unit: "\u20b9", ph: "54000", own: 1, letout: 1, extra: 1, scan: 1 },
+    { k: "tenant", t: "Tenant", q: "Who is the tenant?", ph: "A name or a flat number", own: 1, letout: 1, text: 1, extra: 1 }
+  ];
+  function homeHas(p, k) { return p[k] !== undefined && p[k] !== null && String(p[k]).trim() !== ""; }
+  // every question that fits this home; "extra" ones are there to tap, and are never counted as missing
+  function homeQs(p) {
+    var u = p.use || "letout";
+    return HOME_Q.filter(function (q) {
+      if (u === "rented") return !q.own;
+      if (q.letout && u !== "letout") return false;
+      if (q.loan && !(num(p.loan) > 0)) return false;
+      return !(q.k === "emi" && !homeHas(p, "emi") && propCalc(p).emiFrom);   // the loan in the profile already says it: never asked twice
+    });
+  }
+  function homeMissing(p) {
+    return homeQs(p).filter(function (q) { return !q.extra && q.k !== "use" && (q.k === "n" ? !homeHas(p, "n") || /^Property \d+$/.test(p.n) : !homeHas(p, q.k)); });
+  }
+  window.gmHomeMissing = function (i) { var p = props()[i]; return p ? homeMissing(p).map(function (q) { return q.k; }) : []; };
+  function homeSay(p, q) {
+    var v = p[q.k];
+    if (q.k === "use") return q.pick.filter(function (o) { return o[0] === (v || "letout"); })[0][1];
+    if (q.k === "owner") { var nm = ownNames(), o = ownKind(p); return o === "joint" ? "Both" : o === "partner" ? nm.partner : nm.me; }
+    if (!homeHas(p, q.k)) return "";
+    if (q.text) return q.k === "n" ? gmTidyName(v) : String(v);
+    if (q.k === "val" || q.k === "loan") return num(v) ? fmtL(num(v) * 1e5) : "none";
+    if (q.date) return llShow(llParse(v)) || String(v);
+    if (q.k === "rate" || q.k === "trend") return num(v) + "% a year";
+    if (q.k === "rentDay") return "day " + num(v);
+    if (q.k === "vac") return num(v) + " a year";
+    return gmRsX(num(v)) + (q.k === "rent" || q.k === "emi" ? " a month" : "");
+  }
+  function homeFactsHTML(p, i) {
+    return '<div class="gm-home-facts">' + homeQs(p).filter(function (q) { return !q.extra || homeSay(p, q); }).map(function (q) {
+      var v = homeSay(p, q);
+      return '<button type="button" class="gm-home-fact" data-q="' + q.k + '" data-onclick="gmHomeAsk(' + i + ",'" + q.k + '\')"><span>' + q.t + '</span><b' + (v ? "" : ' class="gm-home-none"') + '>' + (v ? esc(v) : "Add") + '</b></button>';
+    }).join("") + '</div>';
+  }
+  function homeKeep(i, k, v) {
+    var p = props(); if (!p[i]) return false;
+    if (PROP_RULES[k]) { v = window.gmFieldGuard(PROP_RULES[k], v).v; if (v === "") return false; }
+    p[i][k] = v; S_("gm_props", p); return true;
+  }
+  // mode: "new" asks everything from how it is used; a fact's own key asks just that one; nothing asks only what is missing
+  window.gmHomeAsk = function (i, mode) {
+    var p0 = props()[i]; if (!p0) return;
+    var one = HOME_Q.filter(function (q) { return q.k === mode; })[0], passed = {}, asked = 0;
+    if (mode && mode !== "new" && !one) return;
+    function snap() { if (mode !== "new" && !asked) gmSnap("changed " + (gmTidyName(p0.n) || "a home")); }   // one Undo for the whole round
+    function next() {
+      var p = props()[i]; if (!p) { gmClose(); return; }
+      var left = one ? (asked ? [] : [one]) : (mode === "new" && !passed.use ? [HOME_Q[0]] : []).concat(homeMissing(p).filter(function (q) { return !passed[q.k]; }));
+      if (!left.length) { gmClose(); renderAll(); if (asked && typeof gmToast === "function") gmToast("Saved."); return; }
+      var q = left[0], nm = ownNames(), pick = q.k === "owner" ? [["me", nm.me], ["partner", nm.partner], ["joint", "Both"]] : q.pick;
+      var was = q.k === "n" && /^(Property \d+$|Example\b)/.test(p.n || "") ? "" : homeHas(p, q.k) ? p[q.k] : "";
+      var taps = pick || (q.taps || []).map(function (t) { return [t[1], t[0]]; });
+      if (q.none) taps = [["0", q.none]];
+      gmDlg('<div class="gm-home-q" data-q="' + q.k + '"><div style="font-size:13px;color:var(--muted)">' + (one || q.k === "use" ? esc(gmTidyName(p.n) || "This home") : left.length === 1 ? "Last question" : left.length + " short questions left") + '</div>'
+        + '<div style="font-weight:800;font-size:19px;line-height:1.35;margin:6px 0 12px" id="gmHqT">' + q.q + '</div>'
+        + (taps.length ? '<div class="gm-qtaps">' + taps.map(function (t) { return '<button type="button" class="gm-qtap" data-v="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join("") + '</div>' : "")
+        + (pick ? "" : '<div style="margin-top:' + (taps.length ? 12 : 0) + 'px"><input id="gmHqIn" aria-labelledby="gmHqT" ' + (q.date ? 'type="date"' : q.text ? 'autocomplete="off"' : 'inputmode="decimal"') + ' value="' + esc(was) + '"' + (q.ph ? ' placeholder="' + (q.text ? "" : "e.g. ") + q.ph + '"' : "") + ' style="font-size:18px;min-height:48px">'
+          + (q.unit ? '<div style="font-size:13px;color:var(--muted);margin:6px 0 0">' + q.unit + '</div>' : "") + '</div>')
+        + (q.scan ? '<button type="button" class="btn-sm" id="gmHqScan" style="width:100%;min-height:48px;margin-top:12px;background:var(--sx-sel-bg);color:var(--text);font-size:14px">Read it from the ' + (q.letout ? "rent agreement" : "loan statement") + '</button>' : "")
+        + '<div style="display:flex;gap:8px;margin-top:14px">' + (pick ? "" : '<button type="button" class="btn-sm gm-action gm-secondary" id="gmHqOk" style="flex:1;min-height:48px">' + (one ? "Save" : "Next") + '</button>')
+        + '<button type="button" class="btn-sm" id="gmHqSkip" style="min-height:48px;' + (pick ? "flex:1;" : "") + 'background:var(--cardAlt);color:var(--text)">' + (one ? "Cancel" : "Not now") + '</button></div></div>');
+      var inp = document.getElementById("gmHqIn");
+      function take(v) {
+        if (String(v).trim() === "") { passed[q.k] = 1; if (one) gmClose(); else next(); return; }
+        snap(); if (!homeKeep(i, q.k, v)) { if (inp) inp.focus(); return; }   // the guard has said what is wrong, in words
+        passed[q.k] = 1; asked++; bustDerived(); renderAll(); next();   // the tab behind is always true, however this is closed
+      }
+      [].forEach.call(document.querySelectorAll(".gm-home-q .gm-qtap"), function (b) { b.addEventListener("click", function () { take(b.getAttribute("data-v")); }); });
+      var okB = document.getElementById("gmHqOk"); if (okB) okB.addEventListener("click", function () { take(inp.value); });
+      if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") take(inp.value); });
+      document.getElementById("gmHqSkip").addEventListener("click", function () { if (one) { gmClose(); return; } passed[q.k] = 1; next(); });
+      var sc = document.getElementById("gmHqScan"); if (sc) sc.addEventListener("click", function () { snap(); asked++; gmHomePaper(i, next); });
+    }
+    next();
+  };
+  // Reads the few facts a loan statement or a rent agreement states, by the words beside them. Pure: no AI, no network.
+  window.gmHomeRead = function (text) {
+    var t = String(text || "").replace(/[ \t]+/g, " "), o = {};
+    var amt = function (re, lo, hi) {
+      var m = re.exec(t); if (!m) return 0;
+      var v = parseFloat(m[1].replace(/,/g, "")), u = (m[2] || "").toLowerCase();
+      if (/^(lakh|lac)/.test(u)) v *= 1e5; else if (/^cr/.test(u)) v *= 1e7;
+      return v >= lo && v <= hi ? v : 0;
+    };
+    var M = "[^\\d\\n]{0,40}?\\n?[^\\d\\n]{0,12}?([\\d,]{1,14}(?:\\.\\d+)?)\\s*(lakhs?|lacs?|crores?|cr)?\\b(?!\\s*(?:%|months?|days?|years?))";
+    var N = function (w) { return new RegExp("(?:" + w + ")" + M, "i"); };
+    var v = amt(N("outstanding(?: principal)?(?: balance| amount)?|principal (?:balance|outstanding)|closing (?:principal|balance)|balance principal"), 10000, 1e9); if (v) o.loan = String(Math.round(v / 1e3) / 100);
+    v = amt(N("\\bEMI(?: amount)?|equated monthly instal+ments?|instal+ment amount"), 500, 1e7); if (v) o.emi = String(Math.round(v));
+    v = amt(N("monthly rent|licen[cs]e fees?|rent of|compensation of"), 500, 1e7); if (v) o.rent = String(Math.round(v));
+    v = amt(N("security deposit|refundable deposit|deposit of"), 500, 1e8); if (v) o.deposit = String(Math.round(v));
+    var r = /(?:rate of interest|interest rate|\bROI)[^\d\n]{0,30}(\d{1,2}(?:\.\d{1,2})?)\s*%?/i.exec(t); if (r && +r[1] >= 3 && +r[1] <= 25) o.rate = r[1];
+    var MO = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+    var d = /(?:commenc\w*|with effect from|starting|start date|effective)[^\d\n]{0,40}(\d{1,2})(?:st|nd|rd|th)?(?: day of)?[ \/.\-]+(\d{1,2}|[a-z]{3,9})[ ,\/.\-]+(\d{4})/i.exec(t);
+    if (d) { var mo = /^\d/.test(d[2]) ? +d[2] : MO.indexOf(d[2].slice(0, 3).toLowerCase()) + 1; if (mo >= 1 && mo <= 12 && +d[1] >= 1 && +d[1] <= 31) o.start = d[3] + "-" + ("0" + mo).slice(-2) + "-" + ("0" + d[1]).slice(-2); }
+    return o;
+  };
+  function gmHomePaper(i, after) {
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.id = "gmHomeIn"; inp.style.display = "none";
+    var old = document.getElementById("gmHomeIn"); if (old) old.parentNode.removeChild(old);
+    inp.addEventListener("change", function () {
+      var f = inp.files && inp.files[0]; if (inp.parentNode) inp.parentNode.removeChild(inp); if (!f) return;
+      gmDlg('<div style="font-weight:800;font-size:17px">Reading it</div><p role="status" style="font-size:15px;line-height:1.5;color:var(--muted)">On this device. Nothing is uploaded, and the paper is not kept.</p>');
+      Promise.resolve().then(function () { return window.gmReadFile(f); }).then(function (t) { gmHomePaperShow(i, gmHomeRead(t), after); }, function () { gmHomePaperShow(i, {}, after); });
+    });
+    document.body.appendChild(inp); inp.click();
+  }
+  // what it read is shown first, and only what the person confirms is kept
+  window.gmHomePaperShow = function (i, got, after) {
+    var p = props()[i]; if (!p) return;
+    var qs = HOME_Q.filter(function (q) { return got[q.k] && (!q.letout || (p.use || "letout") === "letout"); });
+    gmDlg('<div style="font-weight:800;font-size:19px">' + (qs.length ? "Is this right?" : "Nothing clear to read") + '</div>'
+      + (qs.length ? qs.map(function (q) { return '<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-size:15px"><span>' + q.t + (/lakh/.test(q.unit || "") ? " (\u20b9 lakh)" : "") + '</span><input ' + (q.date ? 'type="date"' : 'inputmode="decimal"') + ' data-hp="' + q.k + '" value="' + esc(got[q.k]) + '" style="width:150px;text-align:end;font-size:16px;margin:0"></label>'; }).join("")
+        : '<p style="font-size:15px;line-height:1.5">Try a flatter, brighter picture of the page with the amounts, or type the answer.</p>')
+      + '<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="btn-sm gm-action gm-secondary" id="gmHpOk" style="flex:1;min-height:48px">' + (qs.length ? "Save" : "Type it") + '</button>' + (qs.length ? '<button type="button" class="btn-sm" id="gmHpNo" style="min-height:48px;background:var(--cardAlt);color:var(--text)">No, I will type it</button>' : "") + '</div>');
+    var go = function () { if (after) after(); else { gmClose(); renderAll(); } };
+    document.getElementById("gmHpOk").addEventListener("click", function () {
+      [].forEach.call(document.querySelectorAll("[data-hp]"), function (e) { if (String(e.value).trim()) homeKeep(i, e.getAttribute("data-hp"), e.value); });
+      bustDerived(); renderAll(); go();
+    });
+    var no = document.getElementById("gmHpNo"); if (no) no.addEventListener("click", go);
+  };
+  // the example homes step aside for the person's first own home; one Undo brings them back
+  window.gmHomeMine = function () {
+    gmSnap("cleared the example homes"); S_("gm_props", props().filter(function (p) { return !homeEx(p); })); bustDerived(); gmPropAdd();
   };
   window.gmPropDel = function (i) {
     var p = props();
@@ -4222,7 +4370,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmRemBlockHTML = function (issueId, c) { return remBlockHTML(issueId, c); };
   window.gmRemAsk = function (i, k) {
     var box = document.querySelector('details.gm-prop-nums[data-pi="' + i + '"]'); if (!box) return;
-    var outer = box.parentNode && box.parentNode.closest ? box.parentNode.closest("details") : null; if (outer) outer.open = true;
+    for (var up = box.parentNode; up && up.closest; up = up.parentNode) { up = up.closest("details"); if (!up) break; up.open = true; }   // every fold on the way
     box.open = true; var el = box.querySelector('[data-rk="' + k + '"]'); if (!el) return;
     try { el.scrollIntoView({ block: "center" }); } catch (e) {}
     var t = el.matches && el.matches("input") ? el : el.querySelector("button, input"); if (t) try { t.focus(); } catch (e) {}
@@ -5201,14 +5349,14 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   function landlordHTML(p, i) {
     var rows = llRows(p), h = '<div class="road-col gm-ll" style="margin:6px 0 12px"><div style="font-weight:800;font-size:13.5px">Next for this home</div>';
-    if (!p.start && !p.rentDay) h += '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">Add the tenant and the dates below; the app then reminds you of every due date.</div>';
+    if (!p.start && !p.rentDay) h += '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">Two dates, and the app reminds you of every rent, bill and renewal.</div>'
+      + '<button type="button" class="btn-sm" style="min-height:44px;margin-top:8px;background:var(--sx-sel-bg);color:var(--text)" data-onclick="gmHomeAsk(' + i + ',\'rentDay\')">Set the rent day</button>';
     else if (!rows.length) h += '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">Nothing due: rent, bills and papers are up to date.</div>';
     rows.slice(0, 3).forEach(function (r) { h += llRowHTML(i, r); });
     if (rows.length > 3) h += '<details style="margin-top:6px"><summary>Later (' + (rows.length - 3) + ')</summary>' + rows.slice(3).map(function (r) { return llRowHTML(i, r); }).join("") + '</details>';
     var F = [["tenant", "Tenant's name", "text"], ["rentDay", "Rent due on day (1-28)", "n"], ["start", "Agreement start (YYYY-MM-DD)", "date"], ["months", "Agreement length, months", "n"],
       ["deposit", "Deposit held (₹)", "n"], ["maint", "Society maintenance (₹ a month)", "n"], ["maintDay", "Maintenance due on day (1-28)", "n"], ["taxDue", "Next property tax due (YYYY-MM-DD)", "date"]];
-    var filled = p.start || p.rentDay;
-    h += '<details style="margin-top:8px"' + (filled ? "" : " open") + '><summary style="font-size:12.5px;font-weight:700">Tenant and dates</summary>';
+    h += '<details style="margin-top:8px"><summary style="font-size:12.5px;font-weight:700">Tenant and dates</summary>';
     F.forEach(function (f) {
       var v = p[f[0]] === undefined ? (f[0] === "months" ? "11" : "") : p[f[0]];
       h += '<label class="f-label">' + f[1] + '</label><input ' + (f[2] === "n" ? 'inputmode="decimal" ' : f[2] === "date" ? 'type="date" ' : "") + 'value="' + esc(v) + '" data-onchange="gmPropSet(' + i + ',\'' + f[0] + '\',this.value)">';
@@ -5291,7 +5439,11 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       var h = '<div class="road-col" id="gmPropAdvice" style="margin:0 0 10px">'
         + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">Keep, sell or rent out</div>'
         + '<div class="gm-pa-say" style="font-size:13px;line-height:1.5;font-weight:700;color:var(--text);overflow-wrap:anywhere">' + esc(A.best.text) + '</div>';
-      A.bars.forEach(function (b) {
+      // one number is missing: ask for it here, and keep the empty bars and the steps under the fold until it is known
+      if (A.best.kind === "ask") {
+        var at = props.indexOf(props.filter(function (p) { return p && p.use !== "rented" && !homeHas(p, "trend"); })[0]);
+        h += '<button type="button" class="btn-sm" style="min-height:44px;margin-top:10px;background:var(--sx-sel-bg);color:var(--text)" data-onclick="gmHomeAsk(' + at + ',\'trend\')">Answer it</button>';
+      } else A.bars.forEach(function (b) {
         var pct = b.total === null ? 0 : Math.max(0, Math.min(100, b.total / 10 * 100));
         h += '<div class="gm-pa-bar" style="margin-top:8px">'
           + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="overflow-wrap:anywhere">' + esc(b.name) + '</span>'
@@ -5303,9 +5455,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
           + '<div style="font-size:12px;color:var(--muted);margin-top:2px">the line is the safe 5% a deposit pays</div>'
           + '</div>';
       });
-      h += '<div class="gm-pa-steps" style="margin-top:10px;font-size:12.5px;line-height:1.6">';
-      A.order.forEach(function (s, i) { h += '<div class="gm-pa-step">' + (i + 1) + ". " + esc(s.line) + '</div>'; });
-      h += '</div>';
+      if (A.best.kind !== "ask") h += '<div class="gm-pa-steps" style="margin-top:10px;font-size:12.5px;line-height:1.6">';
+      if (A.best.kind !== "ask") A.order.forEach(function (s, i) { h += '<div class="gm-pa-step">' + (i + 1) + ". " + esc(s.line) + '</div>'; });
+      if (A.best.kind !== "ask") h += '</div>';
       h += '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:var(--muted)">How we worked this out</summary><div style="margin-top:4px;font-size:12px;line-height:1.6;color:var(--text)">';
       A.bars.forEach(function (b) {
         h += '<div><b>' + esc(b.name) + '</b>: rent \u00d7 12 \u00f7 (value \u00d7 1,00,000) gives a rent yield of ' + gmPaPct(b.yieldPct) + '%. '
@@ -5322,7 +5474,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var rupee = function (n) { return gmRsX(Number(n || 0)); };
     // A calm tab at a glance (human-first, owner 2026-11-26): one line on top, one short row per home, and everything else
     // folded under the home's own "Details" so the person sees what needs them and nothing to read first.
-    var homeHtml = [], need = 0, monthly = 0, monthlyKnown = true;
+    var homeHtml = [], exN = 0, toAsk = 0, shown = 0, need = 0, monthly = 0, monthlyKnown = true;
     P.forEach(function (p, i) {
       var r = propCalc(p), v = verdict(r, p);
       var useHtml = '<label class="f-label">How is this property used?</label><div style="display:flex;gap:6px;margin-bottom:8px">'
@@ -5340,7 +5492,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       var homeRow = function (name, res, status, problem, state) {
         return '<div class="gm-prop-row" data-pi="' + i + '" style="min-height:44px;padding:8px 0">'
           + '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">'
-          + '<span class="gm-pr-name" style="flex:1;min-width:0;font-weight:800;font-size:13.5px;overflow-wrap:anywhere">' + esc(name) + '</span>'
+          + '<span class="gm-pr-name" style="flex:1 1 100%;min-width:0;font-weight:800;font-size:16px;overflow-wrap:anywhere">' + esc(name) + '</span>'
           + '<span class="gm-pr-res" style="font-size:12.5px;font-weight:800;color:var(--text);white-space:nowrap">' + res + '</span>'
           // the title says what the verdict below says (kz1-prop-title-vs-verdict): its word, and a dot in the verdict's own colour
           + (status ? '<span class="gm-pr-state"' + (state ? ' data-state="' + state + '"' : "") + ' style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap">'
@@ -5355,7 +5507,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       var detH = '<details class="gm-prop-details" data-pi="' + i + '" style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Details</summary><div style="margin-top:8px">';
       if (p.use === "rented") {
         homeHtml.push(openH + homeRow(gmTidyName(p.n) || "Property", '<span style="color:var(--muted);font-weight:600">we rent it</span>', "")
-          + detH + useHtml
+          + detH + homeFactsHTML(p, i) + useHtml
           + '<div class="info" style="margin:4px 0 8px">Not yours, so it is left out of net worth, rent coming in and loans. The rent you pay for it belongs in your fixed bills (Money tab), once.</div>'
           + '<label class="f-label">Name</label><input value="' + esc(p.n || "") + '" data-onchange="gmPropSet(' + i + ',\'n\',this.value)">'
           + delBtn + '</div></details></div>');
@@ -5363,14 +5515,14 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       }
       // once the value and the rent are in, the verdict leads and the eight inputs fold under one line
       var filledP = !!(num(p.val) && num(p.rent)), inputs = "";
-      var body = ownerHTML(p, i);
-      if ((p.use || "letout") === "letout") body += papersCardHTML(p) + landlordHTML(p, i);
+      var own = ownerHTML(p, i), body = "";
+      if ((p.use || "letout") === "letout") body += landlordHTML(p, i) + papersCardHTML(p);
       F.forEach(function (f) {
         inputs += '<label class="f-label">' + f[1] + '</label><input ' + (f[0] === "n" ? "" : 'inputmode="decimal"')
           + ' value="' + esc(keep0(p[f[0]])) + '" placeholder="e.g. ' + f[2] + '" data-onchange="gmPropSet(' + i + ',\'' + f[0] + '\',this.value)">';
       });
       if ((p.use || "letout") === "letout") inputs += remInputsHTML(p, i);
-      var resStr = "\u2014", status = "", prState = "", seeHtml = "", tail = inputs, firstCard = "";
+      var resStr = "\u2014", status = "", prState = "", seeHtml = "", nums = inputs, tail = "", firstCard = "";
       if (filledP) {
         var noEmi = !num(p.emi) && !r.emiFrom, owes = noEmi && (num(p.loan) > 0 || (window.P && P.loans || []).some(function (x) { return x && /home/i.test(String(x.type || "")) && num(x.remaining) > 0; }));
         var rows = [
@@ -5466,7 +5618,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         else fines.forEach(function (x) { later.push(cardHTML({ id: "", x: x })); });
         rows.forEach(function (x) { if (!usedRow[x[0]]) later.push(metricRow(x)); });
         var numH = '<details class="road-col gm-prop-nums" data-pi="' + i + '" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px">The numbers (' + F.length + ') <span style="font-weight:500;color:var(--muted)">\u00b7 tap to edit</span></summary>' + inputs + '</details>';
-        tail = numH + (later.length ? '<details class="gm-later"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + later.length + ')</summary><div>' + later.join("") + '</div></details>' : "");
+        nums = numH;
+        tail = (later.length ? '<details class="gm-later"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + later.length + ')</summary><div>' + later.join("") + '</div></details>' : "");
         resStr = owes ? "EMI not entered" : cost > 0 ? "\u2212" + rupee(plRound(cost)) + "/mo" : "+" + rupee(plRound(Math.max(0, left))) + "/mo";
         var shortEmi = probs.some(function (pb) { return pb.id === "dscr-low"; });
         status = owes ? "Needs attention" : !probs.length ? "Fine" : shortEmi ? "Rent short of the EMI" : "Needs attention";
@@ -5475,18 +5628,35 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         monthly += owes ? 0 : (cost > 0 ? -cost : Math.max(0, left));
         if (owes) monthlyKnown = false;
       }
-      homeHtml.push(openH + homeRow(gmTidyName(p.n) || "Property", resStr, status, firstCard, prState) + seeHtml + detH + useHtml + body + tail + delBtn + '</div></details></div>');
+      // one open action on the tab: the first home that needs you shows its step; the next ones keep theirs one tap away
+      var card = firstCard && shown ? '<details class="gm-home-step"><summary style="cursor:pointer;font-size:13px">What would help here</summary>' + firstCard + '</details>' : firstCard;
+      if (firstCard) shown++;
+      var ex = homeEx(p), miss = ex ? [] : homeMissing(p);
+      if (ex) exN++;
+      if (!filledP) { if ((p.use || "letout") === "letout") monthlyKnown = false; else if (num(p.val)) resStr = "worth " + fmtL(num(p.val) * 1e5); }
+      if (miss.length) toAsk++;
+      var askB = miss.length ? '<button type="button" class="btn-sm gm-home-ask" data-onclick="gmHomeAsk(' + i + ')">' + (miss.length === 1 ? "One short question" : miss.length + " short questions") + ' to finish it</button>' : "";
+      homeHtml.push(openH + homeRow(gmTidyName(p.n) || "Property", resStr, status, card, prState) + seeHtml + askB
+        + detH + homeFactsHTML(p, i) + body
+        + '<details class="gm-home-all" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Edit it all at once</summary><div style="margin-top:8px">' + useHtml + own + nums + '</div></details>'
+        + tail + delBtn + '</div></details></div>');
     });
     var h = '<div class="section active"><div class="cat-t">\u{1F3E0} Property economics</div>'
-      + '<div class="gm-prop-lede" style="font-size:13.5px;margin:0 0 8px">Does the rent beat an index fund? Seven numbers per flat answer it.</div>'
+      + '<div class="gm-prop-lede" style="font-size:13.5px;margin:0 0 8px">Is each home paying its way?</div>'
       + '<div class="gm-prop-top" style="margin:0 0 10px;font-size:13px;font-weight:800;color:var(--text)">'
       + (P.length ? P.length + " home" + (P.length === 1 ? "" : "s")
         + " \u00b7 " + (monthlyKnown ? (monthly < 0 ? "\u2212" : "+") + rupee(Math.abs(monthly)) + " a month" : "monthly result not ready")
-        + " \u00b7 " + (need === 0 ? "nothing needs you" : need + (need === 1 ? " needs" : " need") + " you")
+        + " \u00b7 " + (need === 0 && toAsk ? (toAsk === 1 ? "one home" : toAsk + " homes") + " to finish" : need === 0 ? "nothing needs you" : need + (need === 1 ? " needs" : " need") + " you")
         : "No home added yet")
       + '</div>';
+    if (exN) h += '<div class="gm-home-ex"><div>' + (exN === P.length ? "These are examples, to show how it reads." : "An example is still in the list.") + '</div><button type="button" class="btn-sm gm-action gm-secondary" data-gm="gmHomeMine">Put in my own home</button></div>';
     h += landlordSummary(P);
-    h += window.gmPropAdviceHTML(P);
+    h += homeHtml.join("");
+    if (!P.length) h += '<div class="info">Nothing added yet. Add yours with a few short questions, or look at a worked example first.</div>'
+      + tplBtn("gmTplProp()", "See a worked example");
+    if (!exN) h += '<button class="btn btn-p" data-gm="gmPropAdd">Add a property</button>';
+    // keep or sell means something once a home has its value and its rent
+    if (P.some(function (p) { return p && num(p.val) && (num(p.rent) || (p.use && p.use !== "letout")); })) h += window.gmPropAdviceHTML(P);
     // the two reading blocks, one tap away (plain-first): the question behind the tab, and the one correction worth knowing
     h += '<details class="gm-prop-learn" style="margin:0 0 10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Learn (3)</summary>'
       + '<details class="gm-why" style="margin:8px 0 0"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Why this question?</summary><div class="info" style="margin-top:6px">Seven numbers per flat. Everything else is calculated. '
@@ -5505,10 +5675,6 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div class="road-i">Landlord PAN, rent receipts and the bank trail kept clean \u2014 this is the paperwork that decides an assessment.</div>'
       + '</div></details>'
       + '</details>';
-    h += homeHtml.join("");
-    if (!P.length) h += '<div class="info">Nothing added yet. Start from the worked example and overwrite the numbers \u2014 correcting something wrong is far quicker than filling something blank.</div>'
-      + tplBtn("gmTplProp()", "Start from a worked example");
-    h += '<button class="btn btn-p" data-gm="gmPropAdd">Add a property</button>';
     return h + '</div>';
   }
 
@@ -18561,8 +18727,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       h += '<details class="road-col" open style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800;font-size:13.5px">A few questions, once (' + unanswered.length + ')</summary>'
         + '<div style="margin-top:8px">' + sysFactToggle(unanswered[0])
         + (unanswered.length > 1 ? '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + (unanswered.length - 1) + ')</summary>'
-          + '<div style="margin-top:8px">' + unanswered.slice(1).map(sysFactToggle).join("") + '</div></details>' : "")
-        + sysRegionHTML() + '</div></details>';
+          + '<div style="margin-top:8px">' + unanswered.slice(1).map(sysFactToggle).join("") + sysRegionHTML() + '</div></details>' : sysRegionHTML())
+        + '</div></details>';
       // An answer is never lost from sight (owner, 2026-11-13: a mistaken tap made a question vanish): what is answered
       // stays one tap away, with the current answer shown, so a slip is undone in a second.
       var done = facts.filter(function (f) { return sysExplicit(f.id); });
@@ -19510,8 +19676,16 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var u = safeUrl(n.link), t = e(n.title) + (n.outlet ? ' <span class="muted">· ' + e(n.outlet) + "</span>" : "") + (n.date ? ' <span class="muted">· ' + e(niceDay(n.date)) + "</span>" : "");
     return '<div class="gm-th-news">' + (u ? '<a href="' + e(u) + '" target="_blank" rel="noopener noreferrer">' + t + "</a>" : t) + "</div>";
   }
-  function drillsHTML(p, d) {
+  // the one to practise now is in view; the others wait one tap away (one-open-action)
+  function oneDrillHTML(p, d) {
+    var at = 0; p.drills.some(function (x, i) { if (!fresh(d[p.id + ":" + i])) { at = i; return true; } return false; });
+    var rest = p.drills.length - 1;
+    return drillsHTML(p, d, at) + (rest > 0 ? '<details><summary style="cursor:pointer;font-size:15px">' + rest + ' more to practise</summary>' + drillsHTML(p, d, -1 - at) + '</details>' : "");
+  }
+  // only: a number shows that one alone, a negative one (-1 - n) shows all but that
+  function drillsHTML(p, d, only) {
     return p.drills.map(function (x, i) {
+      if (only !== undefined && (only >= 0 ? i !== only : i === -1 - only)) return "";
       var k = p.id + ":" + i, on = fresh(d[k]);
       return '<label class="gm-th-drill"><input type="checkbox" data-th="' + e(p.id) + '" data-i="' + i + '"' + (on ? " checked" : "")
         + ' data-onchange="gmThreatTick(this.getAttribute(\'data-th\'),+this.getAttribute(\'data-i\'),this.checked)"><span><b>Try:</b> ' + e(x["try"])
@@ -19527,15 +19701,15 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var ok = ps.filter(function (p) { return rehearsed(p, d); }).length;
     var open = ps.filter(function (p) { return !rehearsed(p, d); }), top = open[0];
     var h = '<div class="cat-t" id="gmThreats">📡 Threats in the news<span class="pill pill-g">' + ok + " of " + ps.length + " rehearsed</span></div>"
-      + '<div class="info" style="font-size:12.5px">What criminals are doing now, from public news read daily, the most common and harmful first. Practise the top one; it takes five minutes.'
-      + (pk.generated ? ' <span class="muted">Updated ' + e(niceDay(pk.generated)) + ".</span>" : ' <span class="muted">Offline: the drills are here; headlines arrive when the app is opened online.</span>') + "</div>";
+      + '<div class="info" style="font-size:12.5px">What criminals are doing now, worst first. Practise the top one: five minutes.'
+      + (pk.generated ? ' <span class="muted">Updated ' + e(niceDay(pk.generated)) + ".</span>" : ' <span class="muted">Headlines arrive when you are online.</span>') + "</div>";
     if (top) {
       h += '<div class="card gm-th-top"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b>' + e(top.name) + "</b>" + heatTag(top, pk.days) + "</div>"
         + '<p style="margin:6px 0">' + e(top.story) + "</p>"
         + (top.news.length ? top.news.slice(0, 2).map(newsHTML).join("") : "")
         + '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:12.5px">Signs to watch for</summary><ul style="margin:4px 0 0;padding-inline-start:18px">'
         + top.signs.map(function (s) { return "<li>" + e(s) + "</li>"; }).join("") + "</ul></details>"
-        + drillsHTML(top, d) + "</div>";
+        + oneDrillHTML(top, d) + "</div>";
     } else {
       h += '<div class="card gm-th-top"><b>Every threat rehearsed in the last ' + FRESH_DAYS + " days.</b> New headlines will bring one back when it matters.</div>";
     }
@@ -19592,6 +19766,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + "html body .kc.riskc.gm-start-here{box-shadow:0 0 0 1.5px var(--gold),0 8px 22px rgba(138,180,248,.18)}"
       + ".gm-start{font-size:12px;font-weight:800;letter-spacing:.3px;color:#0b57d0;margin-top:6px}html[data-theme=dark] .gm-start{color:var(--gold)}"
       // The stage chooser: one quiet segmented control instead of five chunky pills.
+      + ".gm-home-fact{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 2px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;font-size:15px;text-align:start;cursor:pointer}.gm-home-fact b{text-align:end;overflow-wrap:anywhere;min-width:0}.gm-home-none{font-weight:600;text-decoration:underline;text-underline-offset:3px}"
+      + ".gm-home-facts{margin-bottom:12px}.btn-sm.gm-home-ask{display:block;width:100%;min-height:48px;margin:6px 0;font-size:15px;background:var(--sx-sel-bg);color:var(--text)}.gm-home-ex{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;font-size:15px}.gm-home-ex>div{flex:1 1 180px}.gm-home-ex .btn-sm{min-height:48px}"
       + ".gm-qtaps{display:grid;grid-template-columns:1fr;gap:8px}.gm-qtap{min-height:48px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-align:start;padding:10px 14px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(138,180,248,.25)}.gm-qtap:active{transform:scale(.98)}"
       // The Wheel's 1-10 keys: the keycap tray and the jade choice live in the shared look (guiding-map/shared/lux.css);
       // here only the Life OS's dark-theme context sits on top.
@@ -20579,7 +20755,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var list = pfList(); if (!list.length) return "";
     pfStyle();
     var m = pfState(), open = list.filter(function (c) { return c.id === m.open; })[0];
-    var h = '<div class="cat-t">Before a big moment</div><div class="road-col gm-pf" style="margin-bottom:12px">'
+    var h = '<details class="road-col gm-pf gm-risk-fold" style="margin-bottom:12px"' + (open ? " open" : "") + '><summary style="cursor:pointer;font-weight:800">Before a big moment</summary>'
       + '<div style="font-size:12.5px;color:var(--muted)">A pilot’s habit: a short checklist before anything you cannot easily undo.</div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + list.map(function (c) {
         return '<button type="button" class="chip' + (open && open.id === c.id ? " on" : "") + '" aria-pressed="' + (open && open.id === c.id ? "true" : "false") + '" data-onclick="gmPfOpen(\'' + esc(c.id) + '\')">' + esc(c.moment) + '</button>';
@@ -20597,7 +20773,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         }).join("") + '</ol>'
         + (n ? '<button type="button" class="gm-quiet" data-onclick="gmPfReset(\'' + esc(open.id) + '\')">Start again (for the next time)</button>' : "") + '</div>';
     }
-    return h + '</div>';
+    return h + '</details>';
   };
 
   /* ── The expert council, item 3: early-warning signs (an intelligence analyst's indicators and warnings, a doctor's vital
@@ -20639,13 +20815,14 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmSignsHTML = function () {
     var sg = window.gmSigns(); if (!sg.length) return "";
     var order = { low: 0, watch: 1, good: 2 }; sg.sort(function (a, b) { return order[a.st] - order[b.st]; });
-    return '<div class="cat-t">Early warning signs</div><div class="road-col gm-signs" style="margin-bottom:12px">'
+    var hot = sg.filter(function (x) { return x.st !== "good"; }).length;   // all fine: one calm line; anything amber or red is in view
+    return '<details class="road-col gm-signs gm-risk-fold" style="margin-bottom:12px"' + (hot ? " open" : "") + '><summary style="cursor:pointer;font-weight:800">Early warning signs <span style="font-weight:500;color:var(--muted)">\u00b7 ' + (hot ? hot + (hot === 1 ? " needs" : " need") + " you" : "all fine") + '</span></summary>'
       + '<div style="font-size:12.5px;color:var(--muted)">Read them like vital signs: red asks for one action this week, amber is a watch, green is fine.</div>'
-      + sg.map(function (x) {
-        return '<div class="gm-sign" data-sign="' + esc(x.id) + '" style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:140px">' + esc(x.t) + '</b>'
+      + sg.map(function (x, at) {
+        return (hot && at === hot ? '<details class="gm-signs-fine"><summary style="cursor:pointer;font-size:15px">' + (sg.length - hot) + (sg.length - hot === 1 ? " more is fine" : " more are fine") + '</summary>' : "") + '<div class="gm-sign" data-sign="' + esc(x.id) + '" style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:140px">' + esc(x.t) + '</b>'
           + swBadge(x.st, x.v) + '</div>' + (x.st !== "good" ? '<div style="font-size:12.5px;margin-top:4px">' + esc(x.fix) + '</div>' : "")
           + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(x.why) + '</div></div>';
-      }).join("") + '</div>';
+      }).join("") + (hot && hot < sg.length ? '</details>' : "") + '</details>';
   };
   window.gmSignSeen = function (v) { S_("gm_sign_seen", String(v || "")); goTab("risk"); };   // S_ lives in this closure, so the link calls this
   // Today: one calm line for the most urgent red sign, above the daily three, at most once a day until the person taps it.
@@ -21565,12 +21742,11 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var rows = renewRows(), doneCount = renewItems().filter(function (x) { return x.done; }).length;
     var h = '<div class="gm-renewals" role="region" aria-label="Renewals">'
       + '<div class="cat-t" style="margin-top:0">Renewals</div>'
-      + '<div class="info">Pick what expires and type its date once. The estate warns you inside each item\u2019s lead days, and Renewed rolls the date forward.</div>';
+      + (renewItems().length ? "" : '<div class="info">Add your first one, a passport, a policy or a licence, and it will warn you in time.</div>');
     if (!rows.open && rows.next) h += '<div class="info gm-renew-calm">All current. Next: <b>' + esc(renewName(rows.next)) + '</b> on ' + esc(renewDay(rows.next.date)) + '.</div>';
-    else if (!rows.open) h += '<div class="info">Nothing is due yet. Add something that expires \u2014 your first one \u2014 and it will warn you in time.</div>';
-    else h += renewOpenCard(rows.open);
+    else if (rows.open) h += renewOpenCard(rows.open);
     if (rows.later.length) h += '<details class="road-col gm-renew-later" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + rows.later.length + ')</summary>' + rows.later.map(renewLaterCard).join("") + '</details>';
-    h += renewFormHTML(!renewItems().length);
+    h += renewFormHTML(false);
     if (doneCount) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Renewed (' + doneCount + ')</summary><div style="font-size:12.5px;color:var(--muted);margin-top:6px">Once-only items are kept here after you renew them, with no date to chase.</div></details>';
     return h + '</div>';
   };
