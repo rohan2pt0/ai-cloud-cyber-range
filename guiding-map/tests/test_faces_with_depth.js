@@ -1,5 +1,5 @@
 // Faces with depth (owner 2026-12-30: "need more realistic things especially faces"): shade that lies in an eye socket and under a chin, skin as sharp as it was photographed, hair that ends softly, and
-// colour as a camera sees it. Read from the source and from the files the app carries; how it looks was judged on pictures.
+// white light, so skin keeps its own colour. Read from the source and from the files the app carries; how it looks was judged on pictures.
 const fs = require("fs"), path = require("path"), D = path.join(__dirname, ".."), W = path.join(D, "moves/people"), rd = f => fs.readFileSync(path.join(D, f), "utf8");
 let P = 0, F = 0; const ok = (n, c, d) => { c ? P++ : (F++, console.log("  ✗ " + n + (d === undefined ? "" : " :: " + String(d).slice(0, 300)))); };
 const src = rd("../tools/figures/room3d.js"), eye = rd("../tools/figures/eye.js"), py = rd("../tools/figures/depth.py"), room = rd("moves/3d/room.js"), who = fs.readdirSync(W).filter(f => /^[wm]\d+\.glb$/.test(f)).map(f => f.slice(0, -4));
@@ -12,7 +12,7 @@ if (!gone.length) {
 const box = /BOX = \(([^)]+)\)/.exec(py)[1].split(",").map(Number), js = (/BOX = \[([^\]]+)\]/.exec(eye) || [, ""])[1].split(",").map(Number); ok("the tool and the room agree on where the face is", box.length === 4 && box.join() === js.join(), box + " / " + js);
 ok("a missing file never leaves a hole: the old skin stays", /-ao\.webp"\)\.catch\(\(\) => null\)/.test(src) && /-face-n\.webp"\)\]\)\.catch\(\(\) => null\)/.test(src));
 ok("soft hair ends only where the device can carry them", /kind === "hair" && !lite\) ends\(/.test(src) && /transparent: true, depthWrite: false/.test(src));
-ok("true colours, not a poster's", /NeutralToneMapping/.test(src) && !/ACESFilmic/.test(src));
+ok("whoever tells you the day stands in white light: skin keeps its own colour", /sun\.color\.set\(0xf6f6ff\)/.test(src) && /DirectionalLight\(0xffd9b4, 0\.7\)/.test(src));
 const door = new RegExp(/location ~ "(\^\/\(\?:moves\/3d\/room[^"]+)"/.exec(rd("../local/compose/front-door.conf.template"))[1]), at = f => door.test("/moves/people/" + f);
 ok("the TV may fetch them for the news without a sign-in", NEW.every(k => at("w4-" + k + ".webp")) && at("w4-head-n.webp") && at("w4.glb")); ok("and nothing else opens with them", !at("w4-hair-ao.webp") && !at("w4-notes.webp") && !at("../w4-face.webp") && !at("w4-face.webp.bak") && !at("w4-face.html"));
 ok("it is in what the app carries, and still light", ["uFaceN", "-ao.webp", "-face.webp"].every(x => room.includes(x)) && room.length < 700000, room.length);
