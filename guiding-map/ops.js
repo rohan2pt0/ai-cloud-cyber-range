@@ -21702,14 +21702,16 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var said = window.gmFold.line("renew");
     return '<details class="road-col gm-renew-add" style="margin-top:10px"' + (said ? window.gmFold.attrs("renew") : openNow ? " open" : "") + '>'
       + '<summary style="cursor:pointer;font-weight:800;font-size:13px">' + esc(said || "Add something that expires") + '</summary>'
-      + '<label class="f-label" for="gmRenewPick" style="margin-top:8px">What expires?</label>'
+      + '<div class="gm-renew-form" hidden><label class="f-label" for="gmRenewPick" style="margin-top:8px">What expires?</label>'
       + '<select id="gmRenewPick">' + opts + '</select>'
       + '<label class="f-label" for="gmRenewLabel">Which one? (optional: Car, Bike, Parents)</label>'
       + '<input id="gmRenewLabel" maxlength="40" placeholder="Leave empty if you have only one">'
       + '<label class="f-label" for="gmRenewDate">Its date (type it once)</label>'
       + '<input id="gmRenewDate" type="date">'
-      + '<div style="margin-top:8px"><button type="button" class="btn-sm" data-renew-add="1" data-gm="gmRenewAdd">Add this renewal</button></div></details>';
+      + '<div style="margin-top:8px"><button type="button" class="btn-sm" data-renew-add="1" data-gm="gmRenewAdd">Add this renewal</button></div></div></details>';
   }
+  // the form is not there at all until its line is opened: a screen reader, a script or a hurried thumb never meets a button it cannot press
+  document.addEventListener("toggle", function (e) { var b = e.target && e.target.classList && e.target.classList.contains("gm-renew-add") && e.target.querySelector(".gm-renew-form"); if (b) b.hidden = !e.target.open; }, true);
   window.gmRenewAdd = function () {
     var sel = document.getElementById("gmRenewPick"), inp = document.getElementById("gmRenewDate");
     var id = sel ? String(sel.value || "") : "", day = inp ? String(inp.value || "").trim() : "";
