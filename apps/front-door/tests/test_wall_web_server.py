@@ -35,12 +35,12 @@ def test_the_link_reaches_the_door_and_only_from_its_own_pages(site):  # noqa: F
 
 
 def test_the_one_who_tells_the_day_comes_by_name_and_nothing_beside_them(site):  # noqa: F811
-    for path in ("/moves/3d/room.js", "/presence/cast.js", "/moves/people/w1.glb", "/moves/people/m12-head-n.webp", "/moves/people/loft.hdr"):
+    for path in ("/moves/3d/room.js", "/presence/cast.js", "/moves/people/w1.glb", "/moves/people/m12-head-n.webp", "/moves/people/loft.hdr", "/wall/hands.html", "/living/heart.js", "/moves/3d/chest.bin"):
         code, _, body = site(path, signed=True, Tailscale_User_Login="owner@example.test")
         got = json.loads(body)
         assert code == 200 and got["path"] == path and not got["head"].get("cookie") and not got["head"].get("tailscale-user-login")
         assert site(path)[0] == 200 and site(path, "POST", body=b"{}")[0] == 403
-    for path in ("/moves/3d/view.js", "/presence/people.js", "/moves/people/wear.json", "/moves/people/voice/bf_emma/lips.json", "/moves/people/../../ops.js", "/moves/people/w1.glb/x", "/wall/may", "/wall/may-speak", "/voice/say"):
+    for path in ("/heart.html", "/heart/heart.js", "/living/alive.js", "/moves/3d/view.js", "/presence/people.js", "/moves/people/wear.json", "/moves/people/voice/bf_emma/lips.json", "/moves/people/../../ops.js", "/moves/people/w1.glb/x", "/wall/may", "/wall/may-speak", "/voice/say"):
         code, _, body = site(path)
         assert code in (400, 401, 404) and b'"path"' not in body, path
 

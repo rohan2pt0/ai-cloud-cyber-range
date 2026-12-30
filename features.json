@@ -1338,6 +1338,38 @@
    "shows": "My SecuRAX: Find, then The atelier"
   },
   {
+   "id": "your-heart",
+   "group": "Your own tools",
+   "icon": "heart",
+   "name": "Your heart: a true heart that beats with yours",
+   "added": "2026-12-30",
+   "what": "Rest a fingertip on the phone's camera and an anatomically true heart takes up your own beat, the music takes its pace, and two minutes of slow breath follow, six breaths a minute. Then you meet your heart again and see what changed, said honestly. The picture becomes one colour on the device and is forgotten. No camera? Tap along with your pulse.",
+   "command": "lifeos",
+   "doc": "specs/your-heart.md",
+   "open": {
+    "cmd": "./securax open",
+    "path": "/heart.html"
+   },
+   "outcome": "Two calm minutes before a hard talk, after a run or before sleep, with your own heart as the proof.",
+   "shows": "My SecuRAX: Find, then Your heart"
+  },
+  {
+   "id": "hands-that-save",
+   "group": "Your own tools",
+   "icon": "heart",
+   "name": "Hands that save: learn CPR in one minute, on a cushion",
+   "added": "2026-12-30",
+   "what": "Lay the phone on a firm cushion under a towel and push to the music. It feels each push, says faster, slower or exactly this, and a see-through body on the phone or the TV shows your pushes carry the blood to the brain, and what a pause does. In a real emergency: the number to call first, the five steps, and the beat. The pace is the 2025 guidelines'.",
+   "command": "door",
+   "doc": "specs/your-heart.md",
+   "open": {
+    "cmd": "./securax open",
+    "path": "/wall/hands.html"
+   },
+   "outcome": "Everyone at home knows what to do with their two hands when a heart stops.",
+   "shows": "My SecuRAX: Find, then Hands that save; on the TV, from the wand"
+  },
+  {
    "id": "living-globe",
    "group": "Your own tools",
    "icon": "book",

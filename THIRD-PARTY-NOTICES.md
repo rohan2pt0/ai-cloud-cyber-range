@@ -96,13 +96,13 @@ Notes and mix are ours (`tools/first_light_score.py`, and `tools/story_score.py`
 S. Christian Collins, an adaptation of FluidR3 Mono (© 2014-2017 Michael Cowgill) and Fluid (R3) GM (© 2000-2002, 2008 Frank Wen), under
 the MIT licence, with some parts in the public domain or CC0, the Splendid grand piano among them. The SoundFont itself is not shipped.
 
-## The anatomical figure (guiding-map/moves/3d/figure.glb, guiding-map/moves/*.webp)
+## The anatomical figure, the heart and the chest (guiding-map/moves/3d/figure.glb, heart.bin, chest.bin, guiding-map/moves/*.webp)
 
 - **What:** the muscles, tendons and bones of the figure who shows the strength moves.
 - **Credit:** BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 - **Licence:** https://creativecommons.org/licenses/by/4.0/ (the database's own page: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
 - **What we changed:** made lighter, joined into named muscles, hung on joints fitted to the bones and set in motion; latissimus dorsi is modelled by us,
-  and rectus abdominis is parted from the external oblique. His head is from MakeHuman (CC0).
+  and rectus abdominis is parted from the external oblique. In the chest, two short tubes we drew join each neck artery where the atlas leaves a gap. His head is from MakeHuman (CC0).
 - **The person** (guiding-map/moves/3d/person.glb) is made with MakeHuman's body, skins, hair, eyes and shoes, all CC0; which muscle lies under each point of him comes
   from the atlas above.
 - **Made by:** `tools/anatomy/`. The credit is also shown in the app, on every muscle's card.

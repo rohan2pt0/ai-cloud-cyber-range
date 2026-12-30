@@ -47,6 +47,7 @@ def test_a_move_is_rebuilt_from_known_fields():
         with pytest.raises(HTTPException):
             move(bad)
     assert move({"t": "zoom", "k": -3})["k"] == 0.2
+    assert move({"t": "push", "r": 1e9, "who": "x"}) == {"t": "push", "r": 250} and move({"t": "push", "r": -4})["r"] == 0
 
 
 def test_it_stays_small_and_ends():
