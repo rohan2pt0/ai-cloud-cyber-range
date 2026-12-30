@@ -11446,7 +11446,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + "#gmNoteEditor .gm-ne-title,#gmNoteEditor .gm-ne-body,#gmNoteEditor .gm-cl-t,#gmNoteEditor .gm-sp-amt input{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}"
       + "#gmNoteEditor .gm-cl-box,#gmNoteEditor .gm-cl-del,#gmNoteEditor .gm-cl-add,#gmNoteEditor .gm-sp-cancel,#gmNoteEditor .gm-ne-back{box-shadow:none!important;border:0!important;background:none!important}"
       + "#gmNoteEditor .gm-sp-cat,#gmNoteEditor .gm-sp-go,#gmNoteEditor .gm-ne-tool{box-shadow:none!important}"
-      + "#gmNoteEditor .gm-ne-title:focus-visible,#gmNoteEditor .gm-cl-t:focus-visible{outline:none}"
+      + "html #gmNoteEditor .gm-ne-body:focus-visible,#gmNoteEditor .gm-ne-title:focus-visible,#gmNoteEditor .gm-cl-t:focus-visible{outline:none!important}#gmNoteUsual{margin-bottom:10px}"
       + "html:not([data-theme=dark]) #gmNoteEditor .gm-ne-back,html:not([data-theme=dark]) #gmNoteEditor .gm-sp-cancel{color:#1a56c4!important}"
       + "html:not([data-theme=dark]) #gmNoteEditor .gm-sp-go{background:#1a56c4;color:#fff}"
       + "html:not([data-theme=dark]) #gmNoteEditor .gm-cl-box[aria-checked=true]::before{border-color:#1a56c4;background-color:#1a56c4}";
@@ -16753,6 +16753,24 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmNoteRemind = function () {
     if (_neW && _neW.sum) { var b = document.getElementById("gmNoteBody"); b.setRangeText(" " + _neW.sum, _neW.at, _neW.at, "end"); b.focus(); b.dispatchEvent(new Event("input", { bubbles: true })); neWhen(); return; }
     if (!_neW || _neDone[_neW.key]) return; if (window.gmTypeRemind(_neW.line)) { _neDone[_neW.key] = 1; neWhen(); } };
+  // An empty new note offers the titles this person starts again and again, three at most, before anything is typed (likely-next). Counted here, sent nowhere.
+  function neTitles() {
+    var by = {}; ibAll().slice(0, 500).forEach(function (x) {
+      var k = x && x.kind === "note" ? String(x.t || "").split("\n")[0].trim() : "", l = k.toLowerCase(); if (!k || k.length > 40 || /\d/.test(k)) return;
+      if (!by[l]) by[l] = { t: k, n: 0 }; by[l].n++;
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).filter(function (x) { return x.n > 1; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3).map(function (x) { return x.t; });
+  }
+  function neUsual(el) {
+    var us = neTitles(), ti = document.getElementById("gmNoteTitle"); if (!us.length || !ti) return;
+    ti.insertAdjacentHTML("afterend", '<div class="gm-sp-wrap" id="gmNoteUsual" role="group" aria-label="Titles you use often">' + us.map(function (t) {
+      return '<button type="button" class="gm-sp-cat" data-gm="gmNoteUsual" data-arg="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div>');
+    var off = function () { var u = document.getElementById("gmNoteUsual"); if (u) u.remove(); el.removeEventListener("input", off); }; el.addEventListener("input", off);
+  }
+  window.gmNoteUsual = function (t) {
+    var ti = document.getElementById("gmNoteTitle"), bd = document.getElementById("gmNoteBody"); if (!ti || !bd) return;
+    ti.value = String(t || "").slice(0, 40); ti.dispatchEvent(new Event("input", { bubbles: true })); try { bd.focus(); } catch (e) {}
+  };
   window.gmNoteEditor = function (id) {
     var open = neEl(); if (open) open.parentNode.removeChild(open);
     _cl = null;
@@ -16793,6 +16811,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     try { _nePushed = true; history.pushState({ gmNoteEditor: 1 }, "", location.pathname); } catch (e) { _nePushed = false; }
     neGrow();
     if (clIs(body)) { clOpen(); return; }
+    if (!it) neUsual(el);
     if (!it) try { bd.focus(); } catch (e) {}   // a new note is for writing; an old one opens to be read, with no keyboard over it
   };
   /* Checklist and Spend open real tools, like Keep (owner 2026-12-02: they "don't open anything yet"). A checklist is
@@ -22716,6 +22735,16 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       return '<button data-g="' + gi + '" data-i="' + i + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;background:var(--cardAlt);color:var(--text);border:1px solid var(--border);border-radius:10px;cursor:pointer">'
         + '<span style="font-weight:600;font-size:16px;line-height:1.35">' + hot(it.t) + '</span><span style="font-size:14px;color:var(--muted)">' + esc(it.sub) + '</span></button>';
     }
+    // Nothing typed yet: what was opened from here before, and the page of things to walk into. Only a title is kept, on this device, six at most; one that is
+    // gone, or locked away, is not found again and so not shown.
+    function lately() {
+      var seen = {}, a = G("gm_find_last", []), hit = []; (Array.isArray(a) ? a : []).forEach(function (t) {
+        var n = norm(t), it = null; if (!n || seen[n] || hit.length > 3) return; seen[n] = 1;
+        gmFind(String(t)).some(function (g) { return g.items.some(function (x) { return norm(x.t) === n && (it = x); }); }); if (it && norm(it.t) !== "explore") hit.push(it);
+      });
+      return (hit.length ? [{ kind: "Opened lately", items: hit }] : []).concat(window.gmExplore ? [{ kind: "Worth a look", items: [{ t: "Explore", sub: "The living earth, your heart, your council and more", run: window.gmExplore }] }] : []);
+    }
+    function keep(it) { var a = G("gm_find_last", []), t = String(it.t || "").slice(0, 80); if (!t) return; a = [t].concat((Array.isArray(a) ? a : []).filter(function (x) { return x !== t; })).slice(0, 6); try { localStorage.setItem("gm_find_last", JSON.stringify(a)); } catch (e) {} }
     function render() {
       last = window.gmFind ? gmFind(inp.value) : [];
       var mk = window.gmTypeDo(inp.value); shown = last;
@@ -22724,13 +22753,15 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       }
       if (mk.first.length) shown = [{ kind: "Straight away", items: mk.first }].concat(shown);
       if (mk.last.length) shown = shown.concat([{ kind: "Do something with it", items: mk.last }]);
-      out.innerHTML = shown.length ? shown.map(function (g) {
+      var bare = !inp.value.trim(); if (bare) try { shown = lately(); } catch (e) {}
+      out.innerHTML = (bare ? '<p class="gm-find-tip" style="font-size:14px;line-height:1.45;color:var(--muted);margin:0 2px 4px">Any word, a sum like 18% of 5400, or a reminder like call the bank tomorrow.</p>' : "") + (shown.length ? shown.map(function (g) {
         return '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:8px 0 5px">' + g.kind + '</div>'
           + g.items.map(function (it, i) { return row(it, shown.indexOf(g), i); }).join("");
-      }).join("") : '<div style="font-size:12.5px;color:var(--muted);padding:4px 2px">' + (inp.value.trim().length < 2 ? "Two letters or more." : "Nothing found.") + '</div>';
+      }).join("") : '<div style="font-size:12.5px;color:var(--muted);padding:4px 2px">' + (bare ? "" : inp.value.trim().length < 2 ? "Two letters or more." : "Nothing found.") + '</div>');
     }
     function openIt(it) {
       if (!it) return;
+      if (last.some(function (g) { return g.items.indexOf(it) >= 0; })) keep(it);
       gmClose();
       if (typeof it.run === "function") { try { it.run(); } catch (e) {} return; }
       if (typeof goTab === "function" && it.go) { try { goTab(it.go); } catch (e) {} }
@@ -22738,7 +22769,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     inp.addEventListener("input", render);
     inp.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.preventDefault(); gmClose(); }
-      else if (e.key === "Enter") { e.preventDefault(); openIt(shown.length && shown[0].items.length ? shown[0].items[0] : null); if (!shown.length) gmClose(); }
+      else if (e.key === "Enter") { e.preventDefault(); openIt(inp.value.trim() && shown.length && shown[0].items.length ? shown[0].items[0] : null); if (!shown.length || !inp.value.trim()) gmClose(); }
     });
     out.addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("[data-g][data-i]") : null; if (!b) return;
@@ -23980,16 +24011,33 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       action: "Bank deposits: RBI's UDGAM (udgam.rbi.org.in). Mutual funds: MITRA on mfcentral.com. Insurance: each insurer's unclaimed-amounts page." }
   ];
   var MAX_VITAL = 3;
+  // Why an item fits, as yes/no facts that can be shown to anyone: never a birth date, an exact age or an ID number (ticket-predicates).
+  // An age nobody gave is not a fact: the item still shows, and says the age is assumed.
+  window.gmFacts = function (m, today) {
+    m = m || {}; var a = typeof m.age === "number" ? m.age : m.dob ? ageOn(m.dob, day(today)) : null; if (m.assumed) a = null;
+    var in_ = function (lo, hi) { return a !== null && a >= lo && a <= hi; };
+    return { age18plus: in_(18, 200), age60plus: in_(60, 200), age70plus: in_(70, 200), age18to50: in_(18, 50), age18to70: in_(18, 70), under10: in_(0, 9), child: in_(0, 17),
+      student: !!m.student, earner: !!(m.salaried || m.earner), helper: m.role === "help" };
+  };
+  var SAY = { age18plus: "age 18 or more", age60plus: "age 60 or more", age70plus: "age 70 or more", age18to50: "age 18 to 50", age18to70: "age 18 to 70", under10: "under 10 years old",
+    child: "under 18", student: "a student", earner: "paid a salary", helper: "works in your home" };
+  var BY = { "aadhaar-mail": ["age18plus"], vaccines: ["child"], jeevan: ["age60plus"], "ppf-child": ["child"], pan: ["age18plus"], nominee: ["age18plus"], eia: ["age18plus"], uan: ["earner"], apaar: ["student"],
+    pmjjby: ["age18to50"], pmsby: ["age18to70"], vayvandana: ["age70plus"], sukanya: ["under10"], npsvatsalya: ["child"], scss: ["age60plus"], eshram: ["helper"], "pmsby-help": ["helper"], apy: ["helper"],
+    advisers: "one for the whole family", credit: "anyone who may borrow", pmjay: "one check for the whole family", helpers: "you may have someone who works in your home", lostmoney: "one search for the whole family" };
+  function because(id, f) {
+    var b = BY[id]; if (!b) return ["for everyone"]; if (typeof b === "string") return [b];
+    var yes = b.filter(function (k) { return f[k]; }).map(function (k) { return SAY[k]; }); return yes.length ? yes : ["an adult, as no birth date is given"];
+  }
   function val(x, m) { return typeof x === "function" ? x(m) : x; }
 
   // The members, from the profile the person already filled in. Nothing here is asked again.
   function members(p, t) {
     p = p || {}; var out = [], f = p.facts || {};
     var meAge = ageOn(p.dob, t);
-    out.push({ key: "me", role: "me", name: "You", age: meAge === null ? 30 : meAge, salaried: !!p.salaried });
+    out.push({ key: "me", role: "me", name: "You", age: meAge === null ? 30 : meAge, assumed: meAge === null, salaried: !!p.salaried });
     if ((p.pdob || p.pname) && f.partner !== false) {
       var pa = ageOn(p.pdob, t);
-      out.push({ key: "partner", role: "partner", name: first(p.pname, "Partner"), age: pa === null ? 30 : pa, salaried: !!p.psalaried });
+      out.push({ key: "partner", role: "partner", name: first(p.pname, "Partner"), age: pa === null ? 30 : pa, assumed: pa === null, salaried: !!p.psalaried });
     }
     if (f.kids !== false) (Array.isArray(p.kids) ? p.kids : []).forEach(function (k, i) {
       if (!k || !k.name) return; var a = ageOn(k.dob, t); if (a === null) return;
@@ -24001,7 +24049,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (!q) return; var a = q.dob ? ageOn(q.dob, t) : +q.age > 0 ? Math.round(+q.age) : null; if (a === null) return;
       out.push({ key: "parent:" + i, role: "parent", name: first(q.name, i ? "Parent " + (i + 1) : "Parents"), age: a });
     });
-    if (p.staff) out.push({ key: "help", role: "help", name: "Your helpers", age: 30 });
+    if (p.staff) out.push({ key: "help", role: "help", name: "Your helpers", age: 30, assumed: true });
     return out;
   }
 
@@ -24011,11 +24059,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var region = p.region === "global" ? "global" : "local";
     var ms = members(p, t), all = [];
     ms.forEach(function (m) {
+      var facts = window.gmFacts(m);
       m.items = region === "global" ? [] : ITEMS.filter(function (it) { return it.who(m, c) && !(it.till && t > new Date(it.till + "T23:59:59")); }).map(function (it) {
         var score = Math.round(it.risk * (it.reach || 1) / it.effort);   // reach: how many people one done item protects
         var key = m.key + "|" + it.id, done = typeof st[key] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st[key]);
         if (it.yearly && done) done = (t - new Date(st[key])) < 365 * 864e5;   // the yearly search comes back after a year
-        var o = { id: it.id, key: key, member: m.key, who: m.name, label: val(it.label, m), why: it.why, action: val(it.action, m),
+        var o = { id: it.id, key: key, member: m.key, who: m.name, label: val(it.label, m), why: it.why, because: because(it.id, facts), action: val(it.action, m),
           kind: it.kind, src: it.src, where: "IN", score: score, done: !!done };
         all.push(o); return o;
       });
@@ -24068,7 +24117,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function rowHTML(x, withWho) {
     return '<div class="gm-vital-i" data-item="' + esc(x.id) + '" data-done="' + (x.done ? "1" : "0") + '" data-kind="' + esc(x.kind) + '">'
       + '<div class="gm-vital-tx"><div class="gm-vital-l">' + (withWho ? esc(x.who) + ": " : "") + esc(x.label) + (x.kind === "option" ? ' <span class="gm-vital-opt">option</span>' : "") + '</div>'
-      + '<div class="gm-vital-w">' + esc(x.why) + '</div><div class="gm-vital-a">' + esc(x.action) + '</div></div>'
+      + '<div class="gm-vital-w">' + esc(x.why) + '</div><div class="gm-vital-a">' + esc(x.action) + '</div>' + (BY[x.id] ? '<div class="gm-vital-a gm-vital-f">Fits because: ' + esc(x.because.join(", ")) + '</div>' : "") + '</div>'
       + '<button type="button" class="gm-quiet gm-vital-b" data-gm="gmVitalDone" data-arg="' + esc(x.key) + '" aria-pressed="' + (x.done ? "true" : "false") + '">'
       + (x.done ? "Undo" : "Done") + '</button></div>';
   }
@@ -24084,7 +24133,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var byM = v.members.map(function (m) {
       var rest = m.items.filter(function (x) { return v.vital.indexOf(x) < 0; });
       if (!rest.length) return "";
-      return '<div class="gm-vital-m" data-member="' + esc(m.key) + '"><div class="gm-vital-mh">' + esc(m.name) + (m.role === "help" ? "" : " · " + m.age) + '</div>'
+      return '<div class="gm-vital-m" data-member="' + esc(m.key) + '"><div class="gm-vital-mh">' + esc(m.name) + (m.assumed ? "" : " · " + m.age) + '</div>'
         + rest.map(function (x) { return rowHTML(x, false); }).join("") + '</div>';
     }).join("");
     if (byM) h += '<details class="gm-vital-later"><summary>Later (' + v.later.length + ') and done (' + v.done + ')</summary>' + byM
@@ -24156,7 +24205,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + ".gm-vital-tx{flex:1;min-width:0;overflow-wrap:anywhere}"
       + ".gm-vital-l{font-size:16px;font-weight:700;color:var(--text);line-height:1.4}"
       + ".gm-vital-w,.gm-vital-a{font-size:14px;color:var(--muted);line-height:1.5;margin-top:2px}"
-      + ".gm-vital-a{color:var(--text)}"
+      + ".gm-vital-a{color:var(--text)}.gm-vital-f{color:var(--muted)}"
       + ".gm-vital-opt{font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:0 6px}"
       + ".gm-vital-b{min-height:44px;min-width:64px;flex:0 0 auto}"
       + ".gm-vital-later > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--text)}"

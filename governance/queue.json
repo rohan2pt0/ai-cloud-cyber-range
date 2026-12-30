@@ -4485,10 +4485,10 @@
       "id": "likely-next",
       "ask": "Owner 2026-12-01: tap to complete the most likely next entry in the + sheet (chips before typing, from the person's own history)",
       "added": "2026-12-01",
-      "due": "2026-12-08",
+      "due": "2027-01-20",
       "state": "open",
       "brief": "Life OS notes editor: an empty new note offers up to three chips with the titles this person starts most often, so a usual note is one tap (owner 2026-12-01; queue id likely-next, slice 1 of 1).\nTest first: add guiding-map/tests/test_note_usual.js (jsdom, copy the set-up of test_spend_quick.js). It must fail now because no chips exist. It passes when: a title used on two or more notes in gm_inbox is offered, the most used first, at most three; a title used once, one with a digit or one over 40 characters is not; a tap puts the title in the note and removes the chips; typing removes them too; with no history there is no empty row.\nChange: guiding-map/ops.js (gmNoteEditor, near spUsual, which already does this for spends). Then node build.js. Do not touch: gmNoteSpend, the checklist, saved notes.\nReuse: the counting of spUsual and its gm-sp-cat chip; esc for every title; never a new class.\nLook: glass-and-clarity; python3 -m lifecycle.clarity among the checks.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test_note_usual to npm test in guiding-map/package.json.\nOut of scope (a later slice): chips for times, dates or people.",
-      "next": "brief38 was delegated on origin/gemini-feel; review its branch, run every test one by one (scratchpad runall.sh pattern), merge after #462. Also here (rerun-unfinished-slices): Re-brief one at a time, on main after #462: Notes slice 3 smart dates, Notes slice 4 Keep grid, notes auto-filed to a wheel area, one person to reach, the Mirror Check in the weekly review, auto let-go after two ignores,"
+      "next": "The titles you use often are offered on an empty new note since 2026-12-30 (test_note_usual). Left, one at a time: notes filed to a wheel area by themselves, one person to reach, the Mirror Check in the weekly review, let go after two ignores."
     },
     {
       "id": "calm-map",
@@ -5034,9 +5034,9 @@
       "ask": "Owner 2026-12-22: many vital items are missing from the wide overview. A search box on the wide overview (Ctrl+K) that finds a screen, a note, a goal or a figure: the app has find-and-do (Menu search) but the overview does not show it.",
       "added": "2026-12-22",
       "due": "2027-01-15",
-      "state": "open",
+      "state": "done",
       "tier": "opencode",
-      "next": "Reuse the existing find-and-do search; add one field in the overview header and the Ctrl+K key; test that a result opens its place."
+      "next": "Found built when looked at on 2026-12-30: the button in the overview header and Ctrl+K open Find, and a result opens its place (test191, test_find_everything). Added: Find shows what you opened from it lately, and Explore, before anything is typed (test_find_opens_kindly)."
     },
     {
       "id": "lifeos-ov-add-buttons",
@@ -5312,9 +5312,9 @@
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
       "due": "2026-12-26",
-      "state": "open",
+      "state": "done",
       "brief": "Life OS vital IDs card: each scheme a person qualifies for says why as yes/no facts (\"age 60 or more\", \"a student\"), never the birth date, the exact age or an ID number, so the reason can be shared or shown to an agent safely (owner 2026-12-22; queue id ticket-predicates, slice 1 of 1).\nTest first: add guiding-map/tests/test385.js (jsdom, copy the set-up of test348.js). It must fail now because gmVitalIds items have no because field and window.gmFacts does not exist. It passes when: gmFacts(member) returns only true/false keys (age60plus, age18to50, age18to70, student, child, earner); every gmVitalIds item has because, a non-empty list of plain fact phrases; for a fake member born 1960-01-01 the SCSS or Vay Vandana item's because includes \"age 60 or more\" and no item text or because contains \"1960\", the age number or a 12-digit run.\nChange: guiding-map/ops.js (gmVitalIds and its ITEMS who() rules near line 18290: derive facts once per member with gmFacts, rules read facts; add because to each item; show because as one quiet line under the row); then node build.js. Do not touch: scoring, the done flags in gm_vital, other cards.\nReuse: members(p, t) for age; K.t for every phrase; the existing quiet line class on the card.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test385 to npm test in guiding-map/package.json.\nOut of scope (a later slice): sharing facts with an agent inside a ticket, verifiable credentials.",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR Also here (ticket-predicates): scheme eligibility as yes/no facts on the vital IDs card, never the birth date or ID",
+      "next": "Done 2026-12-30: gmFacts and a 'Fits because' line on each scheme (test385). An age nobody gave is never claimed.",
       "spec": "docs/specs/doot-adoption.md"
     },
     {
@@ -5413,10 +5413,10 @@
       "id": "tk-voice-1",
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
-      "due": "2026-12-28",
+      "due": "2027-02-15",
       "state": "open",
       "brief": "Life OS: a ticket card can be heard, in the person's language with the phone's own offline voice, and what is read aloud is exactly the words the card shows and hashes, so a person who reads little hears the same thing they agree to (owner 2026-12-22; queue id voice-first, slice 1 of 2).\nTest first: add guiding-map/tests/test372.js (jsdom, copy the set-up of test368.js; stub window.speechSynthesis and SpeechSynthesisUtterance with one fake voice per language). It must fail now because ticket cards get no speaker button. It passes when: a pending ticket card gets one .gm-say button when a voice exists for the chosen language and none when it does not; pressing it speaks text equal to the card's shown words (the same string whose hash is shownHash), never AI text; pressing again while speaking stops it; the button uses data-gm, not onclick, and has an aria-label from K.t.\nChange: guiding-map/ops.js (the Listen block near \"Listen: the screen read aloud\": let gmSayButtons also cover ticket cards and speak their shown text; expose that text from gmTicketCard); then node build.js. Do not touch: gmTicket checks, the hero and greeting speaker, the inbox order.\nReuse: voiceFor, CODES and the .gm-say button; K.t for the label.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test372 to npm test in guiding-map/package.json.\nOut of scope (a later slice): speaking an intent (voice input), T3 voice confirmation, more languages.",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR Also here (voice-first): the ticket card reads aloud in the person's language with the browser's own speech; no new service",
+      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR Also here (voice-first): the ticket card reads aloud in the person's language with the browser's own speech; no new service Moved on 2026-12-30: nothing in the app asks for a ticket yet, so no card is ever shown; build this once agent-mcp or tk-card-3 makes the first one.",
       "spec": "docs/specs/doot-adoption.md",
       "after_main": [
         [
@@ -5429,10 +5429,10 @@
       "id": "tk-card-2",
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
-      "due": "2026-12-28",
+      "due": "2027-02-15",
       "state": "open",
       "brief": "Life OS tickets: an unanswered ticket card goes away after 15 minutes, one Revoke all switch ends every ticket at once, and every allow, deny, expiry and revoke is written to a hash-chained log on the device (owner 2026-12-22; queue id ticket-card, slice 2 of 2).\nTest first: add guiding-map/tests/test374.js (jsdom, copy the set-up of test368.js). It must fail now because there is no gmTicketLog and pending cards never expire. It passes when: a pending ticket older than 15 minutes is no longer shown and is logged as expired; gmTicketRevokeAll() makes check() deny every ticket and logs one revoke-all entry; each log entry holds time, ticket hash, decision and prev (the hash of the entry before), and gmTicketLog.verify() is true on the real log and false after any entry's field is changed or an entry is removed; the log keeps the newest 500 entries.\nChange: guiding-map/ops.js (gmTicketLog and gmTicketRevokeAll beside gmTicketCard; pending expiry in the card list; log stored in gm_ticket_log); then node build.js. Do not touch: gmTicket check rules, gmTicketKey, other tabs.\nReuse: SHA-256 via crypto.subtle for entry hashes (gmTicket.hash is FNV, too weak); the quiet-action button for Revoke all with a typed confirmation; K.t for words.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test374 to npm test in guiding-map/package.json.\nOut of scope (a later slice): anchoring the log hash (OpenTimestamps or RFC 3161), Hyperledger Fabric.",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
+      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR Moved on 2026-12-30: nothing in the app asks for a ticket yet, so no card is ever shown; build this once agent-mcp or tk-card-3 makes the first one.",
       "spec": "docs/specs/doot-adoption.md",
       "after_main": [
         [

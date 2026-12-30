@@ -1,0 +1,1 @@
+An empty new note offers the titles you use again and again, so a usual note is one tap; and each scheme on the vital IDs card says why it fits in yes/no facts ("age 60 or more"), never a birth date, and never claims an age nobody gave
