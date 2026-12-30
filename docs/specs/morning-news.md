@@ -49,6 +49,11 @@ On a phone your own door knows, under the news, open **What you hear** and choos
 next news on. More lets three stories of a kind in, Less only one, and a liking moves a story as far as one more newsroom would. What four of them agree on is told to everyone. The door keeps four small numbers: no
 story you opened, no time, no person.
 
+## Three questions on Sunday
+
+On Sunday, after the news, the TV asks three questions from your week: why a story mattered, and three headlines to choose from. It waits seven seconds, so the room can call out an answer, and then tells it. There is
+nothing to press and no score. Code makes the questions from what was told, in the language of the news, so nothing is made up. A week with fewer than four stories asks nothing.
+
 ## In Hindi and Marathi
 
 On the phone, under **More**, tap **समाचार** or **बातम्या**. The TV remembers the language you chose last, for the news and for the day in a minute, and its News button changes with it.

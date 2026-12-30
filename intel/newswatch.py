@@ -425,12 +425,22 @@ def names(s: dict) -> list[str]:
     return list(dict.fromkeys(i["name"] for i in s["of"]))[:3]
 
 
-def page(chosen: list[dict], now: float) -> dict:
+def week(old: dict, chosen: list[dict], now: float) -> list[dict]:
+    """What was told in the last seven days, each story once and only what a question needs: its title and why it mattered, in the languages it was told in."""
+    kept = {w["id"]: w for w in old.get("week", []) if isinstance(w, dict) and w.get("id") and now - w.get("told", 0) < 7 * 86400}
+    for s in chosen:
+        if s.get("say", {}).get("why"):
+            kept[s["id"]] = {"id": s["id"], "told": kept.get(s["id"], {}).get("told", int(now)), "kind": s["kind"], "title": s["say"]["title"], "why": s["say"]["why"],
+                             **{c: {k: s[c][k] for k in ("title", "why")} for c in TONGUES if s.get(c, {}).get("why")}}
+    return sorted(kept.values(), key=lambda w: -w["told"])[:30]
+
+
+def page(chosen: list[dict], now: float, old: dict | None = None) -> dict:
     def one(s: dict) -> dict:
         lead = s["of"][0]
         say = s.get("say") or {"title": lead["title"][:110], "what": "", "why": ""}
         return {"id": s["id"], "kind": s["kind"], **say, **{c: s[c] for c in TONGUES if c in s}, "at": s["at"], "from": names(s), "link": lead["link"]}
-    return {"made": int(now), "stories": [one(s) for s in chosen]}
+    return {"made": int(now), "stories": [one(s) for s in chosen], "week": week(old or {}, chosen, now)}
 
 
 def collect(now: float, getter=RW.fetch_url) -> tuple[list[dict], list[str]]:
@@ -467,19 +477,20 @@ def make(now: float | None = None, getter=RW.fetch_url, asker=ask, out: pathlib.
     told = _load(state).get("told", {})
     stories = gather(items)
     chosen = choose(stories, told, now, places(), taste)
-    before = {s["id"]: s for s in _load(out).get("stories", []) if s.get("what")}
+    old = _load(out)
+    before = {s["id"]: s for s in old.get("stories", []) if s.get("what")}
     for s in chosen:                                                                    # said already today: the same words, and no AI is asked again
         if s["id"] in before:
             s["say"] = {k: before[s["id"]][k] for k in ("title", "what", "why")}
             s.update({c: before[s["id"]][c] for c in TONGUES if c in before[s["id"]]})
-    _keep(out, page(chosen, now))                                                       # the headlines first: whatever an AI does, there is news
+    _keep(out, page(chosen, now, old))                                                       # the headlines first: whatever an AI does, there is news
     notes = tell(chosen, asker) if any("say" not in s for s in chosen) else []
     for s in chosen:
         told.setdefault(s["id"], {"at": now, "w": sorted(s["w"]), "agree": s["agree"]})
-    _keep(out, page(chosen, now))
+    _keep(out, page(chosen, now, old))
     for c in tongues if turner else ():                                                 # the English is already on the screen; each language joins it when it is ready
         notes += turn(chosen, c, turner)
-        _keep(out, page(chosen, now))
+        _keep(out, page(chosen, now, old))
     _keep(state, {"told": dict(sorted(told.items(), key=lambda t: -t[1]["at"])[:KEEP])})
     return {"bad": bad, "chosen": chosen, "all": stories, "notes": notes}
 

@@ -1,0 +1,1 @@
+**Three questions from your week.** On Sunday, after the news, the TV asks three quick questions from what it told you, waits for the room to answer, and then says which it was. Nothing to press, no score.
