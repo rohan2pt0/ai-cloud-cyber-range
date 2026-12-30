@@ -111,7 +111,7 @@ the MIT licence, with some parts in the public domain or CC0, the Splendid grand
 
 - **The people:** Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT License: https://github.com/microsoft/Microsoft-Rocketbox. The licence text is
   `guiding-map/moves/people/LICENSE.txt`. Paper: Gonzalez-Franco et al., Frontiers in Virtual Reality 2020, doi:10.3389/frvir.2020.561558. They are models, not real people.
-- **What we changed:** made lighter, 26 of 175 face movements kept, two shirts recoloured, eyelids painted.
+- **What we changed:** made lighter, 26 of 175 face movements kept, two shirts recoloured, eyelids painted. The saree, kurtas, dupatta and waistcoats (`guiding-map/moves/people/wear`) are our own, fitted to these models.
 - **The rooms:** Photo Studio Loft Hall, Lythwood Lounge, Wooden Lounge and Reading Room, Poly Haven, CC0: https://polyhaven.com/license
 - **The voices:** made once with Kokoro-82M (Apache-2.0): https://huggingface.co/hexgrad/Kokoro-82M. The trainer's spoken lines (`guiding-map/moves/coach`) were made the same way. The app ships only the sound it made; the machine's own voice (`apps/voice`) fetches the model itself when it is built, and carries one Hindi voice of the same model (`apps/voice/voices/hf_beta.bin`, Apache-2.0, unchanged but for its file format).
 - **The Marathi day in a minute** (`guiding-map/moves/people/voice/mr`): spoken once with Svara TTS v1 by Kenpath Technologies (Apache-2.0), https://huggingface.co/kenpath/svara-tts-v1, and the SNAC decoder by Hubert Siuzdak (MIT), https://huggingface.co/hubertsiuzdak/snac_24khz. The app ships only the sound; no real person's voice was copied.

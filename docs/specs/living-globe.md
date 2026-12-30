@@ -49,7 +49,13 @@ space station, the moon, and one line to take along. It is another person each t
   the range follows published work: nose width 38.3 and 39.5 mm in Indian men against 34.8 in the North American tables ([Malaysian Indian study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3482776/)), and
   an eye gap 0.86 of the nose's width in Indian women against 1.01 ([photographic study](https://apospublications.com/evaluation-of-various-anthropometric-proportions-in-indian-beautiful-faces-a-photographic-study/)).
   The studies disagree on the distance between the eyes, so that was left alone. Brows, kajal, a moustache, a beard, stubble and one small bindi are drawn by the light, hair by hair. No photograph and
-  no real person was used. India has many faces and eight cannot stand for them; clothes of the region come next.
+  no real person was used. India has many faces and eight cannot stand for them.
+- **Clothes of home** (`tools/figures/wardrobe.py`, `wardrobe.js`). The makers' people come dressed for an office, so the body under the clothes was found first: what is inside all nine women, or all twelve
+  men, once collars, lapels and hair fall away. Around it four garments were cut (a saree, a kurta with a dupatta, a kurta, a kurta under a waistcoat), and a cloth simulation let them fall while the
+  figure sat down in five steps: threads that hardly stretch, a bias that gives, friction, and folds that cannot pass through the body or each other. The pallu lies in six pleats pinned at the shoulder.
+  The app loads the fallen cloth (0.4 to 0.6 MB a garment) and draws weave, border, motifs, stitches and buttons by light, so one cut serves many people in their own colours. The cloth follows the body;
+  it does not yet swing by itself when an arm moves. If a garment does not arrive, the office clothes stay on. No garment was copied from a photograph or a maker. These are four of India's many ways to
+  dress, drawn without a word from people who wear them daily: corrections are welcome.
 - **Sound all round the room** (`fill` in `wall/score.js`), with nothing to choose. Samsung's pages list Dolby 5.1 for finished video files; a page that makes its sound as it goes should count on two
   channels only. So the hall, half the wind and whatever flies past are folded into those two (90 degrees apart, opposite in left and right: the published 5-2-5 matrix) and a receiver in its
   surround mode unfolds them. Measured with ffmpeg's own upmixer: a note behind on the left comes out 9 dB stronger behind than in front, on its own side; the sum of both channels, which is what one

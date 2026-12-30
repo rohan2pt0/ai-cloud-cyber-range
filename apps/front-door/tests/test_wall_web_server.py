@@ -67,3 +67,11 @@ def test_a_recorded_language_reaches_the_tv_and_nothing_beside_it(site):  # noqa
     for path in ("/moves/people/voice/mr/", "/moves/people/voice/mr/x.json", "/moves/people/voice/af_heart/lips.json", "/moves/people/voice/mr/../af_heart/lips.json"):
         code, _, body = site(path)
         assert code in (400, 401, 404) and b'"path"' not in body, path
+
+
+def test_the_clothes_reach_the_tv_by_name_and_nothing_beside_them(site):  # noqa: F811
+    for path in ("/moves/people/wear/saree.bin", "/moves/people/wear/suit.bin", "/moves/people/wear/kurta.bin", "/moves/people/wear/jacket.bin"):
+        assert site(path)[0] == 200 and site(path, "POST", body=b"{}")[0] == 403, path
+    for path in ("/moves/people/wear/", "/moves/people/wear/other.bin", "/moves/people/wear/saree.json", "/moves/people/wear/../w1.bin"):
+        code, _, body = site(path)
+        assert code in (400, 401, 404) and b'"path"' not in body, path
