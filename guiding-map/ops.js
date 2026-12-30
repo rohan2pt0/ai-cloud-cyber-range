@@ -8893,7 +8893,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + bkOpt("gmWaysOpen()", "My emergency page", "Every code you must keep: where it is, and when you last tried it. It never holds a code.")
       + bkOpt("gmBkShow()", "Backup phrase", "Opens your encrypted backups on a new phone. Keep it in your password manager.")
       + bkOpt("gmExportCsv()", "Export for Excel (CSV)", "For a spreadsheet. Readable by anyone who gets the file.")
-      + (fitsFact("spouse-emergency") ? bkOpt("gmEmergencyExport()", "Spouse emergency page", "One page for your spouse if something happens to you. Readable; keep it somewhere safe.") : "")
+      + (fitsFact("spouse-emergency") ? bkOpt("gmEmergencyExport()", "Spouse emergency page", "One page for your spouse if something happens to you. Readable; keep it somewhere safe.") + (gmAtDoor() ? bkOpt("gmEmergencyShare()", "Send the emergency page safely", "By a link that ends. You see when it was opened, and can take it back.") : "") : "")
       + bkOpt("gmExportPlain()", "Readable copy", "To move data into another tool. Readable by anyone who gets the file.")
       + '</details>';
   }
@@ -9471,7 +9471,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
 
   /* ── 42. Spouse emergency export — a signpost, never a secret ────── */
-  window.gmEmergencyExport = function () {
+  function emergencyRows() {
     var l = life(), P = props();
     var rows = [];
     rows.push("<h2>If you are reading this, start here</h2>");
@@ -9490,6 +9490,16 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + "<li>Scans: DigiLocker + OneDrive</li>"
       + "<li>Policy numbers and contacts: the printed emergency binder at home</li></ul>"
       + "<p><i>Generated " + ymd() + " from SecuRAX. Regenerate after any big change.</i></p>");
+    return rows;
+  }
+  // The same page for one person, by a link that ends (the door's /send/). In plain words, because that page shows a text and never a web page somebody made
+  window.gmEmergencyShare = function () {
+    var box = document.createElement("div"); box.innerHTML = emergencyRows().map(function (r) { return r.replace(/<li>/g, "\n- ").replace(/<h[23]>/g, "\n\n").replace(/<\/h[23]>|<p>/g, "\n"); }).join("");
+    gmTouch("Emergency page handed to Share safely", "a link that ends");
+    window.gmShareSafe(new Blob([box.textContent.trim() + "\n"], { type: "text/plain" }), "EMERGENCY-start-here-" + ymd() + ".txt");
+  };
+  window.gmEmergencyExport = function () {
+    var rows = emergencyRows();
     var html = "<html><head><meta charset='utf-8'><title>Emergency \u2014 start here</title><style>body{font-family:Georgia,serif;max-width:640px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1a2333}</style></head><body>" + rows.join("") + "</body></html>";
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
@@ -25670,8 +25680,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       var W = fixed.width, H = fixed.height; return under(function (q, k) { var s = k < 1 ? shrink(fixed, k) : fixed; W = s.width; H = s.height; return bytesOf(s, "image/jpeg", q); }, rule.hi, !rule.w).then(function (b) { if (!b) throw new Error("small"); return { name: nm + ".jpg", bytes: window.gmJpegFit(b, rule.lo, rule.dpi), type: "image/jpeg", w: W, h: H }; });
     });
   };
-  var KINDS = { photo: ["Photo", "JPG, 20 to 50 KB, 200 x 230 pixels"], signature: ["Signature", "JPG, 10 to 20 KB, 140 x 60 pixels"], paper: ["Certificate or other paper", "PDF, up to 500 KB"] }, _said = "", _kind = "photo";
-  window.gmFileKind = function (k) { if (!KINDS[k]) return; _kind = k; _said = ""; if (window.renderAll) renderAll(); };
+  var KINDS = { photo: ["Photo", "JPG, 20 to 50 KB, 200 x 230 pixels"], signature: ["Signature", "JPG, 10 to 20 KB, 140 x 60 pixels"], paper: ["Certificate or other paper", "PDF, up to 500 KB"] }, _said = "", _kind = "photo", _made = null;
+  window.gmFileKind = function (k) { if (!KINDS[k]) return; _kind = k; _said = ""; _made = null; if (window.renderAll) renderAll(); };
+  window.gmFileSend = function () { if (_made) window.gmShareSafe(new Blob([_made.bytes], { type: _made.type }), _made.name); };
   window.gmFileRuleSet = function (v) { var w = work(); w.rules = w.rules || {}; w.rules[_kind] = clip(v, 200); save(w); };
   window.gmFileGo = function (inp) {
     var fs = [].slice.call((inp && inp.files) || [], 0, 10), w = work(), text = (w.rules || {})[_kind] || KINDS[_kind][1], rule = window.gmFileRule(text), kind = _kind; if (!fs.length) return Promise.resolve(null);
@@ -25680,14 +25691,14 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return window.gmFileMake(fs, rule, kind).then(function (o) {
       var a = document.createElement("a"), kb = Math.ceil(o.bytes.length / 1024), fits = (!rule.hi || o.bytes.length <= rule.hi * 1024) && o.bytes.length >= rule.lo * 1024;
       a.href = URL.createObjectURL(new Blob([o.bytes], { type: o.type })); a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000);
-      _said = o.name + " is saved: " + [o.type.split("/")[1].replace("jpeg", "JPG").toUpperCase(), kb + " KB", o.w ? o.w + " \u00d7 " + o.h + " pixels" : "", o.pages > 1 ? o.pages + " pages" : ""].filter(Boolean).join(", ") + (fits ? ". It meets the rule." : ". It is smaller than the form asks: use a sharper scan."); if (window.renderAll) renderAll(); toast(fits ? "Done. It meets the rule." : "Saved, but check its size."); return o;
+      _made = o; _said = o.name + " is saved: " + [o.type.split("/")[1].replace("jpeg", "JPG").toUpperCase(), kb + " KB", o.w ? o.w + " \u00d7 " + o.h + " pixels" : "", o.pages > 1 ? o.pages + " pages" : ""].filter(Boolean).join(", ") + (fits ? ". It meets the rule." : ". It is smaller than the form asks: use a sharper scan."); if (window.renderAll) renderAll(); toast(fits ? "Done. It meets the rule." : "Saved, but check its size."); return o;
     }, function (e) { _said = e && e.message === "small" ? "It cannot be read at that size. Use fewer pages, or a plainer scan." : e && e.message === "long" ? "That PDF has more than 20 pages. Send only the pages the form asks for." : "That file could not be opened. Try a photo of it (JPG), or a PDF without a password."; if (window.renderAll) renderAll(); return null; });
   };
   function filesHTML(w) {
     var text = (w.rules || {})[_kind] || KINDS[_kind][1], say = window.gmRuleSay(window.gmFileRule(text));
     return '<h4>Photo, signature and papers, made to fit</h4><div class="gm-wk-row" role="group" aria-label="What is it?">' + Object.keys(KINDS).map(function (k) { return '<button type="button" class="gm-chip-q" aria-pressed="' + (k === _kind) + '" data-gm="gmFileKind" data-arg="' + k + '">' + esc(KINDS[k][0]) + '</button>'; }).join("") + '</div>'
       + '<label class="gm-wk-l">What the form says (paste its line)<input id="gmRuleIn" value="' + esc(text) + '" data-wkc="gmFileRuleSet"></label><p class="gm-wk-m">' + (say ? "Understood: " + esc(say) + "." : "No size found in that line. Try: JPG, 20 to 50 KB, 200 x 230 pixels.") + '</p>'
-      + '<div class="gm-wk-row"><label class="btn btn-p gm-wk-f">Choose the file<input type="file" id="gmFileIn" accept="image/*,application/pdf"' + (_kind === "paper" ? " multiple" : "") + ' data-wkc="gmFileGo"></label></div>' + (_said ? '<div class="gm-wk-st" data-st="' + (/meets the rule/.test(_said) ? "yes" : "ask") + '" role="status">' + esc(_said) + '</div>' : "")
+      + '<div class="gm-wk-row"><label class="btn btn-p gm-wk-f">Choose the file<input type="file" id="gmFileIn" accept="image/*,application/pdf"' + (_kind === "paper" ? " multiple" : "") + ' data-wkc="gmFileGo"></label></div>' + (_said ? '<div class="gm-wk-st" data-st="' + (/meets the rule/.test(_said) ? "yes" : "ask") + '" role="status">' + esc(_said) + '</div>' + (_made && gmAtDoor() ? '<button type="button" class="btn btn-s" data-gm="gmFileSend">Share safely</button>' : "") : "")
       + '<p class="gm-wk-m">Any photo or PDF in; the right type, size and pixels out. Several photos become one PDF. It is done on this phone and not kept here. Some forms now take the photo live: follow the form.</p>';
   }
 
