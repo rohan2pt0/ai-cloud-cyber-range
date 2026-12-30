@@ -1,4 +1,4 @@
-// What a hand can ask of the globe: a place, one of five things to see, nearer or farther, and (on the wand) pointing. The same controls on the wand and on a tablet
+// What a hand can ask of the globe: a place, one of six things to see, nearer or farther, and (on the wand) pointing. The same controls on the wand and on a tablet
 // that shows the globe itself. send(move) is the only way out; places are looked up on this device, so a name that is typed is told to nobody; the pictures of the ground there are then fetched by the screen.
 import { find, shard, within } from "./core.js";
 const el = (tag, cls, text, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (tag === "button") { e.type = "button"; e.onclick = on; } return e; };
@@ -9,6 +9,7 @@ export function controls(box, send, { wand = false, sound = null } = {}) {
   const look = async () => { const q = i.value, me = ++turn; if (q.trim().length < 2) { hits.hidden = true; return []; } let l; try { const [t, n] = await Promise.all([load("places/" + shard(q) + ".txt", "text"), load("places/names.json", "json")]); l = find(t, n, q); } catch (e) { l = null; } if (me !== turn) return []; hits.hidden = false; hits.replaceChildren(...(l && l.length ? l.map(p => { const b = el("button", "", p.n, () => pick(p)); b.append(el("small", "", within(p, navigator.language))); return b; }) : [el("p", "", l ? "Not on the list, which holds places of a thousand people or more. Try the nearest town." : "The list of places did not arrive. Try again when you are connected.")])); return l || []; };
   i.oninput = look; i.onkeydown = async e => { if (e.key === "Enter") { e.preventDefault(); const l = await look(); if (l[0]) pick(l[0]); } }; wrap.append(i);
   [["morning", "The day in a minute"], ["wander", "Wander"], ["station", "Space station"], ["quake", "Earthquakes"]].forEach(([v, t]) => chips.append(el("button", "chip", t, () => send({ t: "show", v })))); const s = el("button", "chip", "Sound", () => { if (wand) return send({ t: "show", v: "sound" }); s.setAttribute("aria-pressed", String(sound())); }); if (!wand) { s.id = "snd"; s.setAttribute("aria-pressed", "false"); } if (wand || sound) chips.append(s); const parts = [hits, wrap, chips];
+  const h = el("a", "chip", "Hands that save"); h.href = "hands.html" + (wand ? location.hash : ""); chips.append(h);
   if (wand) parts.unshift(pad(send), (() => { const z = el("div", "zoom"); z.append(el("button", "chip", "Farther", () => send({ t: "zoom", k: 2.4 })), el("button", "chip", "Nearer", () => send({ t: "zoom", k: 0.42 }))); return z; })());
   box.replaceChildren(...parts);
 }

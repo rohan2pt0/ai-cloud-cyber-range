@@ -3,7 +3,7 @@
 A TV opens /tv, which needs no sign-in: it shows the public earth and a code to scan. The code holds a key the TV made, in the part of the link a browser
 never sends. Nothing moves until a phone THIS DOOR ALREADY KNOWS uses that key once; from then on, anyone in the room who scans the code can turn the globe.
 
-What travels is a short list of plain moves (turn, zoom, go to a place, show one of five things), checked here field by field. A screen can ask for nothing
+What travels is a short list of plain moves (turn, zoom, go to a place, show one of six things, a push of someone who practises), checked here field by field. A screen can ask for nothing
 and is told nothing about the estate, so the worst a stranger can do is turn a picture of the earth. All of it lives in memory, small and short.
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ from .store import sha
 
 MAX_ROOMS, WAIT_S, IDLE_S, LONGEST_S, QUEUE, PER_S = 24, 900, 7200, 43200, 48, 40
 SPOKEN, SPOKEN_ALL, SPOKEN_S = 20, 60, 600                  # lines one screen, and all screens, may ask this machine's voice for in ten minutes
-SHOWS = {"morning", "wander", "station", "quake", "home", "sound"}
+SHOWS = {"morning", "hands", "wander", "station", "quake", "home", "sound"}
 _KEY = re.compile(r"[A-Za-z0-9_-]{22,64}")
 GONE = "This code has ended. Look at the TV for a new one."
 
@@ -41,6 +41,8 @@ def move(m) -> dict:
         return {"t": t, "x": _num(m.get("x"), 2), "y": _num(m.get("y"), 2)}
     if t == "zoom":
         return {"t": t, "k": max(0.2, _num(m.get("k"), 5))}
+    if t == "push":                                            # someone practises on a cushion: a push, now, and how many a minute
+        return {"t": t, "r": max(0, _num(m.get("r"), 250))}
     if t == "show" and m.get("v") in SHOWS:
         return {"t": t, "v": m["v"]}
     if t == "go":
