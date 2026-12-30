@@ -56,7 +56,7 @@ function mono(b) {
 }
 
 // src/manifest.ts
-var MODEL_BASE = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/";
+var MODEL_BASE = ""; // SecuRAX: no outside address; hear.js says where the languages are
 var VAD = { "file": "silero_vad.onnx.gz", "bytes": 1936861, "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13" };
 var PARAGRAPHS = { "file": "tinypar.tpar.gz", "bytes": 714826, "sha256": "cc84c450dd4e4fd84932e09f1e4154cced22ce2026a2e949d26ceeca072a4d50" };
 var PACKS = [
@@ -104,7 +104,7 @@ var CACHE = "tinyasr-web-v1";
 var PART = 4 * 1024 * 1024;
 var ATTEMPTS = 4;
 var STALL_MS = 2e4;
-var PREFIX = "https://tinyasr-web.invalid/";
+var PREFIX = new URL("./kept/", import.meta.url).href; // SecuRAX: names in this device's own store, never asked of anyone
 var key = (a) => PREFIX + a.sha256;
 var partKey = (a, i) => `${key(a)}/part/${i}`;
 async function openCache() {

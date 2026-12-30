@@ -11,3 +11,5 @@ Silero VAD, MIT License, https://github.com/snakers4/silero-vad
 
 The repository's test transcripts in test/baseline come from the FLEURS dataset by Google, CC BY 4.0:
 https://huggingface.co/datasets/google/fleurs
+
+Changed by SecuRAX (2026-12-30) in tinyasr.js: the outside address of the models is taken out, and the names in the device's store are the page's own.
