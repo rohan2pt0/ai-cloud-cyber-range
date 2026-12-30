@@ -3,7 +3,7 @@
 // The voices are sound files made once with an open model (tools/figures/voices.py); each comes with its own lip track. Nothing you say is ever sent here.
 export const CASTS = { board: { name: "Boardroom", w: ["w1", "w2", "w3", "w4"], m: ["m1", "m2", "m3", "m4", "m5", "m6", "m7"] }, studio: { name: "Design studio", w: ["w5", "w6", "w7", "w8", "w9"], m: ["m8", "m9", "m10", "m11", "m12"] } }, PLACES = ["loft", "lythwood_lounge", "wooden_lounge", "reading_room"], VOICES = { w: ["bf_emma", "af_heart"], m: ["bm_george", "am_michael"] };
 // The same true faces with the skin, hair and eyes of home: how much melanin each has (room3d.js works the colour out from it). The third choice at the door
-export const HOME = { name: "Indian", w: ["w4", "w7", "w8", "w1"], m: ["m6", "m10", "m1", "m2"], tone: { w4: 0.5, w7: 0.42, w8: 0.4, w1: 0.12, m6: 0.55, m10: 0.75, m1: 0.6, m2: 0.25 } }, KINDS = { ...CASTS, home: HOME }, tone = (kind, who) => (KINDS[kind].tone || {})[who] || 0;
+export const HOME = { name: "Indian", w: ["w4", "w7", "w8", "w1"], m: ["m6", "m10", "m1", "m2"], tone: { w4: 0.5, w7: 0.42, w8: 0.4, w1: 0.12, m6: 0.55, m10: 0.75, m1: 0.6, m2: 0.55 } }, KINDS = { ...CASTS, home: HOME }, tone = (kind, who) => (KINDS[kind].tone || {})[who] || 0;
 const shuffle = (a, rnd) => { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 let last = null;
 export const style = () => { try { return KINDS[localStorage.getItem("sx-room-cast")] ? localStorage.getItem("sx-room-cast") : "board"; } catch (e) { return "board"; } }, choose = k => { try { localStorage.setItem("sx-room-cast", k); } catch (e) {} };
