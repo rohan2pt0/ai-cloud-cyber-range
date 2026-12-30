@@ -38,9 +38,9 @@ space station, the moon, and one line to take along. It is another person each t
   12 बजकर 20 मिनट, a town in its own spelling or not at all, and a teller from the Indian cast. A spelling engine built for other voices got nasal sounds wrong
   (Mumbai came out as Moobi), so `apps/voice` puts the true nasal in first. Not yet heard by a native speaker's ear in a room.
 - **And Marathi** (`wall/marathi.js`; मराठीत). No open voice engine small enough for a home machine speaks natural Marathi, so its 126 sentences were spoken once by an
-  open model (Svara TTS, Apache-2.0, for Marathi; Indic Tiny TTS, CC BY 4.0, for the other five; `tools/figures/tongues.py`) and ship with the app: about 2 MB, no connection, nothing for the machine to do. Each take was checked by a
+  open model (Svara TTS, Apache-2.0, for Marathi; Indic Tiny TTS, CC BY 4.0, for the other seven; `tools/figures/tongues.py`) and ship with the app: about 2 MB, no connection, nothing for the machine to do. Each take was checked by a
   hearing model that had not seen the words. `test_marathi.js` fails if a sentence changes and its recording does not. Another language is one more set of sentences and one run.
-- **Gujarati, Bengali, Tamil, Telugu and Kannada** came the same way (`wall/tongues.js`, 62 sentences each, about 1 MB a language). They say the part of the day aloud and show the exact
+- **Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam and Punjabi** came the same way (`wall/tongues.js`, 62 sentences each, about 1 MB a language). They say the part of the day aloud and show the exact
   hour on the screen. On the TV all languages wait behind one button, and the TV remembers the one chosen last. No native speaker has heard them yet.
 - **Real light** (`tools/globe/light.js`). The colour of the air is worked out for each point of the screen: sunlight is followed through the air, which turns blue aside more than red, through haze and
   through ozone, with published numbers (Hillaire 2020; the path to the sun by Schueler's Chapman function, held against a full walk of the path in `test_real_light.js`). So the day is blue, the

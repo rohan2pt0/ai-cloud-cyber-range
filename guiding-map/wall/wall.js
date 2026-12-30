@@ -24,7 +24,7 @@ let told = 0; async function soundCheck() {
 }
 // One press starts everything (owner 2026-12-30: "Make it simpler and easy to use, we can't expect a person to be so much technical"). A TV's browser plays no sound and fills no screen before a press, so
 // that press is the choice itself: big buttons on the TV, the best one already chosen, and OK gives the sound, the whole screen and the story. No phone is needed on a TV that is signed in or kept
-let inside = null, fresh = false, paper = null; const DAYS = [["morning", "English"], ["morning-hi", "हिन्दी"], ["morning-mr", "मराठी"], ["morning-gu", "ગુજરાતી"], ["morning-bn", "বাংলা"], ["morning-ta", "தமிழ்"], ["morning-te", "తెలుగు"], ["morning-kn", "ಕನ್ನಡ"]]; let rests = 0;
+let inside = null, fresh = false, paper = null; const DAYS = [["morning", "English"], ["morning-hi", "हिन्दी"], ["morning-mr", "मराठी"], ["morning-gu", "ગુજરાતી"], ["morning-bn", "বাংলা"], ["morning-ta", "தமிழ்"], ["morning-te", "తెలుగు"], ["morning-kn", "ಕನ್ನಡ"], ["morning-ml", "മലയാളം"], ["morning-pa", "ਪੰਜਾਬੀ"]]; let rests = 0;
 // Five buttons at most: the day comes in the language chosen last, and the other languages wait behind one button
 const PICKS = [["news", "The news"], ["morning", "The day in a minute"], ["langs", "अ · த · A"]];
 const picks = langs => { const now = DAYS.find(d => d[0] === keep("sx-day-in")) || DAYS[0]; return langs ? DAYS : now === DAYS[0] ? PICKS : [PICKS[0], [now[0], "The day: " + now[1]], PICKS[2]]; };

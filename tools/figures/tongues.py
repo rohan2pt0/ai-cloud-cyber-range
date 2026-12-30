@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "apps" / "voice"))
 from voicesvc.speak import lips  # noqa: E402
 
 RATE, TAKES, GOOD = 24000, 5, 0.93
-LANGS = {"marathi": ("Marathi", "mr"), "gujarati": ("Gujarati", "gu"), "bengali": ("Bengali", "bn"), "tamil": ("Tamil", "ta"), "telugu": ("Telugu", "te"), "kannada": ("Kannada", "kn")}
+LANGS = {"marathi": ("Marathi", "mr"), "gujarati": ("Gujarati", "gu"), "bengali": ("Bengali", "bn"), "tamil": ("Tamil", "ta"), "telugu": ("Telugu", "te"), "kannada": ("Kannada", "kn"), "malayalam": ("Malayalam", "ml"), "punjabi": ("Punjabi", "pa")}
 
 
 class Svara:

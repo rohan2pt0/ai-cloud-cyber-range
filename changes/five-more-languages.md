@@ -1,1 +1,0 @@
-**The day in a minute in five more languages.** Gujarati, Bengali, Tamil, Telugu and Kannada join English, Hindi and Marathi on the TV and the phone. They wait behind one button, and the TV remembers the one you chose last. Every sentence comes recorded with the app, so it needs no connection
