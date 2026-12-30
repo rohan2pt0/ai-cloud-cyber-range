@@ -3,9 +3,10 @@
 
     ./securax storage                 report: sizes, free space, growth, forecast, what to do
     ./securax storage --json          the same for machines (the cockpit uses it)
-    ./securax storage --tidy [--yes]  show (or, with --yes, do) the SAFE clean-ups: dangling images, old build cache
+    ./securax storage --tidy [--yes]  show (or, with --yes, do) the SAFE clean-ups: dangling images, build leftovers above 2 GB
     ./securax storage --auto          what the 6-hourly routine runs: the safe clean-ups when space is tight, old versions of
-                                      images SecuRAX built itself, exercise data folded to totals; your phone is told only if,
+                                      images SecuRAX built itself, a replaced version of a program two days after the new one
+                                      took over, exercise data folded to totals; your phone is told only if,
                                       after all that, the disk is still short (needs `./securax notify setup` once)
 
 What lives where (nothing else grows):
@@ -15,11 +16,12 @@ What lives where (nothing else grows):
   Docker images    pinned third-party images + the ones built here; old versions pile up after updates     -> reclaimable by `--tidy`
   container logs   rotate by themselves (10 MB x 3 per container, set in the compose file)                   -> bounded
 History is appended at most every 12 hours; the forecast needs 3 samples over at least 2 days and says "collecting data" until then.
-It never deletes volumes, backups or third-party images. Standard library only.
+It never deletes volumes, backups or the version of an outside program that is in use, or of one that is only resting. Standard library only.
 """
 from __future__ import annotations
 
 import argparse
+import calendar
 import json
 import os
 import pathlib
@@ -35,6 +37,8 @@ HOME = pathlib.Path(os.environ.get("SECURAX_HOME_DIR") or pathlib.Path.home() / 
 PROJECT_PREFIXES = ("vulnbank-range_", "vulnbank-range-")
 OWN_IMAGES = ("securax-exercise-gamebox",)          # images SecuRAX builds here, tagged by content: an old tag is never used again
 TIDY_BELOW_PCT = 20                                  # --auto cleans when free space is below this, or when a lot is reclaimable
+KEEP_CACHE = "2gb"                                   # build leftovers kept so the next update stays quick; the oldest go first
+SETTLED_S = 48 * 3600                                # a new version runs this long before the one it replaced may go (the way back)
 ALERT_BELOW_PCT = 10                                 # ... and tells your phone if it is still below this afterwards
 UNIT = {"b": 1, "kb": 1e3, "mb": 1e6, "gb": 1e9, "tb": 1e12}
 
@@ -195,7 +199,7 @@ def advice(m: dict, fc: dict) -> list[str]:
         out.append(f"At the current growth (~{human(fc['bytes_per_day'])}/day) the disk is full in about {int(fc['days'])} days.")
     rec = m.get("docker_usage", {}).get("Images", {}).get("reclaimable_bytes", 0) + m.get("docker_usage", {}).get("Build Cache", {}).get("reclaimable_bytes", 0)
     if rec > 3e9:
-        out.append(f"{human(rec)} of old Docker images/build cache can be reclaimed safely: `./securax storage --tidy --yes`.")
+        out.append(f"{human(rec)} of old Docker images/build cache can be reclaimed safely: `./securax storage --tidy --yes` clears build leftovers now, and a replaced version goes by itself after two days.")
     big = [v for v in m.get("volumes", []) if v["bytes"] > 5e9]
     for v in big[:2]:
         out.append(f"{v['name']} is {human(v['bytes'])}: if it is the model store, keep one or two models (`docker exec <ollama> ollama rm <model>`).")
@@ -210,13 +214,15 @@ def advice(m: dict, fc: dict) -> list[str]:
 
 def tidy(yes: bool) -> list[str]:
     done = []
-    steps = [("dangling images", ["image", "prune", "-f"]), ("build cache older than 7 days", ["builder", "prune", "-f", "--filter", "until=168h"])]
+    steps = [("dangling images", ["image", "prune", "-f"]), (f"build cache above {KEEP_CACHE}", ["builder", "prune", "-a", "-f", "--max-used-space", KEEP_CACHE])]
     for label, args in steps:
         if not yes:
             done.append(f"would remove: {label}   (add --yes to do it)")
             continue
         out = docker_json(*args, timeout=300)
-        m = re.search(r"Total reclaimed space:\s*(.+)", out or "")
+        if out is None and "--max-used-space" in args:                  # an older Docker calls it --keep-storage
+            out = docker_json(*["--keep-storage" if a == "--max-used-space" else a for a in args], timeout=300)
+        m = re.search(r"Total(?: reclaimed space)?:\s*(.+)", out or "")
         done.append(f"removed {label}: reclaimed {m.group(1) if m else 'nothing'}")
     return done
 
@@ -229,6 +235,37 @@ def superseded(images: list[dict], in_use: set[str], current: dict[str, str]) ->
         if repo in OWN_IMAGES and repo in current and tag != current[repo] and f"{repo}:{tag}" not in in_use and i.get("ID") not in in_use:
             out.append(f"{repo}:{tag}")
     return out
+
+
+def _stamp(s: str) -> float | None:
+    """Docker's own time ("2026-12-30 11:23:42.53 +0000 UTC" or ISO) in seconds; None when it is not known."""
+    m = re.match(r"(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d):(\d\d)(?:\.\d+)?\s*(Z|[+-]\d\d:?\d\d)", s or "")
+    if not m or m[1] < "2000":
+        return None
+    off = 0 if m[7] == "Z" else (1 if m[7][0] == "+" else -1) * (int(m[7][1:3]) * 3600 + int(m[7][-2:]) * 60)
+    return calendar.timegm(tuple(int(m[k]) for k in range(1, 7))) - off
+
+
+def replaced(images: list[dict], running: dict[str, str], since: dict[str, float | None], now: float) -> list[str]:
+    """Versions of a program that a newer one has taken over from. `images`: full ID, Repository, Tag; `running`: the image ID of every
+    container (running or stopped) -> its repository; `since`: when that image arrived here. One goes only when another version of the same
+    program is in use and has been here for two days. A program with no container is resting, not replaced: it stays. So does any doubt."""
+    settled = {repo for i, repo in running.items() if since.get(i) and now - since[i] > SETTLED_S}
+    return [f"{i['Repository']}:{i['Tag']}" for i in images
+            if i.get("Repository") in settled and i.get("ID") and i["ID"] not in running and i.get("Tag") not in (None, "", "<none>")]
+
+
+def _replaced_now() -> list[str]:
+    ids = (docker_json("ps", "-aq") or "").split()
+    rows = [ln.split(" ", 1) for ln in (docker_json("inspect", "-f", "{{.Image}} {{.Config.Image}}", *ids) or "").splitlines() if " " in ln] if ids else []
+    running = {i: re.sub(r":[^:/]+$", "", ref.split("@")[0]) for i, ref in rows}
+    if not running:
+        return []
+    since = {}
+    for i in running:                                                   # one by one: a rebuilt image may be gone, and must not hide the others
+        since[i] = _stamp((docker_json("image", "inspect", "-f", "{{.Metadata.LastTagTime}}", i) or "").strip())
+    images = [json.loads(ln) for ln in (docker_json("image", "ls", "--no-trunc", "--format", "{{json .}}") or "").splitlines() if ln.strip()]
+    return replaced(images, running, since, time.time())
 
 
 def _own_current() -> dict[str, str]:
@@ -272,6 +309,9 @@ def auto(m: dict, notify=None) -> list[str]:
         for ref in superseded(imgs, used, _own_current()):
             if docker_json("image", "rm", ref) is not None:
                 done.append(f"removed superseded image {ref}")
+        for ref in _replaced_now():
+            if docker_json("image", "rm", ref) is not None:             # no force: Docker itself refuses one that is in use
+                done.append(f"removed {ref}: a newer version has run for two days")
         rec = m.get("docker_usage", {}).get("Images", {}).get("reclaimable_bytes", 0) + m.get("docker_usage", {}).get("Build Cache", {}).get("reclaimable_bytes", 0)
         if m["disk"]["free_pct"] < TIDY_BELOW_PCT or rec > 3e9:
             done += tidy(True)

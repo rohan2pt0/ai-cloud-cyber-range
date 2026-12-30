@@ -21,7 +21,7 @@
 | Container logs | Rotate at 10 MB × 3 per container (compose file) | Yes, always |
 | Backups | The newest `BACKUP_KEEP` (7) are kept; encrypted copies go off the machine (doc 72) | Yes |
 | Old versions of images SecuRAX builds itself (such as the exercise range's gamebox) | `storage --auto` removes every version no container uses | **Yes, new** |
-| Dangling images, build cache older than 7 days | `storage --auto` cleans them when free space is below 20%, or more than 3 GB can be reclaimed | **Yes, new** |
+| Dangling images, build cache above 2 GB | `storage --auto` cleans them when free space is below 20%, or more than 3 GB can be reclaimed | **Yes, new** |
 | Exercise check results (about 25 rows a minute in the lite range) | `storage --auto` folds all but the newest 1,440 rounds (24 hours) into per-check totals. Scores, reports and the after-action report do not change | **Yes, new** |
 | Local AI models (often the largest) | You choose them. `storage` names a volume over 5 GB and how to remove a model | Advice only, on purpose: deleting a model is your call |
 | Packet captures | Rotate them (`tcpdump -C 100 -W 20` keeps at most 2 GB) | Rule in doc 79. The earlier exercise timetable wrote one capture file without a limit, which is exactly how a disk fills mid-exercise |
@@ -32,10 +32,10 @@ The `storage-guard` routine runs `./securax storage --auto` every 6 hours (at mi
 
 - **Folds old exercise data** into totals.
 - **Removes old builds:** old versions of images SecuRAX built itself, but never one a container still uses, and never anything when it cannot tell which version is current.
-- **Cleans up safely when space is tight:** dangling images and build cache older than 7 days.
+- **Cleans up safely when space is tight:** dangling images and build cache above 2 GB, and a version of a program that a newer one replaced two days ago.
 - **Alerts only if needed:** if free space is still below 10% after all that, it sends one alert to your phone (`./securax notify setup` once). The alert names what to move.
 
-**It never deletes:** a volume, a backup, a pinned third-party image or a model.
+**It never deletes:** a volume, a backup, the version of a program in use, a resting program or a model.
 
 **It was run for real during this build:**
 - It removed the superseded gamebox image and nothing else.

@@ -1,0 +1,1 @@
+**The server keeps its own room.** Build leftovers are held to 2 GB, however new they are, and a replaced version of a program goes two days after the new one took over; a resting program and the version in use are never touched. When no device allows alerts, the log now says so and where to tap.
