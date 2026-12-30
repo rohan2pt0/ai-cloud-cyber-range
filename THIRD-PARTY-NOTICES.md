@@ -29,6 +29,15 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/lucaong/minisearch
 - **Where it is used:** the Life OS, entirely on the device; nothing typed into Find is sent anywhere.
 
+## TinyTranslate
+
+- **What:** the engine and the languages that turn a note into another language on the device.
+- **Files:** `guiding-map/translate/wasm/` (the makers' builds, unchanged), `guiding-map/translate/worker.js` (follows theirs); the languages are fetched by `governance/translate.py` and are not in this repository
+- **Name and version:** TinyTranslate, as published on 2026-12-30 (each file pinned by its fingerprint)
+- **Licence:** Apache License 2.0, model files included; the full text is in `guiding-map/translate/LICENSE-APACHE-2.0.txt`
+- **Upstream:** https://github.com/dkaraush/tinytranslate
+- **Where it is used:** the Life OS, entirely on the device.
+
 ## FSRS-6
 
 - **What:** the open method that works out when a thing you want to remember comes back (Remember for good).

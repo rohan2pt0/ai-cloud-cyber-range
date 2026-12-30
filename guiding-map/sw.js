@@ -297,6 +297,8 @@ self.addEventListener("fetch", e => {
 
   // The ears: the engine from the device first; a language is kept by the engine itself (hear/hear.js), so never a second 34 MB copy here.
   if (/\/hear\/packs\//.test(url.pathname)) return;
+  if (/\/translate\/packs\//.test(url.pathname)) return;   // kept once, by the page itself (translate/translate.js)
+  if (/\/translate\/((translate|view|worker)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
   if (/\/hear\/((hear|cut|tinyasr)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
   // A language the person chose: from the device first, so the app opens in it at once and with no signal. Each build brings its own copy.
