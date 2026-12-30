@@ -1,1 +1,1 @@
-A newly allowed AI model answers straight after `./securax up`: the router is restarted when its list of models changed, which it silently was not before
+A newly allowed AI model answers straight after `./securax up`; and with encryption inside the estate on, restarting the AI router no longer cuts off its encrypted door
