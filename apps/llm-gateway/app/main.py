@@ -1097,8 +1097,17 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
     if ruled:
         _metrics["answer_rules"] += 1
 
-    # The person's monthly rupee limit (app/spend.py): a paid request whose estimated cost would pass it is not sent.
     model = str(payload.get("model") or "")
+    # A model with a daily purse of its own (app/spend.py DAILY; owner 2026-12-30: the council, Rs 5 a day). Kept here, not in the page: the
+    # most a call can cost is set aside before it is sent, its size is held to that, and nothing is asked twice in careful mode.
+    if model in spend.DAILY:
+        do_careful = False
+        try:
+            payload["max_tokens"] = max(1, min(2000, int(payload.pop("max_completion_tokens", None) or payload.get("max_tokens") or 1024)))
+        except (TypeError, ValueError):
+            payload["max_tokens"] = 1024
+        payload["n"] = 1
+    # The person's monthly rupee limit (app/spend.py): a paid request whose estimated cost would pass it is not sent.
     if spend.limit() and spend.provider_of(model, RES.model_zone(model) == "local") not in spend.FREE:
         estimate = spend.estimate(model, payload) * (3 if do_careful else 1)     # careful mode makes up to three calls
         spent = spend.total_spent()
@@ -1109,6 +1118,16 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
             return JSONResponse(status_code=402, content={"error": {"type": "spend_limit", "req_id": req_id, "message": (
                 f"Not sent: this could cost about Rs {estimate:,.0f}, and Rs {spent:,.0f} is already spent of your monthly "
                 f"limit of Rs {spend.limit():,.0f}. Next: ask the free private model, {spend.fallback_model()}.")}})
+
+    if model in spend.DAILY:
+        big = len(json.dumps([payload.get("messages"), payload.get("tools")], ensure_ascii=False, default=str)) > 24_000
+        if big or not spend.reserve(model):
+            _metrics["spend_limit_refused"] += 1
+            _emit({"req_id": req_id, **who, "decision": "day_limit_refused", "model": model, "spent_inr": round(spend.day_spent(model), 2),
+                   "limit_inr": spend.day_cap(model), "category": "LLM10/cost"})
+            return JSONResponse(status_code=402, content={"error": {"type": "day_limit", "req_id": req_id, "message": (
+                "Not sent: this is longer than one question may be." if big else
+                f"Not sent: today's Rs {spend.day_cap(model):,.0f} for this model is used up. It starts again at midnight.")}})
 
     want_stream = bool(payload.get("stream"))
     payload["stream"] = False            # always take the reply WHOLE so the output rails can inspect it
@@ -1204,6 +1223,8 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
         if prov in spend.FREE:
             inr = 0.0
         cost_inr[0] += inr
+        if body.get("model") in spend.DAILY:
+            spend.settle(str(body.get("model")), inr)
         for tag in spend.charge(prov, inr):            # 80%: warn once a month; 100%: the next calls go to the local model
             _metrics["spend_" + tag] += 1
             _emit({"req_id": req_id, **who, "decision": "spend_warning" if tag == "warn" else "spend_cap_reached", "provider": prov,

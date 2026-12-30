@@ -1,0 +1,1 @@
+Your council and the other talks may think with a paid AI, by a yes of your own and up to a daily limit in rupees that the gateway holds (PEOPLE_PAID_RUPEES); only suppliers that promise to keep nothing may answer, and at the limit the people answer by rule

@@ -540,3 +540,13 @@ def test_the_paid_news_model_needs_a_yes_and_stands_in_no_ladder():
     p = next(m for m in yaml.safe_load(gen.generate(cat, env))["model_list"] if m["model_name"] == "news")["litellm_params"]
     assert p["extra_body"] == {"reasoning": {"enabled": False}} and p["api_key"] == "os.environ/OPENROUTER_API_KEY"
     assert 0 < float(p["input_cost_per_token"]) < float(p["output_cost_per_token"]) < 1e-5
+
+
+def test_the_people_think_with_a_paid_model_only_after_a_yes_and_where_nothing_is_kept():
+    cat = _catalog()
+    assert "openrouter_people" not in gen.enabled_llm_ids(cat, {"OPENROUTER_API_KEY": "k"}, False)
+    env = {"OPENROUTER_API_KEY": "k", "PEOPLE_PAID_RUPEES": "5"}
+    assert "openrouter_people" in gen.enabled_llm_ids(cat, env, False) and all("openrouter_people" not in ids for ids in cat["chains"].values())
+    import yaml
+    p = next(m for m in yaml.safe_load(gen.generate(cat, env))["model_list"] if m["model_name"] == "people")["litellm_params"]
+    assert p["extra_body"]["provider"] == {"zdr": True, "data_collection": "deny", "max_price": {"prompt": 0.3, "completion": 1.3}}, "what is said there is private"

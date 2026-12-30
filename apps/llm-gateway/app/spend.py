@@ -15,6 +15,8 @@ model instead, with a header and an audit event saying so. Nothing fails silentl
                                   model LiteLLM cannot price
     AI_UNKNOWN_INR_PER_MTOK       what a paid call with no known price is charged per million tokens (default 1000: high on
                                   purpose, so an unpriced model reaches the cap early and is flagged)
+    PEOPLE_PAID_RUPEES            both the yes and the most the model "people" (Your council and the other talks) may cost in one
+                                  day; nothing there, or not a sane number, means never
     AI_SPEND_FALLBACK_MODEL       the local model that answers at the cap (default bank-assistant-local)
 
 The price comes from LiteLLM's x-litellm-response-cost header (US dollars, from LiteLLM's own price list), else the table,
@@ -35,7 +37,9 @@ FREE = {"ollama", "ollama_chat", "local", "mock"}
 STATE = pathlib.Path(os.getenv("AI_SPEND_STATE", "/var/lib/securax/spend.json"))
 WARN_AT = 0.8
 _lock = threading.Lock()
-_led: dict = {"month": "", "inr": {}, "warned": []}
+_led: dict = {"month": "", "inr": {}, "warned": [], "day": "", "today": {}}
+DAILY = {"people": "PEOPLE_PAID_RUPEES"}             # a model with a purse of its own: its alias, and where its daily limit is written
+MOST = 0.6                                           # the most one call may cost: 2,000 words out and 24,000 letters in, at twice the dearest price allowed in the catalog
 _providers: dict = {"at": 0.0, "alias": {}, "model": {}}
 
 
@@ -125,7 +129,8 @@ def load(path: pathlib.Path | None = None) -> None:
         d = json.loads((path or STATE).read_text("utf-8"))
         if isinstance(d, dict) and isinstance(d.get("inr"), dict):
             _led.update({"month": str(d.get("month") or ""), "inr": {str(k): float(v) for k, v in d["inr"].items()},
-                         "warned": [str(x) for x in d.get("warned") or []]})
+                         "warned": [str(x) for x in d.get("warned") or []], "day": str(d.get("day") or ""),
+                         "today": {str(k): float(v) for k, v in (d.get("today") or {}).items()}})
     except (OSError, ValueError, TypeError):
         pass
 
@@ -145,6 +150,44 @@ def _save(path: pathlib.Path | None = None) -> None:
 def _roll() -> None:
     if _led["month"] != _month():
         _led.update({"month": _month(), "inr": {}, "warned": []})
+
+
+# ── A daily purse for one model ─────────────────────────────────────────────────────────────────────────────────────
+def day_cap(alias: str) -> float:
+    c = _env_float(DAILY.get(alias, ""), 0.0) if alias in DAILY else 0.0
+    return c if 0 < c < 1000 else 0.0                # "nan", "inf" or a slip of the finger buys nothing
+
+
+def _today() -> dict:
+    d = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 19800))         # the day of the person who set the limit (India)
+    if _led["day"] != d:
+        _led.update({"day": d, "today": {}})
+    return _led["today"]
+
+
+def reserve(alias: str, path: pathlib.Path | None = None) -> bool:
+    """Set aside the most a call can cost, before it is sent; False when the day's purse does not hold that much. Several at once
+    can never pass the limit together, and a call that fails stays counted at the most."""
+    with _lock:
+        t = _today()
+        if t.get(alias, 0.0) + MOST > day_cap(alias):
+            return False
+        t[alias] = round(t.get(alias, 0.0) + MOST, 6)
+        _save(path)
+        return True
+
+
+def settle(alias: str, inr: float, path: pathlib.Path | None = None) -> None:
+    """The answer came: what it really cost takes the place of what was set aside."""
+    with _lock:
+        t = _today()
+        t[alias] = round(max(0.0, t.get(alias, 0.0) - MOST) + max(0.0, inr), 6)
+        _save(path)
+
+
+def day_spent(alias: str) -> float:
+    with _lock:
+        return float(_today().get(alias, 0.0))
 
 
 def spent(provider: str) -> float:
@@ -201,12 +244,13 @@ def report() -> dict:
         _roll()
         rows = {p: {"inr": round(v, 2), "cap_inr": cap(p), "share": round(v / cap(p), 3) if cap(p) else None}
                 for p, v in sorted(_led["inr"].items())}
-        return {"month": _led["month"], "inr_per_usd": inr_per_usd(), "providers": rows}
+        return {"month": _led["month"], "inr_per_usd": inr_per_usd(), "providers": rows,
+                "today": {a: {"inr": round(float(_today().get(a, 0.0)), 2), "cap_inr": day_cap(a)} for a in DAILY if day_cap(a)}}
 
 
 def reset() -> None:
     with _lock:
-        _led.update({"month": "", "inr": {}, "warned": []})
+        _led.update({"month": "", "inr": {}, "warned": [], "day": "", "today": {}})
     _providers.update({"at": 0.0, "alias": {}, "model": {}})
 
 
