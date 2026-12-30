@@ -6,7 +6,7 @@
 import { ACESFilmicToneMapping, DoubleSide, NearestFilter, Raycaster, Vector4, BackSide, BoxGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry, Color, CylinderGeometry, DirectionalLight, EquirectangularReflectionMapping, Euler, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, RepeatWrapping, Scene, SphereGeometry, ShaderChunk, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
-import { alive } from "../../guiding-map/shared/alive.js";
+import { alive } from "../../guiding-map/living/alive.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 // Three seats, and how whoever sits there rests both hands. Who they are, and which room it is, is drawn anew for each meeting (presence/cast.js)

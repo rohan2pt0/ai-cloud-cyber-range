@@ -73,9 +73,9 @@
    "name": "The living body",
    "gives": "one clock for heart, breath, eyelids and eyes, with the numbers physiology gives: whoever breathes, blinks or looks takes it from here",
    "source": [
-    "guiding-map/shared/alive.js"
+    "guiding-map/living/alive.js"
    ],
-   "file": "guiding-map/shared/alive.js",
+   "file": "guiding-map/living/alive.js",
    "use": "const a = alive({ seed, rest: 66 }); each frame a.step(dt, { talking, sound, listening, effort }); then a.lungs, a.beat, a.lid, a.eye, a.bpm",
    "needs": [
     "export function alive(",
