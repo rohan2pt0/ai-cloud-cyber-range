@@ -283,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.changed:
         if not channels():
-            print("andon: no channel configured (set SECURAX_NOTIFY_NTFY in local/compose/.env); nothing sent")
+            print("nobody was told: no device allows alerts yet. On your phone, in the Life OS menu, tap Allow alerts on this device")
             return 0
         digest = hashlib.sha256(msg.encode()).hexdigest()
         last = json.loads(STATE.read_text()) if STATE.exists() else {}
