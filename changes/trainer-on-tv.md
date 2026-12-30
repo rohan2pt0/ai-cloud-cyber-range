@@ -1,0 +1,1 @@
+**The trainer, on your TV.** Choose Exercise with the remote, press OK, and a person shows each move on the big screen, counts aloud in a voice of his own and rests when you do. On the phone the workout now starts with one tap instead of four ticks.

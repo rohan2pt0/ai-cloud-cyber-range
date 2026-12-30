@@ -65,16 +65,21 @@
     return { model: I.MODELS[A.id] + ".glb", clip: A.id, time: Math.round(t * 1e5) / 1e5, act: A.act || "", amp: A.amp || 0, step: A.k, words: A.cue, count: A.big, of: A.of || "", tip: A.tip };
   };
 
-  // Sound made on the device, no files. It is ambient, so the person's own music goes on; a tone follows an effort for as long as it lasts.
+  // Sound made on the device; only the words are recorded. It is ambient, so the person's own music goes on; a tone follows an effort for as long as it lasts.
   // mode: voice | tones | off. quiet: a test is driving the page.
   I.sound = function (mode, quiet) {
     var ac = null, me = { mode: mode };
     function on() { if (me.mode === "off" || quiet) return null; try { if (!ac) { if (navigator.audioSession) navigator.audioSession.type = "ambient"; ac = new (window.AudioContext || window.webkitAudioContext)(); } if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } return ac; }
     function tone(f1, f2, d, g, type) { var a = on(); if (!a) return; var o = a.createOscillator(), v = a.createGain(), t = a.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + Math.min(0.18, d / 4)); v.gain.setValueAtTime(g, t + d * 0.7); v.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + d + 0.05); o.onended = function () { o.disconnect(); v.disconnect(); }; }
-    me.wake = on;
+    // The trainer's own voice, recorded once (tools/figures/coach_voice.py): the same person on every device, also on a TV, whose browser has no voice. A line that is not there yet is said by the device
+    var book = null, got = {}, src = null;
+    function voice() { if (book || quiet || me.mode !== "voice" || typeof fetch !== "function") return; book = {}; fetch("moves/coach/lines.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (b) { book = b; Object.keys(b).forEach(function (w) { fetch("moves/coach/" + b[w] + ".mp3").then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (x) { if (x) got[w] = x; }).catch(function () {}); }); }).catch(function () {}); }
+    function stop() { if (src) try { src.stop(); } catch (e) {} src = null; }
+    function recorded(w) { var a = got[w] && on(); if (!a) return false; stop(); var mine = src = a.createBufferSource(); a.decodeAudioData(got[w].slice(0), function (b) { if (src !== mine) return; mine.buffer = b; mine.connect(a.destination); mine.start(); }, function () { delete got[w]; }); return true; }
+    me.wake = function () { voice(); return on(); };
     me.play = function (k, d) { if (k === "tick") tone(660, 660, 0.14, 0.16); else if (k === "go") { tone(880, 880, 0.35, 0.2); } else if (k === "up") tone(196, 294, d, 0.07, "triangle"); else if (k === "down") tone(294, 196, d, 0.05, "triangle"); else if (k === "done") [523, 659, 784].forEach(function (f, i) { setTimeout(function () { tone(f, f, 0.6, 0.14); }, i * 170); }); };
-    me.say = function (w) { if (me.mode !== "voice" || quiet) return; try { var y = window.speechSynthesis; if (!y) return; if (y.speaking || y.pending) y.cancel(); var u = new SpeechSynthesisUtterance(w), vs = y.getVoices() || [], en = vs.filter(function (v) { return /^en/i.test(v.lang) && v.localService; }), v = en.filter(function (v) { return /en[-_]IN/i.test(v.lang); })[0] || en[0]; if (v) u.voice = v; u.lang = v ? v.lang : "en-IN"; u.rate = 0.95; u.volume = 1; y.speak(u); } catch (e) {} };
-    me.hush = function () { try { if (window.speechSynthesis && !quiet) speechSynthesis.cancel(); } catch (e) {} };
+    me.say = function (w) { if (me.mode !== "voice" || quiet) return; voice(); if (recorded(w)) return; try { var y = window.speechSynthesis; if (!y) return; if (y.speaking || y.pending) y.cancel(); var u = new SpeechSynthesisUtterance(w), vs = y.getVoices() || [], en = vs.filter(function (v) { return /^en/i.test(v.lang) && v.localService; }), v = en.filter(function (v) { return /en[-_]IN/i.test(v.lang); })[0] || en[0]; if (v) u.voice = v; u.lang = v ? v.lang : "en-IN"; u.rate = 0.95; u.volume = 1; y.speak(u); } catch (e) {} };
+    me.hush = function () { stop(); try { if (window.speechSynthesis && !quiet) speechSynthesis.cancel(); } catch (e) {} };
     me.end = function () { me.hush(); if (ac) { try { ac.close(); } catch (e) {} ac = null; } try { if (navigator.audioSession) navigator.audioSession.type = "auto"; } catch (e) {} };
     return me;
   };

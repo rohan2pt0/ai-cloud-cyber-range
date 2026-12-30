@@ -43,6 +43,11 @@ The TV holds a word of its own that opens a screen and nothing else. It ends aft
   always work with the browser; then it is one press on the browser's icon.
 - **The browser wants one press of OK** before a page may sound. The screen asks for it, and after three quarters of a minute shows the news in written words.
 
+## Exercise, from the same place
+
+**Exercise** on the TV opens the trainer at once, full screen: the safety question (every 90 days), one press to say you are well and the floor is clear, then five moves in about nine minutes, with a
+warm-up and a cool-down. He counts aloud in a recorded voice (`moves/coach`), because a TV's browser has none. OK pauses; closing him leads back to the globe.
+
 ## What is not done with the makers' work
 
 Their text is copied nowhere: not shown, not said, not kept in the repository. Only which story they chose is used, with their name and a link to their page. The page is for your own screens: a stranger
