@@ -3,7 +3,15 @@
   "e.g.\nPassed CCSP! Pete Zerger videos + LEARNZAPP\nCCSP: Pete Zerger + LEARNZAPP, Sybex for depth": "it is too long for the screen",
   "https://gm-push.yourname.workers.dev": "it is not written in the script of the language",
   "Runway": "its meaning is still wrong: 'Runway' in this finance context means months of savings/cash runway, not an airport runway.",
-  "Runway: — (low). Open the tab that changes this.": "its meaning is still wrong: Same as s71: 'Runway' is transliterated as airport runway, not cash runway."
+  "Runway: — (low). Open the tab that changes this.": "its meaning is still wrong: Same as s71: 'Runway' is transliterated as airport runway, not cash runway.",
+  "· Monthly · 1st Sunday · 60 min": "a number, a symbol, {n} or {name} was lost or added",
+  "· Quarterly · 1st month · 120 min": "a number, a symbol, {n} or {name} was lost or added",
+  "NIST CSF 2.0": "it is not written in the script of the language",
+  "Insurance floor (≈ a few % of income, caps catastrophic loss)": "a number, a symbol, {n} or {name} was lost or added",
+  "Assume compromise: email/phone/bank breached right now — what are your first 3 actions?": "its meaning is still wrong: \"Assume compromise\" (security breach) translated as \"तडजोड\" (negotiation compromise); wrong ",
+  "Ten conversations with people who have the problem → pre-sell a paid pilot. First rupee inside 30 days or change the offer. No website, no logo, no course-buying until money has moved. Salaried? Get outside-work approval per your employment/conduct rules in writing first — one email protects the main income.": "its meaning is still wrong: \"paid pilot\" (paid trial) translated as \"पगारी पायलट\" (salaried pilot/person); wrong meaning",
+  "The old regime can still win with large deductions (home-loan interest, 80C, 80D, HRA). The wrong choice can cost tens of thousands a year.": "its meaning is still wrong: \"tens of thousands a year\" translated as \"वर्षाला हजारो रुपये\" (thousands), dropping \"tens o",
+  "Needs you most: Career": "its meaning is still wrong: Translation says “you need most” instead of “needs you most”, reversing the direction."
  },
  "hi": {
   "OKRs": "it is not written in the script of the language",
@@ -61,7 +69,12 @@
   "Emergency runway": "its meaning is still wrong: 'રનવે' means an airport runway; here 'runway' means months of emergency savings.",
   "The old regime can still win with large deductions (home-loan interest, 80C, 80D, HRA). The wrong choice can cost tens of thousands a year.": "its meaning is still wrong: 'tens of thousands' is translated as 'હજારો' (thousands), understating the amount.",
   "Same breakfast every weekday. Decide it once.": "its meaning is still wrong: 'every weekday' is translated as 'દર અઠવાડિયે' (every week).",
-  "Seven fixed dinners, one per weekday, repeating. Sunday is the only day you choose.": "its meaning is still wrong: 'one per weekday' is translated as 'દર અઠવાડિયે એક' (one per week)."
+  "Seven fixed dinners, one per weekday, repeating. Sunday is the only day you choose.": "its meaning is still wrong: 'one per weekday' is translated as 'દર અઠવાડિયે એક' (one per week).",
+  "Source: Income Tax Department: Link Aadhaar on incometax.gov.in; an unlinked PAN becomes inoperative and tax is deducted at a higher rate, checked {1}-{2}-{3}": "it is not written in the script of the language",
+  "Source: National Health Authority, Ayushman Bharat Digital Mission: ABHA is free for every citizen, made with Aadhaar and a mobile on abha.abdm.gov.in; it does not by itself make anyone eligible for PM-JAY, checked {1}-{2}-{3}": "it is not written in the script of the language",
+  "Source: Ministry of Labour and Employment, e-Shram (eshram.gov.in): free registration for unorganised workers with Aadhaar, or through a Common Service Centre, checked {1}-{2}-{3}": "it is not written in the script of the language",
+  "Afford it: at least {1}% down payment, a loan of at most {2} years, and EMI plus fuel plus insurance under {3}-{4}% of monthly take-home. The emergency fund stays untouched.": "it is not written in the script of the language",
+  "Retirement savings: {1} on track for your age: {2} (building, {3} to go). Open the tab that changes this.": "its meaning is still wrong: “આ બદલતી ટેબ” means “this changing tab”, not “the tab that changes this”."
  },
  "es": {
   "Cards out of the wallet if they revolve. Not cut up — just not carried.": "a number, a symbol, {n} or {name} was lost or added",
@@ -416,7 +429,19 @@
   "Your money step now: Step {1} — Take all your employer adds (EPF)": "a number, a symbol, {n} or {name} was lost or added",
   "Source: Our own advice, no outside rule: one doctor, one CA and one lawyer who know the family, checked {1} Dec {2}": "it must keep CA",
   "Source: Jeevan Pramaan (jeevanpramaan.gov.in): November, from {1} October at {2}; an EPS-{3} certificate holds {4} months from the day it is given, checked {5} Dec {6}": "a number, a symbol, {n} or {name} was lost or added",
-  "Opening sound: On": "its meaning is still wrong: “Opening sound” is translated as “打开声音”, which reads as the verb phrase “turn on sound” rath"
+  "Opening sound: On": "its meaning is still wrong: “Opening sound” is translated as “打开声音”, which reads as the verb phrase “turn on sound” rath",
+  "· Was due by Jun {1}, {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "· From Feb {1}, {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Indian Academy of Pediatrics, May {1}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Each bank's, fund house's, EPFO's and insurer's own nomination form; a nominee receives the money, and the will or succession law decides who keeps it. Checked {1} Dec {2}.": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Indian Succession Act, {1} and the personal succession laws: a co-owner's share passes by their will, or by succession law without one. Checked {2} Dec {3}.": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: IRDAI policyholder portal (policyholder.gov.in), insurance repositories: one free e-insurance account per person. Checked {1} Dec {2}.": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: No law lists your accounts for your family; each provider has its own process for a death (a legacy contact or an inactive-account manager in most). Checked {1} Dec {2}.": "a number, a symbol, {n} or {name} was lost or added",
+  "Albert Einstein · Attributed": "a number, a symbol, {n} or {name} was lost or added",
+  "· Due now, by Feb {1}, {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "· Was due by Feb {1}, {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "· Was due by Apr {1}, {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "· Was due by May {1}, {2}": "a number, a symbol, {n} or {name} was lost or added"
  },
  "de": {
   "Cards out of the wallet if they revolve. Not cut up — just not carried.": "a number, a symbol, {n} or {name} was lost or added",
@@ -559,7 +584,9 @@
   "Total {1}–{2}k, once. Against {3}–{4}k a month for a gym you must travel to, it pays back inside a year — and the real return is that the commute excuse stops existing.": "its meaning is still wrong: “commute excuse” is rendered as “Ausrede mit dem Arbeitsweg” (work commute), while the conte",
   "Equity = funds and stocks + half of NPS. Debt = EPF + PPF + half of NPS + cash above your buffer. Homes and gold are left out.": "its meaning is still wrong: “Debt” is translated as “Schulden” (liabilities/debts), but here it means the debt/fixed-inc",
   "Of spending set aside for a bad month · {1}": "its meaning is still wrong: “spending” is translated as “Sparen” (saving/savings), changing the meaning of what is set a",
-  "A parent is ex-defence": "its meaning is still wrong: “Ex-Verteidigung” is not understood as a parent who is ex-defence/military; wrong sense."
+  "A parent is ex-defence": "its meaning is still wrong: “Ex-Verteidigung” is not understood as a parent who is ex-defence/military; wrong sense.",
+  "For the most private life. This app will talk only to your own machines: no weather, no job boards, no OneDrive, no cloud AI. Notifications will say nothing.": "it must keep AI",
+  "Three people to call: a family doctor, a CA and a lawyer": "its meaning is still wrong: CA is left as an abbreviation; German speakers read 'ca.' as 'approximately', not a Chartere"
  },
  "id": {
   "Five Forces + Ansoff": "it is still English",
@@ -587,7 +614,8 @@
   "A push to move to a private or disappearing-message app": "its meaning is still wrong: “disappearing-message app” is translated as “lost-message app,” the wrong sense.",
   "Equity = funds and stocks + half of NPS. Debt = EPF + PPF + half of NPS + cash above your buffer. Homes and gold are left out.": "its meaning is still wrong: “Debt” is an asset class (debt/fixed-income investments), but translated as “Utang” (liabili",
   "Putting money at stake and naming a referee makes a goal far more likely to happen. Use it for a goal you have missed before. If you miss it, you really pay the stake; to a cause you dislike works best.": "its meaning is still wrong: “to a cause you dislike” is translated as “ke tujuan yang tidak Anda sukai,” which means a g",
-  "{1} min each on Tue + Sat. {2}–{3} min easy walk → {4}–{5} min build to talk-test pace → {6}–{7} min cool down.": "its meaning is still wrong: “talk-test” is left untranslated; Indonesian readers may not understand this pace term."
+  "{1} min each on Tue + Sat. {2}–{3} min easy walk → {4}–{5} min build to talk-test pace → {6}–{7} min cool down.": "its meaning is still wrong: “talk-test” is left untranslated; Indonesian readers may not understand this pace term.",
+  "Three people to call: a family doctor, a CA and a lawyer": "its meaning is still wrong: CA is left as an untranslated Indian/English abbreviation; Indonesian readers may not unders"
  },
  "pt": {
   "Ask — your local AI + advisor army": "it must keep AI",
@@ -675,7 +703,9 @@
   "aim {1}+ months · {2} · savings and FDs {3} ÷ {4} a month": "its meaning is still wrong: Translates Indian FDs as 'CDBs', a Brazilian instrument, not fixed deposits.",
   "Floor = max({1}, people × {2}) in a metro (× {3} or {4} in smaller cities) = {5}; you have {6}; rounded up to {7} steps.": "its meaning is still wrong: Omits 'steps'; 'arredondado para {7}' means rounded to {7}, not rounded in steps of {7}.",
   "Real rate = repo {1}% − CPI {2}% = −{3}%. Tilt = ({4} − real rate) × {5}, kept within ±{6} points = +{7}. Debt duration: short (under {8} years) or floating: inflation is above the policy rate.": "its meaning is still wrong: Replaces Indian 'repo' and 'CPI' with Brazilian 'Selic' and 'IPCA', changing the referenced ",
-  "Reads employers’ public lists and matches them on this phone. Nothing about you is sent.": "its meaning is still wrong: “matches them” is translated as “compares them” (as compara), losing the matching sense and "
+  "Reads employers’ public lists and matches them on this phone. Nothing about you is sent.": "its meaning is still wrong: “matches them” is translated as “compares them” (as compara), losing the matching sense and ",
+  "For the most private life. This app will talk only to your own machines: no weather, no job boards, no OneDrive, no cloud AI. Notifications will say nothing.": "it must keep AI",
+  "Three people to call: a family doctor, a CA and a lawyer": "its meaning is still wrong: “CA” is an untranslated acronym most Brazilian Portuguese speakers would not understand; sho"
  },
  "ja": {
   "Cards out of the wallet if they revolve. Not cut up — just not carried.": "a number, a symbol, {n} or {name} was lost or added",
@@ -1108,7 +1138,38 @@
   "Your three proofs": "a number, a symbol, {n} or {name} was lost or added",
   "Family income under ₹8 lakh, no other category": "a number, a symbol, {n} or {name} was lost or added",
   "Self: CBC, fasting lipids, HbA{1}c, TSH, Vit D + B{2}, LFT, KFT. ~{3}/person home visit (Thyrocare Aarogyam / Healthians). Track trends year over year.": "a number, a symbol, {n} or {name} was lost or added",
-  "Government jobs and other portals": "its meaning is still wrong: English says government jobs, but Japanese says civil service exams (公務員試験), adding an exam "
+  "Government jobs and other portals": "its meaning is still wrong: English says government jobs, but Japanese says civil service exams (公務員試験), adding an exam ",
+  "Pareto first to find the most important; Horizons second so today’s work does not starve the two-year and five-year bets.": "a number, a symbol, {n} or {name} was lost or added",
+  "· three small things make today a win": "a number, a symbol, {n} or {name} was lost or added",
+  "One policy closes this.": "a number, a symbol, {n} or {name} was lost or added",
+  "Move with me: a guided workout, from two minutes": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Our own advice, no outside rule: one doctor, one CA and one lawyer who know the family, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: RBI rules: one free full credit report a year from each credit information company (rbi.org.in, cibil.com), checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Jeevan Pramaan (jeevanpramaan.gov.in): November, from {1} October at {2}; an EPS-{3} certificate holds {4} months from the day it is given, checked {5} Dec {6}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Public Provident Fund: a guardian may open one for a minor; one yearly limit across a parent's own and the minor's account, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Income Tax Department: Link Aadhaar on incometax.gov.in; an unlinked PAN becomes inoperative and tax is deducted at a higher rate, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: National Health Authority, Ayushman Bharat Digital Mission: ABHA is free for every citizen, made with Aadhaar and a mobile on abha.abdm.gov.in; it does not by itself make anyone eligible for PM-JAY, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: DigiLocker, Ministry of Electronics and IT (digilocker.gov.in): issued documents are valid as originals under the IT Rules, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: IRDAI policyholder portal, Insurance Repositories (policyholder.gov.in): one electronic insurance account per person, open even with no policy; CAMSRep's Bima Central is one repository's portal and app, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: EPFO member portal: one UAN per member, transfer of old accounts and e-nomination, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Ministry of Education, APAAR (apaar.education.gov.in): a minor's ID is made by the school through UDISE+ with a parent's consent, which may be refused; it lands in DigiLocker, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Ayushman Bharat PM-JAY and the Vay Vandana card (beneficiary.nha.gov.in; helpline {1}), checked {2} Nov {3}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Sukanya Samriddhi Account: opened by a parent for a girl under {1}, at a post office or an authorised bank, checked {2} Dec {3}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: NPS Trust, NPS Vatsalya (npstrust.org.in): any citizen under {1}, run by a guardian, from Rs {2} a year; FAQs updated June {3}, checked {4} Dec {5}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Senior Citizens' Savings Scheme: for people aged {1} and over, at a post office or an authorised bank, checked {2} Dec {3}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Ministry of Labour and Employment, e-Shram (eshram.gov.in): free registration for unorganised workers with Aadhaar, or through a Common Service Centre, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Atal Pension Yojana: a fixed pension from {1} for people who join at {2} to {3}, through their bank, checked {4} Dec {5}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: RBI UDGAM (udgam.rbi.org.in): search unclaimed deposits across banks; the claim is made with the bank. SEBI's MITRA on mfcentral.com: inactive and unclaimed mutual fund folios, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "You: Aadhaar: add your e-mail, free until {1} December": "a number, a symbol, {n} or {name} was lost or added",
+  "Reports say it costs {1} again from {2} January. With an e-mail on it, you hear when your Aadhaar is used.": "a number, a symbol, {n} or {name} was lost or added",
+  "Three people to call: a family doctor, a CA and a lawyer": "a number, a symbol, {n} or {name} was lost or added",
+  "Choose one of each, meet them once, and save their numbers where your family can find them.": "a number, a symbol, {n} or {name} was lost or added",
+  "Fri, {1} Mar to Sun, {2} Mar, no leave needed": "a number, a symbol, {n} or {name} was lost or added",
+  "Thu, {1} May – Sun, {2} May · {3} days together · leave: {4} each · Buddha Purnima": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: UIDAI: link a mobile at an Aadhaar centre; lock or unlock biometrics free on myaadhaar.uidai.gov.in or mAadhaar (uidai.gov.in FAQs), checked {1} Dec {2}": "its meaning is still wrong: Date placeholders are swapped/misread: “{1} Dec {2}” becomes “{1}年{2}月”, producing an invali",
+  "Source: Adding or changing the e-mail on Aadhaar is free in the Aadhaar app until {1} December {2} (UIDAI, as reported by The Week, {3} December {4}), checked {5} Dec {6}": "its meaning is still wrong: Both date placeholders are misread: “{1} December {2}” and “{3} December {4}” become “{1}年{2",
+  "Source: Universal Immunization Programme (mohfw.gov.in): free vaccines for children, polio included; records on U-WIN, checked {1} Dec {2}": "its meaning is still wrong: Date placeholders are swapped/misread: “{1} Dec {2}” becomes “{1}年{2}月”, producing an invali",
+  "Written by YOUR own estate gateway (rails on); notes containing ID numbers are never sent.": "its meaning is still wrong: 'rails on' is rendered as 'レールはオン' (rail is on), a literal/wrong sense that does not convey "
  },
  "ru": {
   "Builder-fitted locks are the cheapest part of the flat. This is the highest-return security spend in the house.": "a number, a symbol, {n} or {name} was lost or added",
@@ -1250,7 +1311,15 @@
   "For your own lunch at work. Box an extra portion of whatever is already being cooked, rather than batch-cooking separately. {1}ml is a full adult portion; the {2}ml sets are snack-sized.": "a number, a symbol, {n} or {name} was lost or added",
   "= Redundancy {1} ({2}%) + Optionality {3} ({4}%) + Recovery {5} ({6}%). Saving not known yet: Recovery is worked out from habits, people and mind alone until you say where the untracked money goes. Raise the lowest perspective above and the North Star follows.": "a number, a symbol, {n} or {name} was lost or added",
   "Your week {1} h to Free / unplanned {2} h: {3} h": "its meaning is still wrong: Russian omits 'unplanned' and says only 'free time', changing the category meaning.",
-  "Where are you now?": "its meaning is still wrong: Russian 'Где вы сейчас?' means physical location, but the context asks about current employm"
+  "Where are you now?": "its meaning is still wrong: Russian 'Где вы сейчас?' means physical location, but the context asks about current employm",
+  "The candidate is a girl": "a number, a symbol, {n} or {name} was lost or added",
+  "A parent is ex-defence": "a number, a symbol, {n} or {name} was lost or added",
+  "This week, one thing": "a number, a symbol, {n} or {name} was lost or added",
+  "If you are tired, learn to rest, not to quit.": "a number, a symbol, {n} or {name} was lost or added",
+  "The usual order. If your own plan says otherwise, follow your plan.": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: IRDAI policyholder portal, Insurance Repositories (policyholder.gov.in): one electronic insurance account per person, open even with no policy; CAMSRep's Bima Central is one repository's portal and app, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Cash is {1}, about {2} months of spending if no money came in at all: healthy ({3} to {4} months).": "a number, a symbol, {n} or {name} was lost or added",
+  "Written by YOUR own estate gateway (rails on); notes containing ID numbers are never sent.": "its meaning is still wrong: “estate gateway (rails on)” is left untranslated and unclear, and “ID numbers” is narrowed t"
  },
  "bn": {
   "Aadhaar and PAN for each family member": "it must keep PAN",
@@ -1293,7 +1362,8 @@
   "Name the spouse or a parent as nominee on the policy.": "its meaning is still wrong: “spouse” is translated as “wife” only, and “a parent” (singular) as “parents” (plural), chan",
   "A convincing login page, a flood of approve prompts, or malware that steals your browser sessions lets someone into your e-mail, cloud or bank without your password.": "its meaning is still wrong: Says the login page, prompts, or malware themselves enter your email/cloud/bank; the English",
   "The {1} annual deduction bucket — PPF, ELSS, life premium, principal repayment, tuition fees.": "it must keep PPF",
-  "{1}× monthly essentials ({2}× acceptable with two stable incomes). Build in rungs: {3} month → {4} → {5}. Park it in thirds: instant-access savings · sweep-in FD · liquid fund. It has exactly four triggers: job loss, medical, urgent family, income gap >{6} months.": "it must keep FD"
+  "{1}× monthly essentials ({2}× acceptable with two stable incomes). Build in rungs: {3} month → {4} → {5}. Park it in thirds: instant-access savings · sweep-in FD · liquid fund. It has exactly four triggers: job loss, medical, urgent family, income gap >{6} months.": "it must keep FD",
+  "Stake (amount you forfeit)": "its meaning is still wrong: 'forfeit' is left untranslated in Latin script, making the Bengali sentence unclear."
  },
  "fr": {
   "Ask — your local AI + advisor army": "it must keep AI",
@@ -1360,7 +1430,8 @@
   "in India the regulated angel-fund route has a {1} minimum ticket — verify current SEBI accredited-investor criteria before committing.": "its meaning is still wrong: 'angel-fund route' is rendered as 'fonds providentiels', which reads as provident/providenti",
   ", for you, the savings that reach your target of {1} at {2}, at the prices then. You hold {3}.": "its meaning is still wrong: “objectif de {1} à {2}” reads as a range from {1} to {2}, not a target amount at age {2}.",
   "{1}. Paying that each year for {2} years (until you turn {3}), rising with prices, needs a pot of {4} at {5} (about {6} in today’s money).": "its meaning is still wrong: “capital de {4} à {5}” reads as a range from {4} to {5}, not a pot of {4} at age {5}.",
-  "Investments grow, until you retire: {1} in {2} a year": "its meaning is still wrong: “dans {2} par an” is nonsensical; it says “in {2} per year” rather than the intended time ph"
+  "Investments grow, until you retire: {1} in {2} a year": "its meaning is still wrong: “dans {2} par an” is nonsensical; it says “in {2} per year” rather than the intended time ph",
+  "For the most private life. This app will talk only to your own machines: no weather, no job boards, no OneDrive, no cloud AI. Notifications will say nothing.": "it must keep AI"
  },
  "ta": {
   "Sweep-in FD": "it is not written in the script of the language",
@@ -1470,7 +1541,8 @@
   "Mark Connect 30-min done": "it is too long for the screen",
   "Mark Give 5-min done": "it is too long for the screen",
   "No loans above 10% — clear.": "its meaning is still wrong: “clear” here means free of such loans, but “വ്യക്തം” means evident/clear in the sense of obv",
-  "Source: Rebalancing practice, done at most twice a year; sell the units with the lowest tax and no exit load first.": "its meaning is still wrong: Malayalam says units without the lowest tax and exit load; it negates the 'lowest tax' condi"
+  "Source: Rebalancing practice, done at most twice a year; sell the units with the lowest tax and no exit load first.": "its meaning is still wrong: Malayalam says units without the lowest tax and exit load; it negates the 'lowest tax' condi",
+  "Your family inherits by your choice, not by a court's. Two witnesses who inherit nothing; a lawyer makes it sound if anything is unusual.": "its meaning is still wrong: “witnesses who inherit nothing” is rendered as “ഒന്നും അവകാശപ്പെടാത്ത,” i.e. witnesses who c"
  },
  "kn": {
   "Every term this app uses that is not plain English. If something here is still unclear, that is worth fixing — leaving the app to search is exactly the friction it exists to remove.": "its meaning is still wrong: Translation says every term is not plain English, reversing the intended restrictive clause ",
