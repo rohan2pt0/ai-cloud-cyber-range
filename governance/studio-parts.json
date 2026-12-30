@@ -38,6 +38,7 @@
     "guiding-map/presence/cast.js",
     "tools/figures/wear.py",
     "tools/figures/wardrobe.js",
+    "tools/figures/sway.js",
     "tools/figures/wardrobe.py"
    ],
    "file": "guiding-map/moves/3d/room.js",
