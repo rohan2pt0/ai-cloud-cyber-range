@@ -38,7 +38,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 GM = ROOT / "guiding-map"
 
 # What each app needs at run time (an allowlist: tests, node_modules and build sources are never published).
-LIFE_OS_FILES = ["index.html", "find.js", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "story.html", "scan.html", "clock.html", "presence.html", "heart.html", "speak.js", "ways.js", "studio/fit.js", "studio/film.js", "icon-192.png", "icon-512.png", "light-192.png", "light-512.png", "light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm", "first-light-phone.webm", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3", "calendar.ics"]
+LIFE_OS_FILES = ["index.html", "find.js", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "story.html", "scan.html", "clock.html", "presence.html", "speak.js", "ways.js", "studio/fit.js", "studio/film.js", "icon-192.png", "icon-512.png", "light-192.png", "light-512.png", "light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm", "first-light-phone.webm", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3", "calendar.ics"]
 LIFE_OS_DIRS = ["fonts", "ocr", "scan", "clock", "presence", "heart", "living", "wall", "pdf", "write", "moves", "story", "i18n/more"]                  # the font licence travels with the embedded font; ocr/ is the on-device document reader
 VANTAGE_FILES = ["index.html", "manifest.json", "sw.js", "icon-192.png", "icon-512.png"]
 COMMAND_FILES = ["index.html", "lux.css", "sans.woff2", "door.css", "guard.js", "way.js", "door-logic.js", "door.js", "health.js", "manifest.json", "sw.js"]   # its icons are the Life OS's: one copy in the repo

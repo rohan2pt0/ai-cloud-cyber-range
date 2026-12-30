@@ -1348,7 +1348,7 @@
    "doc": "specs/your-heart.md",
    "open": {
     "cmd": "./securax open",
-    "path": "/heart.html"
+    "path": "/scan.html#heart"
    },
    "outcome": "Two calm minutes before a hard talk, after a run or before sleep, with your own heart as the proof.",
    "shows": "My SecuRAX: Find, then Your heart"

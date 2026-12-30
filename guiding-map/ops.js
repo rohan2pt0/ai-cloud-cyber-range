@@ -1808,7 +1808,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return { at: Date.now(), left: left };
   };
   window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html"; };
-  window.gmHeart = function () { location.href = "heart.html"; }; window.gmHands = function () { location.href = "wall/hands.html"; };   // a finger on the camera (threat model your-heart); practice anyone may open
+  window.gmHeart = function () { location.href = "scan.html#heart"; }; window.gmHands = function () { location.href = "wall/hands.html"; };   // a finger on the camera (threat model your-heart); practice anyone may open
   window.gmGlobe = function () { location.href = "wall/index.html"; };   // the public earth: nothing of the person is on it (threat model living-globe)
   // People who answer (presence/people.js). What they may know goes with the person for this one visit, in this tab, line by line, and each line can be switched off there
   window.gmMeetPeople = function (kind) {

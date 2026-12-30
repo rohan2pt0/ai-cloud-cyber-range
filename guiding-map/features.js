@@ -1391,7 +1391,7 @@ window.SECURAX_FEATURES = {
    "name": "Your heart: a true heart that beats with yours",
    "what": "Rest a fingertip on the phone's camera and an anatomically true heart takes up your own beat, the music takes its pace, and two minutes of slow breath follow, six breaths a minute. Then you meet your heart again and see what changed, said honestly. The picture becomes one colour on the device and is forgotten. No camera? Tap along with your pulse.",
    "cmd": "./securax open",
-   "path": "/heart.html",
+   "path": "/scan.html#heart",
    "port": 0,
    "service": false,
    "added": "2026-12-30",

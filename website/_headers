@@ -46,13 +46,6 @@
 /app/presence.html
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(self), geolocation=(), interest-cohort=()
-# Your heart: a fingertip over the camera, turned into one colour on the device and forgotten (threat model your-heart)
-/app/heart
-  ! Permissions-Policy
-  Permissions-Policy: camera=(self), microphone=(), geolocation=(), interest-cohort=()
-/app/heart.html
-  ! Permissions-Policy
-  Permissions-Policy: camera=(self), microphone=(), geolocation=(), interest-cohort=()
 # The 3D athlete: a phone's own viewer opens these only under their right names
 /app/moves/3d/*.usdz
   Content-Type: model/vnd.usdz+zip
