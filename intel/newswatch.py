@@ -299,27 +299,46 @@ def fair(t: dict, s: dict) -> str:
     return ""
 
 
+def help_with(bad: str, t: dict, s: dict) -> str:
+    """What to say when a telling is refused: the very words that were copied, or the names that may be used, so the next one can be right."""
+    if bad == "the maker's own words":
+        full, a = f" {flat(source(s))} ", flat(t["what"] + " " + t["why"]).split()
+        hit = sorted({k for i in range(len(a) - 8) if f" {' '.join(a[i:i + 9])} " in full for k in range(i, i + 9)})
+        runs = [[]]
+        for k in hit:
+            if runs[-1] and k != runs[-1][-1] + 1:
+                runs.append([])
+            runs[-1].append(k)
+        return f"{bad}: " + "; ".join('"' + " ".join(a[k] for k in r) + '"' for r in runs[:3]) + ". Say that part with other words in another order"
+    if bad.startswith("a name nobody reported"):
+        return bad + ". Leave that name out: use only names spelled as they stand in the story"
+    return bad
+
+
 def tell(chosen: list[dict], asker=ask) -> list[str]:
     """Put a telling on each story, and say which ones only get their headline."""
-    prompt = "\n\n".join(f"STORY {n}\n" + "\n".join(f"- {i['name']}: {i['title']}. {i['text'][:1500 if i['role'] == 'picks' else 260]}" for i in s["of"][:6]) for n, s in enumerate(chosen, 1))
+    def words(todo: list[int], short: bool) -> str:
+        return "\n\n".join(f"STORY {n}\n" + "\n".join(f"- {i['name']}: {i['title']}" + ("" if short else f". {i['text'][:1500 if i['role'] == 'picks' else 260]}")
+                                                      for i in chosen[n - 1]["of"][:6]) for n in todo)
     notes, again = [], ""
-    for _ in range(3):
-        todo = [s for s in chosen if "say" not in s]
+    for go in range(3):
+        todo = [n for n, s in enumerate(chosen, 1) if "say" not in s]
         if not todo:
             break
         try:
-            m = re.search(r"\{.*\}", asker(prompt + again), re.S)
+            # The last try shows the headlines alone: what it cannot see, it cannot copy. The check stays the same, against all of it.
+            m = re.search(r"\{.*\}", asker(words(todo, go == 2) + again), re.S)
             got = {t.get("n"): t for t in json.loads(m.group(0))["stories"] if isinstance(t, dict)} if m else {}
         except Exception as exc:  # noqa: BLE001 - no AI is not a fault: the headlines are said
             notes.append(f"no telling: {type(exc).__name__}")
             break
         again = ""
-        for n, s in enumerate(chosen, 1):
-            if "say" not in s and n in got:
-                bad = fair(got[n], s)
+        for n in todo:
+            if n in got:
+                s, bad = chosen[n - 1], fair(got[n], chosen[n - 1])
                 if bad:
                     notes.append(f"story {n}: {bad}")
-                    again += f"\n\nYour last telling of STORY {n} was refused: {bad}. Tell that one again, shorter and in quite different words."
+                    again += f"\n\nYour last telling of STORY {n} was refused: {help_with(bad, got[n], s)}. Tell that one again, shorter and in quite different words."
                 else:
                     s["say"] = {k: got[n][k].strip() for k in ("title", "what", "why")}
     return notes

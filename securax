@@ -1347,7 +1347,7 @@ EOF2
     ;;
   venture)
     # Is the estate paying its way? Break-even, payback and unit economics, counting your time as a cost (doc 96). Private, in vault/.
-    #   ./securax venture | log time|money|revenue AMOUNT "what" [--product ID --customer NAME --ref REF] | plan KEY=VALUE ... | ask | json | guards (doc 108)
+    #   ./securax venture | log time|money|revenue AMOUNT "what" [--product ID --customer NAME --ref REF] | plan KEY=VALUE ... | ask | json | guards (doc 108) | licences [--check] (doc 110)
     shift; exec python3 "$ROOT/governance/venture.py" "${@:-report}"
     ;;
   pay)
@@ -2864,7 +2864,7 @@ BUILD & KEEP IT HEALTHY
   ship           build without Claude Code: open the PR, watch CI, fix red with autobuild, merge when green (check, login, pr, watch)
   suite          built for one, ready for many: editions, readiness to sell, the shared platform, datasheets (sheet EDITION)
   map            the estate map: an interactive picture of every component and the shared platform it is built on (one HTML file)
-  venture        is it paying its way? break-even, payback, unit economics (your time counted); log, plan, ask; guards: the monthly failure checks
+  venture        is it paying its way? break-even, payback, unit economics (your time counted); log, plan, ask; guards: the monthly failure checks; licences: has a part changed its licence, and the way out
   pay            the payment hub: money in and out, home and abroad, budgets, bills due, and what you keep of a price on each route
   desks          named desks for every job: duties, limits, handbook, handover and who decides each action
   translate      any public text into many languages, checked twice and read back in English: FILE or "text" --to hi,ta,es

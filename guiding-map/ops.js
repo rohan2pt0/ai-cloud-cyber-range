@@ -20145,7 +20145,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         // Sealed: the authenticator's PRF output opens the data key, and the page starts afresh with the data in memory.
         return V.openPrf(prfOut(c)).then(function (yes) { if (!yes) say("This device's fingerprint or face cannot open your sealed data. Use your recovery code."); return yes; });
       })
-      .catch(function () { say("That did not unlock. Try again, or use your recovery code."); return false; });
+      .catch(function () { say("That did not unlock. Nothing is lost. Try again, or use your recovery code."); return false; });
   };
   window.gmUnlockCode = function (code) {
     if (vLocked()) return V.openCode(code).then(function (yes) { if (!yes) say("That recovery code does not match."); return yes; });
