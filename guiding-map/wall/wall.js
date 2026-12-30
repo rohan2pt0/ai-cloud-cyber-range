@@ -4,6 +4,7 @@ import { open, station } from "./globe.js";
 import { sun, height, light, clock, ago, pass, quakes, dayWord } from "./core.js";
 import { controls } from "./controls.js";
 import * as Score from "./score.js";
+import * as Hindi from "./hindi.js";
 import { begin } from "./morning.js";
 import { hands, word } from "./press.js";
 const $ = id => document.getElementById(id), lang = navigator.language, tv = new URLSearchParams(location.search).has("tv") || /Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent), slow = matchMedia("(prefers-reduced-motion: reduce)").matches, QUAKES = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson", GROUND = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg", HILLS = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", STATION = "https://api.wheretheiss.at/v1/satellites/25544/tles";
@@ -25,10 +26,10 @@ const SHOW = {
 }, TOUR = ["whole", "station", "quake", "night", "dawn", "quake"];
 function wander() { const n = TOUR[step++ % TOUR.length]; if ((n === "quake" && !Q.length) || (n === "station" && !S)) return wander(); at = performance.now() + (SHOW[n]() || 12) * 1000; }
 // The day in a minute: someone tells it before the globe (morning.js). Any other move ends it, and the globe is yours
-function morning() {
+function morning(hindi) {
   if (day && day.on()) { day.stop(); return over(); } if (!M && !tv && Score.wanted() && sound() && $("snd")) $("snd").setAttribute("aria-pressed", "true");   // to ask for someone who speaks is to ask for sound
-  at = rest = 0; document.body.classList.add("told"); const p = S && S.now(new Date());
-  day = begin({ box: $("who"), calm: slow, music: () => M, over, words: (k, h, s) => words(k, h, s), facts: () => ({ now: new Date(), cities, quakes: Q, station: p ? { km: p.km, over: sea(p.lat, p.lon) } : null }),
+  at = rest = 0; document.body.classList.add("told"); $("say").lang = hindi ? "hi" : "en"; const p = S && S.now(new Date());
+  day = begin({ box: $("who"), calm: slow, music: () => M, over, words: (k, h, s) => words(k, h, s), hindi, facts: () => ({ hindi: hindi ? Hindi : null, now: new Date(), cities, quakes: Q, station: p ? { km: p.km, over: sea(p.lat, p.lon) } : null }),
     look(l) { if (l.station) G.follow(); else G.go(l.lat, ((l.lon + 540) % 360) - 180, l.far, 5); if (l.mood) play(l.mood, l.hit, l.hit === "ground" ? 4600 : 2600); },
     async voice(text, voice) { const r = await fetch(link ? "voice" : "../voice/say", { method: "POST", headers: { "Content-Type": "application/json", ...(link ? { "X-Room": link.id, "X-Screen": link.screen } : {}) }, body: JSON.stringify({ text, voice }) }); return r.ok && /json/.test(r.headers.get("content-type") || "") ? r.json() : null; } });
 }
@@ -43,7 +44,7 @@ function bodyDraw() { const s = save, now = performance.now() / 1000; s.h.step(M
 function over() { if (save) saved(); document.body.classList.remove("told"); rest = 0; wander(); }
 // A move, from a wand or from this screen's own controls. After one, the globe waits for you a while before it wanders on
 function move(m) {
-  if (!G) return; if (m.t === "push") return pushed(m.r); if (save && m.v !== "sound" && m.v !== "hands") { saved(); document.body.classList.remove("told"); } if (m.v === "morning") return morning(); if (day && day.on() && m.v !== "sound") { day.stop(); document.body.classList.remove("told"); } if (m.v !== "sound") { rest = performance.now() + (m.t === "go" ? 90000 : 60000); at = 0; }
+  if (!G) return; if (m.t === "push") return pushed(m.r); if (save && m.v !== "sound" && m.v !== "hands") { saved(); document.body.classList.remove("told"); } if (m.v === "morning" || m.v === "morning-hi") return morning(m.v === "morning-hi"); if (day && day.on() && m.v !== "sound") { day.stop(); document.body.classList.remove("told"); } if (m.v !== "sound") { rest = performance.now() + (m.t === "go" ? 90000 : 60000); at = 0; }
   if (m.t === "turn") { G.turn(m.x, m.y); return; } if (m.t === "zoom") return G.zoom(m.k);
   if (m.t === "show") { if (m.v === "sound") return sound(); if (m.v === "hands") return rescue(); if (m.v === "wander" || m.v === "home") { rest = 0; return wander(); } if (SHOW[m.v]) SHOW[m.v](); return; }
   if (m.t === "go") { const now = new Date(), h = height(now, m.lat, m.lon); G.here(m.lat, m.lon); G.go(m.lat, m.lon, 0.0042, 8); play("ground", "dive", 0, 7.5); setTimeout(() => M && $("h").textContent === m.n && M.hit("arrive"), 8200); words(m.in || "Here", m.n, "", null); const said = "It is " + (m.tz ? clock(now, m.tz, lang) + " there, " : "") + light(h) + "; the ground is shown as by day. "; $("s").textContent = said; setTimeout(() => { if ($("h").textContent !== m.n) return; const p = S && S.next(m.lat, m.lon, now); if (p) $("s").textContent = said + pass(p, now, m.tz, lang); }, 60); }

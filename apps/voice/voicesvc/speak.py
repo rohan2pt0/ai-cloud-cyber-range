@@ -9,7 +9,8 @@ import subprocess
 
 import numpy as np
 
-VOICES = {"bf_emma": 0.98, "af_heart": 1.0, "bm_george": 0.95, "am_michael": 1.0}      # two women and two men, each at an easy pace
+VOICES = {"bf_emma": 0.98, "af_heart": 1.0, "bm_george": 0.95, "am_michael": 1.0, "hf_beta": 0.95}      # two women and two men, each at an easy pace; the fifth speaks Hindi
+ENGLISH = [v for v in VOICES if v[0] != "h"]
 RATE = 24000
 # The model's own alphabet of sounds: each letter and its number (Kokoro's config, Apache-2.0)
 VOCAB = dict(zip(";:,.!?—…\"()“” ̃ʣʥʦʨᵝꭧAIOQSTWYᵊabcdefhijklmnopqrstuvwxyzɑɐɒæβɔɕçɖðʤəɚɛɜɟɡɥɨɪʝɯɰŋɳɲɴøɸθœɹɾɻʁɽʂʃʈʧʊʋʌɣɤχʎʒʔˈˌːʰʲ↓→↗↘ᵻ",
@@ -51,16 +52,26 @@ def plain(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s.,;:!?'\u2014-]", " ", t)).strip()
 
 
-def sounds(text: str, british: bool) -> str:
+def plain_hi(text: str) -> str:
+    """Hindi as it is said: signs in words, and the dot over a letter as the nasal its neighbour asks for, so Mumbai keeps its m."""
+    t = re.sub(r"\u20b9\s?([\d.,]+)", r"\1 रुपये", text)
+    t = re.sub(r"(\d),(?=\d)", r"\1", t).replace("%", " प्रतिशत").replace("।", ".")
+    t = re.sub(r"(\d+)\.(\d+)", r"\1 दशमलव \2", t)
+    for near, nasal in (("पफबभम", "म्"), ("तथदधन", "न्"), ("टठडढण", "ण्"), ("चछजझ", "न्"), ("कखगघ", "ङ्")):
+        t = re.sub(f"ं(?=[{near}])", nasal, t)
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s\u0900-\u097f.,;:!?\u2014-]", " ", t)).strip()
+
+
+def sounds(text: str, british: bool, voice: str = "") -> str:
     """The sounds of the words. espeak-ng is a program of its own (GPL-3.0), asked one stretch at a time; it is never part of this code."""
     out = []
     for part in re.findall(r"[^.,;:!?—]+|[.,;:!?—]", text):
         if part in ".,;:!?—":
             out.append(part)
         elif part.strip():
-            got = subprocess.run(["espeak-ng", "-q", "--ipa", "--tie=^", "-v", "en-gb" if british else "en-us", "--stdin"], input=part.strip() + "\n", capture_output=True, text=True, check=True, timeout=10).stdout
+            got = subprocess.run(["espeak-ng", "-q", "--ipa", "--tie=^", "-v", voice or ("en-gb" if british else "en-us"), "--stdin"], input=part.strip() + "\n", capture_output=True, text=True, check=True, timeout=10).stdout
             t = " ".join(got.split())
-            for a, b in SAME + (GB if british else US):
+            for a, b in [] if voice else SAME + (GB if british else US):
                 t = t.replace(a, b)
             out.append((" " if out else "") + t.replace("^", ""))
     return "".join(c for c in "".join(out) if c in VOCAB).strip()
@@ -76,7 +87,7 @@ class Speaker:
         self.book = {v: np.fromfile(folder / f"{v}.bin", np.float32).reshape(-1, 1, 256) for v in VOICES}
 
     def say(self, text: str, voice: str) -> tuple[np.ndarray, list]:
-        ph = sounds(plain(text), voice[0] == "b")[:500]
+        ph = (sounds(plain_hi(text), False, "hi") if voice[0] == "h" else sounds(plain(text), voice[0] == "b"))[:500]
         ids = [VOCAB[c] for c in ph]
         if not ids:
             raise ValueError("nothing to say")

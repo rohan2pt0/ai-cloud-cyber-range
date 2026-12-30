@@ -34,7 +34,10 @@ space station, the moon, and one line to take along. It is another person each t
 - **Nothing of yours is said in the room.** The phone that asked shows one button, Your own day, on this phone only.
 - **The voice is your own machine's** (`apps/voice`). The door lets a screen use it only after a phone it knows opened that screen, twenty lines in ten minutes.
 - **A slow screen** keeps the globe and the voice and lets the person go; with no voice the words are shown long enough to read. The words are always on the screen.
-- It speaks English for now. A TV's browser may want one press of OK before it plays any sound; the screen says so.
+- **It speaks English and Hindi** (`wall/hindi.js`; the button हिन्दी में on the wand). The Hindi is written as it is spoken, not translated word for word: रात के
+  12 बजकर 20 मिनट, a town in its own spelling or not at all, and a teller from the Indian cast. A spelling engine built for other voices got nasal sounds wrong
+  (Mumbai came out as Moobi), so `apps/voice` puts the true nasal in first. Not yet heard by a native speaker's ear in a room.
+- A TV's browser may want one press of OK before it plays any sound; the screen says so.
 
 ## Why not Google Earth
 

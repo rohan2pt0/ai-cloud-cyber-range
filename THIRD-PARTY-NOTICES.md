@@ -113,7 +113,7 @@ the MIT licence, with some parts in the public domain or CC0, the Splendid grand
   `guiding-map/moves/people/LICENSE.txt`. Paper: Gonzalez-Franco et al., Frontiers in Virtual Reality 2020, doi:10.3389/frvir.2020.561558. They are models, not real people.
 - **What we changed:** made lighter, 26 of 175 face movements kept, two shirts recoloured, eyelids painted.
 - **The rooms:** Photo Studio Loft Hall, Lythwood Lounge, Wooden Lounge and Reading Room, Poly Haven, CC0: https://polyhaven.com/license
-- **The voices:** made once with Kokoro-82M (Apache-2.0): https://huggingface.co/hexgrad/Kokoro-82M. The app ships only the sound it made; the machine's own voice (`apps/voice`) fetches the model itself when it is built.
+- **The voices:** made once with Kokoro-82M (Apache-2.0): https://huggingface.co/hexgrad/Kokoro-82M. The app ships only the sound it made; the machine's own voice (`apps/voice`) fetches the model itself when it is built, and carries one Hindi voice of the same model (`apps/voice/voices/hf_beta.bin`, Apache-2.0, unchanged but for its file format).
 - **How words sound:** espeak-ng (GPL-3.0), https://github.com/espeak-ng/espeak-ng, a separate program inside the voice's container, called as one and never joined to our code.
 - **Made by:** `tools/figures/people.py`, `tools/figures/room3d.js`, `tools/figures/voices.py`.
 

@@ -1,5 +1,6 @@
 """The voice of the machine (apps/voice): it answers its own pages only, one short line at a time, and says nothing it was not given."""
 import base64
+import hashlib
 import pathlib
 import re
 import sys
@@ -75,3 +76,12 @@ def test_the_container_has_no_way_out_and_its_model_is_one_exact_file():
     assert re.search(r"\n  voice:[^\n]*\n    internal: true", compose)
     assert len(re.findall(r"^ADD .*--checksum=sha256:[0-9a-f]{64} https://huggingface\.co/\S+/resolve/[0-9a-f]{40}/", docker, re.M)) == 5 and "USER 10004" in docker
     assert "phonemizer" not in (root / "apps/voice/requirements.txt").read_text("utf-8")      # GPL: only ever called as a program of its own
+
+
+def test_hindi_is_said_as_hindi():
+    p = speak.plain_hi
+    assert p("मुंबई में 5.3, 61% और ₹1,500।") == "मुम्बई में 5 दशमलव 3, 61 प्रतिशत और 1500 रुपये."
+    assert p("शांत अंतरिक्ष <b>") == "शान्त अन्तरिक्ष b"
+    assert "hf_beta" in speak.VOICES and "hf_beta" not in speak.ENGLISH
+    f = pathlib.Path(__file__).resolve().parents[1] / "voices" / "hf_beta.bin"
+    assert hashlib.sha256(f.read_bytes()).hexdigest() == "cd83ae0bb9b2e4e4fb92b4973bd8d1822ca0036d3c498bf4fc89aa8e33917cc7"

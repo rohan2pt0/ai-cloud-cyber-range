@@ -17,6 +17,8 @@ ADD --chmod=644 --checksum=sha256:669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e49
 ADD --chmod=644 --checksum=sha256:d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin /models/af_heart.bin
 ADD --chmod=644 --checksum=sha256:c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bm_george.bin /models/bm_george.bin
 ADD --chmod=644 --checksum=sha256:1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1 https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_michael.bin /models/am_michael.bin
+# The Hindi voice of the same model travels with the code: half a megabyte, one download fewer (its fingerprint is held by tests/test_voice.py)
+COPY --chmod=644 voices/hf_beta.bin /models/hf_beta.bin
 COPY --from=build /install /usr/local
 WORKDIR /app
 COPY voicesvc ./voicesvc

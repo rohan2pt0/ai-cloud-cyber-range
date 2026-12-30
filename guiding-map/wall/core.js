@@ -1,5 +1,5 @@
 // The living globe: the plain facts behind it. Pure: no page, no network.
-export const D = Math.PI / 180, SHOWS = ["morning", "hands", "wander", "station", "quake", "home", "sound"];
+export const D = Math.PI / 180, SHOWS = ["morning", "morning-hi", "hands", "wander", "station", "quake", "home", "sound"];
 // Where the sun stands overhead (the usual low-precision formula, within about a hundredth of a degree for our years)
 export function sun(d) { const n = d / 864e5 + 2440587.5 - 2451545, L = 280.46 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * D, l = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * D, e = (23.439 - 4e-7 * n) * D, ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / D, gm = 280.46061837 + 360.98564736629 * n; return { lat: Math.asin(Math.sin(e) * Math.sin(l)) / D, lon: (((ra - gm + 540) % 360) + 360) % 360 - 180 }; }
 export function height(d, lat, lon) { const s = sun(d); return Math.asin(Math.sin(lat * D) * Math.sin(s.lat * D) + Math.cos(lat * D) * Math.cos(s.lat * D) * Math.cos((lon - s.lon) * D)) / D; }   // the sun above the horizon, in degrees

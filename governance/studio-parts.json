@@ -32,7 +32,7 @@
   {
    "id": "people-round-a-table",
    "name": "People round a table",
-   "gives": "three real-looking people, from a boardroom of eleven or a design studio of ten, who look, speak with their lips, nod, break in; in one of four rooms, or at your own table; or one of them standing in a studio, who walks and whose clothes can be changed piece by piece; or one alone with nothing behind them (cast.open), before any page's own picture",
+   "gives": "three real-looking people, from a boardroom of eleven, a design studio of ten or an Indian cast of eight, who look, speak with their lips, nod, break in; in one of four rooms, or at your own table; or one of them standing in a studio, who walks and whose clothes can be changed piece by piece; or one alone with nothing behind them (cast.open), before any page's own picture",
    "source": [
     "tools/figures/room3d.js",
     "guiding-map/presence/cast.js",
