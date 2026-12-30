@@ -1337,6 +1337,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/specs/presence/"
   },
   {
+   "id": "translate-here",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "Translate on your own device",
+   "what": "A note, a bill or a message between English and eleven languages of India, on the phone itself, with no connection and nothing sent. Every figure is checked: if an amount or a date did not come through, it says so first. It is a machine's draft, and says that too.",
+   "cmd": "./securax open",
+   "path": "/",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-30",
+   "outcome": "A letter in a language you do not read is no longer something to put off or to show a stranger.",
+   "shows": "My SecuRAX: Find, then Translate; or More in any note",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
    "id": "remember-for-good",
    "group": "Your own tools",
    "icon": "book",

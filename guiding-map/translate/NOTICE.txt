@@ -1,0 +1,4 @@
+TinyTranslate, by its authors (Apache License 2.0, model files included): https://github.com/dkaraush/tinytranslate
+wasm/tinytranslate.wasm and wasm/tinytranslate-scalar.wasm are the makers' own builds, unchanged (2026-12-30).
+worker.js follows the worker of the makers' web page. Changed by SecuRAX: one thread only, plain messages, one text at a time.
+The languages are fetched by the person's own machine (governance/translate.py), each checked against its fingerprint.
