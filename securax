@@ -53,6 +53,10 @@ router_home(){ local _second="$ROOT/local/compose/router-second-home.generated.y
   case "$cf" in *router-second-home.generated.yml*) ;; *) skv "$ROOT/local/compose/.env" COMPOSE_FILE "${cf:-docker-compose.yml}:router-second-home.generated.yml" ;; esac; }
 has_sidecar(){ grep -q "^  $1-tls:" "$ROOT/local/compose/tls-internal.yml" 2>/dev/null; }
 internal_on(){ tls_on && [ "$(sed -n 's/^TLS_INTERNAL=//p' "$ROOT/local/compose/.env" 2>/dev/null | head -1)" = 1 ]; }
+# The ONE way to restart the router or the gateway while the estate runs. With `tls internal on` each has a small TLS server living inside its own network;
+# restarting the service alone leaves that server in a network that is gone, and every encrypted call is refused (2026-12-30, sandbox tls_internal). So it follows.
+ai_restart(){ local _s _side=""; if internal_on; then for _s in "$@"; do if has_sidecar "$_s"; then _side="$_side ${_s}-tls"; fi; done; fi
+  ( cd "$ROOT/local/compose" && docker compose --profile ai restart "$@" && { [ -z "$_side" ] || docker compose --profile ai restart $_side; } ) >/dev/null 2>&1; }
 tls_home(){ printf '%s' "${SECURAX_TLS_DIR:-$HOME/.securax/tls}"; }
 gw_url(){ if internal_on; then printf 'https://localhost'; else printf 'http://localhost:8080'; fi; }
 gcurl(){ if internal_on; then curl --cacert "$(tls_home)/ca.crt" "$@"; else curl "$@"; fi; }
@@ -382,6 +386,7 @@ case "$cmd" in
       printf '%s\n' "$MOUT" | grep -E "gone|REJECTED" || true
     fi
     if command -v python3 >/dev/null 2>&1; then
+      ROUTER_WAS="$(cksum < "$GENCFG" 2>/dev/null || true)"
       GENERR="$(router_config 2>&1 >/dev/null)" || {
         C "Could not generate the router config from your .env / plugin catalog:"; echo "  $GENERR"; }
       if [ -n "$(ev REMOTE_OLLAMA_BASE)" ] && [ "$(cat "$ROOT/local/compose/.home-state" 2>/dev/null)" = off ]; then
@@ -419,7 +424,10 @@ case "$cmd" in
     fi
     chat_mark; SVCS="$(less_chat "$SVCS")"; CORE="$(less_chat "$CORE")"
     UPLOG="$(mktemp)"; trap 'rm -f "$UPLOG"' EXIT
-    dc_up(){ keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d "$@" ) 2>&1 | tee -a "$UPLOG"; return "${PIPESTATUS[0]}"; }
+    dc_up(){ keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d "$@" ) 2>&1 | tee -a "$UPLOG"; _dc="${PIPESTATUS[0]}"; [ "$_dc" = 0 ] && router_reread; return "$_dc"; }
+    # Compose does not see a change inside a file it mounts: a router already running kept its old list of models, so one newly allowed did not answer (2026-12-30).
+    router_reread(){ [ -n "${ROUTER_WAS:-}" ] && [ "$ROUTER_WAS" != "$(cksum < "$GENCFG" 2>/dev/null || true)" ] || return 0; ROUTER_WAS=""
+      ai_restart litellm || C "The list of AI models changed but the router did not restart: run  ./securax down  and then  ./securax up"; return 0; }
     clash(){ grep -qiE "ports are not available|port is already allocated|address already in use" "$UPLOG"; }
     if ! dc_up --build $SVCS; then
       # Another program holds a port. With the HTTPS names on (ports 80/443), go back to the plain addresses by itself:
@@ -2427,7 +2435,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       router_config >/dev/null 2>&1 || true
       echo "$NOW" > "$HST"
       if gcurl -fsS -m 3 $(gw_url)/healthz >/dev/null 2>&1; then
-        ( cd "$ROOT/local/compose" && docker compose --profile ai restart litellm >/dev/null 2>&1 || true ); ready_wait 120 >/dev/null 2>&1 || true
+        ai_restart litellm || true; ready_wait 120 >/dev/null 2>&1 || true
       fi
       if [ "$NOW" = on ]; then _m="Your model machine is back ($HB): it answers first again."
       else _m="Your model machine went off ($HB): this machine answers until it is back. Nothing waits for it."; fi
@@ -2441,7 +2449,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       if printf '%s' "$OUTM" | grep -q "updated"; then
         router_config >/dev/null
         if gcurl -fsS -m 3 $(gw_url)/healthz >/dev/null 2>&1; then
-          ( cd "$ROOT/local/compose" && docker compose --profile ai restart litellm gateway >/dev/null 2>&1 || true ); ready_wait 150 || true
+          ai_restart litellm gateway || true; ready_wait 150 || true
         fi
       fi
     else
@@ -2474,7 +2482,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       apply)  # restart the router and gateway with the sealed keys: what the Command Center's door runs after a save
         router_config >/dev/null || exit 1
         for _n in 1 2 3; do ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 ) && break; [ "$_n" = 3 ] && exit 1; sleep 5; done
-        docker compose --project-directory "$ROOT/local/compose" --profile ai restart litellm >/dev/null 2>&1; exit $? ;;
+        ai_restart litellm; exit $? ;;
     esac
     # With nobody at the keyboard (a check, a script), or a word it does not know, it only tells what is there and changes nothing
     if [ -n "${2:-}" ] || ! ( : < /dev/tty ) 2>/dev/null; then python3 "$ROOT/governance/keystore.py" status --env-file "$ENVF"; exit $?; fi
@@ -2491,7 +2499,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     if gcurl -fsS -m 3 $(gw_url)/healthz >/dev/null 2>&1; then
       C "Applying (reloading the router + gateway)…"
       keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
-        docker compose --profile ai restart litellm gateway >/dev/null 2>&1 || true )
+        ai_restart litellm gateway || true )
       ready_wait 150 || C "  (router still starting — try  ./securax doctor  in a minute)"
       C "Live test — asking the router through the security gateway…"
       T0=$(date +%s)
@@ -2560,7 +2568,7 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
         # `up -d` starts them if down; `restart` forces a reload of the bind-mounted config if they
         # were already running (a bind-mount change alone does NOT trigger a recreate).
         keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
-          docker compose --profile ai restart litellm gateway >/dev/null 2>&1 || true )
+          ai_restart litellm gateway || true )
         ready_wait 150 || C "  (the router is still starting — give it a minute)"
         C "Done. Open Chat ($(web_url chat 3000 /)) and pick the new model from the dropdown." ;;
       chain)
@@ -2571,7 +2579,7 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
           NEW="$(python3 "$GEN" --env-file "$ENVF" --chain-edit "$CH" "$ACT" "${5:-}" "$( [ "${6:-}" = --before ] && echo "${7:-}" )")" || exit 1
           skv "$ENVF" "CHAIN_$(printf '%s' "$CH" | tr 'a-z-' 'A-Z_')" "$NEW"
           python3 "$GEN" --write --env-file "$ENVF" >/dev/null
-          ( cd "$ROOT/local/compose" && docker compose --profile ai restart litellm gateway >/dev/null 2>&1 || true )
+          ai_restart litellm gateway || true
         fi
         python3 "$GEN" --status --env-file "$ENVF" | grep "chain $CH " || { echo "unknown chain: $CH"; exit 1; } ;;
       *) echo 'usage: ./securax providers [list|add|chain]'; exit 1 ;;
