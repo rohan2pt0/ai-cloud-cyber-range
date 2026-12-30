@@ -1,0 +1,1 @@
+**The day in a minute in Marathi.** On the TV press मराठीत, or tap it on the phone, and an Indian teller says the day aloud in spoken Marathi: the hour, where the sun is rising, who is asleep, the space station and the moon. Every sentence was recorded once and comes with the app, so it needs no voice engine and no connection

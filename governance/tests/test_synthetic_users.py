@@ -77,7 +77,7 @@ def test_three_goals_reach_on_a_375_px_phone(tmp_path):
         assert g["wrong_taps"] == [] and g["dead_ends"] == []
     by_id = {g["id"]: g for g in report["goals"]}
     assert by_id["due-call"]["steps"][0]["control"] == "Yes"
-    assert by_id["isc2-fee"]["steps"][0]["role"] == "combobox"
+    assert by_id["isc2-fee"]["steps"].pop(0)["control"] == "Add something that expires" and by_id["isc2-fee"]["steps"][0]["role"] == "combobox"   # one tap opens the form
     assert "ISC2" in by_id["isc2-fee"]["steps"][0]["typed"]
     typed = {s.get("typed") for s in by_id["friend-names"]["steps"]}
     assert {"Asha", "Bela", "Chitra", "Dia", "Esha"} <= typed
