@@ -201,7 +201,7 @@ server {
         set $home http://guiding-map:80;
         proxy_pass $home/voice/say;
     }
-    location ~ "^/(?:moves/3d/room\.js|moves/3d/chest\.bin|living/heart\.js|presence/cast\.js|moves/people/(?:[wm][0-9]{1,2}(?:-(?:body|head|hair)(?:-n)?)?\.(?:glb|webp)|[wm][0-9]{1,2}-wear\.png|loft\.hdr|wear/(?:saree|suit|kurta|jacket)\.bin|voice/(?:mr|gu|bn|ta|te|kn|ml|pa)/(?:[a-z0-9-]{1,40}\.mp3|lips\.json)))$" {
+    location ~ "^/(?:moves/3d/room\.js|moves/3d/chest\.bin|living/heart\.js|presence/cast\.js|moves/people/(?:[wm][0-9]{1,2}(?:-(?:(?:body|head|hair|face)(?:-n)?|(?:body|head)-ao))?\.(?:glb|webp)|[wm][0-9]{1,2}-wear\.png|loft\.hdr|wear/(?:saree|suit|kurta|jacket)\.bin|voice/(?:mr|gu|bn|ta|te|kn|ml|pa)/(?:[a-z0-9-]{1,40}\.mp3|lips\.json)))$" {
         limit_except GET { deny all; }
         proxy_pass_request_body off;
         proxy_set_header Content-Length "";

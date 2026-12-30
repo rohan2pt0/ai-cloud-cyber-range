@@ -1,0 +1,1 @@
+Faces have depth: shade lies where a nose, a brow and a chin cast it, the skin is as sharp as it was photographed, hair ends softly instead of in a cut edge, and the light is white, so skin keeps its own colour, in the news, your council and the wardrobe
