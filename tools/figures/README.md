@@ -25,3 +25,5 @@ and one line in `MOVES` in `guiding-map/ops.js`. `ground()` measures that hands,
 ## The live figure
 
 `view3d.js` is the source of `guiding-map/moves/3d/view.js`; its first lines hold the build command. `smooth.js` plays every move through the app's own clock in a real browser and reports the largest step any joint takes between two frames.
+
+**Faces with depth.** `depth.py shade` works out, by sending rays from every point of a person, how much of the sky each point sees; `depth.py face` keeps the middle of the head at the maker's own full size. Run both after `people.py`; its first lines say how. A person without these files is drawn as before.

@@ -20,6 +20,16 @@ export const moist = "roughnessFactor -= flesh * .13 * clamp(exp(-pow(mid / .045
 // Hair on its own cards that was photographed under another light than the hair painted on the head: what brings the two together
 export const HAIR = { w10: [0.66, 0.62, 0.57], w2: [0.80, 0.76, 0.70] };
 // Lashes are a few thin hairs on a card before the eye. Cut hard, like hair, they fell apart into black specks on the white; each now covers as much of its dot as it really does, and is densest at the lid. m: MARKS.eye
-export const lashes = m => `vec3 lid_ = vPore - vec3(0., ${m[1]}, ${m[2]}); vec4 thin_ = texture2D(map, vMapUv, .8); if ((dot(thin_.rgb, vec3(.333)) < .012 || abs(lid_.y + .001) < .0075) && abs(abs(lid_.x) - ${m[0]}) < .024 && abs(lid_.y) < .017 && lid_.z > -.012 && lid_.z < .034) { diffuseColor.a = clamp(thin_.a * .95, 0., .9); diffuseColor.rgb = vec3(.012, .009, .008); if (diffuseColor.a < .06) discard; } else {
+export const lashes = (m, soft) => `vec3 lid_ = vPore - vec3(0., ${m[1]}, ${m[2]}); vec4 thin_ = texture2D(map, vMapUv, .8); if ((dot(thin_.rgb, vec3(.333)) < .012 || abs(lid_.y + .001) < .0075) && abs(abs(lid_.x) - ${m[0]}) < .024 && abs(lid_.y) < .017 && lid_.z > -.012 && lid_.z < .034) { ${soft ? "diffuseColor.a = clamp(thin_.a * .95, 0., .9); diffuseColor.rgb = vec3(.012, .009, .008); if (diffuseColor.a < .03) discard;" : "discard;"} } else {
       #include <alphatest_fragment>
+      }`;
+// The skin as sharp as it was photographed, in the middle of the head only (depth.py, BOX), and the shade that lies in a face: deep red-brown in the folds, for the light that gets there came through skin
+export const BOX = [0.30, 0.10, 0.70, 0.48];
+export const near = `vec2 fb = (vMapUv - vec2(${BOX[0]}, ${BOX[1]})) / vec2(${(BOX[2] - BOX[0]).toFixed(2)}, ${(BOX[3] - BOX[1]).toFixed(2)}); vec2 fe = smoothstep(vec2(0.), vec2(.06), fb) * smoothstep(vec2(0.), vec2(.06), 1. - fb); float inFace = fe.x * fe.y;`;
+export const sharpSkin = `${near} diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uFace, clamp(fb, 0., 1.)).rgb, inFace);`;
+export const lain = `float ao_ = texture2D(aoMap, vAoMapUv).r; diffuseColor.rgb *= mix(vec3(1.), pow(vec3(clamp(ao_, .02, 1.)), vec3(.38, .62, .72)), flesh);`;
+export const shadeOf = `{ float ambientOcclusion = mix(texture2D(aoMap, vAoMapUv).r, 1., max(eye, mouth * .4)); reflectedLight.indirectDiffuse *= ambientOcclusion; reflectedLight.indirectSpecular *= ambientOcclusion * ambientOcclusion; reflectedLight.directSpecular *= mix(1., smoothstep(.15, .7, ambientOcclusion), .8);
+      #if defined( USE_SHEEN )
+      sheenSpecularIndirect *= ambientOcclusion;
+      #endif
       }`;
