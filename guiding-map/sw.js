@@ -271,6 +271,7 @@ self.addEventListener("fetch", e => {
   // The door's own pages, and a paper shared by a link: always the machine's own answer, and nothing of them is ever kept here.
   if (/^\/(door|send)\//.test(url.pathname)) return;
 
+  if (url.pathname === "/tv") return;          // the big screen's own address: never answered with the app, also when the line is poor (owner 2026-12-30)
   if (url.pathname === "/pdf-tools") return;   // it leads to another address, which only the browser itself may follow
 
   // The Theatre's films, songs and answers go straight to the machine: a film kept here would fill the phone.
