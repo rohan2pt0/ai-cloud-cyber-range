@@ -1,0 +1,1 @@
+The rooms answer what you say: Face the room, your council, the hard talk and you at eighty turn your answer into words on the device and reply to it, with no AI needed; every one of them is composed for an upright phone; and on a phone the globe's news and day begin the moment they are pressed

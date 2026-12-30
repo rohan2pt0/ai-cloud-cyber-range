@@ -27,25 +27,25 @@ const rest = ms => new Promise(y => setTimeout(y, ms)), read = s => 1800 + s.spl
 let last = ""; async function teller(box, calm, hindi) {
   const C = await import("../presence/cast.js"), kind = hindi ? (hindi.MAN ? "m" : "w") : Math.random() < 0.5 ? "w" : "m", all = Object.keys(C.KINDS).filter(k => !hindi || k === "home").flatMap(k => C.KINDS[k][kind].map(w => [w, C.tone(k, w)])).filter(x => x[0] !== last), [who, tone] = all[Math.floor(Math.random() * all.length)]; last = who;
   if (!window.SXRoom) await new Promise((y, n) => { const s = document.createElement("script"); s.src = "../moves/3d/room.js"; s.onload = y; s.onerror = n; document.head.append(s); });
-  const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); box.replaceChildren(c); const R = window.SXRoom(c, "lite"); R.calm(calm); const voices = hindi ? ["hf_beta"].map(v => hindi.SPEAKS || v) : C.VOICES[kind], voice = voices[Math.floor(Math.random() * voices.length)]; let slow = 0, before = 0;
-  const me = { voice, ready: R.load(new URL("../moves/people/", location.href).href, { place: "loft", seats: [null, who, null], tones: [0, tone, 0], open: true }).then(ok => { if (ok) box.classList.add("on"); return ok; }), says(line) { R.talk(line ? 1 : -1, line ? line.lips : null); }, lipsAt: C.lipsAt,
+  const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); box.replaceChildren(c); const R = window.SXRoom(c, "lite"); R.calm(calm); const voices = hindi ? ["hf_beta"].map(v => hindi.SPEAKS || v) : C.VOICES[kind], voice = voices[Math.floor(Math.random() * voices.length)]; let slow = 0, before = 0, now = null;
+  const me = { voice, ready: R.load(new URL("../moves/people/", location.href).href, { place: "loft", seats: [null, who, null], tones: [0, tone, 0], open: true }).then(ok => { if (ok) box.classList.add("on"); return ok; }), says(line) { now = line; if (me.up) R.talk(line ? 1 : -1, line ? line.lips : null); }, lipsAt: C.lipsAt,
     draw(ms) { if (!me.up) return; const gap = ms - before; before = ms; if (gap < 1000) slow = slow * 0.97 + gap * 0.03; if (slow > 110) { me.end(); return; } R.draw(ms / 1000); }, end() { if (me.gone) return; me.gone = true; me.up = false; box.classList.remove("on"); setTimeout(() => { R.end(); c.remove(); }, 700); } };
-  me.ready.then(ok => { me.up = !!ok; }, () => me.end()); return me;
+  me.ready.then(ok => { me.up = !!ok && !me.gone; if (me.up && now) me.says(now); }, () => me.end()); return me;
 }
 // ctx: facts() or lines already made (news.js), look(look), words(k, h, s), voice(text, name) -> {sound, lips} or null, kept(names) -> {bytes, lips} for a language whose lines ship with the app, or null, music(), box, calm, over()
 export function begin(ctx) {
   let on = true, who = null, line = null; const L = ctx.lines || lines(ctx.facts()), M = ctx.music(); let heard = false;
   const run = (async () => {
     for (let i = 0; M && !heard && i < 8; i++) { heard = M.on(); if (!heard) await rest(60); }   // a sound just opened needs a moment
-    if (M) M.mood("dawn", 2); ctx.look(L[0].look); ctx.words(L[0].k, L[0].h, "");
+    if (M) M.mood("dawn", 2); ctx.look(L[0].look); ctx.words(L[0].k, L[0].h, L[0].show || L[0].say);
     if (heard) who = await teller(ctx.box, ctx.calm, ctx.hindi).catch(() => null); if (!on) { if (who) who.end(); return; }
     // One line is made while the one before is being said, so a small machine keeps up. The first silence means there is no voice here: the words are then read
     const name = who ? who.voice : ctx.hindi ? ctx.hindi.SPEAKS || "hf_beta" : "bf_emma"; let mute = !heard; const make = l => (mute ? Promise.resolve(null) : (l.clips && ctx.kept ? ctx.kept(l.clips) : ctx.voice(l.say, name)).catch(() => null).then(async v => { if (!v) { mute = true; return null; } return v; })); let next = make(L[0]);
-    if (who) await Promise.race([who.ready.catch(() => 0), rest(9000)]);
+    if (who) await Promise.race([who.ready.catch(() => 0), rest(ctx.wait || 9000)]);
     for (let i = 0; i < L.length && on; i++) {
       const l = L[i], v = await next; next = L[i + 1] ? make(L[i + 1]) : null; if (!on) break; if (i) ctx.look(l.look); if (v && i) await rest(900); if (!on) break; ctx.words(l.k, l.h, l.show || l.say);
       if (v && M) { M.hush(0.34); line = await M.line(v.bytes || Uint8Array.from(atob(v.sound), c => c.charCodeAt(0)).buffer, 0.12).catch(() => null); } if (!on) { if (line) line.stop(); break; }
-      if (line) { const a = line; a.lips = () => (who ? who.lipsAt(v.lips, a.at()) : {}); if (who && !who.gone) who.says(a); a.play(); await Promise.race([a.done, rest(30000)]); if (who && !who.gone) who.says(null); if (M && on) M.hush(false, 1.2); line = null; await rest(700); } else await rest(read(l.say)); for (let t = 0; on && t < (l.wait || 0); t += 250) await rest(250);   // time to call out an answer
+      if (line) { const a = line; a.lips = () => (who ? who.lipsAt(v.lips, a.at()) : {}); if (who && !who.gone) who.says(a); a.play(); if (ctx.hears) ctx.hears(true); await Promise.race([a.done, rest(30000)]); if (who && !who.gone) who.says(null); if (M && on) M.hush(false, 1.2); line = null; await rest(700); } else { if (ctx.hears) ctx.hears(false); await rest(read(l.say)); } for (let t = 0; on && t < (l.wait || 0); t += 250) await rest(250);   // time to call out an answer
     }
   })().catch(() => {}).then(() => { if (who) who.end(); if (M) M.hush(false); if (on) { on = false; ctx.over(); } });
   return { draw: ms => who && who.draw(ms), stop() { if (!on) return; on = false; if (line) line.stop(); if (who) who.end(); if (M) M.hush(false); }, on: () => on, run };
