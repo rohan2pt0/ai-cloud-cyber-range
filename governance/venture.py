@@ -250,11 +250,16 @@ def _coerce(v: str):
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="securax venture", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", nargs="?", default="report", choices=["report", "log", "plan", "ask", "json", "guards"])
+    ap.add_argument("cmd", nargs="?", default="report", choices=["report", "log", "plan", "ask", "json", "guards", "licences"])
     ap.add_argument("args", nargs="*")
     a, extra = ap.parse_known_args(argv)
     if a.cmd == "guards":
         spec = importlib.util.spec_from_file_location("securax_guards", ROOT / "governance" / "guards.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.main(extra + a.args)
+    if a.cmd == "licences":
+        spec = importlib.util.spec_from_file_location("securax_licencewatch", ROOT / "governance" / "licencewatch.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod.main(extra + a.args)

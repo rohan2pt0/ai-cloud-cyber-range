@@ -138,7 +138,7 @@
   };
   // Back on after "Turn off": one touch opens the old data key, so the recovery phrase the person saved stays the same.
   function lockBack(rec) {
-    var fail = function () { var e = new Error(K.t("lock.failed", "That did not unlock. Try again, or use your recovery phrase.")); e.kept = true; throw e; };
+    var fail = function () { var e = new Error(K.t("lock.failed", "That did not unlock. Nothing is lost. Try again, or use your recovery phrase.")); e.kept = true; throw e; };
     return webauthnGet(rec).then(function (cred) { return kekPrf(prfOf(cred), unb64(rec.salt)); })
       .then(function (k) { return unwrapDK(k, rec.wrapped); }).catch(fail).then(function (dk) {
         return loadCache(dk).then(function (c) {
@@ -156,7 +156,7 @@
     var rec = lockRec(); if (!rec) { K.locked = false; return Promise.resolve(); }
     return webauthnGet(rec).then(function (cred) {
       if (rec.mode !== "encrypted") { K.locked = false; K.render(); return; }
-      var out = prfOf(cred); if (!out) throw new Error(K.t("lock.failed", "That did not unlock. Try again, or use your recovery phrase."));
+      var out = prfOf(cred); if (!out) throw new Error(K.t("lock.failed", "That did not unlock. Nothing is lost. Try again, or use your recovery phrase."));
       return kekPrf(out, unb64(rec.salt)).then(function (k) { return unwrapDK(k, rec.wrapped); }).then(opened);
     });
   };
@@ -205,7 +205,7 @@
           var typed = window.prompt(K.t("lock.new_phrase", "Your saved recovery phrase did not come back. Try Turn on again to keep it. Only if this device's passkey is gone, type NEW PHRASE to make a new one."));
           if (String(typed || "").trim().toUpperCase() === "NEW PHRASE") { localStorage.removeItem(PFX + "~lockKept"); K.lockStart(); return; }
         }
-        K.toast((e && e.name === "NotAllowedError") ? K.t("lock.cancelled", "Not turned on. You can try again any time.") : (e && e.message) || "Error"); });
+        K.toast((e && e.name === "NotAllowedError") ? K.t("lock.cancelled", "Not turned on. You can try again any time.") : (e && e.message) || K.t("core.failed", "That did not work. What you saved is safe. Try once more.")); });
   };
   K.lockCard = function () {
     var i = K.lockInfo(), T = function (k, d, v) { return K.esc(K.t(k, d, v)); };
@@ -224,7 +224,7 @@
       + "<p>" + T("lock.idle", "Lock after being away for") + '</p><div class="btns">' + opt(60, "1 min") + opt(300, "5 min") + opt(900, "15 min") + "</div>"
       + '<div class="btns"><button data-a="lockNowBtn">' + T("lock.lock_now", "Lock now") + '</button><button class="ghost" data-a="lockOff">' + T("lock.turn_off", "Turn off") + "</button></div>");
   };
-  K.acts.unlock = function () { K.unlock().catch(function (e) { K.toast(e && e.message ? e.message : K.t("lock.failed", "That did not unlock. Try again, or use your recovery phrase.")); }); };
+  K.acts.unlock = function () { K.unlock().catch(function (e) { K.toast(e && e.message ? e.message : K.t("lock.failed", "That did not unlock. Nothing is lost. Try again, or use your recovery phrase.")); }); };
   K.acts.unlockPhrase = function () { K.unlockPhrase(K.val("lkPhrase")).catch(function (e) { K.toast(e.message); }); };
 
   /* ── small helpers ───────────────────────────────────────────────── */
@@ -371,7 +371,7 @@
     var parts = (K.tab || "").split(":"), m = K.mods[parts[0]];
     var main = document.getElementById("oskMain");
     try { main.innerHTML = m ? m.render(parts[1]) : "<p>" + K.esc(K.t("core.no_modules", "No modules are switched on in this edition.")) + "</p>"; }
-    catch (e) { main.innerHTML = K.card(K.esc(K.t("core.problem", "This screen hit a problem")), "<p>" + K.esc(e.message) + "</p><p>" + K.esc(K.t("core.problem_note", "Your data is safe. Try another screen, or Undo the last change.")) + "</p>"); if (window.console) console.error(e); }
+    catch (e) { main.innerHTML = K.card(K.esc(K.t("core.problem", "This screen hit a problem")), "<p>" + K.esc(K.t("core.problem_note", "Your data is safe. Try another screen, or Undo the last change.")) + "</p>"); if (window.console) console.error(e); }
     navRender(tabs);
     var h = document.getElementById("oskWho"); if (h) h.textContent = K.get("profile", {}).name || "";
     var sk = document.querySelector(".skip"); if (sk) sk.textContent = K.t("core.skip", "Skip to content");
@@ -407,7 +407,7 @@
     var f = K.acts[el.getAttribute("data-a")];
     if (!f) return;
     ev.preventDefault();
-    try { f(el.getAttribute("data-x"), el); } catch (e) { K.toast(K.t("core.failed", "That did not work: ") + e.message); if (window.console) console.error(e); }
+    try { f(el.getAttribute("data-x"), el); } catch (e) { K.toast(K.t("core.failed", "That did not work. What you saved is safe. Try once more.")); if (window.console) console.error(e); }
   });
   document.addEventListener("change", function (ev) {
     var el = ev.target; if (!el.getAttribute) return;

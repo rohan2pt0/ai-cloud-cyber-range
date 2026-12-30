@@ -495,5 +495,19 @@
     "description": "Every three hours: read the feeds of India's civil service teachers and three newsrooms, choose the few stories that matter and tell them anew, ready for the TV. Nothing new means no AI is asked; a failed read keeps the last news.",
     "enabled": true,
     "kind": "guard"
+  },
+  {
+    "id": "licence-watch",
+    "cron": "25 6 * * 2",
+    "command": [
+      "./securax",
+      "venture",
+      "licences",
+      "--check"
+    ],
+    "description": "Tuesday 6:25am: ask an open index whether any bundled component has changed its licence. One message when one has, with the way out; silence otherwise.",
+    "enabled": true,
+    "kind": "guard",
+    "once": true
   }
 ]

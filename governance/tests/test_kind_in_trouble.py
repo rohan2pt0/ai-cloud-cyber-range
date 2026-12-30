@@ -53,3 +53,14 @@ def test_the_principle_is_shared_and_the_photographs_are_credited():
     notes = (ROOT / "THIRD-PARTY-NOTICES.md").read_text("utf-8")
     for who in ("André Spieker", "E+N Photographies", "Matthew Wiebe", "Paul Earle"):
         assert who in notes, who
+
+
+def test_a_failed_tap_or_lock_says_what_is_safe_in_every_language_and_shows_no_raw_error():
+    kit = (ROOT / "guiding-map/kit/core.js").read_text("utf-8")
+    assert "What you saved is safe" in kit and '"core.failed", "That did not work: "' not in kit
+    assert "<p>\" + K.esc(e.message)" not in kit, "a screen that breaks shows no code"
+    assert kit.count("That did not unlock.") == kit.count("That did not unlock. Nothing is lost.") >= 3
+    assert "That did not unlock. Nothing is lost." in (ROOT / "guiding-map/ops.js").read_text("utf-8")
+    for lang, safe, lost in (("hi", "सुरक्षित", "खोया नहीं"), ("mr", "सुरक्षित", "हरवलेले नाही")):
+        say = json.loads((ROOT / f"guiding-map/kit/i18n/{lang}.json").read_text("utf-8"))["strings"]
+        assert safe in say["core.failed"] and lost in say["lock.failed"]

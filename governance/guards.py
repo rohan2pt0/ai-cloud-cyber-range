@@ -200,9 +200,13 @@ def check(now: dt.date | None = None, root: pathlib.Path = ROOT) -> list[dict]:
     lic = json.loads(LICENCES.read_text("utf-8"))
     held = [c["id"] for c in lic["components"] + lic["models"] if c["sell"] != "ok"]
     seen = p.get("licence_review") or ""
-    fresh = bool(seen) and (now - dt.date.fromisoformat(seen)).days <= g["licence-terms"]["line"]
-    out.append(_r("licence-terms", "pass" if fresh else "fail" if rev else "watch", f"{len(held)} with conditions" + (f", reviewed {seen}" if seen else ""),
-                  "read governance/licences.json against what you sell, then ./securax venture plan licence_review=YYYY-MM-DD"
+    try:                                                          # the weekly look (governance/licencewatch.py)
+        turned = sorted(json.loads((ROOT / "vault" / "licence-watch.json").read_text("utf-8")).get("turned") or {})
+    except (OSError, ValueError, AttributeError):
+        turned = []
+    fresh = not turned and bool(seen) and (now - dt.date.fromisoformat(seen)).days <= g["licence-terms"]["line"]
+    out.append(_r("licence-terms", "pass" if fresh else "fail" if rev else "watch", f"{len(held)} with conditions" + (f", reviewed {seen}" if seen else "") + (f", {len(turned)} changed" if turned else ""),
+                  (f"changed: {', '.join(turned[:3])}, see ./securax venture licences; " if turned else "") + "read governance/licences.json against what you sell, then ./securax venture plan licence_review=YYYY-MM-DD"
                   + ("" if fresh else ": " + ", ".join(held[:4]))))
 
     # 9. platform shifts: reviewed every quarter (Nokia, RIM and Kodak saw the shift and defended the old margin)

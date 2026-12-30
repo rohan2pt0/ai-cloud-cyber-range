@@ -82,6 +82,37 @@ def test_the_makers_own_words_are_refused(made):
     assert N.fair({"title": "A bill for rivers", "what": "The bill sets up one board for all the rivers of the plains.", "why": "It gives them money."}, s) == "the maker's own words"
 
 
+def test_a_refused_telling_is_told_which_words_were_copied_and_ends_with_the_headline_alone(made):
+    r, _ = made()
+    s = {"of": [{"name": "A", "role": "wide", "title": "Bill for rivers", "text": "The bill sets up one board for all the rivers of the plains and gives it money."}]}
+    copy = {"n": 1, "title": "A bill for rivers", "what": "The bill sets up one board for all the rivers of the plains.", "why": "It gives them money."}
+    good = {**copy, "what": "One new board would look after rivers."}
+    asked = []
+
+    def ask(p):
+        asked.append(p)
+        return json.dumps({"stories": [copy if len(asked) < 3 else good]})
+    notes = N.tell([s], ask)
+    assert s["say"]["what"] == good["what"] and len(asked) == 3 and len(notes) == 2
+    assert '"the bill sets up one board for all the rivers of the plains"' in asked[1]
+    assert "gives it money" in asked[1] and "gives it money" not in asked[2], "the last try sees only the headlines"
+    s2 = {"of": s["of"]}
+    assert len(N.tell([s2], lambda p: json.dumps({"stories": [copy]}))) == 3 and "say" not in s2, "never said just because it was tried often"
+
+
+def test_a_story_already_told_is_not_sent_again(made):
+    a = {"of": [{"name": "A", "role": "wide", "title": "Bill for rivers", "text": "A board."}]}
+    b = {"of": [{"name": "B", "role": "wide", "title": "Ships burn off Peru", "text": "Two ships."}]}
+    asked = []
+
+    def ask(p):
+        asked.append(p)
+        return json.dumps({"stories": [{"n": 1, "title": "Bill for rivers", "what": "One board is planned.", "why": "It is about rivers."},
+                                       {"n": 2, "title": "Ships burn off Peru", "what": "Ships of Zorro burned." if len(asked) == 1 else "Two ships burned.", "why": "It was off Peru."}]})
+    N.tell([a, b], ask)
+    assert a["say"] and b["say"] and "STORY 1" not in asked[1] and "Leave that name out" in asked[1]
+
+
 def test_a_story_waits_after_a_day_unless_it_grew_and_is_not_told_twice_by_an_ai(made):
     asked = []
 
