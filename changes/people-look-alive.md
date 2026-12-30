@@ -1,1 +1,1 @@
-The people look back at you: eyes drawn from their parts (a true white, an iris of fibres, a glint), skin with blood under it and a moist brow, lashes and beards that end in hairs, and a warmer face at rest
+The people look back at you, the workout trainer too: eyes drawn from their parts (a true white, an iris of fibres, a glint), skin with blood under it, lashes and beards that end in hairs, a warmer face at rest, and a trainer whose shirt hangs in folds
