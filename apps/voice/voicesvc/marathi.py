@@ -82,7 +82,7 @@ class Marathi:
             raise ValueError("nothing to say")
         return np.concatenate(parts), shapes
 
-    def _one(self, text: str, steps: int = 4) -> tuple[np.ndarray, list]:
+    def _one(self, text: str, steps: int = 4, seed: int = 1) -> tuple[np.ndarray, list]:
         ch = [c for c in text if c in self.letters]
         ids = np.zeros(2 * len(ch) + 1, np.int64)
         ids[1::2] = [self.letters[c] for c in ch]
@@ -94,7 +94,7 @@ class Marathi:
         token = np.searchsorted(ends, frame, side="right")
         real = (token < n) & (frame < long)
         mu = np.where(real, mu[0][:, np.minimum(token, n - 1)], 0).astype(np.float32)[None]
-        x = np.random.default_rng(1).standard_normal(mu.shape, np.float32) * 0.667
+        x = np.random.default_rng(seed).standard_normal(mu.shape, np.float32) * 0.667
         for i in range(steps):
             x = x + self.flow.run(None, {"x": x.astype(np.float32), "mask": real[None, None].astype(np.float32), "mu": mu, "t": np.array([i / steps], np.float32), "cond": cond})[0] / steps
         re_, im = self.sound.run(None, {"mel": (x[:, :, :long] * self.std + self.mean).astype(np.float32)})
