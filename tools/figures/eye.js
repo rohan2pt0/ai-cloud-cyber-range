@@ -17,6 +17,6 @@ export const moist = "roughnessFactor -= flesh * .13 * clamp(exp(-pow(mid / .045
 // Hair on its own cards that was photographed under another light than the hair painted on the head: what brings the two together
 export const HAIR = { w10: [0.66, 0.62, 0.57], w2: [0.80, 0.76, 0.70] };
 // Lashes are a few thin hairs on a card before the eye. Cut hard, like hair, they fell apart into black specks on the white; each now covers as much of its dot as it really does, and is densest at the lid. m: MARKS.eye
-export const lashes = m => `vec3 lid_ = vPore - vec3(0., ${m[1]}, ${m[2]}); vec4 thin_ = texture2D(map, vMapUv, .8); if (dot(thin_.rgb, vec3(.333)) < .012 && abs(abs(lid_.x) - ${m[0]}) < .024 && abs(lid_.y) < .017 && lid_.z > -.012 && lid_.z < .034) { diffuseColor.a = clamp(thin_.a * .95, 0., .9); diffuseColor.rgb = vec3(.012, .009, .008); if (diffuseColor.a < .06) discard; } else {
+export const lashes = m => `vec3 lid_ = vPore - vec3(0., ${m[1]}, ${m[2]}); vec4 thin_ = texture2D(map, vMapUv, .8); if ((dot(thin_.rgb, vec3(.333)) < .012 || abs(lid_.y + .001) < .0075) && abs(abs(lid_.x) - ${m[0]}) < .024 && abs(lid_.y) < .017 && lid_.z > -.012 && lid_.z < .034) { diffuseColor.a = clamp(thin_.a * .95, 0., .9); diffuseColor.rgb = vec3(.012, .009, .008); if (diffuseColor.a < .06) discard; } else {
       #include <alphatest_fragment>
       }`;
