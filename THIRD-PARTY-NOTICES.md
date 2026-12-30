@@ -29,6 +29,15 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/lucaong/minisearch
 - **Where it is used:** the Life OS, entirely on the device; nothing typed into Find is sent anywhere.
 
+## MediaPipe Tasks Vision
+
+- **What:** the engine and the model that find 33 points of a moving body, for the trainer that watches.
+- **Files:** none in this repository; `governance/see.py` fetches them, unchanged, to the person's own machine
+- **Name and version:** @mediapipe/tasks-vision 0.10.21 and Pose Landmarker lite (The MediaPipe Authors)
+- **Licence:** Apache License 2.0; the full text is in `guiding-map/see/LICENSE-APACHE-2.0.txt`
+- **Upstream:** https://github.com/google-ai-edge/mediapipe
+- **Where it is used:** the Life OS, entirely on the device. The version is pinned to one that reports its use to nobody.
+
 ## TinyTranslate
 
 - **What:** the engine and the languages that turn a note into another language on the device.

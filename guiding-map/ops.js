@@ -1816,18 +1816,18 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return { at: Date.now(), left: left };
   };
   window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} window.gmToPage("presence.html"); };
-  window.gmHeart = function () { window.gmToPage("scan.html#heart"); }; window.gmHands = function () { window.gmToPage("wall/hands.html"); };   // a finger on the camera (threat model your-heart); practice anyone may open
+  window.gmHeart = function () { window.gmToPage("scan.html#heart"); }; window.gmTrainerSees = function () { window.gmToPage("scan.html#train"); }; window.gmHands = function () { window.gmToPage("wall/hands.html"); };   // a finger on the camera (threat model your-heart); practice anyone may open
   window.gmGlobe = function () { window.gmToPage("wall/index.html"); };   // the public earth: nothing of the person is on it (threat model living-globe)
   // Everything you can walk into, on one page of pictures (owner 2026-12-30: "I could not find any options to do so": the globe and the heart were only in Find).
   // One list: a new scene is added here with its own picture, and More, the Menu and Find lead to it.
-  var EXPLORE = [["globe", "The living earth", "As it is this minute", "gmGlobe"], ["heart", "Your heart", "Your own pulse in a true heart", "gmHeart"], ["hands", "Hands that save", "Learn CPR in one minute", "gmHands"], ["workout", "Follow a workout", "A trainer shows each move", "gmCoach"],
+  var EXPLORE = [["globe", "The living earth", "As it is this minute", "gmGlobe"], ["heart", "Your heart", "Your own pulse in a true heart", "gmHeart"], ["hands", "Hands that save", "Learn CPR in one minute", "gmHands"], ["workout", "Follow a workout", "A trainer shows each move", "gmCoach"], ["watch", "Let the trainer watch you", "He counts, and puts one thing right", "gmTrainerSees"],
     ["council", "Your council", "A decision, argued aloud", "gmCouncil"], ["room", "Face the room", "A hard meeting, before the real one", "gmFaceRoom"], ["atelier", "The atelier", "Dress a person your way", "gmAtelier"]];
   window.GM_EXPLORE = EXPLORE;
   window.gmExploreGo = function (i) { var x = EXPLORE[+i]; if (!x) return; gmClose(); window[x[3]](); };
   window.gmExplore = function () {
     if (window.gmNavMore) gmNavMore(false);
-    gmSheet('<style>.sx-xp{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:8px}.sx-xp button{position:relative;display:block;padding:0;border:0;border-radius:18px;overflow:hidden;background:#0b1220;color:#fff;text-align:start;font:inherit;cursor:pointer;aspect-ratio:8/7}.sx-xp button:first-child{grid-column:1/-1;aspect-ratio:2/1}.sx-xp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
-      + '.sx-xp span{position:absolute;inset-inline:0;bottom:0;padding:34px 12px 11px;background:linear-gradient(transparent,rgba(5,9,18,.72) 42%,rgba(5,9,18,.92));font-size:14px;line-height:1.35}.sx-xp b{display:block;font-size:16px}.sx-xp button:active{transform:scale(.98)}.sx-xp button:focus-visible{outline:3px solid var(--sx-sel-solid,#8ab4f8);outline-offset:2px}@media(min-width:700px){.sx-xp{grid-template-columns:1fr 1fr 1fr}}</style>'
+    gmSheet('<style>.sx-xp{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:8px}.sx-xp button{position:relative;display:block;padding:0;border:0;border-radius:18px;overflow:hidden;background:#0b1220;color:#fff;text-align:start;font:inherit;cursor:pointer;aspect-ratio:8/7}.sx-xp button:first-child{grid-column:1/-1;aspect-ratio:2/1}.sx-xp button:last-child:nth-child(even){grid-column:1/-1;aspect-ratio:2/1}.sx-xp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
+      + '.sx-xp span{position:absolute;inset-inline:0;bottom:0;padding:34px 12px 11px;background:linear-gradient(transparent,rgba(5,9,18,.72) 42%,rgba(5,9,18,.92));font-size:14px;line-height:1.35}.sx-xp b{display:block;font-size:16px}.sx-xp button:active{transform:scale(.98)}.sx-xp button:focus-visible{outline:3px solid var(--sx-sel-solid,#8ab4f8);outline-offset:2px}@media(min-width:700px){.sx-xp{grid-template-columns:1fr 1fr 1fr}.sx-xp button:last-child:nth-child(even){grid-column:auto;aspect-ratio:8/7}}</style>'
       + '<div class="sx-sheet-t">Explore</div><div class="sx-xp">' + EXPLORE.map(function (x, i) { return '<button type="button" data-gm="gmExploreGo" data-arg="' + i + '"><img src="explore/' + x[0] + '.webp" alt="" decoding="async"><span><b>' + x[1] + '</b>' + x[2] + '</span></button>'; }).join("") + '</div>', { label: "Explore" });
   };
   // People who answer (presence/people.js). What they may know goes with the person for this one visit, in this tab, line by line, and each line can be switched off there
@@ -10436,6 +10436,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (only) start(); else if (onTv) (SXBody.screenOld(scr, Date.now()) ? health : ready)(); else home(); if (!onTv) o.focus(); else { var f1 = q('.co-go'); if (f1) f1.focus(); }
     };
     try { if (/^#ask$/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); if (typeof goTab === "function") goTab("ask"); }, 60); } catch (e) {}      // where a resting Chat leads
+    // A set the trainer watched (see/see.js) comes home as today's Move, counted like any other workout; nothing but the move, the number and the time was handed over
+    function trained() {
+      var d = null; try { d = JSON.parse(sessionStorage.getItem("sx-trained")); sessionStorage.removeItem("sx-trained"); } catch (e) {} if (!d || !MV[d.id] || !(+d.at > Date.now() - 36e5)) return; var reps = Math.max(0, Math.min(300, Math.round(+d.reps) || 0)), secs = Math.max(1, Math.min(3600, Math.round(+d.secs) || 0)); if (!reps && secs < 5) return;
+      var w = G(KEY, {}); w.n = (+w.n || 0) + 1; w.log = (Array.isArray(w.log) ? w.log : []).concat([SXBody.record({ id: "gm-" + (d.at - secs * 1000), start: d.at - secs * 1000, end: +d.at, secs: secs, moves: [{ id: d.id, reps: reps, secs: secs }] })]).slice(-200); put(KEY, w); try { var i = HABITS.findIndex(function (h) { return h.id === "ex"; }); if (i >= 0 && todayChecks().indexOf("ex") < 0) tgHabit(i); } catch (e) {} if (window.renderAll) renderAll(); if (window.gmToast) gmToast((reps ? reps + " " + MV[d.id].name.toLowerCase() : secs + " seconds of plank") + ". That is your Move for today");
+    }
+    try { if (/^#trained$/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); trained(); }, 900); } catch (e) {}
     try { if (/^#workout\b/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); gmCoach(); }, /[?&]app=tv\b/.test(location.search) ? 0 : 900); } catch (e) {}
   })();
 
@@ -22604,6 +22610,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       act("The atelier", "Dress a person in your own colours, cloths and patterns, and see them walk", "gmAtelier", "fashion design designer clothes outfit dress style colour color palette fabric cloth pattern model runway catwalk suit saree boutique tailor lookbook wardrobe");
       act("Translate", "Into another language of India or English, on this device", "gmTranslate", "translate translation language hindi marathi gujarati bengali tamil telugu kannada malayalam punjabi urdu odia english meaning interpreter");
       act("Remember for good", "Keep a fact, a word or a life-saving step; it comes back before you forget it", "gmRemember", "remember memory recall flashcard flash card spaced repetition anki learn study exam vocabulary quiz revise revision");
+      act("Let the trainer watch you", "The phone counts your squats and push-ups, and puts one thing right", "gmTrainerSees", "camera count reps repetitions squat pushup push-up plank form posture exercise workout gym trainer watch");
       act("Face the room", "A hard meeting before the real one: three people ask, you answer aloud, and they change every time", "gmFaceRoom", "board meeting breach interview practice rehearse rehearsal public speaking fear presentation panel questions ciso crisis hologram vr ar xr 3d immersive voices music");
       act("Incident clock", "A cyber incident at work: who must be told, and by when", "gmClockPage", "incident breach hacked ransomware cert-in rbi sebi irdai dpdp daksh regulator report deadline six hours notify attack");
       act("Scan papers", "The camera finds the page and makes a PDF", "gmScanPage", "scan scanner camera document photo page adobe camscanner lens receipt bill certificate pdf");

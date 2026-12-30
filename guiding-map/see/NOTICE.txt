@@ -1,0 +1,3 @@
+MediaPipe Tasks Vision 0.10.21 and the Pose Landmarker (lite) model, Copyright The MediaPipe Authors, Apache License 2.0.
+https://www.npmjs.com/package/@mediapipe/tasks-vision
+Fetched, unchanged, by the person's own machine (governance/see.py), each checked against its fingerprint. core.js, see.js and see.css are SecuRAX's own.

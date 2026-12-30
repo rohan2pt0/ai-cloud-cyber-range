@@ -297,6 +297,7 @@ self.addEventListener("fetch", e => {
 
   // The ears: the engine from the device first; a language is kept by the engine itself (hear/hear.js), so never a second 34 MB copy here.
   if (/\/hear\/packs\//.test(url.pathname)) return;
+  if (/\/see\/((see|core)\.js|see\.css|packs\/[a-z_]+\.(js|mjs|wasm|task))$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }   // the trainer's eyes: fetched when first opened, then kept
   if (/\/translate\/packs\//.test(url.pathname)) return;   // kept once, by the page itself (translate/translate.js)
   if (/\/translate\/((translate|view|worker)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
   if (/\/hear\/((hear|cut|tinyasr)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }

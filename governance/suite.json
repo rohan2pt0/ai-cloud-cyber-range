@@ -141,6 +141,7 @@
   "scan-papers": {"from": "community", "uses": ["export"], "enterprise": "scans filed by the organisation's own rules: a name, a place and a time to keep, with the record of who scanned what"},
   "pdf-suite": {"from": "community", "uses": ["continuity"], "enterprise": "the tools a company allows, at its own address, so staff stop putting its papers on free websites"},
   "emergency-page": {"from": "community", "uses": ["continuity", "export"], "enterprise": "the break-glass register of a team: who holds which way in, when each was last proved, and a reminder to its owner"},
+  "trainer-that-sees": {"from": "community", "uses": ["continuity"], "enterprise": "a wellness programme where only taking part is counted, never how anyone moves and never a picture"},
   "translate-here": {"from": "community", "uses": ["continuity", "residency"], "enterprise": "an organisation's own word list for its terms, and the languages of its own staff; nothing translated is ever reported"},
   "remember-for-good": {"from": "community", "uses": ["continuity", "export"], "enterprise": "an organisation's own cards (its incident steps, its policy in plain words) for everyone, with only the share who have done them reported"},
   "face-the-room": {"from": "community", "uses": ["continuity"], "enterprise": "rooms written by the organisation from its own crises and regulators' questions, for a team that rehearses together; how anyone spoke is never reported"},
