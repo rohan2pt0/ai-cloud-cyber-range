@@ -64,7 +64,7 @@ Search results and uploaded documents still pass through the gateway, so the inj
 |---|---|---|
 | **mcpo** (Open WebUI) | SecuRAX's own tools as buttons in chat: data-tier check, redaction, SOC triage, FIRE plan | `./securax vet` + `inspect`; authenticated tool server |
 | **Open Terminal** | the AI runs code and hands you files, in a sandbox | a locked container, approval per action |
-| **Voice ("Jarvis")** | talk to it; local speech-to-text (Whisper) | to verify on 0.12.2; text-to-speech engine choice |
+| **Voice ("Jarvis")** | talk to it | Built in the Life OS: `./securax voice on` speaks and hands phones the languages to write down speech by themselves (`voice ears`) |
 | Open WebUI Computer | an agent on your real machine | **not recommended** on a machine that holds bank material |
 
 ## Proof

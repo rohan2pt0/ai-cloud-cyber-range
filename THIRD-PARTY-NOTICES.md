@@ -11,6 +11,15 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/naptha/tesseract.js and https://github.com/naptha/tesseract.js-core
 - **Where it is used:** the Life OS text reader (`guiding-map/ocr/`), entirely on the device.
 
+## TinyASR, speech to words on the device
+
+- **What:** the engine that writes down what a person says, inside the browser, with no connection; and the languages it uses, which the person's own machine fetches once and hands to their phone. They are not in this repository.
+- **Files:** `guiding-map/hear/tinyasr.js`, `guiding-map/hear/wasm/`
+- **Name and version:** tinyasr-web 0.1.0, which carries the unchanged WebAssembly build of TinyASR; the languages at revision 0b8ad96c; Silero VAD (MIT), which finds the speech
+- **Licence:** Apache License 2.0 since 29 December 2026 (GPL-3.0 before): the full text is in `guiding-map/hear/LICENSE-APACHE-2.0.txt`, the notice in `guiding-map/hear/NOTICE.txt`
+- **Upstream:** https://github.com/dkaraush/tinyasr, https://huggingface.co/TelegramMessenger/TinyASR and https://github.com/hksharma2004/tinyasr-web
+- **Where it is used:** the microphone of a note and of the Inbox in the Life OS (`guiding-map/hear/hear.js`), entirely on the device.
+
 ## MiniSearch
 
 - **What:** the full-text search engine behind Find in the Life OS: ranked answers, forgiving of a slip in spelling, on the device.

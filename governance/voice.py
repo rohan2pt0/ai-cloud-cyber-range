@@ -1,6 +1,6 @@
 """The voice of your own machine (doc 53): the people in Face the room, Your council and the Hard talk speak with it. Nothing said leaves the machine.
 
-  ./securax voice on | off | status
+  ./securax voice on | off | status | ears     ears: the languages a phone needs to write down speech by itself (governance/hear.py)
 
 It needs about 1.2 GB of memory while it speaks. Behind your own front door it starts by itself on a machine with 6 GB or more; `off` keeps it off.
 """
@@ -11,7 +11,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from governance import online, synclink  # noqa: E402
+from governance import hear, online, synclink  # noqa: E402
 
 COMPOSE, ENVF = ROOT / "local" / "compose", ROOT / "local" / "compose" / ".env"
 ROOMY_GB = 6
@@ -37,8 +37,17 @@ def compose(*args: str, quiet: bool = False) -> int:
         return 1
 
 
+def ears() -> int:
+    got = hear.fetch()
+    print(f"Phones can write down speech by themselves in {len(got)} languages." if got else "The languages could not be fetched. The app listens the way it did before.")
+    return 0 if got else 1
+
+
 def start_if_wanted() -> None:
-    if wanted(synclink.read_env(ENVF), memory_gb()) and compose("up", "-d", "--build", "voice"):
+    if not wanted(synclink.read_env(ENVF), memory_gb()):
+        return
+    ears()
+    if compose("up", "-d", "--build", "voice"):
         print("The voice did not start; the people speak with the voice of your phone instead. Try again:  ./securax voice on")
 
 
@@ -51,6 +60,8 @@ def main(a: list[str]) -> int:
     if what == "off":
         online.env_set({"VOICE_ON": "0"}, ENVF)
         return compose("rm", "-sf", "voice")
+    if what == "ears":
+        return ears()
     if what == "status":
         out = subprocess.run(["docker", "compose", "--profile", "voice", "ps", "--status", "running", "--services"], cwd=COMPOSE, capture_output=True, text=True).stdout if _docker() else ""
         print("Your machine's own voice is on." if "voice" in out.split() else "Your machine's own voice is off. Switch it on:  ./securax voice on")

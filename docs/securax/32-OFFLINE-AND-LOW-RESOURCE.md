@@ -12,7 +12,8 @@
 | mitre-attack/**attack-stix-data** | 699 | MITRE ATT&CK Terms of Use | ✅ **Adopted** as an offline snapshot (slim). Stars understate its role: it *is* the canonical dataset. |
 | CISA KEV (cisa.gov feed; mirror cisagov/**kev-data**) | mirror 127 | CC0 | ✅ **Adopted** as an offline snapshot. |
 | microsoft/**BitNet** | 41.1k | MIT | ⏸ **Not adopted: measure first.** The project claims 2.37–6.17× CPU speed-up and 72–82 % less energy on x86 with 1.58-bit models; those are *its* numbers, and the only official chat model listed is a 2B one. Needs a build toolchain. `./securax bench` is how you would find out whether it beats a quantised 3–4B on your machine. |
-| ggml-org/**whisper.cpp** | 54.4k | MIT | ⏸ Candidate for **offline dictation** (CPU-only; tiny 75 MiB … large 2.9 GiB unquantised). Not built. |
+| ggml-org/**whisper.cpp** | 54.4k | MIT | ⏸ Candidate for **offline dictation** (CPU-only; tiny 75 MiB … large 2.9 GiB unquantised). Not needed: see the next line. |
+| dkaraush/**tinyasr** (Telegram) | 2.9k | Apache-2.0 | ✅ **Offline dictation**, built 2026-12-30: about 34 MB a language, in the browser, no connection. Measured here on FLEURS recordings, words wrong: Hindi 9.6%, English 7.3%, Marathi 20%; with another voice behind, 11.3%, 13.7% and 29%. |
 | Mozilla-Ocho/**llamafile** | 26.2k | Apache-2.0 | ⏸ Candidate **zero-install fallback binary**. Ollama already covers the need. Not built. |
 | redcanaryco/**atomic-red-team** | 12.7k | MIT | ⏸ **Backlog** for the AD range / purple loop (1,878 atomics run on *endpoints*, not our gateway). Not built. |
 | SigmaHQ/**sigma** | 11.2k | Detection Rule License 1.1 | ⏸ **Backlog**: 3,000+ rules for *log sources*; our SOC reads gateway/Falco events. It pays off when the Wazuh organ is running. Attribution required. |
@@ -37,4 +38,4 @@
 * **`bench` is a smoke test** of 8 short tasks: it rules models out and compares them *on this machine*; it is not a leaderboard and says nothing about long-context or coding quality. The thresholds (60 %, 4 tok/s, 1.25× RAM) are judgement calls, adjustable by flags.
 * I could **not** run a real model benchmark here (no GPU/CPU-model install in this sandbox): the harness is proven against a fake Ollama (mechanics, scoring, recommendation logic). **Your first real run is the first real measurement.**
 * KEV is only as fresh as your last sync (the tools say how old it is). ATT&CK/KEV are public data; `scan` still needs the internet **once** for Trivy's own database.
-* Not built: BitNet, whisper.cpp dictation, llamafile, Sigma/Atomic content (see table).
+* Not built: BitNet, llamafile, Sigma/Atomic content (see table).
