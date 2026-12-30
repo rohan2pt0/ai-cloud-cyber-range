@@ -455,6 +455,22 @@
       "note": "Writes down what is said into a note. Same key as 'openrouter'. In no ladder on purpose: a model that cannot hear would invent the words, so when this one does not answer, nothing does. Measured 2026-12-29 on 36 public recordings: words wrong in 100, quiet / four voices behind: Marathi 13 / 21, Hindi 7 / 22. Another model: OPENROUTER_EAR_MODEL=openrouter/<id>."
     },
     {
+      "id": "openrouter_news",
+      "label": "OpenRouter, the morning news told and translated (PAID per use, a rupee or two a day)",
+      "kind": "llm",
+      "alias": "news",
+      "key_prefix": "sk-or-",
+      "model": "openrouter/deepseek/deepseek-v4.1-flash",
+      "env": [
+        "OPENROUTER_API_KEY",
+        "NEWS_PAID_RUPEES"
+      ],
+      "get_key": "https://openrouter.ai/keys",
+      "extra_body": {"reasoning": {"enabled": false}},
+      "usd_per_million": {"in": 0.3, "out": 1.3},
+      "note": "Only the news job asks for it (intel/newswatch.py), and only public news goes to it. NEWS_PAID_RUPEES is both the yes and the most it may cost in a day, e.g. 5. Same key as 'openrouter'. In no ladder. Thinking is off: with it on, 4,000 words of thought and no answer (measured 2026-12-30). usd_per_million is set above the dearest supplier seen that day, so the count runs high, never low. Another model: OPENROUTER_NEWS_MODEL=openrouter/<id>."
+    },
+    {
       "id": "openrouter_pro",
       "label": "OpenRouter, a strong open model, PAID per use (the Twin's brain)",
       "kind": "llm",

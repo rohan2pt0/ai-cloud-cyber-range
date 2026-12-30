@@ -1,0 +1,1 @@
+**News that is told every morning.** An owner can let a small paid AI tell and translate the news, with a limit in rupees a day that the machine keeps by itself. Off until you say yes; without it the free AI is asked, as before.

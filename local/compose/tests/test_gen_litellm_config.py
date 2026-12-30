@@ -529,3 +529,14 @@ def test_a_switched_off_model_machine_is_left_out_so_nothing_waits_for_it(tmp_pa
     kept = gen.home_gate({**env, "HOME_PROBE": "off"}, probe=lambda base: False, state=state)
     assert kept["REMOTE_OLLAMA_BASE"] == env["REMOTE_OLLAMA_BASE"]
     assert gen.home_gate({"GEMINI_API_KEY": "g"}, probe=lambda base: 1 / 0, state=state) == {"GEMINI_API_KEY": "g"}, "no machine set: no probe"
+
+
+def test_the_paid_news_model_needs_a_yes_and_stands_in_no_ladder():
+    cat = _catalog()
+    assert "openrouter_news" not in gen.enabled_llm_ids(cat, {"OPENROUTER_API_KEY": "k"}, False)
+    env = {"OPENROUTER_API_KEY": "k", "NEWS_PAID_RUPEES": "5"}
+    assert "openrouter_news" in gen.enabled_llm_ids(cat, env, False) and all("openrouter_news" not in ids for ids in cat["chains"].values())
+    import yaml
+    p = next(m for m in yaml.safe_load(gen.generate(cat, env))["model_list"] if m["model_name"] == "news")["litellm_params"]
+    assert p["extra_body"] == {"reasoning": {"enabled": False}} and p["api_key"] == "os.environ/OPENROUTER_API_KEY"
+    assert 0 < float(p["input_cost_per_token"]) < float(p["output_cost_per_token"]) < 1e-5
