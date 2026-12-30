@@ -1,0 +1,1 @@
+**Faces made for India.** The eight people of the Indian cast now have faces of their own: noses, lips, cheeks and jaws set by published measurements of Indian faces, full dark brows, kajal, a moustache or a beard for some of the men, one small bindi. Nobody real was copied, and the other casts stay as they were

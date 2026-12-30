@@ -1,0 +1,1 @@
+**Real light on the globe, and people who look like people.** The air round the earth is now worked out from how sunlight really passes through it: a thin bright band by day, warm where the sun is low, dark at night. The people who tell the day and sit round the table have round shoulders instead of flat facets, skin that lets light in, and hair that shines strand by strand

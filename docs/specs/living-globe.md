@@ -42,6 +42,20 @@ space station, the moon, and one line to take along. It is another person each t
   hearing model that had not seen the words. `test_marathi.js` fails if a sentence changes and its recording does not. Another language is one more set of sentences and one run.
 - **Gujarati, Bengali, Tamil, Telugu and Kannada** came the same way (`wall/tongues.js`, 62 sentences each, about 1 MB a language). They say the part of the day aloud and show the exact
   hour on the screen. On the TV all languages wait behind one button, and the TV remembers the one chosen last. No native speaker has heard them yet.
+- **Real light** (`tools/globe/light.js`). The colour of the air is worked out for each point of the screen: sunlight is followed through the air, which turns blue aside more than red, through haze and
+  through ozone, with published numbers (Hillaire 2020; the path to the sun by Schueler's Chapman function, held against a full walk of the path in `test_real_light.js`). So the day is blue, the
+  low sun is red and the air is a thin band. Seen from far away the band is drawn 1.7 times as deep as it is, or it would be a hair. A screen that cannot keep up lowers its sharpness by itself.
+- **The people** (`tools/figures/room3d.js`, `round.js`): flat facets are split and curved on the device, light goes under the skin, hair shines along its strands, painted hair included. The light
+  under the skin had been written before but was never on: the 3D library had renamed the line it hooks into. Each hook now fails loudly. 
+- **Faces made for India** (`tools/figures/shape.js`). Each of the eight in the Indian cast has measures of their own laid over the maker's model: nose, bridge, lips, cheeks, jaw, chin, brow. The middle of
+  the range follows published work: nose width 38.3 and 39.5 mm in Indian men against 34.8 in the North American tables ([Malaysian Indian study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3482776/)), and
+  an eye gap 0.86 of the nose's width in Indian women against 1.01 ([photographic study](https://apospublications.com/evaluation-of-various-anthropometric-proportions-in-indian-beautiful-faces-a-photographic-study/)).
+  The studies disagree on the distance between the eyes, so that was left alone. Brows, kajal, a moustache, a beard, stubble and one small bindi are drawn by the light, hair by hair. No photograph and
+  no real person was used. India has many faces and eight cannot stand for them; clothes of the region come next.
+- **Sound all round the room** (`fill` in `wall/score.js`), with nothing to choose. Samsung's pages list Dolby 5.1 for finished video files; a page that makes its sound as it goes should count on two
+  channels only. So the hall, half the wind and whatever flies past are folded into those two (90 degrees apart, opposite in left and right: the published 5-2-5 matrix) and a receiver in its
+  surround mode unfolds them. Measured with ffmpeg's own upmixer: a note behind on the left comes out 9 dB stronger behind than in front, on its own side; the sum of both channels, which is what one
+  small speaker plays, stays as loud as before. Where a device offers six channels it gets six. Sound on the phone's wand plays a note left, right, then behind. Not yet heard on a real receiver.
 - A TV's browser may want one press of OK before it plays any sound; the screen says so.
 
 ## Why not Google Earth
