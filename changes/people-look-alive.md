@@ -1,0 +1,1 @@
+The people look back at you: eyes drawn from their parts (a true white, an iris of fibres, a glint), skin with blood under it and a moist brow, lashes and beards that end in hairs, and a warmer face at rest
