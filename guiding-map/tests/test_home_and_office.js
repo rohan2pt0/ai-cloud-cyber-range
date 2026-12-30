@@ -1,0 +1,11 @@
+// Home and office clothes, mixed by the day (owner 2026-12-30: "yes, mix home and office clothes daily"): half the Indian cast in clothes of home, half as they come from work, and others tomorrow.
+const fs = require("fs"), path = require("path"), D = path.join(__dirname, ".."), rd = f => fs.readFileSync(path.join(D, f), "utf8");
+let P = 0, F = 0; const ok = (n, c, d) => { c ? P++ : (F++, console.log("  ✗ " + n + (d === undefined ? "" : " :: " + String(d).slice(0, 300)))); };
+(async () => {
+  const src = rd("../tools/figures/wardrobe.js"), cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b)), W = await import("data:text/javascript;base64," + Buffer.from(cut("export const WEAR", "// Not a postcard") + cut("const TWO", "export function read")).toString("base64"));
+  const all = Object.keys(W.WEAR), year = Array.from({ length: 366 }, (x, i) => W.athome(20800 + i)), of = (d, s) => d.filter(w => w[0] === s).length;
+  ok("every day four of the eight, two women and two men", year.every(d => new Set(d).size === 4 && of(d, "w") === 2 && of(d, "m") === 2 && d.every(w => all.includes(w)))); ok("tomorrow it is others", year.every((d, i) => !i || d.join() !== year[i - 1].join()));
+  const run = w => { let most = 0, n = 0, was = null; for (const d of year) { const h = d.includes(w); n = h === was ? n + 1 : 1; was = h; most = Math.max(most, n); } return most; }; ok("nobody wears the same kind day after day", all.every(w => run(w) <= 2), all.map(run)); ok("over a year everybody does both, about equally", all.every(w => { const n = year.filter(d => d.includes(w)).length; return n > 160 && n < 206; }), all.map(w => year.filter(d => d.includes(w)).length));
+  ok("18 different mixes, each in its turn", new Set(year.slice(0, 18).map(d => d.join())).size === 18, new Set(year.slice(0, 18).map(d => d.join())).size); ok("the day turns at midnight where the person is", /getTimezoneOffset\(\)/.test(src)); ok("who is not dressed from home keeps the office clothes on", /WEAR\[file\] && athome\(\)\.includes\(file\) && WEAR\[file\]; if \(dress\)/.test(rd("../tools/figures/room3d.js"))); const app = rd("moves/3d/room.js"); ok("the app carries it, within its size", app.includes("getTimezoneOffset") && app.length < 700000, app.length);
+  console.log(`test_home_and_office: ${P} passed, ${F} failed`); process.exit(F ? 1 : 0);
+})();

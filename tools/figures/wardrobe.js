@@ -13,6 +13,10 @@ export const WEAR = {
   m1: ["kurta", ["#1f3a5a", "#a98f58", 0.012, 3, 0.35, 0.7]],
   m2: ["jacket", ["#efe9dc", "#cdbf9f", 0, 0, 0.1, 0.85], ["#5a1a22", "#3f1016", 0, 0, 0.3, 0.75]]
 };
+// Not a postcard (owner 2026-12-30): on any day two of the four women and two of the four men wear clothes of home, the others what they wear to the office, and tomorrow it is others.
+// The six ways to choose two of four go round so that nobody wears the same kind more than two days running; the men's turn slips by two every six days, so there are 18 mixes
+const TWO = [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]];
+export const athome = (day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5)) => ["w", "m"].flatMap((s, k) => { const all = Object.keys(WEAR).filter(w => w[0] === s); return TWO[(day + 2 * k * Math.floor(day / 6)) % 6].map(i => all[i]); });
 export function read(buf) {
   const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); let o = 4 + n; const take = (T, c) => { const a = new T(buf, o, c); o += a.byteLength; o += -o & 3; return a; };
   return { bones: h.bones, at: take(Int16Array, h.n * 3), turn: take(Int8Array, h.n * 4), bone: take(Uint8Array, h.n * 4), weight: take(Uint8Array, h.n * 4), uv: take(Int16Array, h.n * 2), mark: take(Uint8Array, h.n * 4), tri: take(Uint16Array, h.t) };
