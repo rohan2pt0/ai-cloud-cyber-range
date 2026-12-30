@@ -13,7 +13,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "apps" / "voice"))
-from voicesvc.speak import VOICES, Speaker, mp3  # noqa: E402
+from voicesvc.speak import ENGLISH, Speaker, mp3  # noqa: E402
 
 
 def lines() -> list[dict]:
@@ -25,7 +25,7 @@ def lines() -> list[dict]:
 if __name__ == "__main__":
     src, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     speaker = Speaker(src)
-    for voice in sys.argv[3:] or VOICES:
+    for voice in sys.argv[3:] or ENGLISH:
         (out / voice).mkdir(parents=True, exist_ok=True)
         f = out / voice / "lips.json"
         old, book = json.loads(f.read_text("utf-8")) if f.exists() else {}, {}

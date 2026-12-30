@@ -1,0 +1,17 @@
+// Hands that save: the sums (owner 2026-12-29). Pure: no page, no sensor, no network. The phone lies flat on a firm cushion; its own motion says when and about how far it was pushed.
+// The numbers are the 2025 guidelines': 100 to 120 pushes a minute, at least 5 cm and not more than 6, no pause you can avoid (https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines).
+export const GOOD = [100, 120], DEEP = [5, 6], BEAT = 110;
+export function hands() {
+  let g = null, v = 0, low = 0, y = 0, up = false, peak = 0, dip = 0, lastT = 0, at = -9, prev = 0; const gaps = [], me = { count: 0, onTime: 0, rate: 0, depth: 0, flow: 0, since: 9, wave: 0, down: 0 };
+  // a: metres a second each second, along the pull of the earth, its own weight included; t: seconds
+  me.feel = (a, t) => { const dt = lastT ? Math.min(0.1, t - lastT) : 0; lastT = t; if (!(dt > 0)) { g = g === null ? a : g; prev = a - g; return false; } g += (a - g) * (1 - Math.exp(-dt * 1.2)); const x = a - g; low += (x - low) * (1 - Math.exp(-dt * 2 * Math.PI * 6)); y = low; peak = Math.max(peak * Math.exp(-dt * 0.8), y); dip = Math.min(dip * Math.exp(-dt * 0.8), y); const size = peak - dip; let hit = false;
+    if (!up && y > peak * 0.35 && size > 3) { up = true; } else if (up && y < dip * 0.35 && size > 3) { up = false; if (t - at > 0.28) { hit = me.push(t, size); } } return hit; };
+  me.push = (t, size = 0) => { const gap = t - at; at = t; me.count++; if (gap < 1.4) { gaps.push(gap); if (gaps.length > 6) gaps.shift(); const s = [...gaps].sort((a, b) => a - b); me.rate = 60 / s[Math.floor(s.length / 2)]; if (me.rate >= GOOD[0] - 3 && me.rate <= GOOD[1] + 3) me.onTime++; } else gaps.length = 0; if (size) { const w = 2 * Math.PI * me.rate / 60; if (w > 3) me.depth = Math.min(9, me.depth ? me.depth * 0.7 + 0.3 * size / (w * w) * 127 : size / (w * w) * 127); } me.since = 0; return true; };
+  // Blood reaches the brain only after a run of good pushes, and stops within a few seconds of a pause: why nobody should stop to look
+  me.step = (dt, t) => { me.since = t - at; const beat = me.since < 0.9 && me.rate ? 60 / me.rate : 0.55, going = me.since < 1; const r = me.rate, fit = !r ? 0 : r < GOOD[0] ? Math.max(0, 1 - (GOOD[0] - r) / 45) : r > GOOD[1] ? Math.max(0.2, 1 - (r - GOOD[1]) / 45) : 1; me.flow += ((going ? fit : 0) - me.flow) * (1 - Math.exp(-dt / (going ? 5 : 1.6))); const p = me.since / beat; me.down = p < 1 ? Math.pow(Math.max(0, Math.cos(p * Math.PI * 1.02)), 2) * (p < 0.5 ? 1 : 0) : 0; me.wave = Math.min(1, me.since / beat); return me; };
+  return me;
+}
+export function word(r) { return !r ? "Push hard, right in the middle" : r < GOOD[0] - 3 ? "A little faster" : r > GOOD[1] + 3 ? "A little slower" : "Yes. Keep exactly this"; }
+export function told(count, onTime, secs) { const k = count ? onTime / count : 0; return count < 20 ? "That was a start. One full minute is what your hands will remember." : k > 0.75 ? "Your hands know the pace now." : k > 0.4 ? "You found it, and lost it now and then. Once more with the music, and it stays." : "The pace is the hard part. Let the music lead, and push on every step."; }
+// One number to call, by the region of the device; anywhere else the page says so in words
+export const call = region => ({ IN: "112", US: "911", CA: "911", GB: "999", IE: "112", AU: "000", NZ: "111", AE: "998", SG: "995", ZA: "112", JP: "119" })[region] || (/^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE|CH|NO|IS)$/.test(region || "") ? "112" : "");

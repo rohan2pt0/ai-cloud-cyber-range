@@ -1,0 +1,1 @@
+**Your heart, and Hands that save.** Rest a fingertip on the camera and a true heart beats with yours, the music takes its pace, and two minutes of slow breath follow. And everyone at home can learn CPR in one minute: the phone on a cushion feels each push, and on the TV a see-through body shows your hands carry the blood to the brain.

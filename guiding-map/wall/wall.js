@@ -4,9 +4,11 @@ import { open, station } from "./globe.js";
 import { sun, height, light, clock, ago, pass, quakes, dayWord } from "./core.js";
 import { controls } from "./controls.js";
 import * as Score from "./score.js";
+import * as Hindi from "./hindi.js";
 import { begin } from "./morning.js";
+import { hands, word } from "./press.js";
 const $ = id => document.getElementById(id), lang = navigator.language, tv = new URLSearchParams(location.search).has("tv") || /Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent), slow = matchMedia("(prefers-reduced-motion: reduce)").matches, QUAKES = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson", GROUND = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg", HILLS = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", STATION = "https://api.wheretheiss.at/v1/satellites/25544/tles";
-let G = null, Q = [], S = null, step = 0, at = 0, rest = 0, turnQ = 0, live = null, cities = [], skyOf = "", M = null, soon = 0, link = null, day = null;
+let G = null, Q = [], S = null, step = 0, at = 0, rest = 0, turnQ = 0, live = null, cities = [], skyOf = "", M = null, soon = 0, link = null, day = null, save = null;
 // The music of what is on the screen. A phone or a tablet starts it only when asked; the TV tries by itself, and says how when its browser wants a press first
 const play = (mood, hit, after = 0, secs) => { clearTimeout(soon); if (!M) return; M.mood(mood, 5); if (hit) soon = setTimeout(() => M && M.hit(hit, secs), after); };
 function sound() { if (!M) { Score.want(true); M = Score.open(); if (M) M.mood("space", 5); return !!M; } if (!M.on()) { M.wake(); M.sound(true); return true; } const on = !Score.wanted(); M.sound(on); return on; }
@@ -24,19 +26,27 @@ const SHOW = {
 }, TOUR = ["whole", "station", "quake", "night", "dawn", "quake"];
 function wander() { const n = TOUR[step++ % TOUR.length]; if ((n === "quake" && !Q.length) || (n === "station" && !S)) return wander(); at = performance.now() + (SHOW[n]() || 12) * 1000; }
 // The day in a minute: someone tells it before the globe (morning.js). Any other move ends it, and the globe is yours
-function morning() {
+function morning(hindi) {
   if (day && day.on()) { day.stop(); return over(); } if (!M && !tv && Score.wanted() && sound() && $("snd")) $("snd").setAttribute("aria-pressed", "true");   // to ask for someone who speaks is to ask for sound
-  at = rest = 0; document.body.classList.add("told"); const p = S && S.now(new Date());
-  day = begin({ box: $("who"), calm: slow, music: () => M, over, words: (k, h, s) => words(k, h, s), facts: () => ({ now: new Date(), cities, quakes: Q, station: p ? { km: p.km, over: sea(p.lat, p.lon) } : null }),
+  at = rest = 0; document.body.classList.add("told"); $("say").lang = hindi ? "hi" : "en"; const p = S && S.now(new Date());
+  day = begin({ box: $("who"), calm: slow, music: () => M, over, words: (k, h, s) => words(k, h, s), hindi, facts: () => ({ hindi: hindi ? Hindi : null, now: new Date(), cities, quakes: Q, station: p ? { km: p.km, over: sea(p.lat, p.lon) } : null }),
     look(l) { if (l.station) G.follow(); else G.go(l.lat, ((l.lon + 540) % 360) - 180, l.far, 5); if (l.mood) play(l.mood, l.hit, l.hit === "ground" ? 4600 : 2600); },
     async voice(text, voice) { const r = await fetch(link ? "voice" : "../voice/say", { method: "POST", headers: { "Content-Type": "application/json", ...(link ? { "X-Room": link.id, "X-Screen": link.screen } : {}) }, body: JSON.stringify({ text, voice }) }); return r.ok && /json/.test(r.headers.get("content-type") || "") ? r.json() : null; } });
 }
-function over() { document.body.classList.remove("told"); rest = 0; wander(); }
+// Hands that save, on the big screen: the see-through body answers each push a phone in the room feels (hands.js). The music stays with the phone, close to the hands
+async function rescue() {
+  if (save) return; at = rest = 0; const box = $("body"), c = document.createElement("canvas"), me = save = { h: hands(), B: null, c, last: performance.now() / 1000 }; box.replaceChildren(c); document.body.classList.add("told"); if (M) M.hush(true); words("Hands that save", "Kneel, arms straight", "Your pushes move the blood here, as they would in a chest.");
+  try { const { open: body } = await import("../living/heart.js"), b = await body(c, { file: "../moves/3d/chest.bin" }); if (save !== me) return b.end(); me.B = b; box.classList.add("on"); } catch (e) {}
+}
+function pushed(r) { if (!save) rescue(); save.h.push(performance.now() / 1000); if (r) save.h.rate = r; }
+function saved() { const s = save; save = null; $("body").classList.remove("on"); if (M) M.hush(false); setTimeout(() => { if (s.B) s.B.end(); s.c.remove(); }, 1500); }
+function bodyDraw() { const s = save, now = performance.now() / 1000; s.h.step(Math.min(0.1, now - s.last), now); s.last = now; if (s.h.count > 2) { const w = s.h.since > 2.2 ? "Push. Do not stop." : word(s.h.rate), t = s.h.flow > 0.55 ? "The blood reaches the brain. " + Math.round(s.h.rate) + " a minute." : "The brain is waiting."; if ($("h").textContent !== w) $("h").textContent = w; if ($("s").textContent !== t) $("s").textContent = t; } if (s.h.since > 90 && s.h.count) return over(); if (s.B) s.B.draw({ bpm: 0, press: slow ? 25 : s.h.down * 54, flow: s.h.flow, wave: s.h.wave, sway: Math.sin(now * 0.15) * 0.25 + 0.15, shift: [0, 6] }); }
+function over() { if (save) saved(); document.body.classList.remove("told"); rest = 0; wander(); }
 // A move, from a wand or from this screen's own controls. After one, the globe waits for you a while before it wanders on
 function move(m) {
-  if (!G) return; if (m.v === "morning") return morning(); if (day && day.on() && m.v !== "sound") { day.stop(); document.body.classList.remove("told"); } if (m.v !== "sound") { rest = performance.now() + (m.t === "go" ? 90000 : 60000); at = 0; }
+  if (!G) return; if (m.t === "push") return pushed(m.r); if (save && m.v !== "sound" && m.v !== "hands") { saved(); document.body.classList.remove("told"); } if (m.v === "morning" || m.v === "morning-hi") return morning(m.v === "morning-hi"); if (day && day.on() && m.v !== "sound") { day.stop(); document.body.classList.remove("told"); } if (m.v !== "sound") { rest = performance.now() + (m.t === "go" ? 90000 : 60000); at = 0; }
   if (m.t === "turn") { G.turn(m.x, m.y); return; } if (m.t === "zoom") return G.zoom(m.k);
-  if (m.t === "show") { if (m.v === "sound") return sound(); if (m.v === "wander" || m.v === "home") { rest = 0; return wander(); } if (SHOW[m.v]) SHOW[m.v](); return; }
+  if (m.t === "show") { if (m.v === "sound") return sound(); if (m.v === "hands") return rescue(); if (m.v === "wander" || m.v === "home") { rest = 0; return wander(); } if (SHOW[m.v]) SHOW[m.v](); return; }
   if (m.t === "go") { const now = new Date(), h = height(now, m.lat, m.lon); G.here(m.lat, m.lon); G.go(m.lat, m.lon, 0.0042, 8); play("ground", "dive", 0, 7.5); setTimeout(() => M && $("h").textContent === m.n && M.hit("arrive"), 8200); words(m.in || "Here", m.n, "", null); const said = "It is " + (m.tz ? clock(now, m.tz, lang) + " there, " : "") + light(h) + "; the ground is shown as by day. "; $("s").textContent = said; setTimeout(() => { if ($("h").textContent !== m.n) return; const p = S && S.next(m.lat, m.lon, now); if (p) $("s").textContent = said + pass(p, now, m.tz, lang); }, 60); }
 }
 
@@ -60,7 +70,7 @@ async function listen() {   // a code on the big screen, and an open ear for the
 async function start() {
   try { G = await open($("c"), { lite: !tv && (navigator.deviceMemory || 8) <= 2, calm: slow, pictures: GROUND, heights: HILLS }); }
   catch (e) { return words("The living globe", "This screen cannot draw it", tv ? "Its browser has no 3D. Show the globe from a phone instead: mirror the phone’s screen to this TV." : "This browser has no 3D. Try another browser or device."); }
-  const beat = ms => { G.draw(ms); if (day) day.draw(ms); names(ms); if (live && ms % 1000 < 20) live(); if ((at && ms > at) || (rest && ms > rest)) { rest = 0; wander(); } requestAnimationFrame(beat); }; requestAnimationFrame(beat); setInterval(() => live && live(), 1000);
+  const beat = ms => { G.draw(ms); if (day) day.draw(ms); if (save) bodyDraw(); names(ms); if (live && ms % 1000 < 20) live(); if ((at && ms > at) || (rest && ms > rest)) { rest = 0; wander(); } requestAnimationFrame(beat); }; requestAnimationFrame(beat); setInterval(() => live && live(), 1000);
   fetch("cities.txt").then(r => r.text()).then(t => { cities = t.trim().split("\n").map(l => { const f = l.split("\t"); return [f[0], +f[1], +f[2]]; }); }).catch(() => {}); await Promise.race([facts(), new Promise(y => setTimeout(y, 2500))]); if (Q.length) G.quakes(Q); if (S) G.station(S); setInterval(facts, 5 * 60000); sky(); setInterval(sky, 36e5); wander();
   $("src").textContent = "Earth and clouds: NASA. Ground: Sentinel-2 cloudless by EOX (Copernicus data 2016, CC BY 4.0). Heights: Mapzen. Places: GeoNames (CC BY 4.0). Earthquakes: USGS";
   if (tv) listen().then(met => { if (!met) words("The living globe", "It wanders by itself here", "To turn it with a phone, open it at the address of your own SecuRAX."); });

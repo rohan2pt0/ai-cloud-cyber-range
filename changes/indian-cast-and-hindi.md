@@ -1,0 +1,1 @@
+**An Indian cast, and the day in a minute in Hindi.** Choose Indian at the door of Face the room and eight people sit across from you, with skin worked out from melanin instead of a tint; the two other casts stay. On the TV, tap हिन्दी में on the phone and one of them tells the day aloud in spoken Hindi.

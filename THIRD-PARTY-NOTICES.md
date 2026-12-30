@@ -96,13 +96,13 @@ Notes and mix are ours (`tools/first_light_score.py`, and `tools/story_score.py`
 S. Christian Collins, an adaptation of FluidR3 Mono (© 2014-2017 Michael Cowgill) and Fluid (R3) GM (© 2000-2002, 2008 Frank Wen), under
 the MIT licence, with some parts in the public domain or CC0, the Splendid grand piano among them. The SoundFont itself is not shipped.
 
-## The anatomical figure (guiding-map/moves/3d/figure.glb, guiding-map/moves/*.webp)
+## The anatomical figure, the heart and the chest (guiding-map/moves/3d/figure.glb, heart.bin, chest.bin, guiding-map/moves/*.webp)
 
 - **What:** the muscles, tendons and bones of the figure who shows the strength moves.
 - **Credit:** BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 - **Licence:** https://creativecommons.org/licenses/by/4.0/ (the database's own page: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
 - **What we changed:** made lighter, joined into named muscles, hung on joints fitted to the bones and set in motion; latissimus dorsi is modelled by us,
-  and rectus abdominis is parted from the external oblique. His head is from MakeHuman (CC0).
+  and rectus abdominis is parted from the external oblique. In the chest, two short tubes we drew join each neck artery where the atlas leaves a gap. His head is from MakeHuman (CC0).
 - **The person** (guiding-map/moves/3d/person.glb) is made with MakeHuman's body, skins, hair, eyes and shoes, all CC0; which muscle lies under each point of him comes
   from the atlas above.
 - **Made by:** `tools/anatomy/`. The credit is also shown in the app, on every muscle's card.
@@ -113,7 +113,7 @@ the MIT licence, with some parts in the public domain or CC0, the Splendid grand
   `guiding-map/moves/people/LICENSE.txt`. Paper: Gonzalez-Franco et al., Frontiers in Virtual Reality 2020, doi:10.3389/frvir.2020.561558. They are models, not real people.
 - **What we changed:** made lighter, 26 of 175 face movements kept, two shirts recoloured, eyelids painted.
 - **The rooms:** Photo Studio Loft Hall, Lythwood Lounge, Wooden Lounge and Reading Room, Poly Haven, CC0: https://polyhaven.com/license
-- **The voices:** made once with Kokoro-82M (Apache-2.0): https://huggingface.co/hexgrad/Kokoro-82M. The app ships only the sound it made; the machine's own voice (`apps/voice`) fetches the model itself when it is built.
+- **The voices:** made once with Kokoro-82M (Apache-2.0): https://huggingface.co/hexgrad/Kokoro-82M. The app ships only the sound it made; the machine's own voice (`apps/voice`) fetches the model itself when it is built, and carries one Hindi voice of the same model (`apps/voice/voices/hf_beta.bin`, Apache-2.0, unchanged but for its file format).
 - **How words sound:** espeak-ng (GPL-3.0), https://github.com/espeak-ng/espeak-ng, a separate program inside the voice's container, called as one and never joined to our code.
 - **Made by:** `tools/figures/people.py`, `tools/figures/room3d.js`, `tools/figures/voices.py`.
 

@@ -53,6 +53,11 @@ comes back. The faces are Microsoft Rocketbox (MIT), the rooms are photographs f
 (Kokoro, Apache-2.0) and shipped with its own lip track, so nothing is fetched from a voice service. Music written on the device (`wall/score.js`) opens the
 meeting, drops under a voice and is silent while you have the floor. One button ends all sound.
 
+The door offers a third cast beside those two: **Indian**, eight people. Skin is worked out, not tinted: how much melanin a person has decides how much red, green and
+blue light comes back out (`brown()` in `tools/figures/room3d.js`), and face, neck and hands get the same amount while clothes, hair, eyes and teeth keep their own colour.
+The faces are still the makers' models: a true Indian face model, a saree that falls by cloth physics and regional languages are the next slices (queue
+`faces-and-voices-of-home`).
+
 Two more meetings are the cyber range's own crises, the ransom note and the missing money. They come from the range's one story file
 (`governance/wargames.json`, through `tools/stories_to_rooms.py`), and the range offers them when a crisis there is over.
 

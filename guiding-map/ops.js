@@ -1808,6 +1808,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return { at: Date.now(), left: left };
   };
   window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html"; };
+  window.gmHeart = function () { location.href = "scan.html#heart"; }; window.gmHands = function () { location.href = "wall/hands.html"; };   // a finger on the camera (threat model your-heart); practice anyone may open
   window.gmGlobe = function () { location.href = "wall/index.html"; };   // the public earth: nothing of the person is on it (threat model living-globe)
   // People who answer (presence/people.js). What they may know goes with the person for this one visit, in this tab, line by line, and each line can be switched off there
   window.gmMeetPeople = function (kind) {
@@ -22324,6 +22325,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       act("Your council", "A real decision, argued aloud by a sceptic, the numbers and someone on your side", "gmCouncil", "decide decision advice should i advisers board mentors second opinion devil's advocate pros cons choice dilemma avatar talk speak voice jarvis");
       act("The hard talk", "Say it here first: a raise, a resignation, a no to family, news at home", "gmHardTalk", "rehearse difficult conversation raise salary resign quit boss manager say no loan family parents doctor negotiate confront role play practice avatar");
       act("You, at eighty", "Ten quiet minutes with an older you", "gmAtEighty", "future self old age regret meaning purpose worry anxiety perspective wisdom letter to myself avatar");
+      act("Your heart", "Your own pulse in a true heart, music at its pace, and two minutes of slow breath", "gmHeart", "pulse heartbeat bpm heart rate breathing breathe calm stress anxiety relax camera finger biofeedback resonance slow breath sleep nervous");
+      act("Hands that save", "Learn CPR in one minute with the phone on a cushion", "gmHands", "cpr first aid emergency cardiac arrest heart attack resuscitation chest compressions save life ambulance 112 defibrillator aed collapse");
       act("The atelier", "Dress a person in your own colours, cloths and patterns, and see them walk", "gmAtelier", "fashion design designer clothes outfit dress style colour color palette fabric cloth pattern model runway catwalk suit saree boutique tailor lookbook wardrobe");
       act("Face the room", "A hard meeting before the real one: three people ask, you answer aloud, and they change every time", "gmFaceRoom", "board meeting breach interview practice rehearse rehearsal public speaking fear presentation panel questions ciso crisis hologram vr ar xr 3d immersive voices music");
       act("Incident clock", "A cyber incident at work: who must be told, and by when", "gmClockPage", "incident breach hacked ransomware cert-in rbi sebi irdai dpdp daksh regulator report deadline six hours notify attack");

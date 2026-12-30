@@ -32,7 +32,7 @@
   {
    "id": "people-round-a-table",
    "name": "People round a table",
-   "gives": "three real-looking people, from a boardroom of eleven or a design studio of ten, who look, speak with their lips, nod, break in; in one of four rooms, or at your own table; or one of them standing in a studio, who walks and whose clothes can be changed piece by piece; or one alone with nothing behind them (cast.open), before any page's own picture",
+   "gives": "three real-looking people, from a boardroom of eleven, a design studio of ten or an Indian cast of eight, who look, speak with their lips, nod, break in; in one of four rooms, or at your own table; or one of them standing in a studio, who walks and whose clothes can be changed piece by piece; or one alone with nothing behind them (cast.open), before any page's own picture",
    "source": [
     "tools/figures/room3d.js",
     "guiding-map/presence/cast.js",
@@ -69,6 +69,35 @@
    "threat_model": "presence"
   },
   {
+   "id": "true-heart",
+   "name": "A true heart, and the chest it lives in",
+   "gives": "an anatomical heart that beats at any pace with true timing, or a see-through upper body whose chest is pushed and whose blood reaches the brain; its own small renderer, no library",
+   "source": [
+    "guiding-map/living/heart.js",
+    "tools/anatomy/organs.py"
+   ],
+   "file": "guiding-map/living/heart.js",
+   "use": "const h = await open(canvas, { file: 'moves/3d/heart.bin' }); each frame h.draw({ since, bpm }); or chest.bin with h.draw({ bpm: 0, press, flow, wave })",
+   "needs": [
+    "export async function open(",
+    "export function squeeze(",
+    "export const systole",
+    "turn(dx, dy)"
+   ],
+   "used_by": [
+    "guiding-map/heart/heart.js",
+    "guiding-map/wall/hands.js",
+    "guiding-map/wall/wall.js"
+   ],
+   "next": [
+    "The trainer's own heart after a set, and how fast it comes back",
+    "The health page: what each vital number means, shown on the body"
+   ],
+   "queue": "living-body",
+   "licence": "the shapes: BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0; the program is our own",
+   "threat_model": "your-heart"
+  },
+  {
    "id": "living-body",
    "name": "The living body",
    "gives": "one clock for heart, breath, eyelids and eyes, with the numbers physiology gives: whoever breathes, blinks or looks takes it from here",
@@ -87,7 +116,7 @@
    ],
    "next": [
     "The trainer breathes with the effort of the move",
-    "The person's own pulse and breath, in Your heart"
+    "The people in a hard talk calm down as you do"
    ],
    "queue": "living-body",
    "licence": "our own",
