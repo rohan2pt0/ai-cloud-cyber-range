@@ -104,6 +104,7 @@ def _words_apart(code: str, folder: pathlib.Path) -> str:
     return code[:m.end()] + "{}" + code[len(code[:end].rstrip().rstrip(";,")):]
 
 
+THOUGHTS = re.compile(r"^window\.GM_THOUGHTS = \{.*\};\n", re.M)
 PART = re.compile(r"/\* sx-part:([a-z]+) (\w+) \*/\n(.*?)/\* sx-part:end \*/\n", re.S)
 # Until a part is here, its one door says so, fetches it and draws the screen again. It is kept for offline use with the program.
 PART_JS = """window.gmPart=function(src){var asked;return function(){if(!asked){asked=1;var s=document.createElement("script");s.src=src;
@@ -130,6 +131,13 @@ def _parts(app: pathlib.Path) -> list[str]:
 
     html = PART.sub(out, html)
     assert "sx-part:" not in html, "an sx-part mark in ops.js has no matching end"
+
+    def words(m: re.Match) -> str:                        # the thoughts of the day are only words: they arrive beside the program and take their place by themselves
+        names.append(f"part-thoughts.{hashlib.sha256(m[0].encode()).hexdigest()[:12]}.js")
+        (app / names[-1]).write_text(m[0], "utf-8", newline="\n")
+        return ('(function(){var s=document.createElement("script");s.src="' + names[-1] + '";s.onload=function(){if(window.renderAll)renderAll()};document.head.appendChild(s)})();\n')
+
+    html = THOUGHTS.sub(words, html, count=1)
     if names:
         page.write_text(html, "utf-8", newline="\n")
         w = worker.read_text("utf-8")

@@ -46,3 +46,11 @@ def test_a_mark_left_open_stops_the_release(tmp_path):
 def test_the_first_download_has_a_limit():
     assert json.loads((ROOT / "governance/web_quality.json").read_text("utf-8"))
     assert '"app/ops.*.js": 800' in (ROOT / "governance/web_quality.json").read_text("utf-8")
+
+
+def test_the_thoughts_of_the_day_travel_beside_the_program(tmp_path):
+    line = 'window.GM_THOUGHTS = {"thoughts":[{"t":"One step"}]};\n'
+    names = pwa_publish._parts(app(tmp_path, "\n" + line + "window.after = 1;\n"))
+    html = (tmp_path / "index.html").read_text("utf-8")
+    assert len(names) == 1 and (tmp_path / names[0]).read_text("utf-8") == line and names[0] in html and "One step" not in html and "window.after = 1;" in html
+    assert f'"./{names[0]}"' in (tmp_path / "sw.js").read_text("utf-8"), "kept for a day without a connection"
