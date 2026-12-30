@@ -75,3 +75,12 @@ def test_the_clothes_reach_the_tv_by_name_and_nothing_beside_them(site):  # noqa
     for path in ("/moves/people/wear/", "/moves/people/wear/other.bin", "/moves/people/wear/saree.json", "/moves/people/wear/../w1.bin"):
         code, _, body = site(path)
         assert code in (400, 401, 404) and b'"path"' not in body, path
+
+
+def test_every_file_a_person_on_the_tv_asks_for_reaches_it(site):  # noqa: F811
+    # The map that tells skin from cloth was left out when the clothes came: a TV with nobody signed in painted the hands wrong
+    for path in ("/moves/people/m2-wear.png", "/moves/people/w1-wear.png", "/moves/people/m10-wear.png"):
+        assert site(path)[0] == 200 and site(path, "POST", body=b"{}")[0] == 403, path
+    for path in ("/moves/people/wear.png", "/moves/people/m2-body.png", "/moves/people/x1-wear.png", "/moves/people/m2-wear.json"):
+        code, _, body = site(path)
+        assert code in (400, 401, 404) and b'"path"' not in body, path
