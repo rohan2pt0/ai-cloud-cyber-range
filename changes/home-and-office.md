@@ -1,0 +1,1 @@
+**Home clothes and office clothes, mixed.** Each day half of the Indian cast wears a saree, a kurta or a waistcoat and the other half comes from the office, and the next day it is others. Nobody is a postcard of their country

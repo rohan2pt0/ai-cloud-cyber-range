@@ -36,7 +36,10 @@
    "source": [
     "tools/figures/room3d.js",
     "guiding-map/presence/cast.js",
-    "tools/figures/wear.py"
+    "tools/figures/wear.py",
+    "tools/figures/wardrobe.js",
+    "tools/figures/sway.js",
+    "tools/figures/wardrobe.py"
    ],
    "file": "guiding-map/moves/3d/room.js",
    "use": "const r = SXRoom(canvas, tier); await r.load('moves/people/', draw()); r.talk(i, lips); r.listen(true); r.level(v); each frame r.draw(seconds)",

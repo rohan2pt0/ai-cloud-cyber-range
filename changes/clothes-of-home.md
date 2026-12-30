@@ -1,0 +1,1 @@
+**Clothes of home.** The Indian cast no longer wears office suits: a silk saree with a pleated pallu, a handloom one, kurtas with a dupatta, a kurta with a fine collar, and a waistcoat over a kurta, each in the wearer's own colours. The cloth was cut on the body and fell into its folds by real cloth physics
