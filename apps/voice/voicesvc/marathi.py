@@ -46,7 +46,11 @@ def plain(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^\u0900-\u0963\s.,:!?-]", " ", re.sub(r"[;—–]", ",", t).replace("।", "."))).strip()
 
 
-def breaths(text: str, most: int = 140) -> list[str]:
+def lip(c: str) -> str:
+    return LIP.get(c, "")
+
+
+def breaths(text: str, most: int = 140, lip=lip) -> list[str]:
     """One sentence at a time, and a long one in two or more breaths, at a comma where there is one: memory grows with the longest."""
     out = []
     for one in re.findall(r"[^.!?]+[.!?]*", text):
@@ -55,17 +59,18 @@ def breaths(text: str, most: int = 140) -> list[str]:
             out.append(one[:at + 1])
             one = one[at + 1:]
         out.append(one)
-    return [o.strip() for o in out if any(c in LIP for c in o)]
+    return [o.strip() for o in out if any(lip(c) for c in o)]
 
 
 class Marathi:
-    def __init__(self, folder: pathlib.Path, threads: int = 0, voice: str = "female"):
+    def __init__(self, folder: pathlib.Path, threads: int = 0, voice: str = "female", sound: pathlib.Path | None = None, plain=plain, lip=lip):
         import onnxruntime as ort
         options = ort.SessionOptions()
         options.intra_op_num_threads = threads
         options.enable_cpu_mem_arena = False             # it shares a small machine with the other voice: what a line needed is given back
         c = json.loads((folder / "config.json").read_text("utf-8"))
-        self.words, self.flow, self.sound = (ort.InferenceSession(str(folder / f"{n}.onnx"), options) for n in ("text_encoder", "flow_decoder", "vocoder"))
+        self.words, self.flow, self.sound = (ort.InferenceSession(str(f), options) for f in (folder / "text_encoder.onnx", folder / "flow_decoder.onnx", sound or folder / "vocoder.onnx"))
+        self.plain, self.lip = plain, lip
         who = c["voices"][voice]
         self.letters = {s[2:]: i for i, s in enumerate(c["vocab"]["symbols"]) if s.startswith("c:")}
         self.lang, self.who, self.pace, (self.mean, self.std) = c["ids"]["language"], c["ids"]["speakers"][who], c["synthesis"]["length_scale"][who], c["mel_stats"]
@@ -73,7 +78,7 @@ class Marathi:
     def say(self, text: str) -> tuple[np.ndarray, list]:
         """The sound of the line, and [[second, shape], ...] straight from the lengths the voice itself chose."""
         parts, shapes, at = [], [], 0.0
-        for one in breaths(plain(text)):
+        for one in breaths(self.plain(text), lip=self.lip):
             pcm, lips = self._one(one)
             shapes += [[at + t, s] for t, s in lips]
             parts += [pcm, np.zeros(3600, np.float32)]
@@ -107,8 +112,8 @@ class Marathi:
         pcm = (out[WIN // 2:-WIN // 2] / np.maximum(weight[WIN // 2:-WIN // 2], 1e-8)).astype(np.float32)
         start, stop, lips = ends[0::2] * HOP / 24000, ends[1::2] * HOP / 24000, []
         for i, c in enumerate(ch):
-            if c in LIP:
-                lips.append([float(start[i]), LIP[c]])
-                if "क" <= c <= "ह" and i + 1 < len(ch) and ch[i + 1] not in SILENT and ch[i + 1] not in " .,:!?-":
+            if self.lip(c):
+                lips.append([float(start[i]), self.lip(c)])
+                if 0x15 <= ord(c) & 0x7F <= 0x39 and i + 1 < len(ch) and chr(0x900 + (ord(ch[i + 1]) & 0x7F)) not in SILENT and ch[i + 1] not in " .,:!?-":
                     lips.append([float(stop[i]), "aa"])
         return pcm, lips

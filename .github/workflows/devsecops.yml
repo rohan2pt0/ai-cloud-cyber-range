@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with: { python-version: "3.12" }
       - name: Install gateway + test deps
-        run: pip install -r apps/llm-gateway/requirements-dev.txt pyyaml
+        run: pip install -r apps/llm-gateway/requirements-dev.txt pyyaml "numpy==2.5.5" "indic-numtowords==1.1.0"   # the last two: the voice's tests must run here, not skip
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with: { node-version: "22" }
       - name: The minifier for the published apps (its tests must run here, not skip)

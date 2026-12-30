@@ -17,9 +17,12 @@ export const IN = {
     few: n => (n === "एक" ? "जाणून घ्यावी अशी एक गोष्ट, आणि मग झालं." : "जाणून घ्याव्यात अशा " + n + " गोष्टी, आणि मग झालं."), many: n => (n === "एक" ? "एक बातमी" : n + " बातम्या"), of: (i, n) => n + " पैकी " + i, and: " आणि ", kinds: { "The world": "जग", India: "भारत", "Science and technology": "विज्ञान आणि तंत्रज्ञान", Money: "पैसा" },
     left: n => (n === "एक" ? "आणखी एक बातमी सध्या फक्त इंग्रजीत आहे. " : "आणखी " + n + " बातम्या सध्या फक्त इंग्रजीत आहेत. "), end: "एवढंच. सविस्तर बातम्या तुमच्या फोनवर आहेत. तुमचा दिवस छान जावो.", done: "एवढंच", quiet: ["शांत दिवस", "आज शिक्षकांनी निवडलेली किंवा दोन वृत्तसंस्थांनी दिलेली एकही बातमी नाही. हीसुद्धा चांगलीच बातमी आहे."] },
 };
+// Another language brings its own words (tongues.js); this file stays one that needs no other
+export const learn = (c, words) => { IN[c] = words; };
 const told = (s, c) => !!(s[c] && ["title", "what"].every(k => typeof s[c][k] === "string" && s[c][k].trim()));
 // The language the news can be told in now: the one asked for, or none when no story of today has it yet (it is then told in English)
 export const has = (p, c) => !!(p && IN[c] && (!p.stories.length || p.stories.some(s => told(s, c)))), tidy = s => String(s).replace(/[^\p{L}\p{M}\p{N}\u200c\u200d .,'’?!:;()₹%$/–।-]/gu, " ").replace(/\s+/g, " ").trim();
+export const soon = (l, en) => l.map((x, i) => (i ? x : { ...x, say: x.say + " " + en + " is being prepared now. It is usually ready within three hours." }));
 function linesIn(p, now, c) {
   const T = IN[c], all = p.stories.filter(s => told(s, c)), n = all.length, left = p.stories.length - n, made = new Date(p.made * 1000), whole = { lat: 14, lon: 78, far: 3, mood: "dawn" };
   if (!n) return [{ look: whole, k: T.name, h: T.quiet[0], say: T.hello(now) + T.quiet[1] }]; const out = [{ look: whole, k: T.name, h: T.many(T.n[n]), say: T.hello(now) + (now - made > 30 * 36e5 ? T.late(made) : "") + T.few(T.n[n]) }];
@@ -38,7 +41,8 @@ export function lines(p, now, lang) {
   });
   out.push({ look: { ...whole, far: 3.2, mood: "dawn", hit: "good" }, k: "That is all", h: "You are up to date", say: "That is all that matters this morning. The full stories are on your phone. Go well.".replace("this morning", now.getHours() < 12 ? "this morning" : "today") }); return out;
 }
-export async function get(link) { try { const r = await fetch("news", { cache: "no-store", headers: link ? { "X-Room": link.id, "X-Screen": link.screen } : {} }); return r.ok && /json/.test(r.headers.get("content-type") || "") ? fit(await r.json()) : null; } catch (e) { return null; } }
+// lang: what this screen likes to hear. The door remembers that somebody asked for it, and the machine then has it ready (intel/newswatch.py)
+export async function get(link, lang) { try { const r = await fetch("news", { cache: "no-store", headers: { ...(link ? { "X-Room": link.id, "X-Screen": link.screen } : {}), ...(lang ? { "X-News-In": lang } : {}) } }); return r.ok && /json/.test(r.headers.get("content-type") || "") ? fit(await r.json()) : null; } catch (e) { return null; } }
 // On the phone: each story's own page, at the maker's, to read in full
 export function more(p) {
   const box = document.createElement("div"); box.id = "more"; box.className = "more"; for (const s of p.stories) { if (!/^https:\/\//.test(s.link || "")) continue; const a = document.createElement("a"), q = document.createElement("small"); a.href = s.link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = s.title; q.textContent = s.from[0]; a.append(q); box.append(a); } return box;

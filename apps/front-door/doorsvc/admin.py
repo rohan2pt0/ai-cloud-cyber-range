@@ -4,6 +4,7 @@
     python -m doorsvc.admin devices      the devices that may open the door, and what happened lately
     python -m doorsvc.admin remove ID    take a device off; it is signed out at once
     python -m doorsvc.admin signout      sign every device out
+    python -m doorsvc.admin tongues      the languages the news was asked for lately (the news job reads this)
 """
 from __future__ import annotations
 
@@ -33,6 +34,9 @@ def main(argv: list[str]) -> int:
         return 0 if done else 1
     if what == "signout":
         print(f"Signed out: {door.store.sign_out_all()}")
+        return 0
+    if what == "tongues":
+        print(" ".join(door.store.news_tongues()))
         return 0
     print(__doc__)
     return 2

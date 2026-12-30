@@ -9,8 +9,8 @@ import subprocess
 
 import numpy as np
 
-VOICES = {"bf_emma": 0.98, "af_heart": 1.0, "bm_george": 0.95, "am_michael": 1.0, "hf_beta": 0.95, "mr_rasa": 1.0}      # two women and two men, each at an easy pace; the fifth speaks Hindi, the sixth Marathi (marathi.py)
-ENGLISH = [v for v in VOICES if v[0] not in "hm"]
+VOICES = {"bf_emma": 0.98, "af_heart": 1.0, "bm_george": 0.95, "am_michael": 1.0, "hf_beta": 0.95, "mr_rasa": 1.0, **{f"{c}_rasa": 1.0 for c in ("gu", "bn", "ta", "te", "kn", "ml", "pa")}}      # two women and two men, each at an easy pace; the fifth speaks Hindi, then Marathi (marathi.py) and seven more languages of India (tongues.py)
+ENGLISH = [v for v in VOICES if v[:2] in ("af", "am", "bf", "bm")]
 RATE = 24000
 # The model's own alphabet of sounds: each letter and its number (Kokoro's config, Apache-2.0)
 VOCAB = dict(zip(";:,.!?—…\"()“” ̃ʣʥʦʨᵝꭧAIOQSTWYᵊabcdefhijklmnopqrstuvwxyzɑɐɒæβɔɕçɖðʤəɚɛɜɟɡɥɨɪʝɯɰŋɳɲɴøɸθœɹɾɻʁɽʂʃʈʧʊʋʌɣɤχʎʒʔˈˌːʰʲ↓→↗↘ᵻ",
@@ -87,12 +87,12 @@ class Speaker:
         o.intra_op_num_threads = threads
         self.net = ort.InferenceSession(str(folder / "model.onnx"), o)
         self.names = [i.name for i in self.net.get_inputs()]
-        self.book = {v: np.fromfile(folder / f"{v}.bin", np.float32).reshape(-1, 1, 256) for v in VOICES if v[0] != "m"}
+        self.book = {v: np.fromfile(folder / f"{v}.bin", np.float32).reshape(-1, 1, 256) for v in VOICES if not v.endswith("_rasa")}
         self.folder, self.threads, self.mr = folder, threads, None
 
     def say(self, text: str, voice: str) -> tuple[np.ndarray, list]:
-        if voice[0] == "m":
-            return self.marathi(text)
+        if voice.endswith("_rasa"):
+            return self.small(text, voice[:2])
         ph = (sounds(plain_hi(text), False, "hi") if voice[0] == "h" else sounds(plain(text), voice[0] == "b"))[:500]
         ids = [VOCAB[c] for c in ph]
         if not ids:
@@ -105,12 +105,15 @@ class Speaker:
         pcm = level(pcm)
         return pcm, lips(ph, pcm, RATE)
 
-    def marathi(self, text: str) -> tuple[np.ndarray, list]:
-        """Its own small model, opened the first time somebody asks for it; the lips follow the lengths that voice chose, not a guess."""
+    def small(self, text: str, code: str) -> tuple[np.ndarray, list]:
+        """A small model for each language, opened when somebody asks for it, and only one kept open; the lips follow the lengths that voice chose, not a guess."""
+        from . import tongues
         from .marathi import Marathi
-        if self.mr is None:
-            self.mr = Marathi(self.folder / "marathi", self.threads)
-        pcm, shapes = self.mr.say(text)
+        if self.mr is None or self.mr[0] != code:
+            self.mr = None                                    # the one before is let go first: this machine is small
+            home = self.folder / "marathi"
+            self.mr = (code, Marathi(home, self.threads) if code == "mr" else Marathi(self.folder / "tongues" / code, self.threads, "male" if code in tongues.MEN else "female", home / "vocoder.onnx", lambda t: tongues.plain(t, code), tongues.lip))
+        pcm, shapes = self.mr[1].say(text)
         on = np.nonzero(np.abs(pcm) > 0.01)[0]
         if not len(on):
             raise ValueError("nothing to say")

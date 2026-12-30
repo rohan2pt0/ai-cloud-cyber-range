@@ -63,6 +63,15 @@ class Store:
         self._do("INSERT INTO events VALUES(?,?)", self.clock(), what[:160])
         self._do("DELETE FROM events WHERE rowid <= (SELECT MAX(rowid) FROM events) - ?", MAX_EVENTS)
 
+    # The languages the news was asked for: a code and a day, never which screen. The machine then translates only those (intel/newswatch.py)
+    def news_in(self, code: str) -> None:
+        self._do("INSERT INTO meta VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", "news-in:" + code, str(int(self.clock())).encode())
+
+    def news_tongues(self, days: int = 30) -> list[str]:
+        """Those asked for lately, the last one first."""
+        rows = [(int(bytes(v)), k[8:]) for k, v in self._all("SELECT k, v FROM meta WHERE k LIKE 'news-in:%'")]
+        return [c for at, c in sorted(rows, reverse=True) if self.clock() - at < days * 86400]
+
     def events(self, n: int = 10) -> list[dict]:
         return [{"at": int(a), "what": w} for a, w in self._all("SELECT at, what FROM events ORDER BY rowid DESC LIMIT ?", n)]
 

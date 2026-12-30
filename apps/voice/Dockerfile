@@ -2,7 +2,7 @@
 FROM python:3.13-slim AS build
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
-# The Marathi voice (CC-BY-4.0), checked against its fingerprints as it arrives
+# The voices of Marathi and seven more languages (CC-BY-4.0), checked against their fingerprints as they arrive
 COPY fetch_marathi.py .
 RUN python fetch_marathi.py /marathi
 
@@ -23,6 +23,7 @@ ADD --chmod=644 --checksum=sha256:1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed0
 # The Hindi voice of the same model travels with the code: half a megabyte, one download fewer (its fingerprint is held by tests/test_voice.py)
 COPY --chmod=644 voices/hf_beta.bin /models/hf_beta.bin
 COPY --from=build /marathi /models/marathi
+COPY --from=build /tongues /models/tongues
 COPY --from=build /install /usr/local
 WORKDIR /app
 COPY voicesvc ./voicesvc
