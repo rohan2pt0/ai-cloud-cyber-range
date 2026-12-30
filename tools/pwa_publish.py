@@ -260,7 +260,7 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
     if (GM / "icon-192.png").is_file():                      # every page is asked for this name by some browser: one small file instead of an error
         icon = (GM / "icon-192.png").read_bytes()
         (out / "favicon.ico").write_bytes(struct.pack("<HHHBBBBHHII", 0, 1, 1, 192, 192, 0, 0, 1, 32, len(icon), 22) + icon)
-    for page in ("app/index.html", "vantage/index.html"):   # the Command Center goes out exactly as written: it knows a public copy by its policy tag
+    for page in ("app/index.html", "app/presence.html", "vantage/index.html"):   # the Command Center goes out exactly as written: it knows a public copy by its policy tag
         p = out / page
         if p.is_file():
             # right after the character set, so it is there before the first script asks for it (it sat under the title, and every measuring tool met a blank opening)
