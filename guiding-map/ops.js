@@ -13736,7 +13736,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + ".road-col,.okr-card,.kc{border-radius:16px;box-shadow:var(--shadow)}"
       + ".road-col{padding:14px}.info{border-radius:12px;font-size:13px;line-height:1.55}"
       // ui-rules-lint slice 3: on a wide screen, running text keeps a readable measure (at most ~75 characters a line)
-      + "@media (min-width:700px){#sections p,#sections li,#sections div:not(:has(div,table,button,svg,canvas,input,select,textarea,img,ul,ol)){max-width:49ch}}"
+      + "@media (min-width:700px){#sections p,#sections li,#sections div:not(:has(div,table,button,svg,canvas,input,select,textarea,img,ul,ol)){max-width:49ch}#sections div:empty{max-width:none}}"   // a bar or a line has no words to keep short: capped, +3.6 and +2.1 drew the same length
       + ".cat-t{font-size:17px;letter-spacing:-.01em}"
       + ":root{--flow1:#1f5f6b;--flow2:#b8902f;--flow3:#0b6e52;--flow4:#a8603a}"
       + "html[data-theme=dark]{--flow1:#2f8f98;--flow2:#d4af37;--flow3:#1f9f78;--flow4:#c47a4e}"
@@ -18685,7 +18685,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function sysLocal() { return !window.gmAway(); }
   function sysExplicit(id) { var f = G("gm_facts", {}) || {}; return Object.prototype.hasOwnProperty.call(f, id); }
   function sysDerived(id) {
-    if (id === "partner") return !!(window.P && P.pdob);
+    // a name, a birth date or a home loan already typed is an answer: never ask it again
+    if (id === "partner") return !!(window.P && (P.pdob || (!P.example && String(P.pname || "").trim())));
+    if (id === "home") return !!(window.P && !P.example && (P.loans || []).some(function (l) { return /home|house|housing/i.test(String((l && l.type) || "")) && num(l.remaining) > 0; }));
     if (id === "kids") return !!(window.P && P.kids && P.kids.length);
     return false;
   }
@@ -20108,7 +20110,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     // ask once (kaizen-1): savings typed in the profile already answer "how much cash", so the question is not asked again
     if (id === "cash") { var l = G1("gm_life", {}) || {}; return !!(l.ef && !(G1("gm_examples", {}) || {}).ef) || !!G1("gm_ask_cash", false) || !!(window.P && !P.example && +P.sav > 0); }
     if (Object.prototype.hasOwnProperty.call(facts(), id)) return true;
-    if (id === "partner") return !!(window.P && P.pdob && !P.example);
+    if (id === "partner") return !!(window.P && !P.example && (P.pdob || String(P.pname || "").trim()));
+    if (id === "home") return !!(window.P && !P.example && (P.loans || []).some(function (l) { return /home|house|housing/i.test(String((l && l.type) || "")) && +l.remaining > 0; }));
     if (id === "kids") return !!(window.P && P.kids && P.kids.length && !P.example);
     if ((id === "parents70" || id === "parentsAway") && !facts().parents) return true;   // only asked when parents depend on you
     return false;
