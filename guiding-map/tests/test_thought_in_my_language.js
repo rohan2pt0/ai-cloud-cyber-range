@@ -7,7 +7,8 @@ const need = new Set(all.flatMap(t => [t.text, t.who, t.src])), langs = fs.exist
 ok("the three home languages have theirs", ["hi", "mr", "gu"].every(l => langs.includes(l)), langs);
 for (const l of langs) { const s = JSON.parse(fs.readFileSync(path.join(dir, l + ".json"), "utf8")).strings, k = Object.keys(s);
   ok(l + ": nine lines in ten or more are there", all.filter(t => s[t.text]).length >= all.length * 0.9, all.filter(t => s[t.text]).length); ok(l + ": every key is a line of today's list", k.every(x => need.has(x)), k.filter(x => !need.has(x)).slice(0, 3));
-  ok(l + ": words only, no markup or address", k.every(x => !/[<>`]|https?:|&\w+;/.test(s[x]))); if (SCRIPT[l]) ok(l + ": in its own script", k.every(x => SCRIPT[l].test(s[x])), k.filter(x => !SCRIPT[l].test(s[x])).slice(0, 3)); }
+  ok(l + ": words only, no markup or address", k.every(x => !/[<>`]|https?:|&\w+;/.test(s[x]))); if (SCRIPT[l]) ok(l + ": in its own script", k.every(x => x === "Life OS" || SCRIPT[l].test(s[x])), k.filter(x => !SCRIPT[l].test(s[x])).slice(0, 3)); }
+for (const [l, w] of [["hi", "प्रेरणा: "], ["mr", "प्रेरणा: "], ["gu", "પ્રેરણા: "]]) { const s = JSON.parse(fs.readFileSync(path.join(dir, l + ".json"), "utf8")).strings; ok(l + ": \"After\" someone says who inspired it, never a time", Object.keys(s).filter(k => /^After /.test(k)).every(k => s[k].startsWith(w))); ok(l + ": our name stays as written", s["Life OS"] === "Life OS"); }
 ok("published, and kept offline for the person who reads it", /"i18n\/thoughts"/.test(fs.readFileSync(path.join(M, "..", "tools", "pwa_publish.py"), "utf8")) && (fs.readFileSync(path.join(M, "sw.js"), "utf8").match(/i18n\\\/\(more\|thoughts\)/g) || []).length === 2);
 // the app
 const open = (lang, store, answer) => { const asked = []; const w = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://app.example/index.html", virtualConsole: new VirtualConsole(), beforeParse(w) {

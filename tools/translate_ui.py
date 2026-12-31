@@ -295,7 +295,9 @@ SAYING = """
 These are short sayings for one quiet card a day, with the names of who said them and where. Say the MEANING the way a thoughtful native writer
 would, short and natural, never word by word. Never swap a saying for another one, and never add a name or a claim. A name of a person, a book or
 a scripture is written in the language's own script by its usual spelling; keep chapter and verse numbers exactly.
-The reader may be a woman or a man: where the grammar shows it, choose wording that fits both."""
+The reader may be a woman or a man: where the grammar shows it, choose wording that fits both.
+"After X" as a source never means time: it says the line is inspired by X, so write the language's word for Inspiration, a colon, then the name.
+"Attributed" means it is believed to be theirs. "Life OS" is a product name and stays as written."""
 
 
 def ask_open(prompt: str, items: dict, key: str) -> dict:
