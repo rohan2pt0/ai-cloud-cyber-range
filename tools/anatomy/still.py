@@ -7,8 +7,10 @@ First time: `npm i three@0.188.0 esbuild` here, and a Playwright with Chromium."
 import argparse
 import base64
 import functools
+import hashlib
 import http.server
 import io
+import json
 import math
 import pathlib
 import shutil
@@ -103,6 +105,10 @@ def sheets(out, only=None):
                     fs.append(soft(b.shot(url="person.glb", w=W, h=H, move=ex, t=lo * PACE[ex], swell=0.35 + 0.65 * u if ex != "plank" else 0.9, fov=fov, **{"from": gl(pos), "to": gl(at)})))
                 save(fs, (w, h), out / f"{ex}{view}.webp", 50, 60)
                 save(fs, (W, H), out / "hi" / f"{ex}{view}.webp", 74)
+            note = HERE / "drawn.json"                                              # which figure the pictures in the app show (test_plain_trainer.py)
+            was = json.loads(note.read_text("utf-8")) if note.exists() else {}
+            was[ex] = hashlib.sha256(GLB.with_name("person.glb").read_bytes()).hexdigest()[:16]
+            note.write_text(json.dumps(was, indent=1, sort_keys=True) + "\n", "utf-8")
 
 
 if __name__ == "__main__":
