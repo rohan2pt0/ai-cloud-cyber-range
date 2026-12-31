@@ -1,0 +1,1 @@
+The trainer's shoes carry no maker's mark, and his shorts no longer tear in a squat. Growth and Plan are about half as long: what comes later, and the boxes for bringing numbers in, wait in one line each. Only one page is called Command Center now; the other is All apps.

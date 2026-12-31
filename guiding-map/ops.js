@@ -15356,7 +15356,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (list.length) stages.push({ h: h, lines: list });
       at += take[i];
     });
-    return { picks: picks, stages: stages, top: rank.length ? rank[0].f.item.sysT : "" };
+    return { picks: picks, stages: stages, urgent: lmBand() === "now", top: rank.length ? rank[0].f.item.sysT : "" };
   };
   // Every system step is one short sentence; its why is one quiet line under it.
   function lmClause(t) { return String(t); }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-3de4SgMd1tMP4Lzn+1Cq55eyARme+LLyR5OxZccsV1g=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-P2FtLp6cUoMJojqFFcg/WHOBQ3Iuz/ZCq06UYjJxXBI=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-3de4SgMd1tMP4Lzn+1Cq55eyARme+LLyR5OxZccsV1g=' 'sha256-6EeWGq3M3/ri++AOuKrBF//J11P5Rs1GnL3vGEltygg=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-cTzOfEZOOLzcwzSTEuAWwQr5ee/X+UBEMs5KrPcV6MM=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -807,7 +807,7 @@ html[data-theme="dark"] .road-h{color:var(--text);}
 .gm-plan .gm-how>summary{font-size:14px;min-height:44px;display:flex;align-items:center;}
 .gm-plan .gm-how>div{font-size:14px;}
 .gm-plan summary{cursor:pointer;min-height:44px;display:flex;align-items:center;}
-.gm-plan-fold{margin-top:10px;} .gm-plan-fold>summary{font-size:16px;font-weight:700;}
+.gm-plan-fold{margin-top:10px;} .gm-plan-fold>summary{font-size:16px;font-weight:700;} .gm-plan-fold>summary>small{display:block;font-size:14px;font-weight:400;color:var(--muted);}
 .gm-plan-sum>summary{font-size:14px;color:var(--muted);}
 .gm-plan .f-label{font-size:14px;} .gm-plan .road-more{font-size:14px;color:var(--muted);margin-top:2px;}
 .routine-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
@@ -2441,7 +2441,7 @@ function snapSeries(){ // dedupe to one point per month for a clean trend
 // ---- Goals to start with: from the systems the person's own goals run (ops.js, gmPlanView) ----
 function suggestOKRs(E){
   var v=window.gmPlanView?window.gmPlanView():{picks:[],stages:[],top:""};
-  return {AF:antifragility(E),picks:v.picks,stages:v.stages,top:v.top};
+  return {AF:antifragility(E),picks:v.picks,stages:v.stages,top:v.top,urgent:v.urgent};
 }
 
 // ---- North Star forecast: project the score if current trajectory / OKRs hold ----
@@ -3238,12 +3238,13 @@ function renderPlan(E){
   window.__sugCache=sug; // for adoptOKR
   if(sug.stages.length){
     h+='<div class="cat-t">\uD83D\uDDFA Your next 12 months</div><div class="road">';
-    sug.stages.forEach(function(st){
+    sug.stages.forEach(function(st,i){
+      if(i===1) h+='</div><details class="gm-plan-fold gm-plan-later"'+((window._gmLater===undefined?sug.urgent:window._gmLater)?' open':'')+' data-ontoggle="gmFoldKeep(\'_gmLater\',this.open)"><summary>After the first '+sug.stages[0].h+'</summary><div class="road">';   // the nearest is open; what comes after waits, one tap away; with under a month of money kept it is open, for the free help is in it
       h+='<div class="road-col"><div class="road-h">'+st.h+'</div>';
       st.lines.forEach(function(x){ h+='<div class="road-i">'+esc(x.t)+(x.more?'<div class="road-more">'+esc(x.more)+'</div>':'')+'</div>'; });
       h+='</div>';
     });
-    h+='</div>';
+    h+='</div>'+(sug.stages.length>1?'</details>':'');
   }
   h+='<!--gm-calls-->';   // "Your calls" goes here unless one is due (ops.js)
   // ---- the quarter on one page; scores and the sum sit one tap deeper ----
@@ -3304,8 +3305,9 @@ function renderGrowth(E){
   // ---- Daily routine: one open block, the rest folded, done kept as a quiet line ----
   h+=renderRoutine();
   // ---- Dormant integrations (future) ----
-  h+='<div class="cat-t">\uD83D\uDD0C Integrations <span class="pill pill-t">optional \u00B7 off by default</span></div>';
-  h+=(typeof gmReaderHTML==="function"?gmReaderHTML():'')+'<div class="info">Or type numbers in by hand: these boxes are copy-ins, not live connections.</div>';
+  // the paste box and the boxes to fill by hand are for the rare day: one line until asked for, and it stays as it was left
+  h+='<details class="gm-plan-fold gm-bring"'+(window._gmBring?' open':'')+' data-ontoggle="gmFoldKeep(\'_gmBring\',this.open)"><summary>Bring your numbers in<small>Copied in by you, not live connections</small></summary>';
+  h+=(typeof gmReaderHTML==="function"?gmReaderHTML():'')+'<div class="info">Or type numbers in by hand.</div>';
   h+='<div class="grid">';
   INTEGRATIONS.forEach(function(it){
     var on=intEnabled(it.id);
@@ -3315,10 +3317,11 @@ function renderGrowth(E){
      +'<button class="btn-sm" style="margin-top:8px;background:'+(on?"var(--greenBg)":"var(--cardAlt)")+';color:'+(on?"var(--green)":"var(--muted)")+'" data-onclick="intConfig(\''+it.id+'\')">'+(on?"\u2713 Enabled \u00B7 tap to update data":"Add numbers (2 min)")+'</button>'
      +'</div>';
   });
-  h+='</div>';
+  h+='</div></details>';
   h+='</div>';
   return h;
 }
+function gmFoldKeep(k,on){ window[k]=!!on; }
 function renderToday(){
   var html='<div class="section active">';
   var d=new Date();
@@ -25178,7 +25181,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (list.length) stages.push({ h: h, lines: list });
       at += take[i];
     });
-    return { picks: picks, stages: stages, top: rank.length ? rank[0].f.item.sysT : "" };
+    return { picks: picks, stages: stages, urgent: lmBand() === "now", top: rank.length ? rank[0].f.item.sysT : "" };
   };
   // Every system step is one short sentence; its why is one quiet line under it.
   function lmClause(t) { return String(t); }
