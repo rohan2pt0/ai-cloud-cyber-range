@@ -2,7 +2,7 @@
 <html lang="en" data-aura="calm">
 <head>
 <meta charset="utf-8">
-<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-547daPXdGz7SWumWsv6UzAuzcdNpmsEUtMxi+OrpbgQ=' 'sha256-BNyvo+9ZGfTEqQT4bWdttJivBtkg/jSYItrlHRTTKK4=' 'sha256-nO8dcN6YAV+kjGJ5T39/DffBaKgtc+cT6OiXYV35J4E=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-twhIolClSx3T1GeIEZ5x50ZFL7Up2n0mjAiOGVcD0rI='; worker-src 'self'; object-src 'none'; base-uri 'self'">
+<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-547daPXdGz7SWumWsv6UzAuzcdNpmsEUtMxi+OrpbgQ=' 'sha256-BNyvo+9ZGfTEqQT4bWdttJivBtkg/jSYItrlHRTTKK4=' 'sha256-VaG+W6w4tkF9SX4WyGjJImzm6t//i56ODOhQVBoP/Uc=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-twhIolClSx3T1GeIEZ5x50ZFL7Up2n0mjAiOGVcD0rI='; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SecuRAX: All apps</title>
 <meta name="description" content="Every SecuRAX app in one place: your AI, your health check, your vault, your Life OS and the documentation.">
@@ -194,6 +194,7 @@ window.SX_OWN_ONLY = 1;
   .brand{font-weight:600;font-size:15px;letter-spacing:.06em;margin:0} .ver{font-size:12px;color:var(--mut);margin-left:auto}
   .posture{margin:0 0 32px} .posture h1{font-family:var(--sx-sans);font-size:44px;line-height:1.08;margin:0 0 8px;font-weight:400;letter-spacing:-.01em}
   .posture p{margin:0;color:var(--mut);font-size:17px;max-width:60ch}
+  @media (max-width:600px){.posture{margin:0 0 20px}.posture h1{font-size:28px;line-height:1.2;font-weight:500}.posture h1 .lamp{margin-inline-end:10px}.tiles:empty,.needs:empty{display:none}}
   .lamp{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:14px;vertical-align:middle;background:var(--mut)}
   .lamp.red{background:var(--red)} .lamp.amber{background:var(--amber)} .lamp.green{background:var(--green)}
   h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:32px 0 16px}
@@ -342,7 +343,7 @@ window.SX_OWN_ONLY = 1;
 
   <div class="col">
   <h2>Open</h2>
-  <div id="connect" hidden style="margin:0 0 14px"><p id="connectSay" role="status" style="margin:0 0 10px;font-size:16px;line-height:1.5"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn" id="connectGo" style="display:inline-flex;align-items:center;min-height:44px" rel="noopener">Connect this device</a><button type="button" class="btn" id="connectCopy" hidden style="display:none;min-height:44px;font:inherit;cursor:pointer">Copy for an installed app</button></div></div>
+  <div id="connect" hidden style="margin:0 0 14px"><p id="connectSay" role="status" style="margin:0 0 10px;font-size:16px;line-height:1.5"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn" id="connectGo" style="display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px" rel="noopener">Connect this device</a><button type="button" class="btn" id="connectCopy" hidden style="display:none;min-height:44px;font:inherit;cursor:pointer">Copy for an installed app</button></div></div>
   <div class="grid" id="apps"></div>
 
   <details class="fold" id="more">
@@ -615,8 +616,8 @@ window.SX_OWN_ONLY = 1;
   // list on this device, and a machine that is up names the others, so nothing is ever typed here.
   var mineUp = false;
   function phoneWords(){
-    setText("postureText", "Works without a laptop");
-    setText("postureSub", "Chat and live health switch on by themselves when your laptop or server answers.");
+    setText("postureText", "Your apps");
+    setText("postureSub", "All of these open on this device. Chat and live health join in when your laptop or server answers.");
   }
   function paintMine(r){
     var box = document.getElementById("mine"), best = r && r.best; if(!box) return;
@@ -714,7 +715,7 @@ window.SX_OWN_ONLY = 1;
     }).catch(function(){var el=document.getElementById("models"); if(el) el.textContent="gateway starting…";});
     fetch(gw("/version")).then(function(r){return r.json();})
       .then(function(j){document.getElementById("ver").textContent=j.build||("v"+(j.version||"?"));})
-      .catch(function(){var e=document.getElementById("ver"); if(e) e.textContent = PHONE ? "hosted" : "offline";});
+      .catch(function(){var e=document.getElementById("ver"); if(e) e.textContent = PHONE ? "" : "offline";});
   }
   // One tap hands every machine this one knows to the public copy on this device (owner 2026-12-28: a server, a laptop or any node, nothing to
   // type). The list travels after the #, which no server sees, and the page there shows it and asks before it keeps anything.

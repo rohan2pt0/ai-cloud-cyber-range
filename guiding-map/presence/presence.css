@@ -32,3 +32,4 @@ ol.r{list-style:none;padding:0;margin:16px 0;counter-reset:n}ol.r li{counter-inc
 /* A phone on its side: the people on one half, the words on the other */
 @media(max-height:520px) and (orientation:landscape){.room:not(.own):not(.plain):not(.atelier) canvas{width:54%}.room:not(.own):not(.plain):not(.atelier) .room-foot{inset-inline:auto 0;top:0;width:46%;max-height:none;padding-top:72px;background:rgba(7,11,18,.96)}.room-ask{font-size:19px;margin-bottom:10px}}
 .room-top{z-index:2}
+#p>.b+.group,#p>.group+.group{margin-top:16px}.chips .chip{padding-block:10px;line-height:1.35;border-radius:26px}

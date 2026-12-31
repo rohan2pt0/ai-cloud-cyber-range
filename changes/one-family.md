@@ -1,0 +1,1 @@
+**One family of pages:** the scanner, the incident clock, presence, Hands that save, the phone remote and the story now use the app's own letters and close from the same place; All apps opens with your apps; the remote opened without a code says exactly what to type on the TV.

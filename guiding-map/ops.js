@@ -15790,7 +15790,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return '<figure class="gm-thought" style="margin:4px 0 16px;padding:16px 18px;border-radius:20px;background:var(--card)">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-10px -10px 0 0"><span style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em">Thought for today</span>' + shuf + '</div>'
       + '<blockquote aria-live="polite" style="margin:0;font-size:16.5px;line-height:1.55;color:var(--text)">' + esc(t.text) + '</blockquote>'
-      + '<figcaption style="font-size:12.5px;color:var(--muted);margin-top:8px">' + '<span>' + esc(t.who) + '</span> \u00b7 <span>' + esc(t.src) + '</span></figcaption></figure>';
+      + '<figcaption style="font-size:12.5px;color:var(--muted);margin-top:8px">' + '<span>' + esc(t.who) + '</span><span> \u00b7 </span><span>' + esc(t.src) + '</span></figcaption></figure>';
   }
   window.gmThoughtHTML = gmThoughtHTML;
   // To another page of the app from an open sheet. Closing the sheet first also steps Back, and that step cancelled the jump (owner 2026-12-26:
