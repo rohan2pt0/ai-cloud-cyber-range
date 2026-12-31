@@ -12,7 +12,7 @@ const body = {}; let m; while ((m = NAME.exec(src))) { const n = m[1] || m[2]; i
 const shown = Object.keys(body).filter(n => TAKES.test(n) && (/^gm[A-Z]/.test(n) || new RegExp("(onclick|data-gm|data-onclick)=\\\\?[\"'][^\"]*\\b" + n + "\\b").test(src)));
 ok("every removal is in the register", shown.every(n => R[n]), shown.filter(n => !R[n]));
 ok("the register names nothing that is gone", Object.keys(R).every(n => body[n]), Object.keys(R).filter(n => !body[n]));
-const lv = l => Object.keys(R).filter(n => R[n].level === l), asks = n => /gmConfirm\(|gmDlg\(|gmPrompt\(|confirm\(/.test(body[n]) || new RegExp("\\b" + n + ": \\[\"").test(src);
+const lv = l => Object.keys(R).filter(n => R[n].level === l), asks = n => /gmConfirm\(|gmDlg\(|gmPrompt\(|confirm\(/.test(body[n]) || new RegExp("\\b" + n + ": \\[\"").test(src) || !!R[n].asks && new RegExp("<details class=\"" + R[n].asks + "\">[^\\n]*<p [^\\n]*\"" + n + "\"").test(src);   // or the explanation is what one opens to reach the button
 const back = n => /gmTake\(|gmSnap\(|gmToastUndo\(/.test(body[n]);
 ok("one tap means a way back", lv("undo").every(back), lv("undo").filter(n => !back(n)));
 ok("costly means a question first", lv("ask").every(asks), lv("ask").filter(n => !asks(n)));

@@ -9081,7 +9081,6 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     gmSyncOff: ["Stop syncing this device?", "This device stops sharing changes with your other devices.", "Everything on it stays, and so does the copy on your machine. You can undo this for seven days.", "Stop syncing", "Keep syncing"],
     gmOdSyncOff: ["Stop OneDrive sync here?", "This device stops sharing changes with your other devices, and it forgets the key that opens the shared copy.", "Everything on it stays. You can undo this for thirty minutes; after that, join again by scanning from another device.", "Stop syncing", "Keep syncing"],
     gmMsOff: ["Disconnect Microsoft?", "Your calendar, tasks, mail and notes from Microsoft leave this app, and OneDrive copies pause.", "Nothing is deleted at Microsoft. To come back, sign in again.", "Disconnect", "Stay connected"],
-    gmPersonalFeedOff: ["Turn the private link off?", "Every calendar that follows the link stops getting your dates.", "The dates stay in this app. A new link will be a different one, so each calendar has to be given it again.", "Turn it off", "Keep the link"],
     gmReadingStop: ["Stop reading bank messages?", "New spending is no longer picked up, and messages waiting for your answer are cleared.", "What you already saved stays. You can start again on the Money tab.", "Stop reading", "Keep reading"],
     gmLmReset: ["Back to the normal order?", "What you moved, pinned or hid on your screens goes back to how it came.", "None of your data changes. You can undo this for seven days.", "Reset the order", "Keep my order"]
   };
@@ -12409,7 +12408,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function personalFeedHTML() {
     if (!feedCfg()) return "";
     var b = '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm=';
-    return b + '"gmPersonalFeed">Copy my private dates link</button>' + (G(FEED_K, null) || G(FEED_OFF_K, null) ? b + '"gmAskFirst" data-arg="gmPersonalFeedOff">Turn the private link off</button>' : "");
+    return b + '"gmPersonalFeed">Copy my private dates link</button>' + (G(FEED_K, null) || G(FEED_OFF_K, null) ? '<details class="gm-feed-off"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px">Turn the private link off</summary><p style="font-size:15px;line-height:1.5;margin:0 0 8px">Every calendar that follows the link stops getting your dates. The dates stay in this app. A new link will be a different one, so each calendar has to be given it again.</p>' + b + '"gmPersonalFeedOff">Turn it off</button></details>' : "");
   }
   window.gmPersonalFeedPublish = function () { return feedNext(feedPublish); };
   function feedPublish() {
