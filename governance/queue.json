@@ -4693,7 +4693,7 @@
         5,
         1
       ],
-      "next": "slice 1 done 2026-12-15: .github/workflows/all-green.yml (tools/all_green.py) waits for every other check on the PR and fails on any red; slice 2 (owner, 2 minutes): in Settings, Rules, Protect_Rule, add 'Require a pull request before merging' and that check as required, with the owner as the only bypass; slice 3 (owner): a passkey on the GitHub account; slice 4 (owner): a GitHub App with contents and pull-request write so the dispatch workarounds can go"
+      "next": "slice 1 done 2026-12-15: .github/workflows/all-green.yml (tools/all_green.py) waits for every other check on the PR and fails on any red; slice 2 done 2026-12-31: the rule on main requires all-green, nobody can bypass it, dp-e2 closed; slice 3 (owner): a passkey on the GitHub account; slice 4 (owner): a GitHub App with contents and pull-request write so the dispatch workarounds can go"
     },
     {
       "id": "dispatch-queue-close",
