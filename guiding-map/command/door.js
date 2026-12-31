@@ -204,7 +204,9 @@
       [["primary", "Primary"], ["standby", "Standby"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; if (n.role === o[0]) op.selected = true; sel.appendChild(op); });
       sel.addEventListener("change", function () { reload(); nodes.forEach(function (x) { if (x.url === n.url) x.role = sel.value === "standby" ? "standby" : "primary"; }); save(); render(); });
       var rm = el("button", "btn quiet", "Remove"); rm.type = "button"; rm.setAttribute("aria-label", "Remove " + n.name);
-      rm.addEventListener("click", function () { write(OFF, read(OFF, []).concat(n.url).slice(-32)); reload(); nodes = nodes.filter(function (x) { return x.url !== n.url; }); save(); render(); });   // removed stays removed
+      rm.addEventListener("click", function () { write(OFF, read(OFF, []).concat(n.url).slice(-32)); reload(); nodes = nodes.filter(function (x) { return x.url !== n.url; }); save(); render();   // removed stays removed, until Undo
+        var m = $("msg"), b = el("button", "btn quiet", "Undo"); b.type = "button"; m.textContent = n.name + " is removed from this list. "; m.hidden = false; m.appendChild(b);
+        b.addEventListener("click", function () { m.hidden = true; if (nodes.some(function (x) { return x.url === n.url; }) || nodes.length >= L.MAX_NODES) return; welcome([n]); nodes.push(n); save(); render(); checkAll(); }); });
       ctl.appendChild(sel); ctl.appendChild(rm); li.appendChild(ctl); ul.appendChild(li);
     });
   }

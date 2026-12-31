@@ -1,0 +1,1 @@
+Nothing goes for good by accident: anything you remove waits seven days in Recently removed, with Undo beside the message, and a button that costs something first says what it is, what goes and what stays.
