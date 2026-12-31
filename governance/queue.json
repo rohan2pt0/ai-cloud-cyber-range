@@ -6110,6 +6110,14 @@
       "next": "Done 2026-12-28: everyone now sees an ordinary person (person.glb, MakeHuman, CC0) on the same skeleton and motion; the bare body is the muscle view, off until its notice is agreed to."
     },
     {
+      "id": "pages-in-my-language",
+      "ask": "Owner 2026-12-31: photographs of the entire Life OS, and fix what they show; the pages beside the app read only in English",
+      "added": "2026-12-31",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "The scanner, the incident clock, presence, Hands that save, the phone remote and All apps have no translations. Give them one small shared reader of the app's own language files (i18n/<page>.<lang>.json, fetched when needed), Hands that save first: it is the one read in a hurry."
+    },
+    {
       "id": "egress-every-page",
       "ask": "Owner 2026-12-28: data leakage protection across SecuRAX, for a person others would like to read",
       "added": "2026-12-28",
