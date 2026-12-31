@@ -15867,7 +15867,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   // One tap when something looks off (owner 2026-12-07, queue device-self-report): keep what the next check needs — the tab,
   // the engine, the screen size and which things run off the edge — on this device alone, so a fault on an iPad or iPhone is
-  // caught without a long message. The row holds only tag names and class names, never a word, a name or an amount (max 10).
+  // caught without a long message. Signed in at your own address, the same row goes to your own machine too. The row holds only tag names and class names, never a word, a name or an amount (max 10).
   window.gmLooksWrong = function () {
     var ua = navigator.userAgent || "", sheet = document.getElementById("gmOverlay");
     var engine = /Firefox\//.test(ua) ? "Gecko" : /Edg\//.test(ua) || /Chromium\//.test(ua) || /Chrome\//.test(ua) ? "Blink"
@@ -15882,10 +15882,15 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (name && off.indexOf(name) < 0) off.push(name);
     }
     var list = G("gm_looks_wrong", []); if (!Array.isArray(list)) list = [];
-    list.unshift({ d: ymd(), tab: typeof curTab === "string" ? curTab : "", engine: engine, w: window.innerWidth || 0, h: window.innerHeight || 0, dpr: window.devicePixelRatio || 1, off: off });
+    var row = { d: ymd(), tab: typeof curTab === "string" ? curTab : "", engine: engine, w: window.innerWidth || 0, h: window.innerHeight || 0, dpr: window.devicePixelRatio || 1, off: off };
+    list.unshift(row);
     S_("gm_looks_wrong", list.slice(0, 20));
     var t = document.getElementById("gmDiag"); if (t) t.value = t.value.replace(/\nSeen on this device:[\s\S]*$/, "") + looksSaid();   // so Copy the details carries it
-    gmToast("Kept on this device. Copy the details to send it.");
+    if (!atDoor()) { gmToast("Kept on this device. Copy the details to send it."); return; }
+    // At your own address it also goes to your own machine, so nobody has to describe it (slice 2): the same few names and sizes, and to nowhere else.
+    fetch("/door/looks-wrong", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row) })
+      .then(function (r) { return r.ok; }, function () { return false; })
+      .then(function (ok) { gmToast(ok ? "Noted, here and on your own server. Nothing more to do." : "Kept on this device. Copy the details to send it."); });
   };
   window.gmDiag = gmDiag;
 

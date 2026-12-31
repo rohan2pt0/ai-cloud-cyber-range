@@ -3,6 +3,7 @@ cookie, never the cookie), one-time codes for a new device (hashes too) and the 
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import secrets
 import sqlite3
@@ -77,6 +78,14 @@ class Store:
         if kind:
             self._do("INSERT INTO meta VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", "news-taste:" + kind, str(much).encode())
         return {k[11:]: int(bytes(v)) for k, v in self._all("SELECT k, v FROM meta WHERE k LIKE 'news-taste:%'")}
+
+    # "Something looks wrong here", from a signed-in phone: a day, a tab, a screen size and names of parts of the page. The last 50, each once
+    def looks(self, row: str = "") -> list[str]:
+        have = json.loads(bytes(self._one("SELECT v FROM meta WHERE k=?", "looks-wrong")[0])) if self._one("SELECT v FROM meta WHERE k=?", "looks-wrong") else []
+        if row and row not in have:
+            have = [row, *have][:50]
+            self._do("INSERT INTO meta VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", "looks-wrong", json.dumps(have).encode())
+        return have
 
     def events(self, n: int = 10) -> list[dict]:
         return [{"at": int(a), "what": w} for a, w in self._all("SELECT at, what FROM events ORDER BY rowid DESC LIMIT ?", n)]

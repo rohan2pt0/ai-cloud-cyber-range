@@ -2,6 +2,7 @@
 
     ./securax door try            start it on this machine only, at https://localhost:9445, to see and test it
     ./securax door code           a link that adds one new device: ten minutes, works once
+    ./securax door looks          what you marked as looking wrong on your phone: a day, a tab, a screen size and names of parts, never a word
     ./securax door devices        the devices that may open it, and what happened lately
     ./securax door remove ID      take a device off; it is signed out at once
     ./securax door signout        sign every device out
@@ -243,7 +244,7 @@ def main(argv: list[str]) -> int:
             online.env_set({"DOOR_ON": "0", "DOOR_PUBLIC_IP": ""}, ENVF)
         tell_devices()
         return compose("stop", "door-edge", "front-door")
-    if what in ("code", "devices", "remove", "signout"):
+    if what in ("code", "devices", "looks", "remove", "signout"):
         if compose("exec", "-T", "front-door", "python", "-m", "doorsvc.admin", *argv):
             print("If the door is not running, start it with:  ./securax door try")
             return 1
