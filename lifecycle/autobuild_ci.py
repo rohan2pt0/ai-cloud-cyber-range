@@ -16,6 +16,7 @@ file only writes code, it never decides that code is good. Standard library only
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import pathlib
@@ -494,7 +495,8 @@ def agent(env: dict | None = None, run=subprocess.run) -> int:
             except subprocess.TimeoutExpired:
                 rc = 124
         if rc == 0:
-            (ROOT / RUNG_FILE).write_text(m + "\n", encoding="utf-8")   # which rung built it, for the commit trailer
+            rung = pathlib.Path(env.get("AUTOBUILD_RUNG_PATH") or os.environ.get("AUTOBUILD_RUNG_PATH") or ROOT / RUNG_FILE)
+            rung.write_text(f"{m}\n{env.get('AUTOBUILD_ATTEMPT', '1')}\n", encoding="utf-8")   # which rung built it, and at which attempt, for the commit trailer
             break
         print(f"autobuild_ci: {m} " + ("was refused by its provider" if rc == REFUSED else f"did not finish (exit {rc})")
               + "; trying the next model in the chain", file=sys.stderr)
@@ -505,6 +507,16 @@ def agent(env: dict | None = None, run=subprocess.run) -> int:
                      "git status and git diff FIRST, keep what is right, and finish the task from there. Do not start over.")
     run(["git", "add", "-A"], cwd=str(ROOT))      # new files must be staged, or the impact-map check cannot see them
     return 0                                     # the gates decide, not the agent's exit code
+
+
+def manifest_lines(model: str, brief: str, attempt: str = "1", opencode_version: str = "") -> list[str]:
+    """Who built it, as commit trailers: the model, the brief's fingerprint (never its words), the tool and the attempt. Only plain
+    names go in: anything else is left out, so nothing from the environment or a model's own output can reach a public commit."""
+    if not re.fullmatch(r"[A-Za-z0-9._-]+(/[A-Za-z0-9._:-]+)+", model or ""):
+        return []
+    tool = opencode_version if re.fullmatch(r"\d+(\.\d+){1,3}", opencode_version or "") else "unknown"
+    n = attempt if re.fullmatch(r"\d{1,2}", str(attempt)) else "1"
+    return [f"Built-by: {model}", f"Brief-SHA256: {hashlib.sha256(brief.encode()).hexdigest()}", f"Built-with: opencode {tool}, attempt {n}"]
 
 
 def _probed(cache: pathlib.Path = PROBE_CACHE) -> dict:
@@ -612,6 +624,13 @@ def main(argv: list[str]) -> int:
         for b in bad:
             print("- " + b)
         return 1 if bad else 0
+    if cmd == "manifest":                                       # delegate_here.sh: RUNG-FILE VERSION, the brief in TASK
+        try:
+            left = pathlib.Path(argv[1]).read_text("utf-8").splitlines() if len(argv) > 1 else []
+        except OSError:
+            left = []
+        print("\n".join(manifest_lines(left[0] if left else "", os.environ.get("TASK", ""), left[1] if len(left) > 1 else "1", argv[2] if len(argv) > 2 else "")))
+        return 0
     if cmd == "summary":
         print(summary(int(argv[1]) if len(argv) > 1 else 1))
         return 0

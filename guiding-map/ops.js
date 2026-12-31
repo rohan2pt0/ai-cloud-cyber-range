@@ -4127,6 +4127,21 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (!ticket || typeof ticket !== "object" || typeof ticket.sig !== "string" || !ticket.sig) return Promise.resolve("deny");
       return Promise.resolve(window.gmTicket.check(ticket, action, now)).catch(function () { return "deny"; });
     },
+    // What an agent may know about a person: only the yes/no facts the person's ticket names ("age 60 or more"), never a birth date, an exact age,
+    // a name or an ID number. A ticket this device did not sign, or one that is over or taken back, tells nothing; a fact nobody gave is not said.
+    read: function (ticket, member, now, model) {
+      return window.gmTicket.decide(ticket, model === undefined ? { type: "read" } : { type: "read", model: model }, now).then(function (d) {
+        var out = {}, want = ticket.scopes && ticket.scopes.facts;
+        if (d !== "allow" || !Array.isArray(want) || typeof window.gmFacts !== "function" || !member) return out;
+        var f = window.gmFacts(member, now), known = !member.assumed && (typeof member.age === "number" || !!member.dob);
+        want.forEach(function (k) {
+          if (typeof k !== "string" || !Object.prototype.hasOwnProperty.call(f, k) || typeof f[k] !== "boolean") return;
+          if (!known && /^(age|under|child)/.test(k)) return;
+          out[k] = f[k];
+        });
+        return out;
+      }).catch(function () { return {}; });
+    },
     isRevoked: function (ticket) { var id = tktId(ticket); return !!id && tktRevokedIds().indexOf(id) >= 0; },
     revoke: function (ticket) {
       var id = tktId(ticket); if (!id) return false;
