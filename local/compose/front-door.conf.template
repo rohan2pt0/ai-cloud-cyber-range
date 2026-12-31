@@ -2,6 +2,7 @@
 # port can never open the vault, Chat, Code Studio or any other name of the estate. Only ${DOOR_HOST} is filled in (NGINX_ENVSUBST_FILTER).
 map $http_upgrade $door_conn { default upgrade; "" ""; }
 map $http_sec_fetch_mode $door_nav { default 0; navigate 1; }
+map $request_uri $door_to { default ""; ~^/theatre/ "sx_to=theatre; Max-Age=180; Path=/door/; Secure; SameSite=Lax"; ~^/range/ "sx_to=range; Max-Age=180; Path=/door/; Secure; SameSite=Lax"; }   # after the sign-in, back to what was asked for: one of two fixed words, never an address
 limit_req_zone  $binary_remote_addr zone=door_try:1m rate=5r/s;
 limit_req_zone  $binary_remote_addr zone=door_all:4m rate=60r/s;
 limit_conn_zone $binary_remote_addr zone=door_conn:2m;
@@ -301,6 +302,7 @@ server {
         add_header Cache-Control "no-store" always;
         add_header Strict-Transport-Security "max-age=31536000" always;
         add_header X-Door "signin" always;                 # the app's own worker reads it: a page it asked for leads to the sign-in too, never to a bare 401
+        add_header Set-Cookie $door_to always;             # nothing is sent when it is empty
         if ($door_nav) { return 302 /door/; }
         return 401;
     }
