@@ -17887,7 +17887,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var a = theOneAction();
     if (a) c.push({ id: "stack", score: (STACK_RISK[a.layer.id] || 40) + (a.vital ? 4 : 0), stack: true, text: esc(a.text), why: a.layer.id + " " + esc(a.layer.name) + ": the lowest unfinished layer of your stack.", btn: "Mark this done", act: "gmStackTg('" + a.layer.id + "'," + a.idx + ")" });
     var sd = spendDue();
-    if (sd) c.push({ id: "spend-checkin", score: sd, text: "Month-end check-in \u00b7 one balance each, 2 minutes", why: "Shows what you really spend, with no receipts.", btn: "Open", act: "gmNavGo('money')" });
+    // due all through the first week, but two minutes of book-keeping never stand before a real risk (until 2026-12-31 it hid a card at 45% on the 1st of every month)
+    if (sd) c.push({ id: "spend-checkin", score: Math.min(sd, 69), text: "Month-end check-in \u00b7 one balance each, 2 minutes", why: "Shows what you really spend, with no receipts.", btn: "Open", act: "gmNavGo('money')" });
     dueRituals().forEach(function (r) {
       c.push({ id: "rit-" + r.id, score: 50, text: esc(r.name) + " · " + r.mins + " min", why: "Due now. Open it under More today for the steps.", btn: "Done", act: "gmRitualDone('" + r.id + "')" });
     });
