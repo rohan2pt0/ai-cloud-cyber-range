@@ -7,9 +7,9 @@ const on = (day, p) => new Promise(done => { const w = new JSDOM(html, { runScri
   const Real = w.Date, off = new Real(day + "T10:00:00").getTime() - Real.now(); w.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } };
   const set = (k, v) => w.localStorage.setItem(k, JSON.stringify(v)); set("sovP", p); set("gm_mine_done", true); set("gm_quick_done", true); set("gm_life", { minc: 200000, fEF: 2000, fSip: 2000, fFixed: 40000, age: 36, inc: 24 }); set("gm_last_export", day);
   w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); w.scrollTo = () => {}; w.alert = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } }).window;
-  setTimeout(() => { const c = w.gmFocusCands().slice().sort((a, b) => b.score - a.score), r = { today: w.gmTodayIso ? w.gmTodayIso() : "", ids: c.map(x => x.id + ":" + x.score), due: w.gmSpendDue() }; w.close(); done(r); }, 1500); });
+  setTimeout(() => { const c = w.gmFocusCands().slice().sort((a, b) => b.score - a.score), one = w.document.querySelector("#sections .gm-one"), r = { lead: one ? one.textContent.replace(/\s+/g, " ") : "", ids: c.map(x => x.id + ":" + x.score), due: w.gmSpendDue() }; w.close(); done(r); }, 1500); });
 (async () => {
-  for (const day of ["2027-01-01", "2027-01-05", "2027-02-02", "2027-03-07"]) { const r = await on(day, prof), i = r.ids.findIndex(x => /^spend-checkin/.test(x)), debt = r.ids.findIndex(x => /^(life-debt|debt)/.test(x));
-    ok(day + ": the check-in is due", r.due === 90 && i >= 0, r.ids); ok(day + ": the card debt stands before it", debt >= 0 && debt < i, r.ids); ok(day + ": so does the groundwork of the Stack", r.ids.findIndex(x => /^stack/.test(x)) < i, r.ids); }
+  for (const day of ["2027-01-01", "2027-01-05", "2027-02-02", "2027-03-07"]) { const r = await on(day, prof), i = r.ids.findIndex(x => /^spend-checkin/.test(x));
+    ok(day + ": the check-in is due", r.due === 90 && i >= 0, r.ids); ok(day + ": the card debt stands before it", /Clear the credit card first/.test(r.lead) && !/check-in/.test(r.lead), r.lead); ok(day + ": so does the groundwork of the Stack", r.ids.findIndex(x => /^stack/.test(x)) < i, r.ids); }
   console.log("test_month_start: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
 })().catch(e => { console.log("  FAIL threw " + e.stack); process.exit(1); });
