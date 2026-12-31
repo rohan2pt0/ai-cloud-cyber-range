@@ -18989,12 +18989,16 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     order.forEach(function (g) { known[g.id] = 1; });
     var extra = running.filter(function (s) { return !known[s.spoke]; });
     if (extra.length) order.push({ id: "_", label: "More" });
+    var groups = 0, later = "", laterN = 0, laterOpen = false;   // five areas in view; the rest wait one tap away (declutter)
     order.forEach(function (g) {
       var list = running.filter(function (s) { return g.id === "_" ? !known[s.spoke] : s.spoke === g.id; });
       if (!list.length) return;
+      if (++groups > 5) { laterN += list.length; laterOpen = laterOpen || list.some(function (s) { return s.id === openId; });
+        later += '<div class="cat-t">' + esc(g.label) + '</div>' + list.map(function (s) { return sysCardHTML(s, openId); }).join(""); return; }
       h += '<div class="cat-t">' + esc(g.label) + '</div>';
       list.forEach(function (s) { h += sysCardHTML(s, openId); });
     });
+    if (later) h += '<details class="road-col gm-sys-later"' + (laterOpen ? " open" : "") + '><summary style="cursor:pointer;font-weight:800">Also running (' + laterN + ')</summary>' + later + '</details>';
     var projects = (d.projects || []).filter(function (p) { return (p.when || []).every(sysFactOn); });   // a project appears only where the person's own facts call for it
     if (projects.length) {
       h += '<div class="cat-t">Projects</div>';
