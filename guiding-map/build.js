@@ -200,7 +200,13 @@ if (fs.existsSync(SX_FILE)) {
 
 // All apps, Govern and the story read what the app keeps, so they carry the same rule about code (queue egress-every-page): only the scripts shipped here, each by its
 // fingerprint, and files from this address. It has its own name (#sxCode), because the published copy's plain tag is how a page knows it is public.
-for (const page of ["hub.html", "govern.html", "story.html"]) {
+// All apps is published word for word (test_pwa_publish), so its source carries no tag: its rule about addresses, at the top of the head, lays the same rule down before the page itself runs.
+{ const open = "<!-- sx-egress:start -->\n<script>\n", close = "</script>\n<!-- sx-egress:end -->", mark = /\(function \(\) \{ var m = document\.createElement\("meta"\); m\.id = "sxCode";[^\n]*\n/;
+  const page = fs.readFileSync("hub.html", "utf8").replace(/\n<meta id="sxCode"[^>]*>/, "").replace(mark, ""), s = page.indexOf(open), e = page.indexOf(close);
+  if (s < 0 || e < s || (page.slice(0, s).match(/<script/g) || []).length > 1 || /<body/.test(page.slice(0, s))) { console.error("hub.html: the rule about addresses is not at the top of the head. Nothing changed."); process.exit(1); }
+  const rest = page.slice(0, s) + page.slice(e + close.length);   // every script but this one, which is already running
+  put("hub.html", page.slice(0, s + open.length) + '(function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src \'self\' ' + printsOf(rest) + "; worker-src 'self'; object-src 'none'; base-uri 'self'\"; document.head.appendChild(m); })();\n" + page.slice(s + open.length)); }
+for (const page of ["govern.html", "story.html"]) {
   const own = /\n<meta id="sxCode"[^>]*>/, text = fs.readFileSync(page, "utf8").replace(own, "");
   if (!/<meta charset="utf-8">/i.test(text)) { console.error(page + ": no charset line to stand the rule after. Nothing changed."); process.exit(1); }
   put(page, text.replace(/<meta charset="utf-8">/i, m => m + "\n<meta id=\"sxCode\" http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' " + printsOf(text) + "; worker-src 'self'; object-src 'none'; base-uri 'self'\">"));
