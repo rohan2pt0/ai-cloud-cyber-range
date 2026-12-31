@@ -65,7 +65,7 @@ flowchart LR
     FREE["Free model providers<br/>(Gemini, Groq, OpenRouter, NVIDIA)"]
     CF["Cloudflare tunnel + Access"]
     TS["Tailscale private network"]
-    GHA["GitHub Actions (CI, builds, snapshots)<br/>⚠ R1 no required check · R4 no builder"]
+    GHA["GitHub Actions (CI, builds, snapshots)<br/>⚠ R1 one account · R4 no builder"]
   end
 
   P1 --> GH --> LOS & VAN & DOOR & SITE
@@ -194,8 +194,8 @@ flowchart LR
   DEV["Commit / PR<br/>(owner, Claude)"] --> CI["GitHub Actions<br/>tests, SAST, secrets, SBOM, Trivy,<br/>Life OS suite, sandbox journeys"]
   DISP["Dispatcher, hourly (doc 140)<br/>code decides"] -->|"one build"| AB["autobuild: open models<br/>no write token, gates decide<br/>⚠ R4 no provider · R7 AI-written code"]
   AB -->|"patch, gates passed"| BPR["Build PR"] --> CI
-  CI -->|"green: advice only,<br/>GitHub does not enforce it ⚠ R1"| MAIN["main<br/>⚠ R1 direct push allowed,<br/>no required check"]
-  DEV -.->|"direct push is possible ⚠ R1"| MAIN
+  CI -->|"all-green passed:<br/>GitHub enforces it"| MAIN["main<br/>⚠ R1 one owner account<br/>can change the rule"]
+  DEV -.->|"a direct push is refused<br/>without all-green"| MAIN
   DISP -.->|"merges green build PRs by rules in code"| MAIN
   MAIN --> BUILD["website/build.sh<br/>(MkDocs + pwa_publish)"]
   BUILD --> PAGES["GitHub Pages + second static host<br/>⚠ R2 shared origin · R8"]
@@ -325,9 +325,9 @@ flowchart LR
 | 5 · private network | estate-sms-inbox, estate-web-push, govern-on-device | 24 | 21 | 3 | 0 |
 | 6 · model output | deterministic-backbone | 9 | 9 | 0 | 0 |
 | 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, find-work, best-odds, ci-mirror-and-second-host | 55 | 44 | 8 | 3 |
-| 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
+| 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 8 | 0 | 0 |
 
-Totals: **57 threat models, 529 threats**: 399 mitigated with proof, 126 accepted with a review date, 4 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
+Totals: **57 threat models, 529 threats**: 400 mitigated with proof, 125 accepted with a review date, 4 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each
@@ -411,7 +411,7 @@ control. **Medium**: contained, or already dated with a fix.
 
 | ID | Level | Where (diagram) | What could go wrong | Evidence today | The fix, and where it is tracked |
 |---|---|---|---|---|---|
-| R1 | **Critical** · security SPOF | 1 (GitHub Actions, Pages), 3c (main), 7 (boundary 8) | One GitHub account and one branch are the only anchor of code integrity. `main` takes a direct push and has no required check, so a stolen owner token or any workflow token with write access puts code on Pages, and the service worker installs it on every device that holds a person's data | Repository rules on `main` read 2026-12-03: deletion and non-fast-forward only; status-check enforcement off. Threats `cd-t2` and `dp-e2` accepted | Ruleset: require a pull request and one all-green check on `main`; passkey on the owner account; signed release of the published site. Queue `dispatch-required-check` (owner) |
+| R1 | **Critical** · security SPOF | 1 (GitHub Actions, Pages), 3c (main), 7 (boundary 8) | One GitHub account and one branch are the only anchor of code integrity. A stolen owner session could switch the rule on `main` off, put code on Pages, and the service worker installs it on every device that holds a person's data | Rules on `main` read 2026-12-31: the all-green check is required, nobody can bypass it, no deletion, no rewriting. `dp-e2` closed; `cd-t2` accepted | Passkey on the owner account; signed release of the published site. Queue `dispatch-required-check` (owner) |
 | R2 | **Critical** · confidentiality | 1 (Pages), 7 (boundaries 1 and 7) | Every Pages site on the account shares one browser origin and gets no security headers, so another page on that origin can read the apps' stored data and sign-in tokens | Doc 131 register row "Where the apps live in the browser"; threats `ha-i2`, `cd-i2` accepted to 2026-12-20; page CSP now stamped (PR #522) reduces script injection (`ha-e1`) but not the shared storage | An origin of its own on a host that sends the headers. Queue `own-origin-hosting` (overdue since 2026-11-29) |
 | R3 | **High** · known vulnerabilities | 1 (tier 2 and 3 containers, CI) | Known-vulnerable dependencies on `main` | GitHub reported 13 open alerts on push, 2026-12-03 (1 critical, 3 high, 7 moderate, 2 low); their detail was not readable from the session that wrote this | Triage the critical and high ones first, then patch or record a dated exception. Queue `dependabot-round` (due 2026-12-03) |
 | R4 | **High** · delivery SPOF | 1 (GitHub Actions), 3c (autobuild) | No open-model builder works from GitHub, so the build loop stops and work falls back to paid sessions | First dispatcher run 2026-12-03 (run 47105194484): OpenCode Go out of balance, Gemini overloaded, the OpenRouter secret most likely not set | The owner adds `OPENROUTER_API_KEY` and `GEMINI_API_KEY` as repository secrets, or tops up OpenCode Go. Queue `builder-actions-secrets` (overdue), `dispatch-live-watch` |

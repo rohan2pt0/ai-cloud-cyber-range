@@ -73,7 +73,7 @@ The ladder of builders falls back in this order (doc 131):
 
 - Most queue items have no one-step brief yet, so the open models wait on Claude writing briefs. The dispatcher lists the top
   ones by risk in the `claude-round` issue.
-- Merging still needs the repository rule to stay as it is: no required check today. A required all-green check in the ruleset
-  is the owner's step, in the queue.
+- GitHub itself refuses any merge into `main` without a passed all-green check (a rule since 31 December 2026). Every job that
+  opens a pull request therefore starts `all-green.yml` too.
 - Provider health comes from a small real request each hour. A provider that answers that request can still fail a long build;
   that counts as a red try.
