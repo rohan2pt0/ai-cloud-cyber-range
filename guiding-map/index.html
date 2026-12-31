@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-0dlIUpoBtZODoy+JYJ0KBh9QOFHADm/VOv79AnjlArs=' 'sha256-1zxQON3B5jlI74GuuMDxjByxPMngjsD+FwQprUCSpog=' 'sha256-7F69e89xgmN60QfrJDysa0NgRh6HmcMOwY+HOS1RweU=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-S9EhitEOcU8mPSSpLgMWDBnA33y91irjvOYwuOKgmxA=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-0dlIUpoBtZODoy+JYJ0KBh9QOFHADm/VOv79AnjlArs=' 'sha256-1zxQON3B5jlI74GuuMDxjByxPMngjsD+FwQprUCSpog=' 'sha256-7F69e89xgmN60QfrJDysa0NgRh6HmcMOwY+HOS1RweU=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-b+ZXutjYesb+JH/eMLbqgcM1/ld4GMiwPN6A0LkP0eM=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -3208,9 +3208,9 @@ function renderScore(E){
   function avgCats(arr){ var ks=KPIs.filter(function(k){return arr.indexOf(k.cat)>=0;}); return ks.length?Math.round(ks.reduce(function(s,k){return s+combinedPct(k);},0)/ks.length):0; }
   var persp=[
     ["\uD83D\uDCB0 Financial","Money that keeps you safe and free",["fin"],(E.fiPct===null?"Main goal: financial independence (not known yet)":"Main goal: financial independence, "+E.fiPct+"% of the target")],
-    ["\u2699 Body & skills","Your body and your skills: everything else comes from them",["hlt","car"],"Main goal: fit enough for your day, and paid for what you do well"],
+    ["\u2699 Body & skills","What everything else comes from",["hlt","car"],"Main goal: fit for your day, paid for your skill"],
     ["\uD83C\uDF31 Learning & Growth","What you learn, and the choices it opens",["mind","glo"],"Main goal: one new skill or language a year"],
-    ["\uD83E\uDD1D Relationships & Purpose","The people, and what it is all for",["soc","pur"],"Main goal: time with your people, and your papers in order"]
+    ["\uD83E\uDD1D Relationships & Purpose","The people, and what it is all for",["soc","pur"],"Main goal: time with your people, papers in order"]
   ];
   var h='<div class="section active">'
    +heroHTML(AF.score,"/100","Your overall score across the four perspectives")
