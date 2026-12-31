@@ -7,10 +7,10 @@ limit_req_zone  $binary_remote_addr zone=door_all:4m rate=60r/s;
 limit_conn_zone $binary_remote_addr zone=door_conn:2m;
 log_format door '$time_iso8601 $remote_addr $request_method $uri $status $body_bytes_sent';      # never a query, a cookie or a code
 server_tokens off;
-ssl_protocols TLSv1.2 TLSv1.3;
-ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256;
+ssl_protocols TLSv1.3;                                         # CERT-In CIAD-2026-0063, measure d: every device this door serves speaks it
+ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256;
 ssl_prefer_server_ciphers off;
-ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;     # post-quantum first, as the estate's own edge
+ssl_ecdh_curve X25519MLKEM768:secp384r1:X25519;                # post-quantum first; P-384 for what cannot (measure e)
 ssl_session_tickets off;
 ssl_session_cache shared:door:2m;
 

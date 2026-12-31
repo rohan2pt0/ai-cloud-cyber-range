@@ -64,6 +64,20 @@ Proven by real-stack journey `tls_internal` (19 checks): the estate restarts wit
 
 `./securax tls status` lists what applies to your current setup every time.
 
+## Quantum-safe plan
+CERT-In's advisory CIAD-2026-0063 (4 December 2026) asks for a plan in four phases. It sets no dates; these are ours. What is met and
+what is open: [the assessment](regulatory/cert-in-pqc-assessment.md), or `./securax comply cert-in-pqc`.
+
+| Phase | What | State |
+|---|---|---|
+| Immediate: what the internet can reach | Hybrid key exchange, TLS 1.3 only at your own front door, P-384 certificates that renew by themselves, backups in AES-256 | Built, December 2026 |
+| Near term: trust anchors | A second authority with ML-DSA-87 tried beside the present one; release signatures follow Sigstore | `pqc-trust-anchors` |
+| Mid term: inside the estate | ML-KEM-1024 between our own services; sign-in tokens that can take new algorithms; a secrecy lifetime on each data class | `pqc-inside-1024`, `pqc-token-agility` |
+| Long term: the rest | Merkle Tree Certificates when public authorities issue them; SHA-384 for stored fingerprints | `pqc-watch` |
+
+Update the Tailscale app on each phone and computer to 1.106 or later: the tunnel is quantum-resistant only when both ends have it
+([Tailscale changelog](https://tailscale.com/changelog), 2 December 2026).
+
 ## When a page says "not running"
 Private Docs (AnythingLLM) and Automation (n8n) are **optional**: on machines that `./securax profile` sizes as tiny/small/medium (lite mode) they are not started, so their names have nothing behind them. The edge now says so in plain English with the exact command instead of a bare `502 Bad Gateway`, and the Command Center shows them grey (not green).
 
