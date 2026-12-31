@@ -1,6 +1,6 @@
 /* OS kit offline shell for edition vantage: network first, the cached copy when there is no network.
    Its own cache and its own scope (this folder), so it never touches another app's worker on the same address. */
-const CACHE = "osk-vantage-ba1971d21622";
+const CACHE = "osk-vantage-95a5e5eac6fe";
 const SHELL = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u =>
