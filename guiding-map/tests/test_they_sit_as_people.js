@@ -15,7 +15,15 @@ for (const f of ["kurta", "jacket", "saree", "suit"]) {
   const d = read(f); ok(f + ": the file is whole", d.end >= d.size && d.end - d.size < 4 && Math.max(...d.tri) < d.h.n, d.end + " " + d.size);
   const limb = d.h.bones.map(b => /Forearm|Hand|Finger/.test(b) ? (b.includes("_L_") ? 1 : 2) : 0), side = i => { let s = [0, 0, 0]; for (let k = 0; k < 4; k++) s[limb[d.bone[i * 4 + k]]] += d.w[i * 4 + k]; return s[1] > 150 ? 1 : s[2] > 150 ? 2 : s[0] > 230 ? 3 : 0; };
   let cuffs = 0, front = 0; for (let i = 0; i < d.tri.length; i += 3) { if (d.mark[d.tri[i] * 4 + 2] !== 0) continue; const s = [0, 1, 2].map(k => side(d.tri[i + k])); if (s.includes(1) && s.includes(2)) cuffs++; else if (s.includes(3) && (s.includes(1) || s.includes(2))) front++; }
+  // each sleeve ends in one clean, level ring around the wrist: no torn edge and no second hole near it
+  const [el, wr] = f === "kurta" || f === "jacket" ? [[.416, 1.23, -.019], [.588, 1.046, .081]] : [[.359, 1.21, -.063], [.524, 1.063, .031]], len = Math.hypot(...wr.map((x, k) => x - el[k])), dir = wr.map((x, k) => (x - el[k]) / len);
+  for (const sg of [1, -1]) { const id = i => d.at[i * 3] + "," + d.at[i * 3 + 1] + "," + d.at[i * 3 + 2], along = q => { const p = q.split(",").map(x => x / 20000); return p[0] * sg < .3 ? -1 : [p[0] * sg, p[1], p[2]].reduce((t, x, k) => t + (x - wr[k]) * dir[k], 0); }, edge = new Map();
+    for (let i = 0; i < d.tri.length; i += 3) { if (d.mark[d.tri[i] * 4 + 2] !== 0) continue; const q = [0, 1, 2].map(k => id(d.tri[i + k])); for (let k = 0; k < 3; k++) { const a = q[k], b = q[(k + 1) % 3]; if (a === b) continue; const e = a < b ? a + "|" + b : b + "|" + a; edge.set(e, (edge.get(e) || 0) + 1); } }
+    const open = [...edge].filter(([, n]) => n === 1).map(([e]) => e.split("|").map(along)).filter(z => Math.max(...z) > -.1), z = open.flat(); ok(f + (sg > 0 ? ", left" : ", right") + ": the cuff is one level ring, with nothing torn near it", open.length >= 20 && open.length <= 44 && Math.max(...z) - Math.min(...z) < .001, open.length + " " + Math.min(...z) + " " + Math.max(...z)); }
   ok(f + ": no thread from one cuff to the other", cuffs === 0, cuffs); ok(f + ": no thread from a cuff to the front", front === 0, front);
 }
+const WEARS = fs.readFileSync(path.join(__dirname, "../../tools/figures/wardrobe.js"), "utf8"), blouse = JSON.parse(WEARS.match(/w4: \["saree", (\[[^\]]*\])/)[1]);
+ok("the blouse is matte cotton, not leather", blouse[4] <= .1 && blouse[5] >= .9 && /material\.specularColor \*= mix\(\.25, 1\., max\(gold_/.test(WEARS));
+ok("the office cuff is told from the hand by where the skin is in the picture", /const bare = |bare = i => /.test(WEARS) && /!bare\(i\)/.test(WEARS));
 const room = fs.readFileSync(path.join(M, "3d/room.js"), "utf8"); ok("the room carries it, and is still small", room.length < 700000 && !room.includes("__sit"), room.length);
 console.log("test_they_sit_as_people: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);

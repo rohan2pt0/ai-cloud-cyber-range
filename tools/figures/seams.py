@@ -156,7 +156,7 @@ def ties(h, a, some=1.0):
         got[:, [0, 9]] = 0
         kind = np.where(left & (got[same].max(1) > 0), got[same].argmax(1), kind)
     q = kind[t]
-    hole = (np.abs(at[:, 0]) > 0.10) & (at[:, 1] > 1.27)
+    hole = (np.abs(at[:, 0]) > 0.10) & (at[:, 1] > (1.27 if some == 1 else 1.26))
     of = lambda *n: (a["weight"][1] * np.isin(a["bone"][1], [i for i, b in enumerate(h["bones"]) if any(x in b for x in n)])).sum(1) / 255.0
     arm, fore = of("UpperArm", "Forearm", "Hand", "Finger"), of("Forearm", "Hand", "Finger")
     # below the armhole the body follows no arm (a little, where the cloth between is mended), and past it a sleeve follows nothing else
@@ -167,7 +167,7 @@ def ties(h, a, some=1.0):
 def write(f, h, a, tri):
     raw, h = bytearray(f.read_bytes()), {**h, "t": int(tri.size)}
     n, at = struct.unpack("<I", raw[:4])[0], a["at"][0]
-    for k in ("at", "turn", "bone", "weight"):
+    for k in ("at", "turn", "bone", "weight", "uv", "mark"):
         o, q = a[k]
         raw[o : o + q.nbytes] = q.tobytes()
     head = json.dumps(h, separators=(",", ":")).encode()

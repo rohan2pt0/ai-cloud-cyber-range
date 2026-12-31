@@ -4,7 +4,7 @@ import { BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, FloatT
 import { net, swing, NU, NV } from "./sway.js";
 // cut; then each piece: cloth, thread of the border, how wide the border is (m), pattern (0 plain, 1 small motifs, 2 checks, 3 fine stripes), how silken, how rough
 export const WEAR = {
-  w4: ["saree", ["#3c0a14", "#b98a3c", 0.022, 0, 0.5, 0.6], ["#7d1023", "#c9973f", 0.050, 1, 0.8, 0.45]],
+  w4: ["saree", ["#4a0e1a", "#b98a3c", 0.022, 0, 0.08, 0.95], ["#7d1023", "#c9973f", 0.050, 1, 0.8, 0.45]],
   w1: ["saree", ["#14304a", "#c4a468", 0.012, 0, 0.2, 0.8], ["#c9b48a", "#9a3a1e", 0.042, 2, 0.25, 0.8]],
   w7: ["suit", ["#0d4a4c", "#c79a4e", 0.020, 1, 0.3, 0.7], ["#d9a441", "#8c3b1c", 0.030, 0, 0.5, 0.6]],
   w8: ["suit", ["#d8cfc0", "#9a7b45", 0.018, 3, 0.2, 0.8], ["#a8324a", "#d0a050", 0.028, 1, 0.5, 0.6]],
@@ -22,8 +22,8 @@ export function read(buf) {
   return { bones: h.bones, at: take(Int16Array, h.n * 3), turn: take(Int8Array, h.n * 4), bone: take(Uint8Array, h.n * 4), weight: take(Uint8Array, h.n * 4), uv: take(Int16Array, h.n * 2), mark: take(Uint8Array, h.n * 4), tri: take(Uint16Array, h.t) };
 }
 // What the garment hides of the office clothes underneath goes; hands, legs and shoes stay
-export function strip(g, bones, sex) { const [hx, hy] = sex === "w" ? [.524, 1.063] : [.588, 1.046], P = g.attributes.position, cuff = i => (Math.abs(P.getX(i)) - hx) * .71 - (P.getY(i) - hy) * .71 < .008;
-  const J = g.attributes.skinIndex, W = g.attributes.skinWeight, hid = i => { let b = 0; for (let k = 1; k < 4; k++) if (W.getComponent(i, k) > W.getComponent(i, b)) b = k; const n = bones[J.getComponent(i, b)].name; return (/_Hand/.test(n) && cuff(i)) || /Spine|Neck|Head|Clavicle|UpperArm|Forearm|Pelvis/.test(n); }, a = g.index.array, out = []; for (let i = 0; i < a.length; i += 3) if (!(hid(a[i]) || hid(a[i + 1]) || hid(a[i + 2]))) out.push(a[i], a[i + 1], a[i + 2]); g.setIndex(out); }
+export function strip(g, bones, sex) { const U = g.attributes.uv, bare = i => { if (!U) return true; const x = U.getX(i), y = U.getY(i); return Math.min(x, 1 - x) < .25 && (sex === "w" ? y < .26 : y > .855); }; // where the skin of the hands is in the body's picture: the office cuff next to it goes
+  const J = g.attributes.skinIndex, W = g.attributes.skinWeight, hid = i => { let b = 0; for (let k = 1; k < 4; k++) if (W.getComponent(i, k) > W.getComponent(i, b)) b = k; const n = bones[J.getComponent(i, b)].name; return (/_Hand|Finger/.test(n) && !bare(i)) || /Spine|Neck|Head|Clavicle|UpperArm|Forearm|Pelvis/.test(n); }, a = g.index.array, out = []; for (let i = 0; i < a.length; i += 3) if (!(hid(a[i]) || hid(a[i + 1]) || hid(a[i + 2]))) out.push(a[i], a[i + 1], a[i + 2]); g.setIndex(out); }
 // Each change must find its line: a new version of the library that renames one must not leave everyone in plain grey without a word
 const fit = (text, ...to) => to.reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error("the cloth has no such line: " + a); return t.replace(a, () => b); }, text);
 export function sew(buf, body, look, keep) {
@@ -48,7 +48,7 @@ export function sew(buf, body, look, keep) {
       // men's fronts: the placket, its stitches and its buttons
       if (uKind > 0 && vM.y > .5) { bool coat = uKind == 2 && k == 1; float low = coat ? .9 : 1.24; if (c.y > low) { float x = c.x; dye *= 1. - .62 * line_(x - (coat ? .011 : .014), .0007) - (coat ? 0. : .5 * line_(x + .014, .0007)); float yb = coat ? .072 : .058, b = (fract((c.y - low) / yb) - .5) * yb; vec2 q = vec2(x, b); float r = length(q), R = coat ? .0068 : .0048; if (r < R && c.y < 1.487) { float in_ = smoothstep(R, R * .8, r); dye = mix(dye * .45, coat ? zari * 2.2 + .02 : vec3(.62, .55, .42), in_); dent_ = vec3(q / R * 1.1, 0.) * in_; gold_ = max(gold_, coat ? .55 * in_ : .15); } } }
       if (!gl_FrontFacing) dye *= .85; diffuseColor.rgb *= dye;`], ["#include <roughnessmap_fragment>", "float roughnessFactor = mix(uRough[k], .36, gold_) + .06 * weave * far;"], ["#include <metalnessmap_fragment>", "float metalnessFactor = gold_ * .55;"], ["#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-      normal = normalize(normal + dent_ + vec3(cos(th.x) * sin(th.y), sin(th.x) * cos(th.y), 0.) * .10 * far);`], ["#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.sheenColor = mix(vec3(.05), diffuseColor.rgb * 1.1 + .02, uCut[k].z);"]); };
+      normal = normalize(normal + dent_ + vec3(cos(th.x) * sin(th.y), sin(th.x) * cos(th.y), 0.) * .10 * far);`], ["#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.sheenColor = mix(vec3(.05), diffuseColor.rgb * 1.1 + .02, uCut[k].z); material.specularColor *= mix(.25, 1., max(gold_, smoothstep(.1, .5, uCut[k].z)));"]); };
   m.customProgramCacheKey = () => "wardrobe" + !!T; const o = new SkinnedMesh(keep(g), m); o.bind(S, body.bindMatrix); o.frustumCulled = false; o.name = "clothes";
   if (T) { const W = swing(sheet.hang, look[0] === "suit" ? 1 : 3), p = new Float32Array(sheet.at.length * 3), e = new Vector3(), h = {}, D = T.image.data, bone = n => S.bones.find(b => b.name === "Bip01_" + n), ends = [bone("L_Hand"), bone("R_Hand"), bone("L_Forearm"), bone("R_Forearm")], mid = bone("Spine2");
     // Once a frame, after the body has moved, in metres of the room (the model has units of its own): where the net should be, where it is, and how the light must turn with it
