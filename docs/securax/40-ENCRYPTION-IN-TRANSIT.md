@@ -71,8 +71,8 @@ what is open: [the assessment](regulatory/cert-in-pqc-assessment.md), or `./secu
 | Phase | What | State |
 |---|---|---|
 | Immediate: what the internet can reach | Hybrid key exchange, TLS 1.3 only at your own front door, P-384 certificates that renew by themselves, backups in AES-256 | Built, December 2026 |
-| Near term: trust anchors | A second authority with ML-DSA-87 tried beside the present one; release signatures follow Sigstore | `pqc-trust-anchors` |
-| Mid term: inside the estate | ML-KEM-1024 between our own services; sign-in tokens that can take new algorithms; a secrecy lifetime on each data class | `pqc-inside-1024`, `pqc-token-agility` |
+| Near term: trust anchors | An ML-DSA-87 authority works in a rehearsal (`python3 sandbox/pqc_rehearsal.py`); use it inside the estate when every caller can check it; release signatures follow Sigstore | `pqc-trust-anchors` |
+| Mid term: inside the estate | Built: ML-KEM-1024 first between our own services, and years of secrecy in the inventory. Open: sign-in tokens that can take new algorithms | `pqc-token-agility` |
 | Long term: the rest | Merkle Tree Certificates when public authorities issue them; SHA-384 for stored fingerprints | `pqc-watch` |
 
 Update the Tailscale app on each phone and computer to 1.106 or later: the tunnel is quantum-resistant only when both ends have it

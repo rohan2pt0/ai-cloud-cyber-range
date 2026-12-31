@@ -201,6 +201,7 @@ def constraints(hostnames: list[str], domains: list[str]) -> str:
 # blog, 2026-12-03), so new authorities and certificates never use P-256. The key EXCHANGE keeps hybrid X25519MLKEM768 first.
 CURVE, DIGEST = "secp384r1", "-sha384"
 P256_DISTRUST = "2027-03-15"
+INSIDE = "SecP384r1MLKEM1024:X25519MLKEM768"      # between our own services: ML-KEM-1024 first (CERT-In CIAD-2026-0063); a caller that lacks it gets ML-KEM-768
 
 
 def ca_curve(d: pathlib.Path) -> str:
@@ -473,6 +474,7 @@ proxy_ssl_verify on;
 proxy_ssl_trusted_certificate /etc/tls/ca.crt;
 proxy_ssl_server_name on;
 proxy_ssl_protocols TLSv1.2 TLSv1.3;
+proxy_ssl_conf_command Groups SecP384r1MLKEM1024:X25519MLKEM768:secp384r1:X25519;      # both ends are ours, so the stronger exchange comes first
 """)
     for label, name, svc, port, _plain in ENDPOINTS:
         if svc == "guiding-map" and internal:
@@ -529,7 +531,7 @@ server {{
     ssl_certificate_key /etc/tls/{svc}.key;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-ECDSA-CHACHA20-POLY1305;
-    ssl_ecdh_curve X25519MLKEM768:secp384r1:X25519:prime256v1;
+    ssl_ecdh_curve {INSIDE}:secp384r1:X25519:prime256v1;
     ssl_session_tickets off;
     server_tokens off;
     client_max_body_size 100m;

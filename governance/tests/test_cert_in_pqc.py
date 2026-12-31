@@ -64,6 +64,21 @@ def test_a_p256_key_in_the_public_chain_is_named(monkeypatch, tmp_path, curve, f
     assert ("P-256 key is still" in row["note"]) is flagged
 
 
+def test_our_own_services_use_the_stronger_exchange_first_at_both_ends():
+    tls = mod("tls")
+    side = re.search(r"ssl_ecdh_curve ([^;]+);", tls.sidecar_conf("x", 1)).group(1).split(":")
+    edge = re.search(r"proxy_ssl_conf_command Groups ([^;]+);", tls.render_edge_conf("home.test", internal=True)).group(1).split(":")
+    assert side[:2] == edge[:2] == ["SecP384r1MLKEM1024", "X25519MLKEM768"] and set(edge) <= set(side)
+
+
+def test_what_must_stay_secret_longest_is_ranked_first():
+    c = mod("crypto")
+    row = {"harvest_now": True, "quantum": c.VULNERABLE, "control": "third-party"}
+    assert [i["n"] for i in c.rank([{**row, "n": "mail", "secret_years": 5}, {**row, "n": "health", "secret_years": 50}])] == ["health", "mail"]
+    items = c.inventory(probe_docker=False)
+    assert all(i["secret_years"] > 0 for i in items if i["harvest_now"]) and "years" in c.render_text(items)
+
+
 def test_a_name_that_is_not_one_is_never_passed_on():
     assert mod("crypto").live_chain("a.test; id") == []
 

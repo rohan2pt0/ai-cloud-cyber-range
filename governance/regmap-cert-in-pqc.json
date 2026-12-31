@@ -35,14 +35,13 @@
    "id": "3",
    "title": "Judge exposure to harvest now, decrypt later",
    "applies": "all",
-   "status": "partial",
-   "note": "Every row says whether recorded traffic or files would matter later, and sensitive classes stay on local models. Data is not yet labelled by how long it must stay secret.",
+   "status": "supported",
+   "note": "Every row says whether a recording would matter later and for how many years its contents must stay secret; the ranking uses both. Sensitive classes stay on local models.",
    "evidence": [
     "cmd:crypto",
+    "test:governance/tests/test_cert_in_pqc.py",
     "journey:gateway_residency"
-   ],
-   "next": "Add a secrecy lifetime to the data classes, so the ranking uses years and not only yes or no.",
-   "priority": "medium"
+   ]
   },
   {
    "id": "4",
@@ -183,23 +182,25 @@
    "id": "P2",
    "title": "Trust anchors: own authority, code signing and key stores (ML-DSA-87, LMS or XMSS)",
    "applies": "all",
-   "status": "gap",
-   "note": "The own authority and release signatures are classical. A signature cannot be forged after the fact, so these follow confidentiality.",
-   "evidence": [],
-   "next": "Try an ML-DSA-87 authority beside the present one on a test machine; follow Sigstore for releases.",
+   "status": "partial",
+   "note": "An ML-DSA-87 authority and certificate work with the estate's own web server in a rehearsal. The authority in use stays P-384, because browsers do not accept ML-DSA certificates yet. Release signatures are Sigstore's.",
+   "evidence": [
+    "file:sandbox/pqc_rehearsal.py"
+   ],
+   "next": "Issue the internal service certificates from an ML-DSA-87 authority when every caller inside the estate can check them; follow Sigstore for releases.",
    "priority": "medium"
   },
   {
    "id": "P3",
    "title": "Service to service: ML-KEM-1024 where both ends allow it",
    "applies": "all",
-   "status": "partial",
-   "note": "Internal connections use the hybrid group with ML-KEM-768 and never leave the machine.",
+   "status": "supported",
+   "note": "Our own services offer SecP384r1MLKEM1024 first to each other, and ML-KEM-768 to a caller that lacks it. Proved in the rehearsal with the estate's own web server.",
    "evidence": [
-    "journey:tls_internal"
-   ],
-   "next": "Put SecP384r1MLKEM1024 first on the internal connections, where both ends are ours, and prove it in the tls_internal journey.",
-   "priority": "medium"
+    "test:governance/tests/test_cert_in_pqc.py",
+    "journey:tls_internal",
+    "file:sandbox/pqc_rehearsal.py"
+   ]
   },
   {
    "id": "SYM",
