@@ -1,0 +1,1 @@
+**The TV remote speaks your language:** the phone that turns the globe and asks for the news does it in Hindi, Marathi or Gujarati, whichever that phone uses. The TV is told nothing about it, and the news and place names stay as they were written.
