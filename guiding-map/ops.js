@@ -7227,11 +7227,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // from another day, or from before the time-zone fix, is never printed as today's (owner 2026-12-24).
   function msCalFresh(c) { return !!(c && c.at && ymd(new Date(c.at)) === ymd() && !msLegacy(c)); }
   // A date the person reads on Today: "12 Dec", with the year only when it is not this year (never an ISO string).
-  function gmShortDay(v) {
+  function gmShortDay(v, late) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(typeof v === "string" ? v : "");
     var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(v);
     if (isNaN(d.getTime())) return String(v == null ? "" : v);
-    var o = { day: "numeric", month: "short" }; if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+    var o = { day: "numeric", month: "short" }, ago = Date.now() - d;   // "late, 30 Dec" in January needs no year: it can only be last month
+    if (d.getFullYear() !== new Date().getFullYear() && !(late && ago > 0 && ago < 180 * 864e5)) o.year = "numeric";
     return d.toLocaleDateString("en-IN", o);
   }
 
@@ -13684,7 +13685,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     steps.forEach(function (p) {
       var over = p.due && !p.done && p.due < today;
       rows += '<div style="display:flex;gap:9px;align-items:flex-start;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><button type="button" class="gm-tap gm-chk' + (p.done ? " on" : "") + '" aria-pressed="' + (p.done ? "true" : "false") + '" aria-label="' + esc((p.done ? "Mark not done: " : "Mark done: ") + p.t) + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px;padding:0" data-onclick="gmCarDone(\'' + p.id + '\')">' + (p.done ? "✓" : "") + '</button>'
-        + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late, " : "by ") + gmShortDay(p.due) + '</span>' : '') + '</span></div>';
+        + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late, " : "by ") + gmShortDay(p.due, over) + '</span>' : '') + '</span></div>';
     });
     pl += window.gmFold.done("car-plan", steps.length > 0 && steps.every(function (p) { return p.done; }), "The plan for a move: done", rows);
     if (datedCount("career")) pl += '<button class="btn-sm" data-haptic="success" style="margin-top:8px;background:var(--cardAlt);color:var(--text)" data-gm="gmCalendarDated" data-arg="career">Add the plan to my calendar</button>';
