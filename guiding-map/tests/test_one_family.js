@@ -9,6 +9,6 @@ for (const f of ["clock/clock.css", "scan/scan.css"]) ok(f + ": a dark page says
 for (const f of ["clock.html", "presence.html", "scan.html", "wall/index.html", "wall/hands.html"]) ok(f + ": one way out, in one place", /<a class="ic" id="x" href="[./]+" aria-label="Close"/.test(rd(f)));
 ok("but never under a hand that is keeping someone alive", /\.hands\.live>\.ic\{display:none\}/.test(rd("wall/wall.css")));
 const w = rd("wall/wand.js"); ok("the remote opened without a code says what to type on the TV, and leads back", /location\.host \+ "\/tv"/.test(w) && /Back to My SecuRAX/.test(w));
-const h = rd("hub.html"); ok("All apps begins with what it is, not with what is missing", /"postureText", "Your apps"/.test(h) && !/Works without a laptop/.test(h) && !/"hosted"/.test(h));
+const h = rd("hub.html"); ok("All apps begins with what it is, not with what is missing", /"postureText", "Your apps, without a laptop"/.test(h) && !/Works without a laptop/.test(h) && !/"hosted"/.test(h));
 ok("cards on Presence never touch", /#p>\.b\+\.group,#p>\.group\+\.group\{margin-top:16px\}/.test(rd("presence/presence.css")));
 console.log("test_one_family: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
