@@ -9081,7 +9081,6 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     gmSyncOff: ["Stop syncing this device?", "This device stops sharing changes with your other devices.", "Everything on it stays, and so does the copy on your machine. You can undo this for seven days.", "Stop syncing", "Keep syncing"],
     gmOdSyncOff: ["Stop OneDrive sync here?", "This device stops sharing changes with your other devices, and it forgets the key that opens the shared copy.", "Everything on it stays. You can undo this for thirty minutes; after that, join again by scanning from another device.", "Stop syncing", "Keep syncing"],
     gmMsOff: ["Disconnect Microsoft?", "Your calendar, tasks, mail and notes from Microsoft leave this app, and OneDrive copies pause.", "Nothing is deleted at Microsoft. To come back, sign in again.", "Disconnect", "Stay connected"],
-    gmReadingStop: ["Stop reading bank messages?", "New spending is no longer picked up, and messages waiting for your answer are cleared.", "What you already saved stays. You can start again on the Money tab.", "Stop reading", "Keep reading"],
     gmLmReset: ["Back to the normal order?", "What you moved, pinned or hid on your screens goes back to how it came.", "None of your data changes. You can undo this for seven days.", "Reset the order", "Keep my order"]
   };
   window.gmAskFirst = function (fn) {
@@ -15792,6 +15791,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.addEventListener("pageshow", function () { _ovLeave = false; });   // come back to: the sheets behave as before
   window.gmGoPage = function (u) { if (/^[a-z-]+\.html(#[\w-]*)?$/.test(u)) location.replace(u); };
   window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
+  if (typeof window.goTab === "function") { var goKnown = window.goTab; window.goTab = function (id, f) {
+    var out = goKnown.apply(this, arguments), box = document.getElementById("sections"); if (box && !box.children.length && id !== "today") out = goKnown.call(this, "today"); return out; }; }
   window.gmMenu = function () {
     var ver = (document.getElementById("app_ver") || {}).textContent || "";
     var dark = curTheme() === "dark", installed = !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
@@ -15826,7 +15827,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div class="sx-rows sx-group">'
       + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
-      + row(SXI.life, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
+      + row(SXI.mind, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
       + row(SXI.note, "PDF tools", "", "gmClose();gmDocs()")
       + (gmTheatre() ? row(SXI.film, "Theatre", "", "gmGo(gmTheatre())") : "")
       + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmAskFirst('gmLmReset')") : "")
@@ -15843,7 +15844,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
-      + row(SXI.gear, "Text size", TEXTS[textAt()][0], "gmTextSize()")
+      + row(SXI.size, "Text size", TEXTS[textAt()][0], "gmTextSize()")
       + (cfg() ? row(SXI.apps, "Sync", window.SXSealSync && SXSealSync.on() ? "sealed" : "", "gmClose();gmSyncOpen()") : "")
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
       + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
@@ -15852,7 +15853,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
       + '</div>'
       + '<div class="sx-head">Help</div><div class="sx-rows sx-group">'
-      + row(SXI.moon || SXI.list, "Watch the film", "", "gmGoPage('story.html')")
+      + row(SXI.film, "Watch the film", "", "gmGoPage('story.html')")
       + row(SXI.list, "How SecuRAX is built", "", "gmGoPage('map.html')")
       + row(SXI.person, "I need help now", "", "gmClose();gmHelpNow()")
       + row(SXI.report, "Report a problem", "", "gmClose();gmReport()")
@@ -16144,6 +16145,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       apps: ic('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
       person: ic('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
       life: ic('<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>'),
+      mind: ic('<path d="M4 11a7 6 0 0 1 7-6h2a7 6 0 0 1 0 12h-2l-4 3v-3.6A6 6 0 0 1 4 11z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/>'),
+      size: ic('<path d="M3 18l4.5-12L12 18M4.6 14h5.8"/><path d="M14 18l3-8 3 8M15.1 15.2h3.8"/>'),
       gear: ic('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'),
       install: ic('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5"/>'),
       report: ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3.2M12 14h.01"/>'),
@@ -18394,8 +18397,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + "#sections .gm-t2 .gm-t2-also{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 16px;margin:8px 0 0}"
       + "#sections .gm-t2 .gm-t2-hab{display:flex;gap:12px;align-items:center;padding:6px 0}"
       + "#sections .gm-t2 .gm-t2-hn{flex:1;min-width:0;font-size:16px;color:var(--text);overflow-wrap:anywhere}"
-      + "#sections .gm-t2 .gm-t2-chk{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--text);font-size:18px;cursor:pointer;padding:0}"
-      + "#sections .gm-t2 .gm-t2-hab.on .gm-t2-chk{background:var(--sx-sel-solid);border-color:transparent;color:#fff}"
+      + "#sections .gm-t2 .gm-t2-chk{flex:0 0 44px;width:44px;height:44px;margin-inline-start:-9px;border:0;border-radius:50%;box-shadow:none;background:radial-gradient(circle,transparent 11px,var(--muted) 11.5px 13px,transparent 13.5px);color:var(--text);font-size:15px;font-weight:800;cursor:pointer;padding:0}"   // the same ring as the three above, still 44 px to the finger
+      + "#sections .gm-t2 .gm-t2-hab.on .gm-t2-chk{background:radial-gradient(circle,var(--sx-sel-solid) 12.5px,transparent 13px);color:#fff}"
       + "#sections .gm-t2 .gm-t2-rec{font-size:14px;line-height:1.5;color:var(--text);margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border)}"
       + "#sections .gm-t2 .gm-t2-also > .gm-t2-k + .gm-t2-hab{margin-top:2px}#sections .gm-t2 .gm-t2-also > .gm-t2-how{margin-top:4px}"
       + "#sections .gm-t2 .gm-t2-hw{padding:8px 0;border-top:1px solid var(--border);font-size:15px;color:var(--text)}"
@@ -19769,6 +19772,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (lang === "en") return plain || "";
     var T = table(), has = function (k) { return k && Object.prototype.hasOwnProperty.call(T, k) ? T[k] : ""; };
     var hit = has(plain) || has(s); if (hit) return hit;
+    if ((hit = has("\u00b7 " + s))) return hit.replace(/^\u00b7\s*/, "");   // the line under a fold lost its leading dot; its translation is the same
     var num = s.match(/^([^0-9]*)([0-9]{1,4})([^0-9]*)$/);
     if (num && (hit = has(num[1] + "{n}" + num[3]))) {
       var n = num[2]; try { n = new Intl.NumberFormat(tag(), { useGrouping: false }).format(+num[2]); } catch (e) {}
@@ -21452,7 +21456,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (!was) { was = document.createElement("p"); was.id = "gmReading"; was.setAttribute("role", "note");
       was.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;max-width:64ch;margin:24px auto;padding:0 16px;font-size:16px;line-height:1.5;text-align:center;color:var(--text)"; home.parentNode.insertBefore(was, home.nextSibling); }
     var say = "Your " + on.join(" and ") + " are being read on this device.";
-    if (was.getAttribute("data-say") !== say) { was.setAttribute("data-say", say); was.innerHTML = "<span>" + esc(say) + '</span><button type="button" class="gm-quiet" style="min-height:44px" data-gm="gmAskFirst" data-arg="gmReadingStop">Stop</button>'; }
+    if (was.getAttribute("data-say") !== say) { was.setAttribute("data-say", say); was.innerHTML = "<span>" + esc(say) + '</span><button type="button" class="gm-quiet" style="min-height:44px" data-gm="gmReadingStop">Stop</button>'; }
   };
   /* ── Start simple (owner, 2026-11-14): "literally confused where to start", "too heavy" ───────────────────────────────
      Until the person asks for everything: Today keeps the rings, the three for today and the one next step, and folds the
@@ -23540,7 +23544,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // head ({t, line}) names a group by how often it is used (the calm Ops tab): its own title and one status line, in place of "More (n)".
   window.gmCalmFoldHTML = function (tab, parts, inner, head) {
     return '<details class="' + (head ? "gm-calm-grp" : "road-col") + ' gm-calm-more" data-tab="' + esc(tab) + '"' + (_open[tab] ? " open" : "") + ' data-ontoggle="gmCalmToggle(\'' + esc(tab) + '\',this.open)">'
-      + '<summary>' + (head ? esc(head.t) + ' <span class="gm-calm-sum">· ' + esc(head.line) + '</span>' : 'More (' + parts.length + ') <span class="gm-calm-sum">· ' + esc(parts.join(", ")) + '</span>') + '</summary>'
+      + '<summary>' + (head ? esc(head.t) + ' <span class="gm-calm-sum">' + esc(head.line) + '</span>' : 'More (' + parts.length + ') <span class="gm-calm-sum">' + esc(parts.join(", ")) + '</span>') + '</summary>'
       + '<div class="gm-calm-in">' + inner + '</div></details>';
   };
   window.gmCalmToggle = function (tab, on) { _open[tab] = !!on; };
@@ -26195,7 +26199,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
 
   var _open = {};
   window.gmSeekTog = function (k, o) { _open[k] = !!o; };
-  function fold(k, title, line, body) { return '<details class="gm-calm-grp gm-wk-' + k + '" data-wk="' + k + '"' + (_open[k] ? " open" : "") + '><summary>' + esc(title) + ' <span class="gm-calm-sum">\u00b7 ' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
+  function fold(k, title, line, body) { return '<details class="gm-calm-grp gm-wk-' + k + '" data-wk="' + k + '"' + (_open[k] ? " open" : "") + '><summary>' + esc(title) + ' <span class="gm-calm-sum">' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
   function jobHTML(x) {
     return '<div class="gm-wk-job"><b>' + esc(x.job.title) + '</b><span class="gm-wk-m">' + esc(x.job.org + " \u00b7 " + (x.job.place || "place not given")) + '</span><span>Fits: ' + esc(x.m.why.join("; ")) + '.</span>' + (x.m.miss.length ? '<span class="gm-wk-m">Know first: ' + esc(x.m.miss.join("; ")) + '.</span>' : "") + '<div class="gm-wk-row">' + B("gmSeekSave", x.job.id, "Prepare to apply") + B("gmSeekHide", x.job.id, "Not for me") + '</div></div>';
   }
@@ -26428,7 +26432,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
 
   // ── The screen ──
   var chip = function (gm, arg, label, on) { return '<button type="button" class="gm-chip-q" aria-pressed="' + !!on + '" data-gm="' + gm + '" data-arg="' + esc(arg) + '">' + esc(label) + '</button>'; };
-  function fold(t, line, body) { return '<details class="gm-calm-grp"><summary>' + esc(t) + ' <span class="gm-calm-sum">\u00b7 ' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
+  function fold(t, line, body) { return '<details class="gm-calm-grp"><summary>' + esc(t) + ' <span class="gm-calm-sum">' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
   function card(k, t, why, more) { return '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">' + esc(k) + '</div><div class="gm-t2-t">' + esc(t) + '</div><div class="gm-t2-why">' + esc(why) + '</div>' + (more || "") + '</div>'; }
   function scale(r) {   // one picture: marks from left to right, the doors, and where you stand
     var lo = 350, hi = 600, at = function (m) { return Math.max(0, Math.min(100, (m - lo) / (hi - lo) * 100)).toFixed(1); }, a = at(r.needTop), b = at(r.need);
