@@ -22,7 +22,7 @@ export function read(buf) {
   return { bones: h.bones, at: take(Int16Array, h.n * 3), turn: take(Int8Array, h.n * 4), bone: take(Uint8Array, h.n * 4), weight: take(Uint8Array, h.n * 4), uv: take(Int16Array, h.n * 2), mark: take(Uint8Array, h.n * 4), tri: take(Uint16Array, h.t) };
 }
 // What the garment hides of the office clothes underneath goes; hands, legs and shoes stay
-export function strip(g, bones, sex) { const [hx, hy] = sex === "w" ? [.524, 1.063] : [.588, 1.046], P = g.attributes.position, cuff = i => (Math.abs(P.getX(i)) - hx) * .71 - (P.getY(i) - hy) * .71 < .030;
+export function strip(g, bones, sex) { const [hx, hy] = sex === "w" ? [.524, 1.063] : [.588, 1.046], P = g.attributes.position, cuff = i => (Math.abs(P.getX(i)) - hx) * .71 - (P.getY(i) - hy) * .71 < .008;
   const J = g.attributes.skinIndex, W = g.attributes.skinWeight, hid = i => { let b = 0; for (let k = 1; k < 4; k++) if (W.getComponent(i, k) > W.getComponent(i, b)) b = k; const n = bones[J.getComponent(i, b)].name; return (/_Hand/.test(n) && cuff(i)) || /Spine|Neck|Head|Clavicle|UpperArm|Forearm|Pelvis/.test(n); }, a = g.index.array, out = []; for (let i = 0; i < a.length; i += 3) if (!(hid(a[i]) || hid(a[i + 1]) || hid(a[i + 2]))) out.push(a[i], a[i + 1], a[i + 2]); g.setIndex(out); }
 // Each change must find its line: a new version of the library that renames one must not leave everyone in plain grey without a word
 const fit = (text, ...to) => to.reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error("the cloth has no such line: " + a); return t.replace(a, () => b); }, text);

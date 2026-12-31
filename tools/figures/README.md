@@ -28,4 +28,6 @@ and one line in `MOVES` in `guiding-map/ops.js`. `ground()` measures that hands,
 
 **Faces with depth.** `depth.py shade` works out, by sending rays from every point of a person, how much of the sky each point sees; `depth.py face` keeps the middle of the head at the maker's own full size. `depth.py hand` does the same for the hands. Run both after `people.py`; its first lines say how. A person without these files is drawn as before.
 
+**Whole seams.** Last of all, run `seams.py` once: it cuts the threads that tied cuffs to the front of a kurta where the hands had rested on it, and gives stray points back to the body. `seams.py --check` says whether it was run.
+
 **Ironed clothes.** After `wardrobe.py`, run `iron.py` once on each file it wrote: it takes out the crumples that look like tears, and keeps the pattern straight. Not twice: each run smooths more.
