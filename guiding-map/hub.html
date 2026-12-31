@@ -10,7 +10,7 @@
 if(document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')){document.documentElement.classList.add("sx-wait");setTimeout(function(){document.documentElement.classList.remove("sx-wait")},1500)}</script>
 <!-- sx-egress:start -->
 <script>
-(function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src 'self' 'sha256-547daPXdGz7SWumWsv6UzAuzcdNpmsEUtMxi+OrpbgQ=' 'sha256-7KNKNEB9DAAJU9zvKMMVGbc95G9GzF0TY4ZMW2t8hoY=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-twhIolClSx3T1GeIEZ5x50ZFL7Up2n0mjAiOGVcD0rI='; worker-src 'self'; object-src 'none'; base-uri 'self'"; document.head.appendChild(m); })();
+(function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src 'self' 'sha256-547daPXdGz7SWumWsv6UzAuzcdNpmsEUtMxi+OrpbgQ=' 'sha256-llbNjbnE7odVBWRtzilOWGcja3i430ZkjzJgKlBEtGc=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-twhIolClSx3T1GeIEZ5x50ZFL7Up2n0mjAiOGVcD0rI='; worker-src 'self'; object-src 'none'; base-uri 'self'"; document.head.appendChild(m); })();
 window.SX_OWN_ONLY = 1;
 /* gm:egress */
 /* SXEgress: where this page may send anything at all (threat model `egress`, 2026-12-28). The published policy has to allow every address,
@@ -366,8 +366,8 @@ window.SX_OWN_ONLY = 1;
     <summary>Explore everything SecuRAX can do</summary>
     <div class="fbody">
       <input type="search" id="q" placeholder="Search: backup, incident, risk, phone…" aria-label="Search what SecuRAX can do">
-      <div id="whatsnew" hidden></div>
-      <div id="features"></div>
+      <div id="whatsnew" data-own hidden></div>
+      <div id="features" data-own></div>
       <p id="howOpen">Open takes you there when it runs here; otherwise press the command to copy it, then paste it in a terminal inside your SecuRAX folder.</p>
     </div>
   </details>
@@ -385,7 +385,7 @@ window.SX_OWN_ONLY = 1;
   <details class="fold" id="aiBox">
     <summary>Faster answers and AI providers</summary>
     <div class="fbody">
-      <p>On your phone, <a id="vaultLink">open the vault</a>: every key in one place, and the emergency codes that bring them back.</p>
+      <p id="vaultSay">On your phone, <a id="vaultLink">open the vault</a>: every key in one place, and the emergency codes that bring them back.</p>
       <p>Paste a key to use it here. It is locked away on this machine, and only its last 4 characters are ever shown. Without one, the private local model answers. Sensitive data always stays local.</p>
       <div id="aikeys">
         <div class="akey"><label for="k-gocode">OpenCode Go (builds, monthly plan)</label>
@@ -453,6 +453,7 @@ window.SX_OWN_ONLY = 1;
 })();
 </script>
 
+<script type="module" src="hub-words.js"></script>
 <script src="features.js"></script>
 <script>
 (function(){
@@ -541,7 +542,7 @@ window.SX_OWN_ONLY = 1;
   }
   var cockpitLink = document.getElementById("cockpitLink"); if(cockpitLink) cockpitLink.href = "portal/cockpit.html";
   var vaultLink = document.getElementById("vaultLink"); if(vaultLink && !DOOR) vaultLink.href = "keysafe/";   // lives on your own machine only
-  if(vaultLink && DOOR){ var vs = document.createElement("span"); vs.textContent = "The vault opens on your private network only (Tailscale), never through this door."; vaultLink.replaceWith(vs); }
+  if(vaultLink && DOOR){ document.getElementById("vaultSay").textContent = "The vault opens on your private network only (Tailscale), never through this door."; }
   // The separate Chat app rests on purpose (./securax stop chat): its tile becomes Ask, which lives in the app and does the same work.
   var ASK_D = "Your own AI assistant, inside the app";
   function rests(a){
@@ -742,7 +743,7 @@ window.SX_OWN_ONLY = 1;
       var link = pairLink().then(function(l){ if(!l) throw new Error("refused"); return l; }), done;
       if(window.ClipboardItem && clip.write) done = clip.write([new ClipboardItem({"text/plain": link.then(function(l){ return new Blob([l], {type:"text/plain"}); })})]);
       else done = link.then(function(l){ return clip.writeText(l); });
-      done.then(function(){ setText("connectSay", "Copied. Open the installed app, answer \u201cYes, bring it here\u201d, then tap Paste. The link holds your sync key: send it to no one else."); },
+      done.then(function(){ setText("connectSay", "Copied. Open the installed app, tap \u201cI already use it on another device\u201d, then \u201cPaste\u201d. The link holds your sync key: send it to no one else."); },
         function(){ link.then(function(){ setText("connectSay", "This browser did not allow the copy. Tap once more, and allow it if asked."); }, function(){ setText("connectSay", "This machine gives the link to its owner only. Sign in to it as the owner, then try again."); }); });
     }; }
     document.getElementById("connect").hidden = false;

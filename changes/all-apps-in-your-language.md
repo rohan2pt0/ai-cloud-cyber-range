@@ -1,0 +1,1 @@
+**All apps speaks your language:** the list of your apps, what needs you and what to do when your server is silent, in Hindi, Marathi and Gujarati. And two slips mended: after copying the link for an installed app it named a button that is no longer there, and the line about the vault at your own address read as two sentences run together.

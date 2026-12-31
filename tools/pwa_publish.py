@@ -38,7 +38,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 GM = ROOT / "guiding-map"
 
 # What each app needs at run time (an allowlist: tests, node_modules and build sources are never published).
-LIFE_OS_FILES = ["index.html", "find.js", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "story.html", "scan.html", "clock.html", "presence.html", "speak.js", "words-live.js", "remember.js", "ways.js", "studio/fit.js", "studio/film.js", "icon-192.png", "icon-512.png", "light-192.png", "light-512.png", "light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm", "first-light-phone.webm", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3", "calendar.ics"]
+LIFE_OS_FILES = ["index.html", "find.js", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "story.html", "scan.html", "clock.html", "presence.html", "speak.js", "words-live.js", "hub-words.js", "remember.js", "ways.js", "studio/fit.js", "studio/film.js", "icon-192.png", "icon-512.png", "light-192.png", "light-512.png", "light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm", "first-light-phone.webm", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3", "calendar.ics"]
 LIFE_OS_DIRS = ["fonts", "ocr", "scan", "clock", "presence", "heart", "living", "wall", "pdf", "write", "moves", "story", "explore", "i18n/more", "i18n/thoughts"]                  # the font licence travels with the embedded font; ocr/ is the on-device document reader
 VANTAGE_FILES = ["index.html", "manifest.json", "sw.js", "icon-192.png", "icon-512.png"]
 COMMAND_FILES = ["index.html", "lux.css", "sans.woff2", "door.css", "guard.js", "way.js", "door-logic.js", "door.js", "health.js", "manifest.json", "sw.js"]   # its icons are the Life OS's: one copy in the repo
@@ -283,7 +283,7 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
 MOVED_APPS = ("app", "vantage", "command")
 # Pages that hold no person's data stay on the GitHub Pages copy too, so the second host serves every public door when the
 # first is down (no single point of failure): the architecture map and the Command Center launcher (it keeps nothing on the device).
-PUBLIC_KEEP = {"app": ("map.html", "hub.html", "features.js", "story.html", "icon-192.png", "icon-512.png")}
+PUBLIC_KEEP = {"app": ("map.html", "hub.html", "hub-words.js", "words-live.js", "features.js", "story.html", "icon-192.png", "icon-512.png")}
 MOVED_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moved</title><meta name="robots" content="noindex">
