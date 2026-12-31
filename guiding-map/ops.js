@@ -23494,6 +23494,13 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
           return;
         }
         var start = Math.min(q.start, o.at || q.start), el = dm > start ? Math.max(0, Math.min(1, (now - start) / (dm - start))) : 1, gap = el - f;
+        // A result with no date of its own, set in an earlier quarter and still short, has already had its time: a new quarter must not call it on pace.
+        if (gap < 0.15 && !kr.dueMs && o.at && o.at < q.start && f < 0.6) {
+          out.push({ id: "behind-" + oi + "-" + ki, risk: 45, title: "Move “" + short(kr.t, 70) + "” this week",
+            why: "It came over from last quarter and has " + (f > 0 ? "moved " + share(f) + " of the way" : "not moved yet") + ". " + left + (left === 1 ? " day" : " days") + " left in this one.",
+            act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki } });
+          return;
+        }
         if (gap < 0.15) return;
         out.push({ id: "behind-" + oi + "-" + ki, risk: Math.round(30 + 40 * gap + (left <= 30 ? 10 : 0)), title: "Move “" + short(kr.t, 70) + "” this week",
           why: cap(share(el)) + " of its time is gone (" + left + (left === 1 ? " day" : " days") + " left) and it has " + (f > 0 ? "moved " + share(f) + " of the way" : "not moved yet") + (where ? ": " + where : "") + ".",
