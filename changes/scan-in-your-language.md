@@ -1,0 +1,1 @@
+**The scanner speaks your language:** every line and button in Hindi, Marathi and Gujarati, in the language the app already speaks, with no signal needed. Numbers are held by a test, and a line is never half in one language and half in another.
