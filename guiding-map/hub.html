@@ -2,12 +2,13 @@
 <html lang="en" data-aura="calm">
 <head>
 <meta charset="utf-8">
+<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-547daPXdGz7SWumWsv6UzAuzcdNpmsEUtMxi+OrpbgQ=' 'sha256-BNyvo+9ZGfTEqQT4bWdttJivBtkg/jSYItrlHRTTKK4=' 'sha256-nO8dcN6YAV+kjGJ5T39/DffBaKgtc+cT6OiXYV35J4E=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-twhIolClSx3T1GeIEZ5x50ZFL7Up2n0mjAiOGVcD0rI='; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SecuRAX: All apps</title>
 <meta name="description" content="Every SecuRAX app in one place: your AI, your health check, your vault, your Life OS and the documentation.">
 <link rel="icon" href="icon-192.png">
 <script>/* on the public site the page is put together for a phone before it is shown, so nothing jumps; never hidden longer than a second and a half */
-if(document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress)')){document.documentElement.classList.add("sx-wait");setTimeout(function(){document.documentElement.classList.remove("sx-wait")},1500)}</script>
+if(document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')){document.documentElement.classList.add("sx-wait");setTimeout(function(){document.documentElement.classList.remove("sx-wait")},1500)}</script>
 <!-- sx-egress:start -->
 <script>
 window.SX_OWN_ONLY = 1;
@@ -665,7 +666,7 @@ window.SX_OWN_ONLY = 1;
   // A static host is known by its name too (owner 2026-12-09: the estate map and the other phone doors vanished): Cloudflare
   // Pages answers every unknown path, /_up/ included, with the home page and a 200, so the 404 below never came and the page
   // showed doors that need a machine. A home machine is never one of these names, so this cannot hide a real estate.
-  function staticHost(){ return !!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress)') || /(^|\.)(pages\.dev|github\.io|gitlab\.io)$/i.test(location.hostname); }
+  function staticHost(){ return !!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)') || /(^|\.)(pages\.dev|github\.io|gitlab\.io)$/i.test(location.hostname); }
   function checkApps(){
     if(!PHONE && staticHost()){ enterPhone(); return; }
     if(PHONE) return;
@@ -949,7 +950,7 @@ window.SX_OWN_ONLY = 1;
     t.forEach(function(x){ box.appendChild(x); });
   }
   function getJson(u){ return fetch(u, {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
-  var still = !!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress)');   // only the public site's copy carries this tag (tools/pages_csp.py): only a machine writes the other two
+  var still = !!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)');   // only the public site's copy carries this tag (tools/pages_csp.py): only a machine writes the other two
   Promise.all([getJson("/portal/cockpit.json"), still ? null : getJson("/portal/repairs.json"), still ? null : getJson("/portal/setup.json")]).then(function(r){
     COCK = r[0] && r[0].metrics ? r[0] : null; REP = r[1]; SET = r[2]; LOADED = 1; drawNeeds();
   });

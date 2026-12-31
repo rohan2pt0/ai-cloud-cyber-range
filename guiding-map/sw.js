@@ -147,7 +147,7 @@ self.addEventListener("install", e => {
         .then(async () => { const now = await names(c); for (const u of SHELL.filter(u => LATER.test(u))) await carried(c, u, now); })   // the films already here come along; no network
         // the languages this device has read before come along to the new version, so it still opens in them with no signal
         .then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k.indexOf("guiding-map-") === 0 && k !== CACHE).map(k => caches.open(k).then(o => o.keys()))))
-        .then(all => [...new Set(all.flat().map(q => q.url).filter(u => /\/i18n\/more\/[a-z]{2}\.json$/.test(u)))]
+        .then(all => [...new Set(all.flat().map(q => q.url).filter(u => /\/i18n\/(more|thoughts)\/[a-z]{2}\.json$/.test(u)))]
           .reduce((before, u) => before.then(() => fetch(u, { credentials: "same-origin" }).then(res => { if (cacheable(res)) return c.put(u, res); }).catch(() => {})), Promise.resolve()))
         .catch(() => {})
     )).then(() => { at = "installed"; return self.skipWaiting(); })
@@ -303,7 +303,7 @@ self.addEventListener("fetch", e => {
   if (/\/hear\/((hear|cut|tinyasr)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
   // A language the person chose: from the device first, so the app opens in it at once and with no signal. Each build brings its own copy.
-  if (/\/i18n\/more\/[a-z]{2}\.json$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
+  if (/\/i18n\/(more|thoughts)\/[a-z]{2}\.json$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
   const net = () =>
     fetch(new Request(req, { credentials: "same-origin", redirect: "follow", cache: "no-cache" }))   // revalidate: skip the browser's heuristic freshness

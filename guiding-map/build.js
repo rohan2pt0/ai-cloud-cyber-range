@@ -134,9 +134,9 @@ const out = built.replace(BADGE, (_m, open, close) => open + "v" + VERSION + clo
 // The page's own rule about code (2026-12-29): only the scripts built here, by their fingerprint, and files from this same address. Anything put into the page later does
 // not run. It sits in the page itself, so it holds on the owner's server and in the phone apps too; tools/pages_csp.py writes the fuller policy for the public copy.
 const RULE = /\n<meta http-equiv="Content-Security-Policy" content="[^"]*">/, bare = out.replace(RULE, "");
-const prints = [...bare.matchAll(/<!--[\s\S]*?-->|<(script|style)\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/\1\s*>/gi)].filter(m => (m[1] || "").toLowerCase() === "script" && !/\bsrc\s*=/i.test(m[2]) && !/\btype\s*=\s*["']?[^"'\s>]*json/i.test(m[2]))
-  .map(m => "'sha256-" + require("crypto").createHash("sha256").update(m[3]).digest("base64") + "'");
-put("index.html", bare.replace(/<meta charset="UTF-8">/, t => t + "\n<meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' 'wasm-unsafe-eval' " + [...new Set(prints)].sort().join(" ") + "; worker-src 'self' blob:; object-src 'none'; base-uri 'self'\">"));
+const printsOf = page => [...new Set([...page.matchAll(/<!--[\s\S]*?-->|<(script|style)\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/\1\s*>/gi)].filter(m => (m[1] || "").toLowerCase() === "script" && !/\bsrc\s*=/i.test(m[2]) && !/\btype\s*=\s*["']?[^"'\s>]*json/i.test(m[2]))
+  .map(m => "'sha256-" + require("crypto").createHash("sha256").update(m[3]).digest("base64") + "'"))].sort().join(" ");
+put("index.html", bare.replace(/<meta charset="UTF-8">/, t => t + "\n<meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' 'wasm-unsafe-eval' " + printsOf(bare) + "; worker-src 'self' blob:; object-src 'none'; base-uri 'self'\">"));
 { // the incident clock's rules: the very files the machine uses (governance/regulators), in one, so the phone has them with no signal
   const p = require("path"), d = p.join(__dirname, "../governance/regulators"), all = {};
   if (fs.existsSync(d)) { for (const f of fs.readdirSync(d).filter(f => f.endsWith(".json") && !f.endsWith(".example.json")).sort()) { const r = JSON.parse(fs.readFileSync(p.join(d, f), "utf8")); all[r.id] = r; } put(p.join(__dirname, "clock", "rules.json"), JSON.stringify(all) + "\n"); }
@@ -196,4 +196,12 @@ if (fs.existsSync(SX_FILE)) {
   put(require("path").join(__dirname, "command", "sans.woff2"), Buffer.from(fontB64, "base64"));
   put(CMD_LUX, SX_FONT.replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+\/=]+\)/, 'url("sans.woff2")') + fs.readFileSync(SX_FILE, "utf8"));
   console.log("command/lux.css shared look rebuilt.");
+}
+
+// All apps, Govern and the story read what the app keeps, so they carry the same rule about code (queue egress-every-page): only the scripts shipped here, each by its
+// fingerprint, and files from this address. It has its own name (#sxCode), because the published copy's plain tag is how a page knows it is public.
+for (const page of ["hub.html", "govern.html", "story.html"]) {
+  const own = /\n<meta id="sxCode"[^>]*>/, text = fs.readFileSync(page, "utf8").replace(own, "");
+  if (!/<meta charset="utf-8">/i.test(text)) { console.error(page + ": no charset line to stand the rule after. Nothing changed."); process.exit(1); }
+  put(page, text.replace(/<meta charset="utf-8">/i, m => m + "\n<meta id=\"sxCode\" http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' " + printsOf(text) + "; worker-src 'self'; object-src 'none'; base-uri 'self'\">"));
 }

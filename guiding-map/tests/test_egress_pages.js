@@ -19,6 +19,14 @@ const PAIR = { sovP: { name: "Fake" }, gm_sync_cfg: { url: "https://home.example
     ok(page + ": an unknown address may not", a.list.split(" ").slice(2).every(x => /localhost|127\.0\.0\.1|home\.example\.test/.test(x)), a.list);
     ok(page + ": a new device with nothing on it is not held back", b.list === "", b.list);
   }
+  // the same pages name every script they carry by its fingerprint, so code put into the page later does not run (31 Dec 2026)
+  const crypto = require("crypto"), blocks = h => [...h.matchAll(/<!--[\s\S]*?-->|<script>([\s\S]*?)<\/script>/g)].filter(m => m[1] !== undefined).map(m => "'sha256-" + crypto.createHash("sha256").update(m[1]).digest("base64") + "'");
+  for (const page of ["hub.html", "govern.html", "story.html", "vantage/index.html"]) {
+    const html = fs.readFileSync(path.join(DIR, page), "utf8"), tag = (html.match(/<meta id="sxCode" http-equiv="Content-Security-Policy" content="([^"]*)">/g) || []), code = ((tag[0] || "").match(/script-src [^;]*/) || [""])[0], b = blocks(html);
+    ok(page + ": one rule about code, before the first script", tag.length === 1 && html.indexOf(tag[0]) < html.indexOf("<script"), tag.length);
+    ok(page + ": it names every script it carries, and nothing it does not", b.length > 0 && b.every(x => code.includes(x)) && (code.match(/sha256-/g) || []).length === new Set(b).size, b.length + " " + code);
+    ok(page + ": never all inline code, never text run as code", !/unsafe/.test(code), code); ok(page + ": and has no handler written in its tags", !/<[a-z][^>]*\son[a-z]+=/i.test(html.replace(/<script[\s\S]*?<\/script>/g, "")));
+  }
   const lan = await open("hub.html", "http://192.0.2.5:8088/hub.html", PAIR);
   ok("on a plain home address the machine's other doors still answer", lan.list.includes("http://192.0.2.5:*"), lan.list);
   const own = await open("hub.html", "https://hub.securax.localhost/hub.html", PAIR);

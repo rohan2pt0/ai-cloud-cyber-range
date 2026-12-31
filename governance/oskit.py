@@ -16,6 +16,7 @@ Standard library only. Exit codes: 0 ok, 1 check failed, 2 bad usage.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import html as _h
 import importlib.util
@@ -284,6 +285,10 @@ def render(e: dict) -> dict[str, bytes]:
     page = (KIT / "shell.html").read_text(encoding="utf-8")
     # one pass, so a value can never be re-read as a placeholder
     page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: vals[m.group(1)], page)
+    # only the scripts built here may run, each by its fingerprint (queue egress-every-page); tools/pages_csp.py writes the fuller rule on the public copy
+    prints = sorted({"'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'" for s in re.findall(r"<script>(.*?)</script>", page, re.S)})
+    page = re.sub(r"(<meta charset=[^>]*>)", lambda m: m.group(1) + "\n<meta id=\"sxCode\" http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' " + " ".join(prints)
+                  + "; worker-src 'self'; object-src 'none'; base-uri 'self'\">", page, count=1, flags=re.I)
     h = hashlib.sha256(page.encode()).hexdigest()[:12]
     sw = (KIT / "sw.js").read_text(encoding="utf-8").replace("{{ID}}", e["id"]).replace("{{HASH}}", h)
     man = {"name": f"{e['name']}: {e['tagline']}"[:60], "short_name": e.get("short_name", e["name"])[:12], "description": e.get("description", e["tagline"]),

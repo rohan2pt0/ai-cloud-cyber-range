@@ -15754,7 +15754,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (!pool.length) pool = left; return pool[Math.min(pool.length - 1, Math.floor(r() * pool.length))];
     }
     var now = (st.next && by[st.next.id]) || pick(""), heavy = lmMood() === "heavy"; if (heavy && now.mood !== "heavy") now = pick(now.id);   // a heavy day since: the kind ones first
-    seen.push(now.id); var nx = pick(now.id); S_("gm_thoughts", { seen: seen, next: { id: nx.id, text: nx.text, who: nx.who }, at: Date.now() }); _openThought = now.id; _thoughtDeal = null; return now;
+    seen.push(now.id); var nx = pick(now.id); S_("gm_thoughts", { seen: seen, next: { id: nx.id, text: nx.text, who: nx.who }, at: Date.now() }); _openThought = now.id; _thoughtDeal = null; if (window.gmThoughtSaid) gmThoughtSaid(); return now;
   };
   try { if (thoughtOn()) gmThoughtOpen(); } catch (e) {}
   // Coming back after a while is an opening too
@@ -15790,7 +15790,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return '<figure class="gm-thought" style="margin:4px 0 16px;padding:16px 18px;border-radius:20px;background:var(--card)">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-10px -10px 0 0"><span style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em">Thought for today</span>' + shuf + '</div>'
       + '<blockquote aria-live="polite" style="margin:0;font-size:16.5px;line-height:1.55;color:var(--text)">' + esc(t.text) + '</blockquote>'
-      + '<figcaption style="font-size:12.5px;color:var(--muted);margin-top:8px">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</figcaption></figure>';
+      + '<figcaption style="font-size:12.5px;color:var(--muted);margin-top:8px">' + '<span>' + esc(t.who) + '</span> \u00b7 <span>' + esc(t.src) + '</span></figcaption></figure>';
   }
   window.gmThoughtHTML = gmThoughtHTML;
   // To another page of the app from an open sheet. Closing the sheet first also steps Back, and that step cancelled the jump (owner 2026-12-26:
@@ -19787,6 +19787,22 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     "vital few": "most important", "Exposed": "Not covered"
   };
   window.gmPlain = PLAIN;
+  // The thought for today in the person's language: one small file each (i18n/thoughts/<lang>.json, tools/translate_ui.py thoughts), fetched only by the
+  // person who reads that language, kept offline by the app, and laid under its own words. Until it comes, or where a line has no translation, English stands.
+  var SAID = {}, saidAsked = {};
+  function sayings() {
+    var l = lang; if (l === "en" || saidAsked[l]) return nextSaid(); saidAsked[l] = 1;
+    try { fetch("i18n/thoughts/" + l + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      if (!d || !d.strings || typeof d.strings !== "object") throw 0; SAID[l] = d.strings; nextSaid(); run(); }).catch(function () { delete saidAsked[l]; }); } catch (e) { delete saidAsked[l]; }
+  }
+  // the opening screen shows its line before any of this has loaded, so the next one waits there already in the person's language
+  function nextSaid() {
+    var st = null; try { st = JSON.parse(localStorage.getItem("gm_thoughts")); } catch (e) {} if (!st || !st.next || !st.next.text) return;
+    var T = SAID[lang] || {}, own = function (k) { return Object.prototype.hasOwnProperty.call(T, k) ? String(T[k]) : ""; }, say = own(st.next.text), by = say && (own(st.next.who) || st.next.who);
+    if ((st.next.say || "") === say) return; if (say) { st.next.say = say; st.next.by = by; } else { delete st.next.say; delete st.next.by; }
+    try { localStorage.setItem("gm_thoughts", JSON.stringify(st)); } catch (e) {}
+  }
+  window.gmThoughtSaid = sayings;
   function table() { return lang === "en" ? PLAIN : ((CAT[lang] || {}).strings || {}); }
   // One lookup for every language: the plain English name first ("Wheel" is Life balance), so no language translates the
   // insider word; then the text as written; then its pattern, one number as {n} ("Later (3)") and the person's name as {name};
@@ -19798,6 +19814,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (lang === "en") return plain || "";
     var T = table(), has = function (k) { return k && Object.prototype.hasOwnProperty.call(T, k) ? T[k] : ""; };
     var hit = has(plain) || has(s); if (hit) return hit;
+    if (SAID[lang] && Object.prototype.hasOwnProperty.call(SAID[lang], s)) return SAID[lang][s];
     if ((hit = has("\u00b7 " + s))) return hit.replace(/^\u00b7\s*/, "");   // the line under a fold lost its leading dot; its translation is the same
     var num = s.match(/^([^0-9]*)([0-9]{1,4})([^0-9]*)$/);
     if (num && (hit = has(num[1] + "{n}" + num[3]))) {
@@ -19866,7 +19883,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     coming = failed = "";
     lang = l; try { localStorage.setItem("gm_lang", JSON.stringify(l)); } catch (e) {}
     try { if (window.renderAll) renderAll(); } catch (e) {}
-    run();
+    run(); sayings();
   };
   // only the switch itself says that a language is on its way, or why it did not come
   function redraw() { document.querySelectorAll(".gm-lang").forEach(function (n) { var open = n.querySelector("details[open]"), t = document.createElement("div"); t.innerHTML = gmLangHTML(); n.replaceWith(t.firstChild); if (open) { var d = document.querySelector(".gm-lang details"); if (d) d.open = true; } }); }
@@ -19885,8 +19902,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return h + (lang !== "en" ? '<div class="muted" style="font-size:12px;margin-top:6px">Beta: a machine draft, checked by a person before the global launch. Anything not translated yet stays in English.</div>' : '') + '</div>';
   };
   try { new MutationObserver(function () { if (!busy) soon(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { run(); }); else run();
-  if (later) bring(later, function (ok) { if (ok) { lang = later; try { if (window.renderAll) renderAll(); } catch (e) {} run(); } });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { run(); sayings(); }); else { run(); sayings(); }
+  if (later) bring(later, function (ok) { if (ok) { lang = later; try { if (window.renderAll) renderAll(); } catch (e) {} run(); sayings(); } });
 })();
 
 // ── Threats in the news: red-team your life from what is happening in the world (owner, 2026-11-13) ──

@@ -4,6 +4,7 @@
     python3 tools/translate_ui.py scan                     open the built app with a made-up person, list its English (needs playwright)
     python3 tools/translate_ui.py plan                     what is missing in each language; sends nothing
     python3 tools/translate_ui.py run [--lang mr,hi] [--limit N] [--redo]     translate what is missing
+    python3 tools/translate_ui.py thoughts [--lang mr,hi] [--limit N]         the thought for today, one file a language (guiding-map/i18n/thoughts/<lang>.json)
 
 The model was chosen by the rule best-by-evidence: on 2026-12-25 it translated the 45 reviewed words of each language blind, and
 DeepSeek V4 Pro without its long thinking came closest (83, 88 and 83 of 100; the cheaper DeepSeek 63 to 80). It is used when
@@ -288,6 +289,67 @@ def scan() -> int:
     return 0
 
 
+THOUGHTS = ROOT / "guiding-map" / "thoughts"
+SAYING = """
+
+These are short sayings for one quiet card a day, with the names of who said them and where. Say the MEANING the way a thoughtful native writer
+would, short and natural, never word by word. Never swap a saying for another one, and never add a name or a claim. A name of a person, a book or
+a scripture is written in the language's own script by its usual spelling; keep chapter and verse numbers exactly.
+The reader may be a woman or a man: where the grammar shows it, choose wording that fits both."""
+
+
+def ask_open(prompt: str, items: dict, key: str) -> dict:
+    """The same free models through Google's OpenAI-style address, the one the estate's builder uses, so one key set up once serves both."""
+    names = [m.strip() for m in os.environ.get("GEMINI_MODELS", "").split(",") if m.strip()] or MODELS
+    why = ""
+    for model in names:
+        body = json.dumps({"model": model, "temperature": 0.2, "reasoning_effort": "low", "response_format": {"type": "json_object"},
+                           "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": json.dumps(items, ensure_ascii=False)}]}).encode()
+        for wait in (0, 15, 65) if model == names[-1] else (0, 15):          # the last one waits out a limit by the minute
+            time.sleep(wait)
+            req = urllib.request.Request(URL.split("/models")[0] + "/openai/chat/completions", data=body, headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
+            try:
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    got = json.loads(json.load(r)["choices"][0]["message"]["content"])
+                if isinstance(got, dict):
+                    return got
+                why = f"{model}: not an object"
+            except urllib.error.HTTPError as e:
+                why = f"{model}: HTTP {e.code}"
+                if e.code in (401, 403):
+                    raise RuntimeError(why + ": the key was refused") from None
+                if e.code not in ((429, 500, 502, 503, 504) if model == names[-1] else (500, 502, 503, 504)):
+                    break          # out for today (429) or retired: the next model at once
+            except (KeyError, IndexError, TypeError, ValueError, OSError) as e:
+                why = f"{model}: {type(e).__name__}"
+    raise RuntimeError(why)
+
+
+def thoughts(lang: str, limit: int, key: str, call=ask_open) -> tuple[int, int, int]:
+    """(new, refused, still missing). Kept by the English line itself, so a line that changes falls back to English, never to an old meaning."""
+    f = I18N / "thoughts" / f"{lang}.json"
+    f.parent.mkdir(exist_ok=True)
+    have = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {"_meta": {"status": "beta", "note": f"machine draft; a native {LANGS[lang][0]} speaker reviews it before the global launch"}, "strings": {}}
+    src = json.loads((THOUGHTS / "thoughts.json").read_text(encoding="utf-8"))["thoughts"]
+    want = list(dict.fromkeys([x["text"] for x in src] + [x[k] for x in src for k in ("who", "src")]))
+    want = [s for s in want if re.search(r"[A-Za-z]{2}", s) and s not in KEEP]
+    have["strings"] = {s: v for s, v in have["strings"].items() if s in set(want)}
+    todo = [s for s in want if s not in have["strings"]][:limit]
+
+    def say(prompt: str, items: dict, k: str, look: bool = False) -> dict:
+        return call(prompt + ("" if look else SAYING), items, k)
+
+    kept, refused = translate(lang, todo, key, say)
+    faults = second_look(lang, kept, key, say) if kept else {}
+    again, _ = translate(lang, list(faults), key, say, hints=faults) if faults else ({}, {})
+    still = second_look(lang, again, key, say) if again else {}
+    kept = {s: v for s, v in kept.items() if s not in faults} | {s: v for s, v in again.items() if s not in still}
+    have["strings"].update(kept)
+    have["strings"] = {s: have["strings"][s] for s in want if s in have["strings"]}
+    f.write_text(json.dumps(have, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return len(kept), len(refused), len(want) - len(have["strings"])
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
     opt = {a.split("=")[0]: (argv[i + 1] if i + 1 < len(argv) else "") for i, a in enumerate(argv) if a.startswith("--")}
@@ -298,6 +360,15 @@ def main(argv: list[str]) -> int:
         for lang in langs:
             todo = missing(lang)
             print(f"{LANGS[lang][0]}: {len(todo)} to translate, {sum(map(len, todo)):,} letters, {len(load('reviewed.json').get(lang, []))} reviewed and locked")
+        return 0
+    if cmd == "thoughts":
+        gem = os.environ.get("GEMINI_API_KEY", "")
+        if not gem:
+            print("No GEMINI_API_KEY here, so nothing was translated. Those lines stay in English.")
+            return 0
+        for lang in langs:
+            new, bad, left = thoughts(lang, int(opt.get("--limit") or 2000), gem)
+            print(f"{LANGS[lang][0]}: {new} translated, {bad} refused, {left} left in English")
         return 0
     if cmd != "run":
         print(__doc__)
