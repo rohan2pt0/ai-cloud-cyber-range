@@ -18060,7 +18060,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // risk x reach / effort; Today adds what it alone can see. A slipping habit is not a candidate here: the habit card says it.
   var LIFE_SAY = { "debt-high": "It grows faster than any savings can.", overspend: "Every month like this eats your savings.", buffer: "One missed pay would hurt today.", lasts: "Small changes now buy years.",
     "ask-exp": "A rough figure is enough.", "mh-life-cover-gap": "One policy closes this.", "mh-health-below-floor": "One hospital stay can take years of savings." };
-  var STACK_SAY = { "Password manager installed, every password unique and 16+ characters": ["Let one app remember your passwords", "A password manager makes a strong one for each account, so one break-in never becomes many."],
+  var STACK_SAY = { "Password manager installed, every password unique and 16+ characters": ["Let one app remember your passwords", "It makes a strong one for each account, so one break-in never becomes many."],
     "2FA on email, banking and broker — authenticator app, not SMS": ["Add a second lock to your email and bank", "Then a stolen password alone does not open them."] };
   function t2Cands() {
     var c = focusCands().filter(function (x) { return String(x.id).indexOf("habit-") !== 0; });
@@ -19646,7 +19646,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       h += '<div class="sx-ov-area" data-area="' + a.key + '"' + ovTap("area:" + a.key, a.full + (a.v === null ? ": not scored, score it" : ": " + a.v + " of 10, open")) + ' style="--sx-ov-c:var(--sx-area-' + a.key + ')"><span class="sx-ov-ai">' + ovIco(OV_ICONS[a.key] || "", 24) + '</span> '
         + '<span class="sx-ov-an">' + esc(a.name) + '</span> '
         + (a.v === null ? '<span class="sx-ov-av sx-ov-none">Not scored</span>' : '<span class="sx-ov-av"><b>' + a.v + '</b> of 10</span>')
-        + (a.v !== null && a.measured && !felt ? ' <span class="sx-ov-ch">' + (window.P && window.P.example ? "an example" : "from your numbers") + '</span>' : "")
+        + (a.v !== null && a.measured && !felt ? ' <span class="sx-ov-ch">' + (window.P && window.P.example ? "not from your numbers yet" : "from your numbers") + '</span>' : "")
         + (a.change ? ' <span class="sx-ov-ch">' + ovSign(a.change) + ' vs last month</span>' : "") + '</div>';
     });
     if (!felt && O.life !== null) h += '<div class="sx-ov-card sx-ov-areas-empty"><p class="sx-ov-empty">' + (anyArea ? "Some areas come from your numbers. Score how all eight feel, three taps each." : "Score how your eight areas feel, three taps each, and each one shows here with its change month by month.") + '</p>'
