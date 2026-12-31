@@ -3410,7 +3410,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var old = document.getElementById("gmHomeIn"); if (old) old.parentNode.removeChild(old);
     inp.addEventListener("change", function () {
       var f = inp.files && inp.files[0]; if (inp.parentNode) inp.parentNode.removeChild(inp); if (!f) return;
-      gmDlg('<div style="font-weight:800;font-size:17px">Reading it</div><p role="status" style="font-size:15px;line-height:1.5;color:var(--muted)">On this device. Nothing is uploaded, and the paper is not kept.</p>');
+      gmDlg('<div style="font-weight:800;font-size:17px">Reading it</div><span class="sx-wait sx-own" aria-hidden="true"><i></i><i></i><i></i></span><p role="status" style="font-size:15px;line-height:1.5;color:var(--muted)">On this device. Nothing is uploaded, and the paper is not kept.</p>');
       Promise.resolve().then(function () { return window.gmReadFile(f); }).then(function (t) { gmHomePaperShow(i, gmHomeRead(t), after); }, function () { gmHomePaperShow(i, {}, after); });
     });
     document.body.appendChild(inp); inp.click();
@@ -9054,6 +9054,11 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     try { if (window.load) { if (own(e.d.o, "sovS")) window.S = window.load("sovS") || window.S; if (own(e.d.o, "sovP")) window.P = window.load("sovP") || window.P; } } catch (x) { /* the stored copy is right */ }
     bustDerived(); if (document.getElementById("gmTakenList")) window.gmTakenOpen(); renderAll(); gmToast("Put back."); return true;
   };
+  // One fine glint on what has just been finished, and only then: a tick taken back, or a screen drawn again, gives none.
+  window.gmGlint = function (sel) { var e = document.querySelector(sel); if (!e) return; e.classList.add("sx-glint"); setTimeout(function () { e.classList.remove("sx-glint"); }, 1200); };
+  if (typeof window.tgHabit === "function") { var tickWas = window.tgHabit; window.tgHabit = function (i) {
+    var out = tickWas.apply(this, arguments), id = typeof HABITS !== "undefined" && HABITS[i] && HABITS[i].id, on = id && ((S.daily || {})[ymd()] || []).indexOf(id) >= 0;
+    if (on) window.gmGlint('#sections :is([data-onclick="tgHabit(' + i + ')"] .chk,button.gm-t2-chk[data-onclick="tgHabit(' + i + ')"])'); return out; }; }
   window.gmTakenGone = function (id) { var one = tkList().filter(function (x) { return x.id === id; })[0]; if (one) gmConfirm("Remove <b>" + esc(one.label) + "</b> for good? It cannot be put back after this.", function () { tkGone(id); }); };
   function tkGone(id) { var a = tkList(); a.forEach(function (x) { if (x.id === id && TK_LATE[x.late]) TK_LATE[x.late](); }); tkSave(a.filter(function (x) { return x.id !== id; })); window.gmTakenOpen(); }
   window.gmTakenCount = function () { return tkList().filter(function (x) { return x.until > Date.now(); }).length; };
@@ -14164,9 +14169,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         + ".btn,.btn-sm,.btn-p,.btn-s{transition:transform 120ms cubic-bezier(.2,.8,.2,1),background-color 200ms cubic-bezier(.2,.8,.2,1)}"
         + ".btn:active,.btn-sm:active,.btn-p:active,.btn-s:active{transform:scale(.97)}"
         + "button:disabled{opacity:.45!important;cursor:not-allowed;transform:none}"
-        + "[aria-busy=true]{position:relative;color:transparent!important;pointer-events:none}"
-        + "[aria-busy=true]::after{content:'';position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid var(--bg);border-right-color:transparent;animation:gmspin .7s linear infinite}"
-        + "@keyframes gmspin{to{transform:rotate(360deg)}}"
+        + "[aria-busy=true]{position:relative;-webkit-text-fill-color:transparent!important;pointer-events:none}[aria-busy=true]>svg{visibility:hidden}"
+        + "[aria-busy=true]::after{content:'';position:absolute;inset:0;margin:auto;width:39px;height:6px;background:radial-gradient(circle 2.5px,currentColor 92%,transparent) 0 0/13px 6px repeat-x;animation:gmspin 1.8s ease-in-out infinite}"
+        + "@keyframes gmspin{0%,60%,100%{opacity:.4}20%{opacity:1}}"
         + ".gm-d3 .tile.on .chk{animation:gmpop 220ms cubic-bezier(.2,.8,.2,1)}@keyframes gmpop{from{transform:scale(.6)}to{transform:scale(1)}}"
         + ".gm-why ul{padding-left:20px;margin:4px 0}.gm-why{margin-top:6px;font-size:13px;color:var(--muted)}.gm-why summary{display:inline;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:0;padding:0}"
         + ".gm-suggested{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--muted);border:1px solid var(--edge);border-radius:999px;padding:1px 8px;margin-right:6px}"
@@ -17420,7 +17425,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     document.body.appendChild(inp); inp.click();
   };
   window.gmShotRead = function (file) {
-    gmDlg('<div style="font-weight:800;font-size:17px">Reading your screenshot</div><p role="status" style="font-size:15px;line-height:1.5;color:var(--muted)">On this device. Nothing is uploaded, and the picture is not kept.</p>');
+    gmDlg('<div style="font-weight:800;font-size:17px">Reading your screenshot</div><span class="sx-wait sx-own" aria-hidden="true"><i></i><i></i><i></i></span><p role="status" style="font-size:15px;line-height:1.5;color:var(--muted)">On this device. Nothing is uploaded, and the picture is not kept.</p>');
     var dir = new URL("ocr/", document.baseURI).href;
     return Promise.all([loadTesseract(), createImageBitmap(file)]).then(function (r) {
       return r[0].createWorker("eng", 1, { workerPath: dir + "worker.min.js", corePath: dir + "tesseract-core-simd-lstm.wasm.js", langPath: dir.replace(/\/$/, "") }).then(function (w) {
