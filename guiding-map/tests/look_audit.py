@@ -3,7 +3,7 @@ measure the faults the first set of photographs showed, so none comes back.
 
 Usage: python3 guiding-map/tests/look_audit.py [OUTDIR]     (exit 1 on any fault; with OUTDIR it keeps the photographs and one sheet of them all)
 
-Twelve screens on a phone (393 x 852), once in English by day and once in Hindi by night, with one made-up family. For each:
+The twelve screens opened most and then every other one, on a phone (393 x 852), once in English by day and once in Hindi by night, with one made-up family. For each:
   covers      something that floats lies on words or on a button
   empty       the screen came up with nothing in it
   stray dot   a line begins with a separator, because a joined line was broken there
@@ -24,6 +24,8 @@ BUDGET = json.loads((ROOT / "governance/look_budget.json").read_text("utf-8"))["
 DATE = "2026-12-17T09:00:00+05:30"
 SEEN = {"today": "goTab('today')", "today further down": "goTab('today');scrollTo(0,700)", "notes": "goTab('inbox')", "a note": "gmNoteEditor('a3')", "goals": "goTab('okr')", "money": "goTab('money')",
         "life": "goTab('life')", "menu": "gmMenu()", "more": "document.querySelector('#gmNav button:last-child').click()", "guides": "goTab('guide')", "ops": "goTab('ops')", "find": "gmFindOpen()"}  # fmt: skip
+# every other screen, one after another without starting the app again
+REST = ["wheel", "breaks", "deadlines", "ask", "stack", "systems", "career", "work", "odds", "prop", "map", "book", "all", "score", "plan", "growth", "risk", "commit", "cal", "kids", "arch"]
 PROFILE = {"name": "Asha", "pname": "Ravi", "country": "India", "cur": "INR", "dob": "1986-05-15", "gross": 180000, "net": 140000, "exp": 85000, "sav": 300000, "nw": 2800000, "ret": 60, "example": False,
            "kids": [{"name": "Mira", "dob": "2018-03-10"}], "loans": [{"type": "Home loan", "remaining": 3200000, "rate": 8.6, "emi": 31000, "tenure": 180}]}  # fmt: skip
 NOTES = [{"id": "a1", "t": "Call the plumber", "kind": "action", "at": 1}, {"id": "a3", "t": "Groceries\n- [ ] Milk\n- [x] Eggs", "kind": "note", "at": 2}]
@@ -64,13 +66,14 @@ def main(out):
             c.add_init_script("if(!localStorage.getItem('sovP'))for(const [k,v] of Object.entries(%s))localStorage.setItem(k,JSON.stringify(v));" % json.dumps(keep))
             p = c.new_page()
             p.on("pageerror", lambda e, w=lang: bad.append(f"{w}: error {e}"))
-            for name, go in SEEN.items():
-                p.clock.set_fixed_time(DATE)
-                p.goto((ROOT / "guiding-map/index.html").as_uri())
-                p.wait_for_function("window.gmMenu && document.querySelector('#gmNav button')")
-                p.wait_for_timeout(500)
+            for n, (name, go) in enumerate([*SEEN.items(), *((t, f"goTab('{t}')") for t in REST)]):
+                if n <= len(SEEN):
+                    p.clock.set_fixed_time(DATE)
+                    p.goto((ROOT / "guiding-map/index.html").as_uri())
+                    p.wait_for_function("window.gmMenu && document.querySelector('#gmNav button')")
+                    p.wait_for_timeout(500)
                 p.evaluate(f"(() => {{ {go} }})()")
-                p.wait_for_timeout(700)
+                p.wait_for_timeout(700 if n < len(SEEN) else 350)
                 r = p.evaluate(LOOK)
                 bad += [f"{lang} {name}: {what}: {v}" for what, k in (("covers", "covers"), ("stray dot", "dots"), ("twins", "twins")) for v in sorted(set(r[k]))]
                 bad += [f"{lang} {name}: {k}" for k in ("empty", "wide") if r[k]]
@@ -91,7 +94,7 @@ def main(out):
             p.screenshot(path=str(out / "sheet.png"), full_page=True)
         b.close()
     print("English left on the Hindi screens:", json.dumps(now))
-    print(*(["FAIL " + x for x in bad] or [f"look audit: {len(SEEN) * 2} photographs, no fault"]), sep="\n")
+    print(*(["FAIL " + x for x in bad] or [f"look audit: {(len(SEEN) + len(REST)) * 2} photographs, no fault"]), sep="\n")
     return 1 if bad else 0
 
 

@@ -5679,9 +5679,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (exN) h += '<div class="gm-home-ex"><div>' + (exN === P.length ? "These are examples, to show how it reads." : "An example is still in the list.") + '</div><button type="button" class="btn-sm gm-action gm-secondary" data-gm="gmHomeMine">Put in my own home</button></div>';
     h += landlordSummary(P);
     h += homeHtml.join("");
-    if (!P.length) h += '<div class="info">Nothing added yet. Add yours with a few short questions, or look at a worked example first.</div>'
-      + tplBtn("gmTplProp()", "See a worked example");
+    if (!P.length) h += '<div class="info">Add yours with a few short questions, or look at a worked example first.</div>';   // the line above has said there is none
     if (!exN) h += '<button class="btn btn-p" data-gm="gmPropAdd">Add a property</button>';
+    if (!P.length) h += '<div style="margin-top:10px">' + tplBtn("gmTplProp()", "See a worked example") + "</div>";
     // keep or sell means something once a home has its value and its rent
     if (P.some(function (p) { return p && num(p.val) && (num(p.rent) || (p.use && p.use !== "letout")); })) h += window.gmPropAdviceHTML(P);
     // the two reading blocks, one tap away (plain-first): the question behind the tab, and the one correction worth knowing
@@ -12664,6 +12664,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function dlChip(n) {
     if (n === 0) return "today";
     if (n === 1) return "tomorrow";
+    if (n >= 730) return "in " + Math.round(n / 365.25) + " years";     // nobody counts 1,910 days
+    if (n > 60) return "in " + Math.round(n / 30.44) + " months";
     if (n > 0) return "in " + n + " days";
     return (-n) + " days late";
   }
@@ -12677,10 +12679,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     }
     return "";
   }
+  // in the calendar file a date keeps the name it was given; on the screen it is read in the person's language
+  function dlName(s) { var m = /^Vaccines for (.+): (.+?)$/.exec(s), T = window.gmT; return m && T && window.gmLocale && gmLocale() ? T("Vaccines") + ": " + m[1] + ", " + T(m[2]) : s; }
   function dlRow(e, move) {
     var n = dlDays(e.date), late = n < 0, act = dlDone(e);
     var h = '<div style="display:flex;align-items:flex-start;gap:9px;margin:9px 0">'
-      + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.45">' + esc(e.name)
+      + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.45">' + esc(dlName(e.name))
       + ' <span style="display:inline-block;font-size:12px;font-weight:800;border-radius:20px;padding:1px 7px;white-space:nowrap;color:' + (late ? "var(--amber)" : "var(--muted)") + ';background:' + (late ? "var(--amberBg)" : "var(--cardAlt)") + '">' + esc(dlChip(n)) + '</span></div>'
       + '<div style="font-size:12px;letter-spacing:.4px;color:var(--muted);margin-top:2px">' + esc(dlSource(e)) + '</div>';
     if (move && late) {
@@ -12696,7 +12700,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       .sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : (p.name < q.name ? -1 : 1); });
     var h = '<div class="section active">';
     if (!open.length) return h + heroHTML("0", "due", "Nothing due. Enjoy it. Dates you add in Goals, Career and Renewals show here.", "") + "</div>";   // no button for an empty list
-    else h += heroHTML(String(dlDays(open[0].date)), "days", esc(open[0].name) + " \u00b7 " + esc(open[0].date), "");
+    else h += (function (n) { var far = n >= 730 ? [Math.round(n / 365.25), "years away"] : n > 60 ? [Math.round(n / 30.44), "months away"] : [n, n === 1 ? "day" : "days"], p = open[0].date.split("-");
+      return heroHTML(String(far[0]), far[1], esc(dlName(open[0].name)) + " \u00b7 " + esc(new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString(window.gmLocale && gmLocale(), { day: "numeric", month: "short", year: "numeric" })), ""); })(dlDays(open[0].date));
     h += '<div style="margin:2px 0 4px"><button class="btn btn-p" data-haptic="success" data-gm="gmCalendarDated">Put all of these in my calendar</button>'
       + '<div style="font-size:12px;color:var(--muted);margin-top:7px">Import into the same calendar each time; changes update the same events.</div></div>';
     h += '<div class="road-col" style="padding:8px 12px;margin-bottom:10px">';
@@ -12977,7 +12982,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (!gmRegionIN()) return top + '<div style="font-size:14px;line-height:1.5;margin-top:4px">Each country has its own schedule. Your doctor or health service has the one for ' + esc(k.name) + '; <a href="https://immunizationdata.who.int/global/wiise-detail-page/vaccination-schedule-for-country_name" target="_blank" rel="noopener noreferrer">see your country\u2019s at the World Health Organization</a>.</div></div>';
     var seen = !!((G("gm_vax", {}) || {})[k.name] || {})._seen, past = plan.filter(function (v) { return v.state === "past"; }), now = plan.filter(function (v) { return v.state === "now"; }), next = plan.filter(function (v) { return v.state === "next"; });
     var one = now[0] || next[0], h = top, n = plan.filter(function (v) { return v.state === "given"; }).length;
-    if (past.length && !seen) h += '<div style="font-size:14px;line-height:1.5;margin-top:4px">Take out ' + esc(k.name) + '\u2019s vaccine card. Has everything due before today been given?</div>'
+    if (past.length && !seen) h += '<div style="font-size:14px;line-height:1.5;margin-top:4px">Take out the vaccine card. Has everything due before today been given?</div>'
       + '<button type="button" class="btn btn-p" style="min-height:44px;margin-top:8px" data-gm="gmVaxAll" data-arg="' + esc(k.name) + '">Yes, all given</button>'
       + '<div style="font-size:14px;color:var(--muted);margin-top:6px">Not sure? Open every visit below and tick only what the card shows.</div>';
     else if (past.length) h += '<div style="font-size:14px;line-height:1.5;margin-top:4px"><b>' + past.length + (past.length === 1 ? ' visit is' : ' visits are') + ' not ticked.</b> A missed dose can usually still be given. Show the card at a health centre or to the doctor.</div>' + vaxRow(k, past[0]);
@@ -13011,8 +13016,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     KID_ACTIONS.forEach(function (x) { if (!list && ka <= x[0]) list = x[1]; });
     var stages = [[2, "0-2: The 1000-day window"], [5, "3-5: Play-based learning"], [12, "6-12: Skills and character"], [17, "13-17: Direction years"], [99, "18+: Launch"]];
     var st = ""; stages.forEach(function (x) { if (!st && ka <= x[0]) st = x[1]; });
-    var done = G("gm_kid_done", {}), q = qKeyNow(), h = '<div class="kid-stage"><div class="ks-t">' + esc(k.name) + ' — age ' + ka + '</div><div class="ks-s">' + st + '</div>' + gmVaxHTML(k)
-      + '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:9px 0 5px">This quarter (' + q + ')</div>';
+    var done = G("gm_kid_done", {}), q = qKeyNow(), h = '<div class="kid-stage"><div class="ks-t">' + '<span>' + esc(k.name) + '</span> \u00b7 <span>age ' + ka + '</span></div><div class="ks-s">' + st + '</div>' + gmVaxHTML(k)
+      + '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:9px 0 5px"><span>This quarter</span> (' + q + ')</div>';
     var three = "", all = list.every(function (t, i) { return !!done[k.name + "|" + q + "|" + i]; });
     list.forEach(function (t, i) {
       var key = k.name + "|" + q + "|" + i, on = !!done[key];
@@ -18769,7 +18774,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     }
     var showPartner = w.two || (window.P && P.pdob);
     var fold = '<details class="road-col gm-work" style="margin:10px 0 14px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Your work calendars '
-      + '<span style="font-weight:500;color:var(--muted);font-size:12px">\u00b7 one edit here replans everything below</span></summary>'
+      + '<span class="gm-calm-sum">one edit here replans everything below</span></summary>'
       + '<div style="margin-top:10px">'
       + (!window.P || !P.pdob ? '<label style="font-size:12.5px"><input type="checkbox" id="gmw_two"' + (w.two ? " checked" : "") + '> Plan for two</label>' : "")
       + gmWorkPersonHTML("me", "Me", w.me)
