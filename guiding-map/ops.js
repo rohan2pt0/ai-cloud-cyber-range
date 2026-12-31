@@ -23733,6 +23733,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       var n = b.nextSibling; if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^\s*·\s*/, "");
       b.parentNode.removeChild(b);
     });
+    if (!pic && !f.target && next.id === "fine") next = window.gmLifeNext({})[0];   // no map drawn yet: never say it is on track
     if (pic) {   // the picture leads, but short: each kind against its healthy band folds under one line, so Do this next is in view on a phone
       var rows = [].slice.call(pic.querySelectorAll(".gm-mix-row"));
       if (rows.length) {

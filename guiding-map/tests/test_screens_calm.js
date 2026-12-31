@@ -23,6 +23,16 @@ setTimeout(() => {
   ok("Playbook: five steps, folded, each with its number", [...s.querySelectorAll(".gm-pb > details.okr-card > summary, .gm-pb details.okr-card > summary")].filter(x => /^[1-5]\. /.test(x.textContent.trim())).length === 5);
   away.window.goTab("book"); away.window.renderAll(); s = away.window.document.getElementById("sections"); const uk = s.textContent;
   ok("Playbook: a costly loan comes first, and outside India nothing is only true in India", /Pay off the loans/.test(s.querySelector(".gm-pb-next").textContent) && !/GST|SEBI|old and the new tax/.test(uk) && !s.querySelector(".gm-pb details b b"), s.querySelector(".gm-pb-next").textContent);
+  // one fact, one figure: the Playbook says the cushion Money says, for a real profile too
+  const W = away.window, open2 = t => { W.goTab(t); W.renderAll(); return W.document.getElementById("sections"); }, money = W.gmMoneyView("household").liquid, cu = W.gmCushion("household");
+  ok("Playbook: the emergency money is the one Money shows", cu && cu.liquid === money && open2("book").textContent.includes("You have " + W.eval("money(" + money + ")")), money + " " + open2("book").querySelector(".road").textContent.slice(0, 200));
+  { const x = W.gmLifeNext({}); ok("Life: nothing typed asks for it", x[0].id === "inputs"); }
+  s = show("life"); { const t = s.textContent; ok("Life: it never says on track above a map that is not drawn", !(/Add your age and income to draw your map/.test((s.querySelector(".gm-hero") || {}).textContent || "") && /Your map is on track/.test(t)), t.slice(0, 200)); }
+  s = show("cal"); ok("Check-ups: the next one is open, the others wait in one line", s.querySelectorAll(".section > .cal-q").length === 1 && s.querySelectorAll(".gm-cal-rest .cal-q").length === 3 && !s.querySelector(".gm-cal-rest").open, s.querySelectorAll(".cal-q").length);
+  ok("Check-ups: plain words and no company's name", !/Thyrocare|Healthians|HbA1c|\bCBC\b|\bLFT\b|\bTSH\b|USPSTF|percentile/i.test(s.textContent));
+  ok("Check-ups: no children's visit for someone without children", !/children/i.test([...s.querySelectorAll(".cal-qt")].map(x => x.textContent).join()), [...s.querySelectorAll(".cal-qt")].map(x => x.textContent).join(" | "));
+  s = show("score"); const card = s.cloneNode(true); card.querySelectorAll("details > :not(summary)").forEach(x => x.remove()); ok("Scorecard: goals anyone could have, in plain words", !/VO.max|second residency|Ikigai|antifragil|optionality|redundancy|roll-up|quartile/i.test(card.textContent) && /is your lowest part/.test(card.textContent), card.textContent.slice(0, 400));
+  s = show("kids"); ok("Kids: never 0 of 0", !/0\s*\/\s*0/.test(s.textContent));
   const title = f => fs.readFileSync(path.join(M, f), "utf8").match(/<title>([^<]*)/)[1];
   ok("one page is called Command Center, the other All apps", /Command Center/.test(title("command/index.html")) && !/Command Center/.test(title("hub.html")) && /All apps/.test(title("hub.html")), title("hub.html"));
   ok("no page errors", !errs.length, errs.join(" | "));
