@@ -10645,7 +10645,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     // time, the Stack and the Playbook
     { id: "quarters", k: ["q1", "q2", "q3", "q4", "quarters", "quarter"], t: "Q1 to Q4 (quarters of the year)", d: "The year split into four three-month blocks. In India's financial year Q1 is April to June, Q2 July to September, Q3 October to December and Q4 January to March." },
     { id: "stacklayers", k: ["l0", "l1", "l2", "l3", "l4"], t: "Layers 0 to 4 of the Stack", d: "The Stack's five layers, lowest first: L0 identity and safety, L1 trust, L2 flow, L3 compounding, L4 optionality. Finish a lower layer before you start the next." },
-    { id: "stages", k: ["s1", "s2", "s3", "s4", "s5"], t: "S1 to S5 (the Playbook money sequence)", d: "The five stages of the money Playbook, in order: S1 protect, S2 automate, S3 expand, S4 systemize, S5 multiply. S1 protect first; finish a stage before the next." },
+    { id: "stages", k: ["s1", "s2", "s3", "s4", "s5"], t: "The five steps of the Playbook", d: "In order: be safe, save first, earn more, let it run, grow. Finish one before you begin the next." },
     // health and everyday tech
     { id: "vo2max", k: ["vo2max", "vo2 max"], t: "VO2max", d: "The most oxygen your body can use during hard exercise. It is one of the strongest predictors of long life, and short hard intervals raise it." },
     { id: "json", k: ["json"], t: "JSON (a plain data file)", d: "A simple text format that stores data as labelled values, so a program can read and write it. Think of it as a spreadsheet saved as plain text." },

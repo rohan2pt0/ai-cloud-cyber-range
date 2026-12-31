@@ -1,9 +1,10 @@
 // test_screens_calm (owner 2026-12-27: mend every flaw a person would see): Plan opens the nearest stage and folds what comes after; Growth folds the
-// boxes for bringing numbers in and stays as it was left; and only one page is called Command Center. Fake data, no network.
+// boxes for bringing numbers in and stays as it was left; the Playbook speaks plainly; and only one page is called Command Center. Fake data, no network.
 const fs = require("fs"), path = require("path"), { JSDOM, VirtualConsole } = require("jsdom"), M = path.join(__dirname, "..");
 let P = 0, F = 0; const ok = (n, c, d) => { if (c) P++; else { F++; console.log("FAIL " + n + (d !== undefined ? " :: " + String(d).slice(0, 300) : "")); } };
 const errs = [], vc = new VirtualConsole(); vc.on("jsdomError", e => { if (!/Not implemented/.test(e.message)) errs.push(e.message); });
-const dom = new JSDOM(fs.readFileSync(path.join(M, "index.html"), "utf8"), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://app.example/index.html", virtualConsole: vc, beforeParse(w) { w.matchMedia = q => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); w.scrollTo = () => {}; w.localStorage.setItem("gm_mine_done", "true"); } });
+const boot = prof => new JSDOM(fs.readFileSync(path.join(M, "index.html"), "utf8"), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://app.example/index.html", virtualConsole: vc, beforeParse(w) { w.matchMedia = q => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); w.scrollTo = () => {}; w.localStorage.setItem("gm_mine_done", "true"); if (prof) { w.localStorage.setItem("gm_quick_done", "true"); w.localStorage.setItem("sovP", JSON.stringify(Object.assign({ name: "Fake", kids: [], ret: 67, tsav: 10, example: false }, prof))); } } });
+const dom = boot(), away = boot({ country: "United Kingdom", cur: "GBP", dob: "1986-05-15", gross: 3500, net: 3000, exp: 1000, sav: 500, nw: 500, loans: [{ type: "Card <b>x</b>", remaining: 900, rate: 30, emi: 40, tenure: 24 }] });
 setTimeout(() => {
   const w = dom.window, d = w.document, sec = () => d.getElementById("sections"), show = t => { w.goTab(t); w.renderAll(); return sec(); };
   let s = show("plan"); const open = s.querySelectorAll(".road > .road-col"), later = s.querySelector("details.gm-plan-later");
@@ -16,6 +17,12 @@ setTimeout(() => {
   ok("Growth: the paste box and every source are in it", bring.querySelector(".gm-reader textarea") && bring.querySelectorAll(".kc button").length >= 5 && !s.querySelector(".gm-reader:not(.gm-bring .gm-reader)"), bring.querySelectorAll(".kc button").length);
   ok("Growth: the forecast and the routine are not", !bring.querySelector("#routine-progress") && !!s.querySelector("#routine-progress"));
   w.gmFoldKeep("_gmBring", true); s = show("growth"); ok("Growth: open, it stays open when the page is drawn again", s.querySelector("details.gm-bring").open);
+  s = show("book"); const said = s.querySelector(".gm-pb").textContent, next = s.querySelector(".gm-pb-next");
+  ok("Playbook: one next step, with an amount or a plain ask, and one door", next && next.querySelectorAll("button").length === 1 && next.querySelector(".road-i").textContent.length > 20 && s.querySelectorAll(".gm-pb-bar [aria-current]").length === 1, next && next.textContent);
+  ok("Playbook: none of the words that hid it", !/\bS[1-5]\b|gate\b|Systemi|Multiply|Avalanche|kaizen|SOP\b|drawdown|satellite|investable|ruin risk/i.test(said), (said.match(/.{20}(\bS[1-5]\b|gate\b|Systemi|Multiply|Avalanche|kaizen|SOP\b|drawdown|satellite|investable|ruin risk).{10}/i) || [""])[0]);
+  ok("Playbook: five steps, folded, each with its number", [...s.querySelectorAll(".gm-pb > details.okr-card > summary, .gm-pb details.okr-card > summary")].filter(x => /^[1-5]\. /.test(x.textContent.trim())).length === 5);
+  away.window.goTab("book"); away.window.renderAll(); s = away.window.document.getElementById("sections"); const uk = s.textContent;
+  ok("Playbook: a costly loan comes first, and outside India nothing is only true in India", /Pay off the loans/.test(s.querySelector(".gm-pb-next").textContent) && !/GST|SEBI|old and the new tax/.test(uk) && !s.querySelector(".gm-pb details b b"), s.querySelector(".gm-pb-next").textContent);
   const title = f => fs.readFileSync(path.join(M, f), "utf8").match(/<title>([^<]*)/)[1];
   ok("one page is called Command Center, the other All apps", /Command Center/.test(title("command/index.html")) && !/Command Center/.test(title("hub.html")) && /All apps/.test(title("hub.html")), title("hub.html"));
   ok("no page errors", !errs.length, errs.join(" | "));
