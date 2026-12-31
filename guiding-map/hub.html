@@ -2,7 +2,6 @@
 <html lang="en" data-aura="calm">
 <head>
 <meta charset="utf-8">
-<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-547daPXdGz7SWumWsv6UzAuzcdNpmsEUtMxi+OrpbgQ=' 'sha256-BNyvo+9ZGfTEqQT4bWdttJivBtkg/jSYItrlHRTTKK4=' 'sha256-VaG+W6w4tkF9SX4WyGjJImzm6t//i56ODOhQVBoP/Uc=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-twhIolClSx3T1GeIEZ5x50ZFL7Up2n0mjAiOGVcD0rI='; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SecuRAX: All apps</title>
 <meta name="description" content="Every SecuRAX app in one place: your AI, your health check, your vault, your Life OS and the documentation.">
@@ -11,6 +10,7 @@
 if(document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')){document.documentElement.classList.add("sx-wait");setTimeout(function(){document.documentElement.classList.remove("sx-wait")},1500)}</script>
 <!-- sx-egress:start -->
 <script>
+(function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src 'self' 'sha256-547daPXdGz7SWumWsv6UzAuzcdNpmsEUtMxi+OrpbgQ=' 'sha256-7KNKNEB9DAAJU9zvKMMVGbc95G9GzF0TY4ZMW2t8hoY=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-twhIolClSx3T1GeIEZ5x50ZFL7Up2n0mjAiOGVcD0rI='; worker-src 'self'; object-src 'none'; base-uri 'self'"; document.head.appendChild(m); })();
 window.SX_OWN_ONLY = 1;
 /* gm:egress */
 /* SXEgress: where this page may send anything at all (threat model `egress`, 2026-12-28). The published policy has to allow every address,
@@ -616,7 +616,7 @@ window.SX_OWN_ONLY = 1;
   // list on this device, and a machine that is up names the others, so nothing is ever typed here.
   var mineUp = false;
   function phoneWords(){
-    setText("postureText", "Your apps");
+    setText("postureText", "Your apps, without a laptop");
     setText("postureSub", "All of these open on this device. Chat and live health join in when your laptop or server answers.");
   }
   function paintMine(r){
