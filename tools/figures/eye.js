@@ -33,3 +33,6 @@ export const shadeOf = `{ float ambientOcclusion = mix(texture2D(aoMap, vAoMapUv
       sheenSpecularIndirect *= ambientOcclusion;
       #endif
       }`;
+// Where the left hand is in the body's picture (depth.py, HAND): all the women share one place, all the men another
+export const HAND = { w: [0, 0, 0.2, 0.26], m: [0, 0.81, 0.25, 1] };
+export const handSkin = b => `vec2 hb = vec2(min(vMapUv.x, 1. - vMapUv.x), vMapUv.y); hb = (hb - vec2(${b[0].toFixed(2)}, ${b[1].toFixed(2)})) / vec2(${(b[2] - b[0]).toFixed(2)}, ${(b[3] - b[1]).toFixed(2)}); float inHand = step(0., hb.y) * step(hb.y, 1.) * step(hb.x, 1.); diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uFace, hb).rgb, inHand); vec3 handN = texture2D(uFaceN, hb).xyz; if (vMapUv.x > .5) handN.x = 1. - handN.x;`;
