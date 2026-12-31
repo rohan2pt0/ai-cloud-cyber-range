@@ -1611,7 +1611,7 @@ html.gm-still .sx-wait>i{animation:none;opacity:.7}html.gm-still :is(.sx-wait>i,
     if (document.getElementById("sxDemo") || !document.body) return;
     var b = document.createElement("div"), s = document.createElement("span"), a = document.createElement("button");
     b.id = "sxDemo"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Example life");
-    b.style.cssText = "position:fixed;z-index:430;left:12px;bottom:calc(104px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 108px);padding:4px 4px 4px 16px;border-radius:999px;background:#1b1a18;color:#fff;font:600 15px/1.25 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)";
+    b.style.cssText = "position:fixed;z-index:430;left:12px;bottom:calc(90px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(calc(100vw - 24px),400px);box-sizing:border-box;padding:4px 4px 4px 16px;border-radius:999px;background:#1b1a18;color:#fff;font:600 15px/1.25 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)";
     s.textContent = "Example. Nothing is saved"; a.type = "button"; a.textContent = "Start mine";
     a.style.cssText = "min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#1b1a18;font:700 15px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap";
     a.addEventListener("click", function () { location.replace(location.pathname); });

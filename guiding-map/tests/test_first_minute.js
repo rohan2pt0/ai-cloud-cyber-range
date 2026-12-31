@@ -25,6 +25,23 @@ async function open(at, o = {}) {
   ok("a date: the days left, and it is kept", /30 days left/.test(b.say()) && JSON.parse(b.w.localStorage.getItem("gm_inbox"))[0].due === iso, b.say()); ok("and it reaches the dates", b.w.gmDatedItems().some(x => x.date === iso && /Passport/.test(x.name)));
   const c = await open(at); c.tap("My family\u2019s safety"); c.tap("Not really"); ok("one page, five lines, never a password", c.sheet().querySelectorAll("li").length === 5 && /never a password/.test(c.say())); c.tap("Put it on my list"); ok("on the list, and the app opens", !c.sheet() && /One page for my family/.test(c.w.localStorage.getItem("gm_inbox")));
 
+  // what they said was on their mind is what Today opens with (owner 2026-12-31: "this is where user first experiences the life OS")
+  const next = q => (q.d.querySelector("#sections .gm-t2-next") || {}).textContent || "";
+  ok("their family's safety is the next step, not a password manager", /what was on your mind/.test(next(c)) && /One page for my family/.test(next(c)) && /Doctor, medicines and blood group/.test(next(c)), next(c));
+  c.d.querySelector("#sections .gm-t2-next .btn-p").click(); ok("done: it goes, and the groundwork comes in everyday words", !/One page for my family/.test(next(c)) && /Let one app remember your passwords/.test(next(c)) && !/lowest unfinished|16\+/.test(next(c)), next(c));
+  ok("nothing is called fine before anything is known", /Your numbers · add yours when you like/.test(c.d.getElementById("sections").textContent) && !/all fine/.test(c.d.getElementById("sections").textContent));
+  const g = await open(at); g.tap("Money worries"); g.w.gmMindGot("exp:45000"); g.w.gmMindGot("sav:120000"); g.tap("Put it on my list"); ok("a money worry keeps the step it was given", !g.sheet() && /Move a small fixed amount to savings/.test(next(g)), next(g));
+  const h = await open(at); h.tap("Papers and dates I might miss"); h.tap("Something else"); ok("something else is asked what it is, first", /What should I remember/.test(h.say())); h.tap("Next"); ok("nothing typed: it waits", /What should I remember/.test(h.say()));
+  h.d.getElementById("gmMindName").value = "Fake <b>lease</b>"; h.tap("Next"); ok("then when, by its own name, as plain words", /Fake <b>lease<\/b>: when is it due/.test(h.say()) && !h.sheet().querySelector(".gm-mine-h b"), h.say());
+  h.tap("I don\u2019t know the date"); h.tap("Open my day"); ok("and it is kept by that name", JSON.parse(h.w.localStorage.getItem("gm_inbox"))[0].t === "Fake <b>lease</b>" && /Fake <b>lease<\/b>/.test(next(h)), next(h));
+
+  // behind every door, before anything is known: no invented figure passes for the person's own (2026-12-31)
+  const e0 = await open(at); e0.tap("Skip, open the app"); const at1 = x => { e0.w.goTab(x); return e0.d.getElementById("sections").textContent; };
+  const m0 = at1("money"); ok("Money says it is an example, and the one step is to put in yours", /An example family/.test(m0) && /Start here/.test(m0) && /Put in your own numbers/.test(m0) && !/biggest risk first/.test(m0), m0.slice(0, 300));
+  ok("Score says so too", /An example until your own numbers are in/.test(at1("score"))); ok("and the Wheel", !/from your numbers/.test(at1("wheel"))); ok("and the warning signs", /none seen yet/.test(at1("risk")));
+  ok("with their own numbers in, it is theirs", (g.w.goTab("money"), !/An example family/.test(g.d.getElementById("sections").textContent)));
+  for (const l of ["hi", "mr", "gu"]) { const c0 = a.w.GM_I18N[l].strings, miss = ["What\u2019s on your mind today?", "Money worries", "My family\u2019s safety", "Put it on my list", "One page fixes most of it.", "Put in your own numbers"].filter(x => !c0[x]); ok(l + ": the first minute is in the person's language", !miss.length, miss); }
+
   // the example life, on a machine where a real life is kept and which pairs new pages by itself
   const mine = { sovP: JSON.stringify({ name: "Zorblax", example: false }), gm_inbox: '[{"id":"r","t":"Zorblax thing"}]', gm_mine_done: "true", gm_lock: '{"on":1}', gm_sync_cfg: JSON.stringify({ url: "https://sync.securax.localhost/sync", key: "fake", user: "me" }) };
   for (const where of ["https://box-1.tail0000.ts.net/?demo", "https://site.example.test/app/?demo"]) {
