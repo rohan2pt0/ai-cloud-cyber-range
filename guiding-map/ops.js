@@ -1816,7 +1816,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return { at: Date.now(), left: left };
   };
   window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} window.gmToPage("presence.html"); };
-  window.gmHeart = function () { window.gmToPage("scan.html#heart"); }; window.gmTrainerSees = function () { window.gmToPage("scan.html#train"); }; window.gmHands = function () { window.gmToPage("wall/hands.html"); };   // a finger on the camera (threat model your-heart); practice anyone may open
+  window.gmHeart = function () { window.gmToPage("scan.html#heart"); }; window.gmTrainerSees = function () { window.gmToPage("scan.html#train"); }; window.gmHands = function () { var l = window.gmLang ? gmLang() : ""; window.gmToPage("wall/hands.html" + (/^[a-z]{2}$/.test(l) ? "#l-" + l : "")); };   // a finger on the camera (threat model your-heart); practice anyone may open
   window.gmGlobe = function () { window.gmToPage("wall/index.html"); };   // the public earth: nothing of the person is on it (threat model living-globe)
   // Everything you can walk into, on one page of pictures (owner 2026-12-30: "I could not find any options to do so": the globe and the heart were only in Find).
   // One list: a new scene is added here with its own picture, and More, the Menu and Find lead to it.

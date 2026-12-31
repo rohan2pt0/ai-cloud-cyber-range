@@ -6115,7 +6115,7 @@
       "added": "2026-12-31",
       "due": "2027-01-20",
       "state": "open",
-      "next": "The scanner, the incident clock, presence, Hands that save, the phone remote and All apps have no translations. Give them one small shared reader of the app's own language files (i18n/<page>.<lang>.json, fetched when needed), Hands that save first: it is the one read in a hurry."
+      "next": "The scanner, the incident clock, presence, the phone remote and All apps have no translations. Hands that save has Hindi, Marathi and Gujarati since 31 Dec 2026 (wall/hands-words.js, written by hand; a native speaker who knows first aid still has to read them). Next: the scanner, then the rest, the same way."
     },
     {
       "id": "egress-every-page",
