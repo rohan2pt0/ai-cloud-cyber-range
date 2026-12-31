@@ -1,5 +1,5 @@
 // One small reader for the pages beside the app (owner 2026-12-31): each page keeps its own lines in English, and this puts the person's language in their place as they
-// appear. A page brings its table: [English, Hindi, Marathi, Gujarati], one line each, with {n} or {m} where a number stands. What has no line stays as it is. It reads
+// appear. A page brings its table: [English, Hindi, Marathi, Gujarati], one line each, with {n} or {m} where a number stands and {a} or {b} where a name or a time does. What has no line stays as it is. It reads
 // only which language the app speaks; it keeps nothing, asks for nothing and sends nothing, and text is only ever set as text.
 const AT = { hi: 1, mr: 2, gu: 3 }, ATTRS = ["aria-label", "placeholder", "title"];
 /** The app's language, else the first of the phone's that this can speak; "en" when neither. */
@@ -7,8 +7,11 @@ export function language(app, phone) { for (const l of [app, ...(phone || [])]) 
 /** A line turned: whole first, then with its numbers, then sentence by sentence; one sentence without a line leaves the whole as it was, never half and half. */
 export function turner(words, lang) {
   const c = AT[lang], T = new Map(c ? words.map(w => [w[0], w[c]]) : []);
+  // a line with a name or a time in it: "Next: {a}, by {b}". What stands in the slot is turned too when it has a line, else it stays as it is
+  const slots = !c ? [] : words.filter(w => w[0].includes("{a}")).map(w => [new RegExp("^" + w[0].split(/\{[ab]\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.+?)") + "$"), w[c]]);
+  const slot = s => { for (const [re, t] of slots) { const m = re.exec(s); if (m) return t.replace(/\{([ab])\}/g, (_, k) => { const v = m[k === "a" ? 1 : 2]; return one(v) || v; }); } return ""; };
   const one = s => { const hit = T.get(s); if (hit) return hit; const n = [], key = s.replace(/\d+(?:\.\d+)?/g, d => { n.push(d); return n.length === 1 ? "{n}" : "{m}"; }), t = n.length && n.length < 3 && T.get(key); return t ? t.replace("{n}", () => n[0]).replace("{m}", () => n[1]) : ""; };
-  return text => { const s = String(text).trim(); if (!c || !/[A-Za-z]/.test(s)) return ""; const whole = one(s); if (whole) return whole; const parts = s.split(/(?<=[.!?]) +/); if (parts.length < 2) return ""; const all = parts.map(one); return all.every(Boolean) ? all.join(" ") : ""; };
+  return text => { const s = String(text).trim(); if (!c || !/[A-Za-z]/.test(s)) return ""; const whole = one(s) || slot(s); if (whole) return whole; const parts = s.split(/(?<=[.!?]) +/); if (parts.length < 2) return ""; const all = parts.map(p => one(p) || slot(p)); return all.every(Boolean) ? all.join(" ") : ""; };
 }
 /** Wears the language: now, and for every line the page writes later. */
 export function wear(words, doc = document) {

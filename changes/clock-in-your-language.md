@@ -1,0 +1,1 @@
+**The incident clock speaks your language:** who must be told, by when and what to answer, in Hindi, Marathi and Gujarati. The notice that goes to the regulator stays in English. Every duty in the rules has its words, held by a test.

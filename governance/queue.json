@@ -6115,7 +6115,7 @@
       "added": "2026-12-31",
       "due": "2027-01-20",
       "state": "open",
-      "next": "Hands that save and the scanner speak Hindi, Marathi and Gujarati since 31 Dec 2026 (wall/hands-words.js and scan/words.js, written by hand; a native speaker still has to read both, and for Hands that save one who knows first aid). The incident clock, presence, the phone remote and All apps have no translations. Next: the incident clock, then the rest: a table of lines beside the page, put in place by words-live.js."
+      "next": "Hands that save, the scanner and the incident clock speak Hindi, Marathi and Gujarati (wall/hands-words.js, scan/words.js, clock/words.js, written by hand; a native speaker still has to read all three: for Hands that save one who knows first aid, for the clock one who knows the regulators' own words). Presence, the phone remote and All apps have no translations. Next: the phone remote, then the rest: a table of lines beside the page, put in place by words-live.js."
     },
     {
       "id": "egress-every-page",

@@ -65,3 +65,16 @@ def test_the_lost_device_playbook_ships_with_its_critical_steps():
     steps = {s["id"]: s for s in PLAYBOOKS["lost-device"]["steps"]}
     for sid in ("triage-what", "contain-wipe", "contain-sessions", "contain-estate", "report-assess", "learn-retro"):
         assert steps[sid]["critical"] is True, sid
+
+
+def test_a_notice_without_an_hour_says_now_and_never_overdue(tmp_path, monkeypatch, capsys):
+    """Found in the drill of 1 January 2027: "without delay" was shown as OVERDUE in the minute the case opened, before anyone could have been late."""
+    from governance import incident
+    monkeypatch.setenv("SECURAX_INCIDENT_DIR", str(tmp_path))
+    monkeypatch.setattr(incident, "_mirror_push", lambda *a, **k: None)
+    assert incident.main(["open", "Drill", "--regulators", "dpdp,cert-in"]) == 0
+    out = capsys.readouterr().out
+    assert "OVERDUE" not in out and out.count("🔴 NOW") == 2 and "the rule gives no hour" in out
+    assert incident.main(["due"]) == 2, "it still alerts"
+    out = capsys.readouterr().out
+    assert out.count("DO NOW") == 2 and "OVERDUE" not in out
