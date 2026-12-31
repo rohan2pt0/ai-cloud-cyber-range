@@ -30,7 +30,7 @@
   "gmOdSyncOff": {"level": "ask", "what": "OneDrive sync and its key", "window": "30 minutes, because it is a key"},
   "gmLmReset": {"level": "ask", "what": "a person's own order of the screens"},
   "gmMsOff": {"level": "ask", "what": "the Microsoft connection", "window": "30 minutes, because it is a sign-in"},
-  "gmPersonalFeedOff": {"level": "ask", "what": "the private calendar link", "no_undo": "a link that was turned off must stay dead: someone may have copied it"},
+  "gmPersonalFeedOff": {"level": "ask", "what": "the private calendar link", "asks": "gm-feed-off", "no_undo": "a link that was turned off must stay dead: someone may have copied it"},
   "gmReadingStop": {"level": "ask", "what": "reading of bank messages", "no_undo": "messages the person stopped sharing are not kept"},
   "gmSealOff": {"level": "ask", "what": "sealed sync", "no_undo": "nothing is lost; it can be sealed again at once"},
   "gmLockDisable": {"level": "ask", "what": "the privacy lock", "no_undo": "nothing is lost; it is turned on again in the same place"},
