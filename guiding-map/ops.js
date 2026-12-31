@@ -9081,7 +9081,6 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     gmSyncOff: ["Stop syncing this device?", "This device stops sharing changes with your other devices.", "Everything on it stays, and so does the copy on your machine. You can undo this for seven days.", "Stop syncing", "Keep syncing"],
     gmOdSyncOff: ["Stop OneDrive sync here?", "This device stops sharing changes with your other devices, and it forgets the key that opens the shared copy.", "Everything on it stays. You can undo this for thirty minutes; after that, join again by scanning from another device.", "Stop syncing", "Keep syncing"],
     gmMsOff: ["Disconnect Microsoft?", "Your calendar, tasks, mail and notes from Microsoft leave this app, and OneDrive copies pause.", "Nothing is deleted at Microsoft. To come back, sign in again.", "Disconnect", "Stay connected"],
-    gmReadingStop: ["Stop reading bank messages?", "New spending is no longer picked up, and messages waiting for your answer are cleared.", "What you already saved stays. You can start again on the Money tab.", "Stop reading", "Keep reading"],
     gmLmReset: ["Back to the normal order?", "What you moved, pinned or hid on your screens goes back to how it came.", "None of your data changes. You can undo this for seven days.", "Reset the order", "Keep my order"]
   };
   window.gmAskFirst = function (fn) {
@@ -21452,7 +21451,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (!was) { was = document.createElement("p"); was.id = "gmReading"; was.setAttribute("role", "note");
       was.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;max-width:64ch;margin:24px auto;padding:0 16px;font-size:16px;line-height:1.5;text-align:center;color:var(--text)"; home.parentNode.insertBefore(was, home.nextSibling); }
     var say = "Your " + on.join(" and ") + " are being read on this device.";
-    if (was.getAttribute("data-say") !== say) { was.setAttribute("data-say", say); was.innerHTML = "<span>" + esc(say) + '</span><button type="button" class="gm-quiet" style="min-height:44px" data-gm="gmAskFirst" data-arg="gmReadingStop">Stop</button>'; }
+    if (was.getAttribute("data-say") !== say) { was.setAttribute("data-say", say); was.innerHTML = "<span>" + esc(say) + '</span><button type="button" class="gm-quiet" style="min-height:44px" data-gm="gmReadingStop">Stop</button>'; }
   };
   /* ── Start simple (owner, 2026-11-14): "literally confused where to start", "too heavy" ───────────────────────────────
      Until the person asks for everything: Today keeps the rings, the three for today and the one next step, and folds the
