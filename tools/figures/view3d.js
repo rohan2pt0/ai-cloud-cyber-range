@@ -4,7 +4,7 @@
 //   npm i three@0.188.0 esbuild && npx esbuild view3d.js --bundle --minify --format=iife --legal-comments=eof --outfile=../../guiding-map/moves/3d/view.js
 // One picture surface for the whole session: moves are loaded into it ahead of time and swapped, so there is no gap and no second graphics context.
 // It draws what it is told: which move, how many seconds into it, and from where. The clock, the words and the safety rules stay with the coach.
-import { ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster, RingGeometry, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer } from "three";
+import { ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Group, HemisphereLight, LinearFilter, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster, RingGeometry, Scene, ShaderMaterial, ShadowMaterial, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, WebGLRenderer } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { load as figure } from "../anatomy/figure.js";
 import { person, today } from "../anatomy/person.js";
@@ -37,7 +37,7 @@ window.SXView3D = function (canvas, tier) {
   const ring = new Mesh(new RingGeometry(0.22, 0.27, 48).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0x2f7bf6, transparent: true, opacity: 0.95 })); ring.visible = false; scene.add(ring);
 
   const cam = new PerspectiveCamera(30, 1, 0.1, 40), all = new Map(), q1 = new Quaternion(), q2 = new Quaternion(), q3 = new Quaternion(), ray = new Raycaster();
-  let gone = false, now = null, rm = null, w = 0, h = 0, yaw = 0.75, up = 0.16, far = 1; const tmp = new Vector3(); const TV = /Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent); let sharp = TV ? 0.75 : Math.min(window.devicePixelRatio || 1, lite ? 1.5 : tier === "hi" ? 2.5 : 2);
+  let gone = false, now = null, rm = null, card = null, w = 0, h = 0, yaw = 0.75, up = 0.16, far = 1; const tmp = new Vector3(); const TV = /Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent); let sharp = TV ? 0.75 : Math.min(window.devicePixelRatio || 1, lite ? 1.5 : tier === "hi" ? 2.5 : 2);
 
 
   // One file holds him and all his moves, so a new move is ready at once. Two bodies on the same skeleton (tools/anatomy): the ordinary person, whom
@@ -122,6 +122,19 @@ window.SXView3D = function (canvas, tier) {
         me.drawn = false; on.frame(t); if (!me.drawn) r.render(scene, cam);
       });
     },
+    // The filmed trainer in the room (owner 2027-01-01), on a flat card as tall as he is, always turned to the person. The drawn one waits behind him: with no film he is simply there
+    flat(c) {
+      if (!c || !rm) { if (card) card.visible = false; if (now) now.root.visible = true; return; }
+      if (!card) {
+        card = new Group(); const g = new PlaneGeometry(1, 1), b = document.createElement("canvas"); b.width = b.height = 64; const x = b.getContext("2d"), s = x.createRadialGradient(32, 32, 2, 32, 32, 32); s.addColorStop(0, "rgba(0,0,0,.42)"); s.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = s; x.fillRect(0, 0, 64, 64);
+        card.man = new Mesh(g, new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: null } }, vertexShader: "varying vec2 q; void main(){ q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+          fragmentShader: "uniform sampler2D t; varying vec2 q; void main(){ float a = smoothstep(.12, .88, texture2D(t, vec2(q.x, q.y * .498 + .001)).g); if (a < .01) discard; gl_FragColor = vec4(texture2D(t, vec2(q.x, q.y * .498 + .501)).rgb, a); }" }));
+        card.shade = new Mesh(g, new MeshBasicMaterial({ map: new CanvasTexture(b), transparent: true, depthWrite: false })); card.shade.rotation.x = -Math.PI / 2; card.shade.position.y = 0.004; card.man.renderOrder = 2; card.add(card.shade, card.man); scene.add(card);
+      }
+      const u = card.man.material.uniforms.t; if (!u.value || u.value.image !== c.v) { if (u.value) u.value.dispose(); const n = u.value = new Texture(c.v); n.generateMipmaps = false; n.minFilter = n.magFilter = LinearFilter; }
+      u.value.needsUpdate = true; card.man.scale.set(c.w, c.h, 1); card.man.position.y = c.h / 2 - c.low; card.shade.scale.set(c.w * 1.1, Math.min(0.7, c.w * 0.6), 1); card.position.copy(set.position);
+      r.xr.getCamera().getWorldPosition(tmp); card.rotation.y = Math.atan2(tmp.x - card.position.x, tmp.z - card.position.z); card.visible = rm.placed; if (now) now.root.visible = false;
+    },
     again() { if (rm) { rm.placed = rm.hit = false; set.visible = false; } },
     turn(dx, dy) { if (rm) { set.rotation.y += dx * 0.009; return; } yaw -= dx * 0.009; up = Math.max(-0.05, Math.min(1.35, up + dy * 0.007)); }, zoom(k) { far = Math.max(0.45, Math.min(1.6, far * k)); }, yaw: () => yaw,
     where(bone) { const b = now && now.bones[bone]; return b ? b.getWorldPosition(new Vector3()).toArray() : null; },   // for the test that he moves without a jump
@@ -130,6 +143,6 @@ window.SXView3D = function (canvas, tier) {
     // The muscle under a finger (0 to 1 across the picture and down it): its name, what it is fastened to, what it does and how hard it works now
     touch(x, y) { if (!now || rm) return null; ray.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), cam); const h = now.f.pick(ray); now.f.light(h && h.kind === "muscle" ? h.id : null); return h; },
     calm() { if (now) now.f.light(null); }, muscles: () => (now ? now.f.muscles : []), layer(k) { if (now) now.f.layer(k); }, only(ids) { if (now) now.f.only(...(ids || [])); },
-    end() { gone = true; for (const k in men) if (men[k]) men[k].then(f => f.drop(), () => {}); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { if (m.map) m.map.dispose(); m.dispose(); } }); if (scene.environment) scene.environment.dispose(); key.dispose(); r.dispose(); r.forceContextLoss(); }
+    end() { gone = true; for (const k in men) if (men[k]) men[k].then(f => f.drop(), () => {}); if (card && card.man.material.uniforms.t.value) card.man.material.uniforms.t.value.dispose(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { if (m.map) m.map.dispose(); m.dispose(); } }); if (scene.environment) scene.environment.dispose(); key.dispose(); r.dispose(); r.forceContextLoss(); }
   };
 };

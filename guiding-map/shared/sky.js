@@ -1359,6 +1359,8 @@
       S.consAt = performance.now();
       if (isStill()) { paint(S, now, true); clearTimeout(S.consT); S.consT = setTimeout(function () { S.consAt = 0; paint(S, Date.now(), true); }, 6000); }
     }
+    // The top bar has no room for a line: it pushed the name and the buttons aside, and stayed (owner's phone, 2027-01-01). There it is said in a small message instead
+    if (s.tagName === "HEADER") { if (window.gmToast) window.gmToast(line); return line; }
     if (!el) { el = s.ownerDocument.createElement("div"); el.className = "sx-sky-line"; el.setAttribute("role", "status"); s.appendChild(el); }
     el.textContent = line; el.classList.add("on"); clearTimeout(el.__t); el.__t = setTimeout(function () { el.classList.remove("on"); }, 6000);
     return line;
