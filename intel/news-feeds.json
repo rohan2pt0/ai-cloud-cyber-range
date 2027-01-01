@@ -1,13 +1,17 @@
 {
- "note": "Who picks and who reports, for the morning news (intel/newswatch.py). Each maker publishes this feed for readers. Only which stories they chose is used, their names are shown, and every story is told in our own words. For one household on its own machine: selling it to others needs each maker's written permission first.",
+ "note": "Who picks and who reports, for the morning news (intel/newswatch.py). Ten makers at most (owner 2027-01-01: the vital few). Each publishes this feed, or this open page of the day (\"page\"), for readers. Only which stories they chose is used, their names are shown, and every story is told in our own words. For one household on its own machine: selling it to others needs each maker's written permission first.",
  "feeds": [
   {"id": "vajiram", "name": "Vajiram & Ravi", "role": "picks", "url": "https://vajiramandravi.com/current-affairs/upsc-mains-current-affairs/feed/", "link_hosts": ["vajiramandravi.com"]},
+  {"id": "visionias", "name": "Vision IAS", "role": "picks", "url": "https://visionias.in/current-affairs/news-today/", "link_hosts": ["visionias.in"], "page": "/current-affairs/news-today/(?P<day>\\d{4}-\\d{2}-\\d{2})/[a-z-]+/(?P<slug>[a-z0-9-]{8,160})"},
+  {"id": "drishti", "name": "Drishti IAS", "role": "picks", "url": "https://www.drishtiias.com/current-affairs-news-analysis-editorials/news-analysis/%d-%m-%Y", "link_hosts": ["drishtiias.com"], "in": "<h1[^>]{0,80}>\\s{0,20}<a ", "page": "/daily-updates/daily-news-analysis/(?P<slug>[a-z0-9-]{8,160})"},
+  {"id": "nextias", "name": "Next IAS", "role": "picks", "url": "https://www.nextias.com/ca/feed", "link_hosts": ["nextias.com"], "exclude_title": "in short|headlines of the day|quiz|daily|syllabus|admission|batch"},
   {"id": "forumias", "name": "ForumIAS", "role": "picks", "url": "https://forumias.com/blog/feed/", "link_hosts": ["forumias.com"], "exclude_title": "quiz|answer writing|marathon|daily|\\bPM\\b|syllabus|test series|admission|batch|result|topper|strategy|pdf"},
-  {"id": "insights", "name": "Insights IAS", "role": "picks", "url": "https://www.insightsonindia.com/feed/", "link_hosts": ["insightsonindia.com"], "exclude_title": "quiz|compilation|current affairs|answer writing|test|syllabus|magazine|secure|topper|admission|motivation"},
+  {"id": "insights", "name": "Insights IAS", "role": "picks", "url": "https://www.insightsonindia.com/feed/", "link_hosts": ["insightsonindia.com"], "exclude_title": "\\?|discuss|examine|explain|quiz|compilation|current affairs|answer writing|test|syllabus|magazine|secure|topper|admission|motivation"},
   {"id": "hindu-national", "name": "The Hindu", "role": "reports", "url": "https://www.thehindu.com/news/national/feeder/default.rss", "link_hosts": ["thehindu.com"]},
   {"id": "hindu-world", "name": "The Hindu", "role": "reports", "url": "https://www.thehindu.com/news/international/feeder/default.rss", "link_hosts": ["thehindu.com"]},
   {"id": "hindu-economy", "name": "The Hindu", "role": "reports", "url": "https://www.thehindu.com/business/Economy/feeder/default.rss", "link_hosts": ["thehindu.com"]},
   {"id": "express", "name": "The Indian Express", "role": "reports", "url": "https://indianexpress.com/section/explained/feed/", "link_hosts": ["indianexpress.com"]},
+  {"id": "mint", "name": "Mint", "role": "reports", "url": "https://www.livemint.com/rss/economy", "link_hosts": ["livemint.com"]},
   {"id": "bbc", "name": "BBC News", "role": "reports", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "link_hosts": ["bbc.co.uk", "bbc.com"]}
  ]
 }
