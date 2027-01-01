@@ -344,3 +344,33 @@ def test_the_next_edition_is_a_new_one(made):
     assert N.choose([s("bridge river opens", 5), s("comet moon passes", 2)], told, NOW, N.places())[0]["w"] == {"bridge", "river", "opens"}, "one that grew is new again"
     told["x"]["at"] = NOW - 2 * 3600
     assert N.choose([s("bridge river opens", 3), s("comet moon passes", 2)], told, NOW, N.places())[0]["w"] == {"bridge", "river", "opens"}, "not within the same morning"
+
+
+def test_ten_of_the_best_three_times_a_day():
+    """Owner 2027-01-01: not every hour; morning, noon and evening, from the top ten."""
+    names = {f["name"] for f in FEEDS.values()}
+    assert len(names) == 10 and {"Vajiram & Ravi", "Vision IAS", "Drishti IAS"} <= names, names
+    job = next(j for j in json.loads((pathlib.Path(N.ROOT) / "routines" / "jobs.json").read_text("utf-8")) if j["id"] == "news")
+    assert job["cron"] == "20 6,12,18 * * *"
+    assert N.HEARD_H < 6, "what the last edition told must step back before the next one"
+
+
+def test_an_open_page_gives_only_which_stories_were_chosen():
+    day = dt.datetime.fromtimestamp(NOW, N.IST).date()
+    old, V, D = day - dt.timedelta(days=9), FEEDS["visionias"], FEEDS["drishti"]
+    page = f'''<a href="/current-affairs/news-today/{day}/polity/river-bill-2026-farms">River <b>Bill</b></a> secret paragraph
+      <a href="https://visionias.in/current-affairs/news-today/{day}/polity/river-bill-2026-farms">again</a><a href="/current-affairs/news-today/{old}/economy/an-old-story-of-banks">old</a>
+      <a href="https://evil.example/current-affairs/news-today/{day}/economy/a-story-from-elsewhere">x</a><a href="/current-affairs/news-today/archive">archive</a>'''.encode()
+    got = N.read_page(page, V, NOW)
+    assert [i["title"] for i in got] == ["River bill 2026 farms"] and got[0]["link"].startswith("https://visionias.in/") and "secret" not in json.dumps(got)
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        return b'<h1 id="t"><a href="https://www.drishtiias.com/daily-updates/daily-news-analysis/amrit-bharat-station-scheme-6">x</a></h1> <a href="/daily-updates/daily-news-analysis/an-older-article-to-read">read more</a>'
+    got = N.read_source(D, NOW, get)
+    assert len(asked) == 2 and asked[0].endswith(day.strftime("%d-%m-%Y")) and [i["title"] for i in got[:1]] == ["Amrit bharat station scheme"] and not any("older" in i["title"] for i in got)
+    alone, told = {"of": [dict(got[0])]}, {"of": [dict(got[0]), {**got[0], "feed": "nextias", "text": "A scheme.", "page": False}]}
+    assert N.score(alone, NOW) == 0.0 and N.score(told, NOW) > 0, "a story only a page names has no facts to tell it from"
+    with pytest.raises(ValueError):
+        N.read_page(b"x" * (N.RW.MAX_BYTES + 1), V, NOW)

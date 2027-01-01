@@ -486,13 +486,13 @@
   },
   {
     "id": "news",
-    "cron": "20 5-23 * * *",
+    "cron": "20 6,12,18 * * *",
     "command": [
       "./securax",
       "news",
       "make"
     ],
-    "description": "Every hour from five to midnight: read the feeds of India's civil service teachers and three newsrooms, choose the few stories that matter and tell them anew, ready for the TV. Nothing new means no AI is asked; a failed read keeps the last news.",
+    "description": "Morning, noon and evening (6:20, 12:20, 18:20): read ten of the best, India's civil service teachers and the newsrooms, choose the few stories that matter and tell them anew, ready for the TV. Nothing new means no AI is asked; a failed read keeps the last news.",
     "enabled": true,
     "kind": "guard"
   },

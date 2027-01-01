@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -66,6 +67,35 @@ def read(data: bytes, feed: dict, now: float) -> list[dict]:
         if title in fit and fit[title] and not SOFT.search(title) and now - OLD_H * 3600 < at < now + 3600:
             out.append({"feed": feed["id"], "name": feed["name"], "role": feed["role"], "title": title, "link": fit[title], "at": at, "text": RW.clean(it.findtext("description") or "", 1800)})
     return out
+
+
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+
+
+def read_page(data: bytes, feed: dict, now: float, day: dt.date | None = None) -> list[dict]:
+    """A teacher who publishes no feed but an open page of the day: only which stories they chose, as the words of their links. Nothing else of the page is kept."""
+    if len(data) > RW.MAX_BYTES:
+        raise ValueError("page too large")
+    out, seen, rx = [], set(), re.compile(feed.get("in", "") + r'href="((?:https://[a-z0-9.-]+)?' + feed["page"] + r')"')
+    for m in rx.finditer(data.decode("utf-8", "replace")):
+        slug = re.sub(r"-\d{1,2}$", "", m["slug"])                                          # a second article of one name ends in a number
+        on = dt.date.fromisoformat(m["day"]) if "day" in rx.groupindex else day
+        at = min(now, dt.datetime.combine(on, dt.time(12), IST).timestamp())
+        title, link = RW.clean(slug.replace("-", " ").capitalize()), RW.safe_link(urllib.parse.urljoin(feed["url"], m[1]), feed["link_hosts"])
+        if slug not in seen and link and not SOFT.search(title) and now - OLD_H * 3600 < at:
+            seen.add(slug)
+            out.append({"feed": feed["id"], "name": feed["name"], "role": feed["role"], "title": title, "link": link, "at": at, "text": "", "page": True})
+    return out
+
+
+def read_source(feed: dict, now: float, getter) -> list[dict]:
+    """One maker's stories: a feed, or the page of the day; where the page has the day in its address, today's and yesterday's."""
+    if not feed.get("page"):
+        return read(getter(feed["url"]), feed, now)
+    if "%d" not in feed["url"]:
+        return read_page(getter(feed["url"]), feed, now)
+    days = [dt.datetime.fromtimestamp(now - 86400 * n, IST).date() for n in (0, 1)]
+    return [i for d in days for i in read_page(getter(d.strftime(feed["url"])), feed, now, d)]
 
 
 SAME = {"airstrike": "strike", "attack": "strike", "bomb": "strike", "raid": "strike", "american": "us", "cuban": "cuba", "russian": "russia", "chinese": "china", "israeli": "israel", "iranian": "iran", "ukrainian": "ukraine", "pakistani": "pakistan", "railway": "rail"}
@@ -114,12 +144,15 @@ def gather(items: list[dict]) -> list[dict]:
     return out
 
 
+WHOLE = {"vajiram", "visionias"}
+
+
 def score(s: dict, now: float) -> float:
     picks, papers = {i["feed"] for i in s["of"] if i["role"] == "picks"}, {i["name"] for i in s["of"] if i["role"] == "reports"}
     s["agree"] = len(picks) + len(papers)
-    if not picks and len(papers) < 2:
+    if not picks and len(papers) < 2 or all(i.get("page") for i in s["of"]):       # a story nobody has told cannot be told anew
         return 0.0
-    first = 3.0 if "vajiram" in picks else 1.6 if picks else 0.0                        # the first picker reads for the whole exam, the others for one article a time
+    first = 3.0 if picks & WHOLE else 1.6 if picks else 0.0                        # these read for the whole exam, the others for one article a time
     return round(first + 1.5 * (len(picks) - 1 if picks else 0) + 1.5 * len(papers) + min(1.5, 0.15 * len(s["of"])) + max(0.0, 1 - (now - max(i["at"] for i in s["of"])) / 86400), 2)
 
 
@@ -460,7 +493,7 @@ def week(old: dict, chosen: list[dict], now: float) -> list[dict]:
 
 def page(chosen: list[dict], now: float, old: dict | None = None) -> dict:
     def one(s: dict) -> dict:
-        lead = s["of"][0]
+        lead = next((i for i in s["of"] if not i.get("page")), s["of"][0])                  # a real headline, not the words of an address
         say = s.get("say") or {"title": lead["title"][:110], "what": "", "why": ""}
         return {"id": s["id"], "kind": s["kind"], **say, **{c: s[c] for c in TONGUES if c in s}, "at": s["at"], "from": names(s), "link": lead["link"], **({"since": s["since"]} if "since" in s else {})}
     return {"made": int(now), "stories": [one(s) for s in chosen], "week": week(old or {}, chosen, now)}
@@ -470,7 +503,7 @@ def collect(now: float, getter=RW.fetch_url) -> tuple[list[dict], list[str]]:
     items, bad = [], []
     for f in json.loads(FEEDS.read_text("utf-8"))["feeds"]:
         try:
-            items += read(getter(f["url"]), f, now)
+            items += read_source(f, now, getter)
         except Exception as exc:  # noqa: BLE001 - one broken feed must not hide the others
             bad.append(f"{f['id']}: {type(exc).__name__}")
     return items, bad
