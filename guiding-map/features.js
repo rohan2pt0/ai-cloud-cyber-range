@@ -573,7 +573,7 @@ window.SECURAX_FEATURES = {
    "group": "Use AI safely",
    "icon": "chat",
    "name": "Accurate answers without prompt engineering",
-   "what": "Every question reaches the AI with today's date and the rules a careful expert would write: never make things up, say \"I don't know\", flag what may have changed, show the working. A weak model says so, and a weekly check catches an AI that starts to guess.",
+   "what": "Every question reaches the AI with today's date and the rules a careful expert would write: never make things up, say \"I don't know\", flag what may have changed, show the working. A weak model says so, a weekly check catches an AI that starts to guess, and an exam on your own jobs shows which AI may do which, the private one first.",
    "cmd": "./securax ai honesty",
    "path": "",
    "port": 0,

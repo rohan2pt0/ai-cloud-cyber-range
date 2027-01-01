@@ -1559,6 +1559,7 @@ EOF2
     #   ./securax ai budget [extend --day|--month --tokens N --reason "..." [--caller ID]]   daily + monthly AI allowance
     #   ./securax ai spend   this month's AI spend per provider, in rupees, against each cap
     #   ./securax ai honesty [--model twin]   ask the AI questions that catch guessing (false premise, fake circular, today's date)
+    #   ./securax ai exam [--model A --model B | --show]   examine the models on the estate's own jobs; the home one first
     #   ./securax ai check [--approve NAME --reason "..." | --scan PATH]   local models against their approved digests (doc 105, G4)
     shift
     if [ "${1:-}" = check ]; then
@@ -1570,6 +1571,7 @@ EOF2
       exit "${PIPESTATUS[1]}"
     fi
     if [ "${1:-}" = share ]; then shift; exec python3 "$ROOT/lifecycle/share.py" "$@"; fi   # how much of the work Claude did (doc 23)
+    if [ "${1:-}" = exam ]; then shift; exec python3 "$ROOT/governance/jobexam.py" --url "$(gw_url)" "$@"; fi   # which AI may do which job (doc 89)
     if [ "${1:-}" = honesty ]; then shift; exec python3 "$ROOT/governance/honesty.py" --url "$(gw_url)" "$@"; fi   # does it refuse to guess? (doc 89)
     if [ "${1:-}" = inventory ]; then                 # also checks what the gateway actually serves (para 21 of the RBI draft)
       gcurl -fsS -m 5 ${SECURAX_GATEWAY_KEY:+-H "Authorization: Bearer $SECURAX_GATEWAY_KEY"} "$(gw_url)/v1/models" 2>/dev/null | python3 "$ROOT/governance/aicontrol.py" inventory --live
@@ -2804,6 +2806,7 @@ AI & CHAT
   guard [on|off] strict or relaxed safety rails                      bench [best]   which installed model fits best; best: which to install
   ai stop|resume|budget|share   stop AI at once (one model or all), the allowance, who did this month's work
   ai spend       this month's AI spend per provider, in rupees, against each cap
+  ai exam        which AI may do which job here: 32 questions from real jobs, marked by code, the home model first
   ai honesty     does the AI refuse to guess? 8 questions that catch made-up answers, scored
   ai check       are the local models the weights you approved? digests, and a scan of pickle files for code
   ask <agent> "q" --careful   check each claim and rewrite before answering (about twice the tokens; in Chat pick a "-careful" model)

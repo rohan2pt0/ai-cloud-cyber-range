@@ -6110,6 +6110,22 @@
       "next": "Done 2026-12-28: everyone now sees an ordinary person (person.glb, MakeHuman, CC0) on the same skeleton and motion; the bare body is the muscle view, off until its notice is agreed to."
     },
     {
+      "id": "people-of-light",
+      "ask": "Owner 2027-01-01: real-looking people everywhere (news, trainer, council), not animated characters and no hologram look; good-looking, with personality; the trainer is a man of the owner's own age who trains every day",
+      "added": "2027-01-01",
+      "due": "2027-01-15",
+      "state": "open",
+      "next": "Proven 1 Jan with test clips: an invented presenter speaking, an invented trainer speaking and doing a correct squat, all filmed-looking video a TV plays easily. Next, on the owner's choice of trainer and word on the cost: film each move of the trainer once, and a hello and a goodbye of the presenter in three languages, with the stories told over the globe in between so a day's news costs nothing more; then the council. The drawn people stay as the fallback. Never the likeness of a real person; a small line says they are made by AI."
+    },
+    {
+      "id": "home-model-better",
+      "ask": "Owner 2027-01-01: take the best of small, specialised AI models, make the estate more sovereign and useful, 80/20",
+      "added": "2027-01-01",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "The job exam is built (./securax ai exam, governance/job-exam.json, test_jobexam). Next: put the best small model that passes and fits the server's memory in place of the home model, on the owner's word, with the old one kept as the way back and its digest approved (ai check); then let the gateway give a model its card only for the jobs where the exam showed it helps."
+    },
+    {
       "id": "pages-in-my-language",
       "ask": "Owner 2026-12-31: photographs of the entire Life OS, and fix what they show; the pages beside the app read only in English",
       "added": "2026-12-31",
