@@ -36,7 +36,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAPS = {"rbi": "regmap-rbi-nbfc.json", "cscrf": "regmap-sebi-cscrf.json", "caf": "regmap-uk-caf-4.json",
         "nist-ai-600-1": "regmap-nist-ai-600-1.json", "mit-ai-risk": "regmap-mit-ai-risk.json", "pqc": "regmap-pqc.json",
-        "owasp-ai": "regmap-owasp-llm-agentic.json", "free-ai": "regmap-rbi-free-ai.json"}
+        "owasp-ai": "regmap-owasp-llm-agentic.json", "free-ai": "regmap-rbi-free-ai.json", "cert-in-pqc": "regmap-cert-in-pqc.json"}
 ALL = "all"                                        # the category of a map that is not split into categories
 STORE = ROOT / "vault" / "readiness"
 STATUSES = ("met", "partly", "gap", "na")

@@ -121,5 +121,5 @@ jobs:
           git push -q "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" "$br"
           gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="rung 0: $changed" -f head="$br" -f base=main \
             -f body="The sync scripts changed these files (no model took part; tools/dispatcher.py rung0, doc 140). It merges itself when every check is green." >/dev/null
-          for wf in devsecops.yml e2e.yml lifecycle.yml; do gh workflow run "$wf" --ref "$br" || true; done
+          for wf in devsecops.yml e2e.yml lifecycle.yml all-green.yml; do gh workflow run "$wf" --ref "$br" || true; done
           echo "Rung 0: $changed, PR on $br" >> "$GITHUB_STEP_SUMMARY"

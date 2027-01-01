@@ -145,6 +145,7 @@ jobs:
             echo "::warning::Could not open the PR (turn on Settings > Actions > General > Allow GitHub Actions to create pull requests). Open it from: $url"; }
           gh workflow run devsecops.yml --ref "$br" || true
           gh workflow run e2e.yml --ref "$br" || true
+          gh workflow run all-green.yml --ref "$br" || true      # the one check main requires; a PR opened with GITHUB_TOKEN does not start it
           echo "PR: $url" >> "$GITHUB_STEP_SUMMARY"
           [ -z "$ISSUE" ] || gh issue comment "$ISSUE" --body "Green, PR: $url (its checks are running)." || true
 

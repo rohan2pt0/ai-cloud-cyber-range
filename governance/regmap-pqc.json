@@ -5,7 +5,7 @@
     "url": "https://csrc.nist.gov/projects/post-quantum-cryptography",
     "issued": "FIPS 203/204/205 final 13 Aug 2024; HQC selected as a backup KEM Mar 2025; IR 8547 initial public draft Nov 2024; RBI Q-SAFE committee press release 25 May 2026",
     "read_on": "2026-10-14",
-    "caveat": "The FIPS dates are NIST's. IR 8547 (deprecate RSA/ECC after 2030, disallow after 2035) and FIPS 206 (FN-DSA) status come from secondary sources and are DRAFTS: verify at csrc.nist.gov. The RBI committee had not reported when this was written; nothing here is an RBI requirement. Status is our own judgement."
+    "caveat": "The FIPS dates are NIST's. IR 8547 (deprecate RSA/ECC after 2030, disallow after 2035) and FIPS 206 (FN-DSA) status come from secondary sources and are DRAFTS: verify at csrc.nist.gov. The RBI committee reported on 9 December 2026; its report is a proposal, not a requirement. Status is our own judgement."
   },
   "items": [
     {
@@ -50,7 +50,7 @@
       "title": "Post-quantum signatures / certificates (ML-DSA, FIPS 204)",
       "applies": "all",
       "status": "gap",
-      "note": "Certificates and the private CA are ECDSA P-256. A signature is forgeable only while the algorithm is broken (never retroactively), and browsers and CA tooling do not yet accept ML-DSA certificates, so this follows rather than leads.",
+      "note": "Certificates and the private CA are ECDSA P-384. A signature is forgeable only while the algorithm is broken (never retroactively), and browsers and CA tooling do not yet accept ML-DSA certificates, so this follows rather than leads.",
       "evidence": [],
       "next": "Issue a hybrid or ML-DSA estate CA once OpenSSL tooling and browsers accept it; keep the algorithm a single setting in governance/tls.py.",
       "priority": "medium"
@@ -133,10 +133,10 @@
       "id": "VPN-1",
       "title": "Remote-access tunnel with a post-quantum handshake",
       "applies": "all",
-      "status": "gap",
-      "note": "Tailscale / WireGuard use Curve25519; a standard post-quantum WireGuard handshake does not exist yet (a pre-shared key mixed into the handshake is the interim mitigation). The estate does not run the VPN.",
-      "evidence": [],
-      "next": "Document the pre-shared-key option and keep sensitive traffic on the local network.",
+      "status": "partial",
+      "note": "Tailscale adds ML-KEM-768 to the handshake when both devices run 1.106 or later (2 December 2026); `./securax crypto` reads the version on this machine. Plain WireGuard has no standard post-quantum handshake yet. The estate does not run the VPN.",
+      "evidence": ["cmd:crypto"],
+      "next": "Update the Tailscale app on every device to 1.106 or later.",
       "priority": "medium"
     },
     {
@@ -188,7 +188,7 @@
       "title": "RBI quantum-safe requirements",
       "applies": "all",
       "status": "na",
-      "note": "The RBI constituted the Q-SAFE committee on 25 May 2026 (cryptography inventory / CBOM, crypto-agility, most-exposed systems, vendor tool maturity, a roadmap); its report was pending when this was written. No requirement exists yet to map to. Review this map when it is published.",
+      "note": "The RBI's Q-SAFE committee reported on 9 December 2026: a framework with recommendations and proposed milestones from 2027 to 2029, open for comment and not binding. CERT-In's advisory CIAD-2026-0063 (4 December 2026) has its own map: `./securax comply cert-in-pqc`.",
       "evidence": []
     }
   ]

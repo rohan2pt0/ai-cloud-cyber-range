@@ -6,12 +6,21 @@ import pathlib
 import re
 import subprocess
 
+import pytest
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 _s = importlib.util.spec_from_file_location("securax_autobuild_ci_t", ROOT / "lifecycle" / "autobuild_ci.py")
 ci = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(ci)
+
+
+@pytest.fixture(autouse=True)
+def _own_rung(monkeypatch, tmp_path):
+    """agent() writes down which model built; a test's pretend model must never overwrite the real record (it did until 2026-12-31)."""
+    monkeypatch.setenv("AUTOBUILD_RUNG_PATH", str(tmp_path / "rung"))
+
+
 WF = ROOT / ".github" / "workflows" / "autobuild.yml"
 
 
@@ -556,3 +565,28 @@ def test_when_every_provider_is_out_one_line_names_each_and_why(tmp_path):
     assert ci.NO_MODEL not in (0, 1, 2, ci.ALL_OUT)
     sh = (ROOT / "lifecycle" / "delegate_here.sh").read_text("utf-8")
     assert "autobuild_ci.py probe" in sh and sh.index("autobuild_ci.py probe") < sh.index("bash ./securax autobuild \"$TASK\"")
+
+
+def test_the_record_of_who_built_it_is_kept_where_no_test_can_reach_it(monkeypatch, tmp_path):
+    real, mine = ROOT / ci.RUNG_FILE, tmp_path / "mine"
+    before = real.read_bytes() if real.exists() else None
+    monkeypatch.setattr(ci, "ladder", lambda name, env=None: ["gocode/x"])
+    monkeypatch.setattr(ci, "tier", lambda task: "local")
+    ci.agent({"AUTOBUILD_TASK": "t", "AUTOBUILD_PROBE": "0", "AUTOBUILD_RUNG_PATH": str(mine), "AUTOBUILD_ATTEMPT": "2"}, run=lambda c, **k: subprocess.CompletedProcess(c, 0))
+    assert mine.read_text() == "gocode/x\n2\n" and (real.read_bytes() if real.exists() else None) == before
+    sh = (ROOT / "lifecycle" / "delegate_here.sh").read_text("utf-8")
+    assert 'RUNG_FILE="$HOLD/' in sh and "AUTOBUILD_RUNG_PATH='$RUNG_FILE' python3" in sh and "autobuild_ci.py manifest" in sh
+
+
+def test_the_manifest_names_the_model_and_the_brief_and_nothing_else(monkeypatch, tmp_path, capsys):
+    import hashlib
+    brief = "fix the page; key sk-fake"
+    lines = ci.manifest_lines("gocode/glm-5", brief, "2", "1.19.0")
+    assert lines == ["Built-by: gocode/glm-5", "Brief-SHA256: " + hashlib.sha256(brief.encode()).hexdigest(), "Built-with: opencode 1.19.0, attempt 2"]
+    assert "sk-fake" not in "\n".join(lines)
+    assert ci.manifest_lines("", brief) == [] and ci.manifest_lines("a/b\nCo-Authored-By: x", brief) == []           # no name, or words that are no name: nothing is claimed
+    assert ci.manifest_lines("a/b", brief, "9; rm", "$(id)")[2] == "Built-with: opencode unknown, attempt 1"
+    (tmp_path / "r").write_text("openrouter/z-ai/glm-5\n3\n")
+    monkeypatch.setenv("TASK", brief)
+    assert ci.main(["manifest", str(tmp_path / "r"), "1.19.0"]) == 0 and "attempt 3" in capsys.readouterr().out
+    assert ci.main(["manifest", str(tmp_path / "none"), "1.19.0"]) == 0 and capsys.readouterr().out.strip() == ""

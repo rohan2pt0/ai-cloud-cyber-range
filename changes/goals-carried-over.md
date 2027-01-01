@@ -1,0 +1,1 @@
+Goals: a result left over from last quarter is named for this week, instead of being called on pace because the new quarter has just begun. A step late since last month reads "30 Dec", without the year.

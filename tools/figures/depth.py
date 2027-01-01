@@ -2,6 +2,7 @@
 
     python3 tools/figures/depth.py shade guiding-map/moves/people [w4 m1 ...]              # W-head-ao.webp and W-body-ao.webp, from the models alone
     python3 tools/figures/depth.py face SOURCES guiding-map/moves/people [w4 m1 ...]       # W-face.webp and W-face-n.webp, from the maker's full pictures (people.py says where)
+    python3 tools/figures/depth.py hand SOURCES guiding-map/moves/people [w4 m1 ...]       # W-hand.webp and W-hand-n.webp, the same for the hands
 
 Shade: from each point of the skin and the clothes, how much of the sky can be seen past the person's own nose, hair, chin and collar. A drawing engine lights an eye socket like a forehead; this is what
 was missing. It is worked out once, by sending rays (it needs a C compiler), and laid into a small grey picture. Hair counts half, for light comes through it.
@@ -22,6 +23,7 @@ from people import CT, NC, WHO, lids, years
 from PIL import Image, ImageFilter
 
 BOX = (0.30, 0.10, 0.70, 0.48)      # the face in the head's picture: left, top, right, bottom. room3d.js holds the same four numbers
+HAND = {"w": (0, 0, 0.2, 0.26), "m": (0, 0.81, 0.25, 1)}      # the left hand in the body's picture; the right one is its mirror (eye.js holds the same)
 RAYS, REACH = 64, 0.22
 
 
@@ -103,6 +105,10 @@ def lay(uv, tri, val, size) -> Image.Image:
     return Image.fromarray((pic.clip(0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(size / 700))
 
 
+def hand(name: str, src: pathlib.Path, out: pathlib.Path) -> str:
+    return face(name, src, out, "hand")
+
+
 def shade(name: str, out: pathlib.Path) -> str:
     parts = read(out / f"{name}.glb")
     A = np.concatenate([p["at"][p["tri"]] for p in parts])
@@ -125,23 +131,24 @@ def shade(name: str, out: pathlib.Path) -> str:
     return f"{name}: " + "; ".join(said)
 
 
-def face(name: str, src: pathlib.Path, out: pathlib.Path) -> str:
+def face(name: str, src: pathlib.Path, out: pathlib.Path, part: str = "face") -> str:
     raw = next(src.rglob(f"{WHO[name]}.glb")).read_bytes()
     n = struct.unpack("<I", raw[12:16])[0]
     g, data = json.loads(raw[20:20 + n]), raw[28 + n:]
-    mat, said = next(m for m in g["materials"] if "head" in m["name"]), []
+    mat, said = next(m for m in g["materials"] if ("head" if part == "face" else "body") in m["name"]), []
+    box = BOX if part == "face" else HAND[name[0]]
     for slot, tex, q in (("", mat["pbrMetallicRoughness"]["baseColorTexture"], 78), ("-n", mat["normalTexture"], 74)):
         v = g["bufferViews"][g["images"][g["textures"][tex["index"]]["source"]]["bufferView"]]
         im = Image.open(io.BytesIO(data[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]])).convert("RGB")
-        if not slot:
+        if not slot and part == "face":
             im = lids(im)
             if name in ("w10", "m13"):
                 im = years(im, False)
             if name == "w10":       # a fair skin shows every line twice at this size: the same colours, half the grain
                 im = Image.blend(im.filter(ImageFilter.GaussianBlur(im.width / 160)), im, 0.5)
-        f = out / f"{name}-face{slot}.webp"
+        f = out / f"{name}-{part}{slot}.webp"
         while True:
-            im.crop(tuple(round(b * im.width) for b in BOX)).save(f, quality=q, method=6)
+            im.crop(tuple(round(b * im.width) for b in box)).save(f, quality=q, method=6)
             if f.stat().st_size < 90_000 or q < 45:       # a face full of lines costs more: keep it light
                 break
             q -= 6
@@ -150,8 +157,8 @@ def face(name: str, src: pathlib.Path, out: pathlib.Path) -> str:
 
 
 if __name__ == "__main__":
-    what, rest = sys.argv[1], [pathlib.Path(x) for x in sys.argv[2:3 + (sys.argv[1] == "face")]]
-    who = sys.argv[3 + (what == "face"):] or list(WHO)
+    what, rest = sys.argv[1], [pathlib.Path(x) for x in sys.argv[2:3 + (sys.argv[1] != "shade")]]
+    who = sys.argv[3 + (what != "shade"):] or list(WHO)
     with ProcessPoolExecutor(4) as run:
-        for j in [run.submit(shade, w, *rest) if what == "shade" else run.submit(face, w, *rest) for w in who]:
+        for j in [run.submit(shade, w, *rest) if what == "shade" else run.submit({"face": face, "hand": hand}[what], w, *rest) for w in who]:
             print(j.result(), flush=True)

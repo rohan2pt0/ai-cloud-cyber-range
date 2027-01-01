@@ -310,6 +310,36 @@ def pair(request: Request) -> dict:
     return {"key": key, "user": "me"}
 
 
+def looks_wrong(doc: dict) -> str:
+    """One line, or a refusal. Only what the app writes passes: a day, short names and numbers. A name of a part has no space in it, so no sentence, name of a
+    person or amount can hide there, and whoever reads the list later (a person or an AI) finds data in it, never an instruction."""
+    def name(v: object, most: int = 60) -> str:
+        if not isinstance(v, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9._-]{0,%d}" % (most - 1), v):
+            raise HTTPException(400, "Not a report this door knows.")
+        return v
+
+    def size(v: object, top: int) -> str:
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= top:
+            raise HTTPException(400, "Not a report this door knows.")
+        return f"{v:g}"
+
+    off = doc.get("off")
+    if set(doc) != {"d", "tab", "engine", "w", "h", "dpr", "off"} or not isinstance(off, list) or len(off) > 10 or doc["engine"] not in ("Blink", "WebKit", "Gecko", "other"):
+        raise HTTPException(400, "Not a report this door knows.")
+    if not isinstance(doc["d"], str) or not re.fullmatch(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}", doc["d"]):
+        raise HTTPException(400, "Not a report this door knows.")
+    parts = [doc["d"], name(doc["tab"], 24) if doc["tab"] else "?", doc["engine"], f"{size(doc['w'], 20000)}x{size(doc['h'], 20000)} @{size(doc['dpr'], 10)}"]
+    return " | ".join([*parts, " ".join(name(x, 120) for x in off) or "nothing off the edge"])
+
+
+@app.post("/door/looks-wrong")
+async def set_looks_wrong(request: Request) -> dict:
+    """Something looks wrong here: a signed-in device tells its own machine. Nobody can read the list from outside: only the machine itself (admin looks)."""
+    signed_in(request)
+    store.looks(looks_wrong(await body(request)))
+    return {"ok": True}
+
+
 @app.get("/door/")
 def page() -> FileResponse:
     return FileResponse(STATIC / "index.html")

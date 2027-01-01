@@ -2,15 +2,16 @@
 # port can never open the vault, Chat, Code Studio or any other name of the estate. Only ${DOOR_HOST} is filled in (NGINX_ENVSUBST_FILTER).
 map $http_upgrade $door_conn { default upgrade; "" ""; }
 map $http_sec_fetch_mode $door_nav { default 0; navigate 1; }
+map $request_uri $door_to { default ""; ~^/theatre/ "sx_to=theatre; Max-Age=180; Path=/door/; Secure; SameSite=Lax"; ~^/range/ "sx_to=range; Max-Age=180; Path=/door/; Secure; SameSite=Lax"; }   # after the sign-in, back to what was asked for: one of two fixed words, never an address
 limit_req_zone  $binary_remote_addr zone=door_try:1m rate=5r/s;
 limit_req_zone  $binary_remote_addr zone=door_all:4m rate=60r/s;
 limit_conn_zone $binary_remote_addr zone=door_conn:2m;
 log_format door '$time_iso8601 $remote_addr $request_method $uri $status $body_bytes_sent';      # never a query, a cookie or a code
 server_tokens off;
-ssl_protocols TLSv1.2 TLSv1.3;
-ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256;
+ssl_protocols TLSv1.3;                                         # CERT-In CIAD-2026-0063, measure d: every device this door serves speaks it
+ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256;
 ssl_prefer_server_ciphers off;
-ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;     # post-quantum first, as the estate's own edge
+ssl_ecdh_curve X25519MLKEM768:secp384r1:X25519;                # post-quantum first; P-384 for what cannot (measure e)
 ssl_session_tickets off;
 ssl_session_cache shared:door:2m;
 
@@ -201,7 +202,7 @@ server {
         set $home http://guiding-map:80;
         proxy_pass $home/voice/say;
     }
-    location ~ "^/(?:moves/3d/room\.js|moves/3d/chest\.bin|living/heart\.js|presence/cast\.js|moves/people/(?:[wm][0-9]{1,2}(?:-(?:(?:body|head|hair|face)(?:-n)?|(?:body|head)-ao))?\.(?:glb|webp)|[wm][0-9]{1,2}-wear\.png|loft\.hdr|wear/(?:saree|suit|kurta|jacket)\.bin|voice/(?:mr|gu|bn|ta|te|kn|ml|pa)/(?:[a-z0-9-]{1,40}\.mp3|lips\.json)))$" {
+    location ~ "^/(?:moves/3d/room\.js|moves/3d/chest\.bin|living/heart\.js|presence/cast\.js|moves/people/(?:[wm][0-9]{1,2}(?:-(?:(?:body|head|hair|face|hand)(?:-n)?|(?:body|head)-ao))?\.(?:glb|webp)|[wm][0-9]{1,2}-wear\.png|loft\.hdr|wear/(?:saree|suit|kurta|jacket)\.bin|voice/(?:mr|gu|bn|ta|te|kn|ml|pa)/(?:[a-z0-9-]{1,40}\.mp3|lips\.json)))$" {
         limit_except GET { deny all; }
         proxy_pass_request_body off;
         proxy_set_header Content-Length "";
@@ -301,6 +302,7 @@ server {
         add_header Cache-Control "no-store" always;
         add_header Strict-Transport-Security "max-age=31536000" always;
         add_header X-Door "signin" always;                 # the app's own worker reads it: a page it asked for leads to the sign-in too, never to a bare 401
+        add_header Set-Cookie $door_to always;             # nothing is sent when it is empty
         if ($door_nav) { return 302 /door/; }
         return 401;
     }

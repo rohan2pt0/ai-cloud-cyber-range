@@ -2,6 +2,7 @@
 
     ./securax door try            start it on this machine only, at https://localhost:9445, to see and test it
     ./securax door code           a link that adds one new device: ten minutes, works once
+    ./securax door looks          what you marked as looking wrong on your phone: a day, a tab, a screen size and names of parts, never a word
     ./securax door devices        the devices that may open it, and what happened lately
     ./securax door remove ID      take a device off; it is signed out at once
     ./securax door signout        sign every device out
@@ -48,7 +49,7 @@ def make_cert(folder: pathlib.Path = TLS) -> None:
         return
     folder.mkdir(parents=True, exist_ok=True)
     folder.chmod(0o700)
-    subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-days", "90", "-subj", "/CN=localhost",
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:secp384r1", "-nodes", "-days", "90", "-subj", "/CN=localhost",
                     "-addext", "subjectAltName=DNS:localhost", "-keyout", str(folder / "door.key"), "-out", str(folder / "door.crt")],
                    check=True, capture_output=True)
     (folder / "door.key").chmod(0o600)
@@ -243,7 +244,7 @@ def main(argv: list[str]) -> int:
             online.env_set({"DOOR_ON": "0", "DOOR_PUBLIC_IP": ""}, ENVF)
         tell_devices()
         return compose("stop", "door-edge", "front-door")
-    if what in ("code", "devices", "remove", "signout"):
+    if what in ("code", "devices", "looks", "remove", "signout"):
         if compose("exec", "-T", "front-door", "python", "-m", "doorsvc.admin", *argv):
             print("If the door is not running, start it with:  ./securax door try")
             return 1
