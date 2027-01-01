@@ -10,6 +10,7 @@ One rule for every choice with a published measure (a model, a tool, a plan, a p
     python3 -m governance.best_fit models                 local models for THIS machine, from today's public leaderboard
     python3 -m governance.best_fit models --gb 24         the same for a 24 GB graphics card
     python3 -m governance.best_fit models --gb 24 --file index.json,results.json     offline, from saved files
+    python3 -m governance.best_fit models --open-minded --gb 16   only versions that refuse less (provider `openmind`, doc 56)
     python3 -m governance.best_fit cloud --need cyber --max-usd 2 [--open] [--batch]     online models: quality against price, live
     python3 -m governance.best_fit repos ollama/ollama ggml-org/llama.cpp      GitHub repositories: licence, safety, then use
     python3 -m governance.best_fit sources                                     is every source (governance/evidence.json) alive and fresh?
@@ -35,6 +36,7 @@ FILES = ("index.json", "results.json")
 CLOUD = "https://openrouter.ai/api/v1/models"
 EVIDENCE = pathlib.Path(__file__).with_name("evidence.json")
 NEEDS = {"general": "intelligence_index", "coding": "coding_agent_index", "cyber": "cyber_index", "languages": "multilingual_index"}
+OPEN_MINDED = re.compile(r"uncensored|abliterat|heretic|decensor", re.I)
 MARGIN = 2                       # points: the online scores come without an error range, so a small lead is treated as a tie
 
 
@@ -232,6 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--open", action="store_true", help="cloud: only models whose weights are open")
     ap.add_argument("--batch", action="store_true", help="cloud: also the cheaper prices for work that can wait hours")
     ap.add_argument("--gb", type=float, default=0, help="graphics memory in GB (default: this machine's)")
+    ap.add_argument("--open-minded", action="store_true", help="models: only the versions that refuse less (they compete in the full list too)")
     ap.add_argument("--file", default="", help="saved leaderboard files, comma-separated: scores first")
     a = ap.parse_args(argv)
     if a.what != "models":
@@ -246,6 +249,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"The leaderboard could not be read ({type(e).__name__} {getattr(e, "code", "")}). Nothing was changed; the current model stays. Try again online.")
         return 1
     rows, gb = models(index, *memory), a.gb or card_gb()
+    if a.open_minded and rows:
+        rows = [r for r in rows if OPEN_MINDED.search(r["name"])]
+        if not rows:
+            print("No version that refuses less has been measured yet. Nothing was changed.")
+            return 1
     if not rows:
         print("The leaderboard's format changed, so nothing is recommended. The current model stays.")
         return 1

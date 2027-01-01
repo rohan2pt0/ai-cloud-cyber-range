@@ -36,6 +36,36 @@
       }
     },
     {
+      "id": "openmind",
+      "label": "A model that refuses less, on your stronger machine (asleep until you have one)",
+      "kind": "llm",
+      "local": true,
+      "free": true,
+      "alias": "open-mind-local",
+      "model": "ollama/open-mind",
+      "api_base_env": "REMOTE_OLLAMA_BASE",
+      "env": [
+        "REMOTE_OLLAMA_BASE",
+        "OPENMIND_MODEL"
+      ],
+      "private_base_only": true,
+      "note": "Owner 2027-01-01. Asleep until both settings exist: REMOTE_OLLAMA_BASE (doc 56) and OPENMIND_MODEL=ollama/<a model pulled there>; `./securax bench best --open-minded` names the one that fits the card. In no chain, so nothing falls back to it and nobody meets it by accident. Only the people in OPENMIND_FOR may use it, and it can talk but never act (apps/llm-gateway/app/reserved.py, threat model open-mind)."
+    },
+    {
+      "id": "openhere",
+      "label": "The same, when this machine itself has the graphics card",
+      "kind": "llm",
+      "local": true,
+      "free": true,
+      "alias": "open-mind-here-local",
+      "model": "ollama/open-mind",
+      "api_base": "http://ollama:11434",
+      "env": [
+        "OPENHERE_MODEL"
+      ],
+      "note": "As `openmind`, for a card in this machine: set OPENHERE_MODEL instead."
+    },
+    {
       "id": "home",
       "label": "Your stronger machine (Ollama on your own PC/Mac, over Tailscale)",
       "kind": "llm",

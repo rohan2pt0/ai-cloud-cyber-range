@@ -37,6 +37,15 @@ Set up the other machine:
 3. Set `OLLAMA_HOST=<its Tailscale IP>:11434`. Never `0.0.0.0`, which opens it to everyone on your LAN.
 4. `ollama pull <model>`.
 
+### A model that refuses less (built, asleep)
+
+The path for an "uncensored" model is in place and asleep until a machine can carry a good one (about 12 GB of graphics memory or more).
+- **Choose:** `./securax bench best --open-minded` names the best measured one for the card. It downloads nothing.
+- **Wake:** pull it on that machine, set `OPENMIND_MODEL` (or `OPENHERE_MODEL` when the card is in this machine) and `OPENMIND_FOR`, then `./securax up`.
+- **Who:** only the sign-ins named in `OPENMIND_FOR`. Empty means nobody, and a program's key never counts.
+- **What it can do:** talk. Every tool is taken away, it is in no chain, and the gateway's other protections stay on.
+- **Take care:** it refuses less; it does not know more. It can be wrong without warning.
+
 **Never use the bank-issued laptop as a home machine.**
 
 ## Not taken (yet): splitting one model across devices (llama.cpp RPC)

@@ -58,6 +58,8 @@ def test_the_command_recommends_and_never_switches(tmp_path, capsys):
     assert B.main(["models", "--gb", "24", "--file", ",".join(paths)]) == 0
     out = capsys.readouterr().out
     assert "For 24 GB: Fake A Q4" in out and "securax bench" in out and "2026-12-25" in out
+    assert B.main(["models", "--open-minded", "--gb", "24", "--file", ",".join(paths)]) == 0
+    assert "For 24 GB: Fake A Uncensored Q4" in capsys.readouterr().out                                  # the same board, only the versions that refuse less
     assert B.main(["models", "--file", str(tmp_path / "missing.json")]) == 1
     assert "Nothing was changed" in capsys.readouterr().out
 
