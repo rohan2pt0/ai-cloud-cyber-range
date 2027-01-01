@@ -1,0 +1,1 @@
+**Check-ups name each test as a lab writes it:** CBC, lipid profile, HbA1c, TSH, vitamin D (25-OH), B12, LFT and KFT, each with its plain meaning beside it, and one tap sends the list to the lab. The parents’ tests too. The plain sentence stays above them.

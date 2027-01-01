@@ -2872,9 +2872,22 @@
   "The rhythm": "दिनचर्या",
   "nothing due today": "आज कुछ बाकी नहीं",
   "In this quarter. One small goal is enough to start.": "इस तिमाही में। शुरू करने के लिए एक छोटा लक्ष्य काफ़ी है।",
-  "\u00b7 Monthly \u00b7 1st Sunday \u00b7 60 min": "· मासिक · 1ला रविवार · 60 मिनट",
-  "\u00b7 Quarterly \u00b7 1st month \u00b7 120 min": "· त्रैमासिक · 1ला महीना · 120 मिनट",
+  "· Monthly · 1st Sunday · 60 min": "· मासिक · 1ला रविवार · 60 मिनट",
+  "· Quarterly · 1st month · 120 min": "· त्रैमासिक · 1ला महीना · 120 मिनट",
   "Search, a sum, or a reminder": "खोज, हिसाब या रिमाइंडर",
-  "Search: breathing, password\u2026": "खोजें: साँस, पासवर्ड…"
+  "Search: breathing, password…": "खोजें: साँस, पासवर्ड…",
+  "Ask the lab for": "लैब से ये जाँचें माँगें",
+  "Send this list": "यह सूची भेजें",
+  "blood count": "खून की गिनती",
+  "cholesterol": "कोलेस्ट्रॉल",
+  "sugar over three months": "तीन महीने की शुगर",
+  "thyroid": "थायरॉइड",
+  "liver": "लिवर",
+  "kidneys; some labs say RFT": "किडनी; कुछ लैब इसे RFT कहती हैं",
+  "heart tracing": "दिल की जाँच",
+  "bone density, for a mother": "हड्डियों की मज़बूती, माँ के लिए",
+  "cataract and glaucoma": "मोतियाबिंद और काला मोतिया",
+  "the heart, from 60 if the doctor asks": "दिल, 60 के बाद डॉक्टर कहें तो",
+  "Tests to ask for": "ये जाँचें माँगें"
  }
 }
