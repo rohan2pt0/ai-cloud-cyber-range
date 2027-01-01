@@ -942,7 +942,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmPieceSend = function () {
     var t = "Please keep this safe for me. It is one half of a spare key to my own data; alone it opens nothing. " + (document.getElementById("gmPiece") || {}).textContent;
-    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }); } catch (e) { gmToast("Read it to them from the screen."); }
+    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }, function () { gmToast("Read it to them from the screen."); }); } catch (e) { gmToast("Read it to them from the screen."); }
   };
   window.gmSealErase = function () {
     var info = G("gm_sync_seal", {}); if (!info.may_erase) return;
@@ -15792,6 +15792,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.addEventListener("pageshow", function () { _ovLeave = false; });   // come back to: the sheets behave as before
   window.gmGoPage = function (u) { if (/^[a-z-]+\.html(#[\w-]*)?$/.test(u)) location.replace(u); };
   window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
+  if (typeof window.goTab === "function") { var goKnown = window.goTab; window.goTab = function (id, f) {
+    var out = goKnown.apply(this, arguments), box = document.getElementById("sections"); if (box && !box.children.length && id !== "today") out = goKnown.call(this, "today"); return out; }; }
   window.gmMenu = function () {
     var ver = (document.getElementById("app_ver") || {}).textContent || "";
     var dark = curTheme() === "dark", installed = !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
@@ -15826,7 +15828,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div class="sx-rows sx-group">'
       + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
-      + row(SXI.life, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
+      + row(SXI.mind, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
       + row(SXI.note, "PDF tools", "", "gmClose();gmDocs()")
       + (gmTheatre() ? row(SXI.film, "Theatre", "", "gmTheatreOpen()") : "")
       + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmAskFirst('gmLmReset')") : "")
@@ -15843,7 +15845,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
-      + row(SXI.gear, "Text size", TEXTS[textAt()][0], "gmTextSize()")
+      + row(SXI.size, "Text size", TEXTS[textAt()][0], "gmTextSize()")
       + (cfg() ? row(SXI.apps, "Sync", window.SXSealSync && SXSealSync.on() ? "sealed" : "", "gmClose();gmSyncOpen()") : "")
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
       + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
@@ -15852,7 +15854,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "gmSecondOpen()") : "")
       + '</div>'
       + '<div class="sx-head">Help</div><div class="sx-rows sx-group">'
-      + row(SXI.moon || SXI.list, "Watch the film", "", "gmGoPage('story.html')")
+      + row(SXI.film, "Watch the film", "", "gmGoPage('story.html')")
       + row(SXI.list, "How SecuRAX is built", "", "gmGoPage('map.html')")
       + row(SXI.person, "I need help now", "", "gmClose();gmHelpNow()")
       + row(SXI.report, "Report a problem", "", "gmClose();gmReport()")
@@ -16144,6 +16146,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       apps: ic('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
       person: ic('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
       life: ic('<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>'),
+      mind: ic('<path d="M4 11a7 6 0 0 1 7-6h2a7 6 0 0 1 0 12h-2l-4 3v-3.6A6 6 0 0 1 4 11z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/>'),
+      size: ic('<path d="M3 18l4.5-12L12 18M4.6 14h5.8"/><path d="M14 18l3-8 3 8M15.1 15.2h3.8"/>'),
       gear: ic('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'),
       install: ic('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5"/>'),
       report: ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3.2M12 14h.01"/>'),
@@ -18396,8 +18400,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + "#sections .gm-t2 .gm-t2-also{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 16px;margin:8px 0 0}"
       + "#sections .gm-t2 .gm-t2-hab{display:flex;gap:12px;align-items:center;padding:6px 0}"
       + "#sections .gm-t2 .gm-t2-hn{flex:1;min-width:0;font-size:16px;color:var(--text);overflow-wrap:anywhere}"
-      + "#sections .gm-t2 .gm-t2-chk{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--text);font-size:18px;cursor:pointer;padding:0}"
-      + "#sections .gm-t2 .gm-t2-hab.on .gm-t2-chk{background:var(--sx-sel-solid);border-color:transparent;color:#fff}"
+      + "#sections .gm-t2 .gm-t2-chk{flex:0 0 44px;width:44px;height:44px;margin-inline-start:-9px;border:0;border-radius:50%;box-shadow:none;background:radial-gradient(circle,transparent 11px,var(--muted) 11.5px 13px,transparent 13.5px);color:var(--text);font-size:15px;font-weight:800;cursor:pointer;padding:0}"   // the same ring as the three above, still 44 px to the finger
+      + "#sections .gm-t2 .gm-t2-hab.on .gm-t2-chk{background:radial-gradient(circle,var(--sx-sel-solid) 12.5px,transparent 13px);color:#fff}"
       + "#sections .gm-t2 .gm-t2-rec{font-size:14px;line-height:1.5;color:var(--text);margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border)}"
       + "#sections .gm-t2 .gm-t2-also > .gm-t2-k + .gm-t2-hab{margin-top:2px}#sections .gm-t2 .gm-t2-also > .gm-t2-how{margin-top:4px}"
       + "#sections .gm-t2 .gm-t2-hw{padding:8px 0;border-top:1px solid var(--border);font-size:15px;color:var(--text)}"
@@ -19775,6 +19779,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (lang === "en") return plain || "";
     var T = table(), has = function (k) { return k && Object.prototype.hasOwnProperty.call(T, k) ? T[k] : ""; };
     var hit = has(plain) || has(s); if (hit) return hit;
+    if ((hit = has("\u00b7 " + s))) return hit.replace(/^\u00b7\s*/, "");   // the line under a fold lost its leading dot; its translation is the same
     var num = s.match(/^([^0-9]*)([0-9]{1,4})([^0-9]*)$/);
     if (num && (hit = has(num[1] + "{n}" + num[3]))) {
       var n = num[2]; try { n = new Intl.NumberFormat(tag(), { useGrouping: false }).format(+num[2]); } catch (e) {}
@@ -23546,7 +23551,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // head ({t, line}) names a group by how often it is used (the calm Ops tab): its own title and one status line, in place of "More (n)".
   window.gmCalmFoldHTML = function (tab, parts, inner, head) {
     return '<details class="' + (head ? "gm-calm-grp" : "road-col") + ' gm-calm-more" data-tab="' + esc(tab) + '"' + (_open[tab] ? " open" : "") + ' data-ontoggle="gmCalmToggle(\'' + esc(tab) + '\',this.open)">'
-      + '<summary>' + (head ? esc(head.t) + ' <span class="gm-calm-sum">· ' + esc(head.line) + '</span>' : 'More (' + parts.length + ') <span class="gm-calm-sum">· ' + esc(parts.join(", ")) + '</span>') + '</summary>'
+      + '<summary>' + (head ? esc(head.t) + ' <span class="gm-calm-sum">' + esc(head.line) + '</span>' : 'More (' + parts.length + ') <span class="gm-calm-sum">' + esc(parts.join(", ")) + '</span>') + '</summary>'
       + '<div class="gm-calm-in">' + inner + '</div></details>';
   };
   window.gmCalmToggle = function (tab, on) { _open[tab] = !!on; };
@@ -25870,6 +25875,19 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   var _doc = null, _sg = null;
   window.gmDocSave = function () { if (!_doc) return; var a = document.createElement("a"); a.href = URL.createObjectURL(_doc.blob); a.download = _doc.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000); };
+  // The names a pathology lab knows (owner 2027-01-01: "Earlier test names were precise which i can tell pathology lab"): the plain sentence says what is looked at, this says
+  // what to ask for. The names stay as a lab writes them in every language; the list that is sent names nobody.
+  var LAB = {
+    blood: [["CBC", "blood count"], ["Lipid profile, fasting", "cholesterol"], ["HbA1c", "sugar over three months"], ["TSH", "thyroid"], ["Vitamin D (25-OH)", ""], ["Vitamin B12", ""], ["LFT", "liver"], ["KFT", "kidneys; some labs say RFT"]],
+    parents: [["HbA1c", "sugar over three months"], ["ECG", "heart tracing"], ["DEXA scan", "bone density, for a mother"], ["Eye check", "cataract and glaucoma"], ["Echo or TMT", "the heart, from 60 if the doctor asks"]]
+  };
+  window.gmLabHTML = function (k) {
+    return '<div class="gm-lab"><b>' + (k === "blood" ? "Ask the lab for" : "Tests to ask for") + '</b><ul>' + LAB[k].map(function (t) { return '<li><b translate="no">' + t[0] + '</b>' + (t[1] ? '<span>' + t[1] + '</span>' : '') + '</li>'; }).join("") + '</ul><button type="button" class="btn-sm" data-gm="gmLabSend" data-arg="' + k + '">Send this list</button></div>';
+  };
+  window.gmLabSend = function (k) {
+    if (!LAB[k]) return; var t = "Tests I would like to book. Please tell me the price, and if you collect at home:\n" + LAB[k].map(function (x, i) { return (i + 1) + ". " + x[0] + (x[1] ? " (" + x[1] + ")" : ""); }).join("\n");
+    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }, function () { gmToast("Read it to them from the screen."); }); } catch (e) { gmToast("Read it to them from the screen."); }
+  };
   window.gmDocShare = function () { if (_doc) navigator.share({ files: [new File([_doc.blob], _doc.name, { type: _doc.blob.type })] }).catch(function () {}); };
   // Share safely (the door's own page, /send/): the paper is handed over on this device, marked and locked there. Only where the own door is.
   window.gmAtDoor = function () { return /(^|; )sx_door=1(;|$)/.test(document.cookie); };
@@ -26201,7 +26219,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
 
   var _open = {};
   window.gmSeekTog = function (k, o) { _open[k] = !!o; };
-  function fold(k, title, line, body) { return '<details class="gm-calm-grp gm-wk-' + k + '" data-wk="' + k + '"' + (_open[k] ? " open" : "") + '><summary>' + esc(title) + ' <span class="gm-calm-sum">\u00b7 ' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
+  function fold(k, title, line, body) { return '<details class="gm-calm-grp gm-wk-' + k + '" data-wk="' + k + '"' + (_open[k] ? " open" : "") + '><summary>' + esc(title) + ' <span class="gm-calm-sum">' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
   function jobHTML(x) {
     return '<div class="gm-wk-job"><b>' + esc(x.job.title) + '</b><span class="gm-wk-m">' + esc(x.job.org + " \u00b7 " + (x.job.place || "place not given")) + '</span><span>Fits: ' + esc(x.m.why.join("; ")) + '.</span>' + (x.m.miss.length ? '<span class="gm-wk-m">Know first: ' + esc(x.m.miss.join("; ")) + '.</span>' : "") + '<div class="gm-wk-row">' + B("gmSeekSave", x.job.id, "Prepare to apply") + B("gmSeekHide", x.job.id, "Not for me") + '</div></div>';
   }
@@ -26434,7 +26452,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
 
   // ── The screen ──
   var chip = function (gm, arg, label, on) { return '<button type="button" class="gm-chip-q" aria-pressed="' + !!on + '" data-gm="' + gm + '" data-arg="' + esc(arg) + '">' + esc(label) + '</button>'; };
-  function fold(t, line, body) { return '<details class="gm-calm-grp"><summary>' + esc(t) + ' <span class="gm-calm-sum">\u00b7 ' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
+  function fold(t, line, body) { return '<details class="gm-calm-grp"><summary>' + esc(t) + ' <span class="gm-calm-sum">' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
   function card(k, t, why, more) { return '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">' + esc(k) + '</div><div class="gm-t2-t">' + esc(t) + '</div><div class="gm-t2-why">' + esc(why) + '</div>' + (more || "") + '</div>'; }
   function scale(r) {   // one picture: marks from left to right, the doors, and where you stand
     var lo = 350, hi = 600, at = function (m) { return Math.max(0, Math.min(100, (m - lo) / (hi - lo) * 100)).toFixed(1); }, a = at(r.needTop), b = at(r.need);
@@ -26525,4 +26543,112 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   } catch (e) {}
 })();
 /* sx-part:end */
+/* The Playbook: five steps with money, in order. Here and not in the page, so the first screen stays light. */
+function renderPlaybook(){
+ // A run of clauses joined by " · " reads as a short list, so a stage card scans in seconds (owner, 2026-11-13: "not tidy").
+ // Only real items become a list: a short inline enumeration inside a sentence ("a · b · c") stays a sentence, and a
+ // run numbered with circled digits (① ② ③) becomes a numbered list (owner, 2026-11-13: S1 split mid-sentence).
+ function pbList(body){
+  body=String(body).replace(/(<\/div>)([^<]*\u2460[^<]*\u2461[^<]*)/g,function(m,d,txt){
+   var it=txt.split(/\s*[\u2460-\u2469]\s*/).map(function(x){return x.trim();}).filter(Boolean);
+   return it.length<2?m:d+'<ol class="pb-list pb-num">'+it.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'; });
+  return body.replace(/(<\/div>)([^<]*\u00B7[^<]*)/g,function(m,d,txt){
+   var it=txt.split(/\s+\u00B7\s+/).map(function(x){return x.trim();}).filter(Boolean);
+   return (it.length<2||it.some(function(x){return x.length<20;}))?m:d+'<ul class="pb-list">'+it.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'; }); }
+ function sec(n,t,body){ body=pbList(body); return '<details class="okr-card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;font-size:16px;color:var(--text)">'+n+'. '+t+'</summary><div style="font-size:15px;line-height:1.6;color:var(--text);margin-top:8px">'+body+'</div></details>'; }
+ function h(t){ return '<div style="font-weight:800;color:var(--gold);margin:10px 0 2px;font-size:14px">'+t+'</div>'; }
+ function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }   // a loan's name is typed by the person
+ function fin(v){ return (typeof v==="number") && isFinite(v) && v>0; }
+ function M(v){ return fin(v) ? money(Math.round(v)) : "\u2014"; }
+
+ /* ---- live inputs (all from the user's own data; nothing hardwired) ---- */
+ var exp = +P.exp||0, net = +P.net||0, gross = +P.gross||net, nw = +P.nw||0;
+ var loans = (P.loans||[]).filter(function(l){ return (+l.remaining||0) > 0; });
+ var annualInc = 12*gross, annualExp = 12*exp;
+ // the work-optional number is the one retirement engine's target (gmRetirePlan, audit F19), never a private 25x rule
+ var RP = window.gmRetirePlan ? gmRetirePlan(P) : {ok:false, say:""};
+ var efTarget = 6*exp, fire = RP.ok ? RP.target : 0;
+ var coverLo = 10*annualInc, coverHi = 15*annualInc;
+ var srate = (net>0 && exp>0) ? Math.round(100*(net-exp)/net) : null;
+ // the saving rate is the Money tab's own (audit F2): only named saving; while it is not known, words, never a number
+ var MV = (!P.example && typeof window.gmMoneyView==="function") ? window.gmMoneyView("household") : null, sUnknown = !!(MV && MV.base>0 && !MV.known);
+ if(MV && MV.base>0) srate = MV.known ? MV.savePct : null;
+ var hiLoans = loans.filter(function(l){ return (+l.rate||0) >= 9; });
+ var hiTotal = hiLoans.reduce(function(s,l){ return s+(+l.remaining||0); },0);
+ var efL=null; try{ var lf=JSON.parse(localStorage.getItem("gm_life")||"{}"); if(lf && lf.ef!==undefined && lf.ef!=="") efL=(+lf.ef)*100000; }catch(e){}
+ if(P.example) efL=null; if(efL===null && +P.sav>0) efL=+P.sav;   // the savings already typed in My numbers: ask once; an example's own, never a figure left from the map
+ var efMonths = (fin(efL)&&exp>0) ? efL/exp : null, CU = window.gmCushion ? gmCushion("household") : null;
+ if(CU && CU.need>0 && CU.liquid>0){ efL=CU.liquid; efMonths=CU.exact; }   // one cushion for every screen: what Money says, said here too
+
+ if(CU && CU.need>0) efTarget=CU.need;
+ /* ---- five steps, in order; the first one not done is the next move, said with the person's own amounts ---- */
+ var IN=!window.gmRegionIN||gmRegionIN(), sv=fin(nw)?nw:0;
+ var gates=[
+  {s:1,name:"Be safe",   ok: hiTotal===0 && efMonths!==null && efMonths>=(CU&&CU.need>0?CU.target:6),
+   why: hiTotal>0 ? "Pay off the loans that cost 9% a year or more. "+M(hiTotal)+" is left." : (efMonths===null?"Say how much you keep for emergencies.":"Build your emergency money to "+(CU&&CU.target===12?"twelve":"six")+" months of costs. You have "+M(efL)+", so "+M(Math.max(0,efTarget-efL))+" to go.")},
+  {s:2,name:"Save first",  ok: srate!==null && srate>=20,
+   why: sUnknown?"Say where "+M(MV.unknown)+" a month goes, so your saving is known.":srate===null?"Add your pay and what you spend.":"Save a fifth of your pay. You save "+srate+"% now."},
+  {s:3,name:"Earn more",    ok: fin(nw)&&fin(annualExp)&&nw>=1*annualExp,
+   why:fin(annualExp)?"Grow what you own to one year of costs: "+M(annualExp)+". You have "+(sv?M(sv):"nothing entered yet")+".":"Add what you spend in a month."},
+  {s:4,name:"Let it run", ok: fin(nw)&&fin(annualExp)&&nw>=5*annualExp,
+   why:"Grow what you own to five years of costs: "+M(5*annualExp)+". You have "+M(sv)+"."},
+  {s:5,name:"Grow",  ok: RP.ok&&RP.progress>=100,
+   why:RP.ok?"What you hold reaches "+RP.progress+"% of the "+M(fire)+" you need to stop work at "+RP.retAge+".":RP.say}
+ ];
+ var cur=1, gateMsg="";
+ for(var i=0;i<gates.length;i++){ if(gates[i].ok){cur=Math.min(5,gates[i].s+1);} else { gateMsg=gates[i].why; cur=gates[i].s; break; } }
+
+ var done=0;
+ for(var gi=0;gi<gates.length;gi++){ if(!gates[gi].ok) break; done++; }
+ var x='<div class="section active gm-pb">'
+  +heroHTML(done," / "+gates.length,"Plays you have run","")
+  +howHTML('Five steps, one after the other, worked out from your own numbers. Change a number and the plan changes. Each step lists only the few things that do most of the work, and has a gate: the number that says it is done. Your next gate is the step shown below. The steps were once called Protect, Automate, Expand, Systemize and Multiply.')
+  +'<div class="cat-t">\uD83D\uDCD6 The Wealth Playbook</div>';
+
+ /* where you are */
+ x+='<div class="gm-pb-bar" style="display:flex;gap:4px;margin:10px 0 4px">';
+ for(var b=1;b<=5;b++){ x+='<div style="flex:1;text-align:center;padding:7px 2px;border-radius:8px;font-size:12px;font-weight:700;'+(b<cur?'background:var(--greenBg);color:var(--green)':(b===cur?'background:linear-gradient(90deg,var(--teal),#1a978a);color:var(--tealOn)':'background:var(--cardAlt);color:var(--muted)'))+'"'+(b===cur?' aria-current="step"':'')+'>'+b+'<br>'+gates[b-1].name+'</div>'; }
+ x+='</div>';
+ if(gateMsg) x+='<div class="road-col gm-pb-next" style="margin:10px 0"><div class="road-h">Your next step</div><div class="road-i" style="border:0">'+gateMsg+'</div><button class="btn primary" style="margin-top:10px" data-onclick="goTab(\'money\')">Open Money</button></div>';
+
+ /* your numbers */
+ x+='<div class="road" style="grid-template-columns:repeat(2,1fr)">'
+  +'<div class="road-col"><div class="road-h">Emergency money</div><div class="road-i">'+(fin(efTarget)?M(efTarget)+' is '+(CU&&CU.target===12?'twelve':'six')+' months of costs'+(fin(efL)?'. You have '+M(efL):''):'\u2014 Six months of what you spend')+'</div></div>'
+  +'<div class="road-col"><div class="road-h">When work becomes a choice</div><div class="road-i">'+(RP.ok&&window.gmRetireLine?gmRetireLine(RP)+'. '+RP.progress+'% of it reached by then':RP.say)+'</div></div>'
+  +'<div class="road-col"><div class="road-h">Life cover, if others need your pay</div><div class="road-i">'+(fin(coverLo)&&fin(coverHi)?M(coverLo)+' to '+M(coverHi)+', 10 to 15 years of pay':'10 to 15 years of pay')+'</div></div>'
+  +'<div class="road-col"><div class="road-h">Savings rate</div><div class="road-i">'+(srate!==null?M(MV&&MV.known?MV.save:net-exp)+" a month, "+srate+"% of "+(MV&&MV.known?M(MV.base):"your pay"):sUnknown?"not known yet: "+M(MV.unknown)+" a month is not tracked":"Add your pay and costs")+' \u00B7 gate 20%</div></div>'
+ +'</div>';
+
+ x+=sec(1,'Be safe: what could ruin you, first',
+  h('Emergency money'+(fin(efTarget)?': '+M(efTarget):''))+'Six months of costs. Three are enough with two steady incomes. Build it one month at a time, and keep it where you can take it out the same day or the next. Use it for four things only: a lost job, a medical bill, an urgent family need, or a gap in pay longer than two months.'
+  +h('Loans that cost 9% a year or more')+(hiLoans.length? 'Pay the most costly first, and the least you must on the rest:<br>'+hiLoans.sort(function(a,b){return b.rate-a.rate;}).map(function(l){return '\u2022 '+esc(l.type||'Loan')+' @ '+esc(l.rate)+'%: '+M(+l.remaining);}).join('<br>') : 'You have none. A cheaper loan is rarely worth hurrying.'+(IN?' For a home you let out, count the tax you save on the interest before you pay early.':''))
+  +h('Insurance')+'\u2460 Life cover'+(fin(coverLo)&&fin(coverHi)?' of '+M(coverLo)+' to '+M(coverHi):' of 10 to 15 years of pay')+': plain cover, never mixed with investing \u2461 Health cover for the whole family, with a large top-up: it is the cheapest cover for the money \u2462 Accident cover if you ride or drive every day \u2463 A named person on every account, and a signed will that says who cares for the children');
+
+ x+=sec(2,'Save first, then spend',
+  h('Save a fifth of your pay')+'A common start: half for needs, three tenths for wants, a fifth saved. You save '+(srate!==null?M(MV&&MV.known?MV.save:net-exp)+' a month, '+srate+'% now (gate 20%: past it, step 3 opens)':sUnknown?'an amount not known yet':'an amount we do not know yet')+'. Let the money leave your account by itself, a day or two after payday.'
+  +h('Where it goes')+'Most people do well with one low-cost fund that holds the whole market, kept for ten years or more. The younger you are, the more of it can be in shares. Put it back in balance once a year, no more. Before you add a fund, drop one.'
+  +h('Tax, in one sitting a year')+(IN?'Compare the old and the new tax rules for each earner \u00B7 Take everything your employer adds to your pension: it is free money \u00B7 Keep rent, loan and saving papers in one folder as they come':'Take everything your employer adds to your pension: it is free money \u00B7 Keep rent, loan and saving papers in one folder as they come'));
+
+ x+=sec(3,'Earn more: one small thing on the side',
+  (window.bipCardHTML?window.bipCardHTML():'')
+  +'<details class="okr-card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:15px;color:var(--muted)">Why this works</summary><div style="font-size:15px;line-height:1.6;color:var(--text);margin-top:6px">'
+  +h('Week 1: a skill audit, 30 minutes')+'Write down what people already ask you to help with. Mark the ones someone would pay for, and the ones you enjoy. Pick one.'
+  +h('The first month: sell before you build')+'Talk to ten people who have the problem, and ask one to pay for a small trial. No website, no logo and no course until someone has paid. If you have a job, get a written yes for outside work first: one email protects your main income.'
+  +h('The ladder')+'Give it five to seven hours a week, set in the calendar. The first payment proves someone wants it. Steady payments prove a business. Then sell it as a fixed package, so it stops costing you hours. Put half of what it earns back into it, and save the rest.'
+  +'</div></details>');
+
+ x+=sec(4,'Let it run without you',
+  h('Work on it, not only in it')+'Write down how you do each job while you do it \u00B7 Let a tool do whatever repeats every week \u00B7 Hand over one role as soon as it pays for itself. The test: it runs while you are away for two weeks.'
+  +h('Look once a week')+'Watch three numbers: what came in, who may buy next, and the hours you gave. Try one small improvement a month.'
+  +h('Keep it clean')+'A separate bank account from the first day \u00B7 Simple accounts once a month \u00B7 '+(IN?'Check when GST registration starts to apply to you':'Check when sales tax starts to apply to you')+' \u00B7 Put tax aside each time you are paid');
+
+ x+=sec(5,'Grow, with money you can afford to lose',
+  h('When')+'Only once you are on the way to the amount that makes work a choice'+(fin(fire)?' ('+M(fire)+')':'')+'. This money can go to zero, and your family\u2019s plan must not notice. Keep all of it under a tenth of what you invest.'
+  +h('Young companies')+'Most give back nothing, and one or two pay for all the rest. So put small sums into 20 to 30 of them over years, never a large sum into three. Expect to wait 7 to 10 years. Begin in a group with others who have done it. '+(IN?'India has its own rules on who may join and how much: read SEBI\u2019s current ones first.':'Read your regulator\u2019s rules on who may join first.')
+  +h('AI helps you read, you decide')+'Let it sort, sum up and question your plan. You say yes to every purchase yourself \u00B7 Keep any experiment tiny, and write down beforehand when you will stop \u00B7 Write down why you decided, and read it again every three months');
+
+ x+='<div class="info" style="margin-top:6px">Do only the next step. The ones before it need a look now and then; the ones after it can wait.</div>';
+ x+='</div>';
+ return x;
+}
 if (window.gmFold) window.gmFold.wrap();   // smart folds: the outermost part of every redraw in this file

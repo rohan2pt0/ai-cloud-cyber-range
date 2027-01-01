@@ -32,6 +32,9 @@ jobs:
           python3 -m playwright install --with-deps webkit chromium
       - name: clutter audit in Chromium (every Life OS tab within its visual budget on a phone)
         run: python3 guiding-map/tests/clutter_audit.py
+      # The screens a person opens most, photographed: nothing covered, empty, twinned or left in another language (owner 2026-12-31)
+      - name: Look at every main screen
+        run: python3 guiding-map/tests/look_audit.py "$RUNNER_TEMP/look"
       - name: inner layers audit (every fold opened, every pop-up raised, on a phone)
         run: python3 guiding-map/tests/inner_audit.py
       - name: device audit in WebKit (iPhone and iPad, both themes)
@@ -40,5 +43,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: webkit-audit
-          path: ${{ runner.temp }}/webkit-audit
+          path: |
+            ${{ runner.temp }}/webkit-audit
+            ${{ runner.temp }}/look
           retention-days: 7

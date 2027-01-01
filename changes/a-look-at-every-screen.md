@@ -1,0 +1,1 @@
+The opening now melts into the phone's edges with the sun clear between the name and the thought, the + never covers anything, and the Menu, Notes and Search speak Hindi, Marathi and Gujarati; every change is photographed so these stay fixed.

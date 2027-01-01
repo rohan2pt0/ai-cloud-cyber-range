@@ -870,3 +870,19 @@ html body #sections :is(.stage-bar .stage-t,.gm-atelier .gm-at-h,.ns-subs .ns-su
 html body #sections .gm-atelier *{font-size:max(13px,1em)}
 /* gentle: after the browser stopped a page (shared/guard.js), the costly effects rest for two weeks; every glass already reads without its blur */
 .sx-gentle *,.sx-gentle *::before,.sx-gentle *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important;animation-iteration-count:1!important}
+/* ── What the photographs of every screen showed (owner 2026-12-31: "take the screenshots of entire life OS ... and fix them") ── */
+/* the pull-down handle lies along the top edge, so the title stands beside the close button and no empty band opens above it */
+.sx-sheet{padding-top:22px}
+.sx-sheet>.sx-handle{position:absolute;inset-inline:0;top:0;height:22px}
+/* the + (new note) stands beside Search on a phone too, as on a wide screen: in the corner below it lay on words and buttons wherever a page ran long */
+html:root:root body:not(.gm-wide) #gmNoteFab.sx-lens{inset-inline-start:auto!important;bottom:auto!important;inset-inline-end:118px!important;top:calc(10px + env(safe-area-inset-top))!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:50%!important;z-index:430!important;color:#fff!important;background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important;animation:none!important}
+html body:not(.gm-wide) #gmNoteFab:is(.gm-fab-away,.gm-fab-under){transform:none;opacity:1;visibility:visible;pointer-events:auto}
+html body:not(.gm-wide) #dash>header .logo{padding-inline-end:52px}
+/* a fold's one-line summary: beside its title where it fits, under it where it does not, and no stray dot at the start of a line */
+#sections summary:has(>.gm-calm-sum){display:flex;flex-wrap:wrap;column-gap:10px;row-gap:2px;align-items:baseline;align-content:center;padding-inline-end:34px}
+/* the sheet behind More is for reading: what lies under it no longer greys the words, and its last row clears the bar */
+html:root body #gmMoreSheet .sh.sx-lens{background-color:color-mix(in srgb,var(--sx-sheet-bg) 92%,transparent)!important;bottom:0;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+/* a guide's picture stays beside its title, however long the title is */
+#sections .guide-card>summary{display:flex;flex-wrap:nowrap;gap:12px;align-items:center;padding-inline-end:34px}
+#sections .guide-card>summary>.gm-glyph{flex:0 0 auto;margin:0}
+#sections .guide-card>summary>.gm-gt{flex:1 1 auto}
