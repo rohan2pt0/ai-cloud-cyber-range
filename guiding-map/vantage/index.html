@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-0JmRlyOZda/QRszP1VdgeSD5y6Tq3/jE8mW42kF4jQM=' 'sha256-dnAAY/+QGJQuSzPoKA5LltkS0TX/JDJykmM7dfmROdM='; worker-src 'self'; object-src 'none'; base-uri 'self'">
+<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-5BoJR48VOhZSyCecvvwG5QrLRzEgs/FlwhBKnIFzfb4=' 'sha256-dnAAY/+QGJQuSzPoKA5LltkS0TX/JDJykmM7dfmROdM='; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vantage: The CISO&#x27;s operating system: see far, decide well, lead calmly</title>
 <meta name="description" content="A personal operating system for a CISO or security executive: daily rituals, reviews, top risks, decisions, team, KPIs and KRIs, playbooks and visible progress. Offline first.">
@@ -156,7 +156,7 @@ html[data-daypart="dawn"] .sx-sky::before,html[data-daypart="dusk"] .sx-sky::bef
 :where([data-sx-sky],.sx-live){position:relative}[data-sx-sky],.sx-live{isolation:isolate}
 .sx-live>canvas.sx-live-cv{position:absolute!important;inset:0;z-index:-1!important;pointer-events:none;border-radius:inherit}
 html[data-daypart] :is(.sx-sky,header).sx-live::after,.sx-live.sx-sky::before{content:none}
-.sx-sky-line{position:absolute;inset-inline-start:10px;bottom:8px;z-index:3;max-width:calc(100% - 20px);font-size:12.5px;line-height:1.35;font-weight:500;padding:5px 11px;border-radius:12px;background:rgba(6,10,20,.8);color:#f6f8fb;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .3s ease,transform .3s ease}
+.sx-sky-line{position:absolute!important;inset-inline-start:10px;bottom:8px;z-index:3;max-width:calc(100% - 20px);font-size:12.5px;line-height:1.35;font-weight:500;padding:5px 11px;border-radius:12px;background:rgba(6,10,20,.8);color:#f6f8fb;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .3s ease,transform .3s ease}
 .sx-sky-line.on{opacity:1;transform:none}
 .sx-sky-cap{position:absolute;top:calc(100% + 12px);inset-inline:0;margin-inline:auto;width:max-content;max-width:100%;font-size:12px;line-height:1.35;font-weight:400;letter-spacing:.02em;color:#dfe4ec;padding:4px 11px;border-radius:999px;background:rgba(6,10,20,.42);pointer-events:none;text-align:center}
 @media (prefers-reduced-motion: reduce){.sx-sky-line{transition:none;transform:none}}
@@ -2152,9 +2152,12 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   var lib = null, reel = null;
   I.can3D = function () { try { return !!window.WebGL2RenderingContext && !/^(file|about):/.test(location.protocol); } catch (e) { return false; } };
   // The filmed trainer (moves/film.js): a plain film any TV plays, behind the same few calls as the drawn one
+  function film() {
+    return reel = reel || new Promise(function (yes, no) { var s = document.createElement("script"); s.src = "moves/film.js"; s.onload = yes; s.onerror = function () { reel = null; no(new Error("no film")); }; document.head.appendChild(s); });
+  }
+  I.cutout = function (who) { return film().then(function () { return window.SXFilm.cutout(who); }); };   // the same trainer without his studio, for the person's own room
   I.film = function (canvas, who, lit) {
-    reel = reel || new Promise(function (yes, no) { var s = document.createElement("script"); s.src = "moves/film.js"; s.onload = yes; s.onerror = function () { reel = null; no(new Error("no film")); }; document.head.appendChild(s); });
-    return reel.then(function () { var v = canvas.sxFilm; if (v && v.who !== (who || "") + (lit ? "+lit" : "")) { v.end(); v = null; } if (!v) { v = canvas.sxFilm = window.SXFilm.stage(canvas, who, lit); var end = v.end; v.end = function () { if (canvas.sxFilm === v) canvas.sxFilm = null; end(); }; } return v; });
+    return film().then(function () { var v = canvas.sxFilm; if (v && v.who !== (who || "") + (lit ? "+lit" : "")) { v.end(); v = null; } if (!v) { v = canvas.sxFilm = window.SXFilm.stage(canvas, who, lit); var end = v.end; v.end = function () { if (canvas.sxFilm === v) canvas.sxFilm = null; end(); }; } return v; });
   };
   I.stage = function (canvas, tier) {
     if (!I.can3D()) return Promise.resolve(null); if (canvas.sx3d) return Promise.resolve(canvas.sx3d);
@@ -4692,6 +4695,8 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       S.consAt = performance.now();
       if (isStill()) { paint(S, now, true); clearTimeout(S.consT); S.consT = setTimeout(function () { S.consAt = 0; paint(S, Date.now(), true); }, 6000); }
     }
+    // The top bar has no room for a line: it pushed the name and the buttons aside, and stayed (owner's phone, 2027-01-01). There it is said in a small message instead
+    if (s.tagName === "HEADER") { if (window.gmToast) window.gmToast(line); return line; }
     if (!el) { el = s.ownerDocument.createElement("div"); el.className = "sx-sky-line"; el.setAttribute("role", "status"); s.appendChild(el); }
     el.textContent = line; el.classList.add("on"); clearTimeout(el.__t); el.__t = setTimeout(function () { el.classList.remove("on"); }, 6000);
     return line;
