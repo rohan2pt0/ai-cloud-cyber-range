@@ -4127,6 +4127,21 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (!ticket || typeof ticket !== "object" || typeof ticket.sig !== "string" || !ticket.sig) return Promise.resolve("deny");
       return Promise.resolve(window.gmTicket.check(ticket, action, now)).catch(function () { return "deny"; });
     },
+    // What an agent may know about a person: only the yes/no facts the person's ticket names ("age 60 or more"), never a birth date, an exact age,
+    // a name or an ID number. A ticket this device did not sign, or one that is over or taken back, tells nothing; a fact nobody gave is not said.
+    read: function (ticket, member, now, model) {
+      return window.gmTicket.decide(ticket, model === undefined ? { type: "read" } : { type: "read", model: model }, now).then(function (d) {
+        var out = {}, want = ticket.scopes && ticket.scopes.facts;
+        if (d !== "allow" || !Array.isArray(want) || typeof window.gmFacts !== "function" || !member) return out;
+        var f = window.gmFacts(member, now), known = !member.assumed && (typeof member.age === "number" || !!member.dob);
+        want.forEach(function (k) {
+          if (typeof k !== "string" || !Object.prototype.hasOwnProperty.call(f, k) || typeof f[k] !== "boolean") return;
+          if (!known && /^(age|under|child)/.test(k)) return;
+          out[k] = f[k];
+        });
+        return out;
+      }).catch(function () { return {}; });
+    },
     isRevoked: function (ticket) { var id = tktId(ticket); return !!id && tktRevokedIds().indexOf(id) >= 0; },
     revoke: function (ticket) {
       var id = tktId(ticket); if (!id) return false;
@@ -7213,11 +7228,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // from another day, or from before the time-zone fix, is never printed as today's (owner 2026-12-24).
   function msCalFresh(c) { return !!(c && c.at && ymd(new Date(c.at)) === ymd() && !msLegacy(c)); }
   // A date the person reads on Today: "12 Dec", with the year only when it is not this year (never an ISO string).
-  function gmShortDay(v) {
+  function gmShortDay(v, late) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(typeof v === "string" ? v : "");
     var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(v);
     if (isNaN(d.getTime())) return String(v == null ? "" : v);
-    var o = { day: "numeric", month: "short" }; if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+    var o = { day: "numeric", month: "short" }, ago = Date.now() - d;   // "late, 30 Dec" in January needs no year: it can only be last month
+    if (d.getFullYear() !== new Date().getFullYear() && !(late && ago > 0 && ago < 180 * 864e5)) o.year = "numeric";
     return d.toLocaleDateString("en-IN", o);
   }
 
@@ -12095,7 +12111,6 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div style="font-weight:800;font-size:15.5px;margin:6px 0 10px;line-height:1.45">' + title + '</div>' + body
       + '<div style="display:flex;gap:8px;margin-top:12px">' + (extra || "") + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:9px 12px" data-gm="gmClose">Stop (progress is saved)</button></div>');
   }
-  window.gmQuarterUpdate = function () { gmQuarter({ gradeOnly: true }); };   // a button names one action and plain values, nothing inside another (shared/do.js)
   window.gmQuarter = function (opts) {
     opts = opts || {};
     var krs = [];
@@ -12165,7 +12180,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div style="font-weight:800;font-size:13.5px;color:var(--text)">' + (due ? "\u23f1 Quarterly check-in is due" : "\u2713 Quarterly check-in done for " + qKeyNow()) + '</div>'
       + (due ? '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 9px">About 5 minutes, all taps: grade last quarter, rate the 8 areas of life, pick up to 3 goals from your lowest scores.</div>' : '<div style="height:8px"></div>')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmQuarter">Start</button>' : '')
-      + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmQuarterUpdate()">Update progress (taps)</button>' : '')
+      + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmQuarterGrade()">Update progress (taps)</button>' : '')
       + (due ? '' : '<a href="#" class="gm-inl" style="font-size:12.5px" data-onclick="gmQuarter();return false">Redo</a>')
       + '<a href="#" class="gm-inl" style="font-size:14px;color:var(--text);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px" data-onclick="gmCalendar(\'rhythm\');return false">Add to calendar</a></div></div>';
   }
@@ -13671,7 +13686,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     steps.forEach(function (p) {
       var over = p.due && !p.done && p.due < today;
       rows += '<div style="display:flex;gap:9px;align-items:flex-start;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><button type="button" class="gm-tap gm-chk' + (p.done ? " on" : "") + '" aria-pressed="' + (p.done ? "true" : "false") + '" aria-label="' + esc((p.done ? "Mark not done: " : "Mark done: ") + p.t) + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px;padding:0" data-onclick="gmCarDone(\'' + p.id + '\')">' + (p.done ? "✓" : "") + '</button>'
-        + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late, " : "by ") + gmShortDay(p.due) + '</span>' : '') + '</span></div>';
+        + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late, " : "by ") + gmShortDay(p.due, over) + '</span>' : '') + '</span></div>';
     });
     pl += window.gmFold.done("car-plan", steps.length > 0 && steps.every(function (p) { return p.done; }), "The plan for a move: done", rows);
     if (datedCount("career")) pl += '<button class="btn-sm" data-haptic="success" style="margin-top:8px;background:var(--cardAlt);color:var(--text)" data-gm="gmCalendarDated" data-arg="career">Add the plan to my calendar</button>';
@@ -15854,7 +15869,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   // One tap when something looks off (owner 2026-12-07, queue device-self-report): keep what the next check needs — the tab,
   // the engine, the screen size and which things run off the edge — on this device alone, so a fault on an iPad or iPhone is
-  // caught without a long message. The row holds only tag names and class names, never a word, a name or an amount (max 10).
+  // caught without a long message. Signed in at your own address, the same row goes to your own machine too. The row holds only tag names and class names, never a word, a name or an amount (max 10).
   window.gmLooksWrong = function () {
     var ua = navigator.userAgent || "", sheet = document.getElementById("gmOverlay");
     var engine = /Firefox\//.test(ua) ? "Gecko" : /Edg\//.test(ua) || /Chromium\//.test(ua) || /Chrome\//.test(ua) ? "Blink"
@@ -15869,10 +15884,15 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (name && off.indexOf(name) < 0) off.push(name);
     }
     var list = G("gm_looks_wrong", []); if (!Array.isArray(list)) list = [];
-    list.unshift({ d: ymd(), tab: typeof curTab === "string" ? curTab : "", engine: engine, w: window.innerWidth || 0, h: window.innerHeight || 0, dpr: window.devicePixelRatio || 1, off: off });
+    var row = { d: ymd(), tab: typeof curTab === "string" ? curTab : "", engine: engine, w: window.innerWidth || 0, h: window.innerHeight || 0, dpr: window.devicePixelRatio || 1, off: off };
+    list.unshift(row);
     S_("gm_looks_wrong", list.slice(0, 20));
     var t = document.getElementById("gmDiag"); if (t) t.value = t.value.replace(/\nSeen on this device:[\s\S]*$/, "") + looksSaid();   // so Copy the details carries it
-    gmToast("Kept on this device. Copy the details to send it.");
+    if (!atDoor()) { gmToast("Kept on this device. Copy the details to send it."); return; }
+    // At your own address it also goes to your own machine, so nobody has to describe it (slice 2): the same few names and sizes, and to nowhere else.
+    fetch("/door/looks-wrong", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row) })
+      .then(function (r) { return r.ok; }, function () { return false; })
+      .then(function (ok) { gmToast(ok ? "Noted, here and on your own server. Nothing more to do." : "Kept on this device. Copy the details to send it."); });
   };
   window.gmDiag = gmDiag;
 
@@ -17871,7 +17891,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var a = theOneAction();
     if (a) c.push({ id: "stack", score: (STACK_RISK[a.layer.id] || 40) + (a.vital ? 4 : 0), stack: true, text: esc(a.text), why: a.layer.id + " " + esc(a.layer.name) + ": the lowest unfinished layer of your stack.", btn: "Mark this done", act: "gmStackTg('" + a.layer.id + "'," + a.idx + ")" });
     var sd = spendDue();
-    if (sd) c.push({ id: "spend-checkin", score: sd, text: "Month-end check-in \u00b7 one balance each, 2 minutes", why: "Shows what you really spend, with no receipts.", btn: "Open", act: "gmNavGo('money')" });
+    // due all through the first week, but two minutes of book-keeping never stand before a real risk (until 2026-12-31 it hid a card at 45% on the 1st of every month)
+    if (sd) c.push({ id: "spend-checkin", score: Math.min(sd, 69), text: "Month-end check-in \u00b7 one balance each, 2 minutes", why: "Shows what you really spend, with no receipts.", btn: "Open", act: "gmNavGo('money')" });
     dueRituals().forEach(function (r) {
       c.push({ id: "rit-" + r.id, score: 50, text: esc(r.name) + " · " + r.mins + " min", why: "Due now. Open it under More today for the steps.", btn: "Done", act: "gmRitualDone('" + r.id + "')" });
     });
@@ -23477,6 +23498,13 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
           return;
         }
         var start = Math.min(q.start, o.at || q.start), el = dm > start ? Math.max(0, Math.min(1, (now - start) / (dm - start))) : 1, gap = el - f;
+        // A result with no date of its own, set in an earlier quarter and still short, has already had its time: a new quarter must not call it on pace.
+        if (gap < 0.15 && !kr.dueMs && o.at && o.at < q.start && f < 0.6) {
+          out.push({ id: "behind-" + oi + "-" + ki, risk: 45, title: "Move “" + short(kr.t, 70) + "” this week",
+            why: "It came over from last quarter and has " + (f > 0 ? "moved " + share(f) + " of the way" : "not moved yet") + ". " + left + (left === 1 ? " day" : " days") + " left in this one.",
+            act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki } });
+          return;
+        }
         if (gap < 0.15) return;
         out.push({ id: "behind-" + oi + "-" + ki, risk: Math.round(30 + 40 * gap + (left <= 30 ? 10 : 0)), title: "Move “" + short(kr.t, 70) + "” this week",
           why: cap(share(el)) + " of its time is gone (" + left + (left === 1 ? " day" : " days") + " left) and it has " + (f > 0 ? "moved " + share(f) + " of the way" : "not moved yet") + (where ? ": " + where : "") + ".",

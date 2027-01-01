@@ -93,4 +93,4 @@ jobs:
           git add guiding-map changes && git commit -q -m "translate: new words in Marathi, Hindi and Gujarati" -m "Assisted-by: SecuRAX open models" && git push -q -u origin "$br"
           gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="translate: new words in Marathi, Hindi and Gujarati" -f head="$br" -f base=main \
             -f body="Drafted by a model from the app's public English and kept only where code accepted it (tools/translate_ui.py). Reviewed words are untouched. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -q .html_url >> "$GITHUB_STEP_SUMMARY"
-          for wf in devsecops.yml e2e.yml; do gh workflow run "$wf" --ref "$br" || true; done
+          for wf in devsecops.yml e2e.yml all-green.yml; do gh workflow run "$wf" --ref "$br" || true; done

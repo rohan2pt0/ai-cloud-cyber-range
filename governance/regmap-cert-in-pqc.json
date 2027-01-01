@@ -1,0 +1,245 @@
+{
+ "about": "How this estate stands against CERT-In's advisory on quantum-safe cryptography: its eight measures, its seven measures for website operators, and its priorities and algorithms. Paraphrased; the advisory is the authority.",
+ "source": {
+  "title": "CERT-In advisory CIAD-2026-0063: cryptography in the era of AI and quantum computing",
+  "url": "https://www.cert-in.org.in/s2cMainServlet?pageid=PUBVLNOTES02&VLCODE=CIAD-2026-0063",
+  "issued": "4 December 2026, severity Critical",
+  "read_on": "2026-12-31",
+  "caveat": "An advisory gives advice and names phases without dates; the dates in our plan are our own. Status is our own judgement, not CERT-In's."
+ },
+ "items": [
+  {
+   "id": "1",
+   "title": "Keep an inventory of cryptography: algorithms, certificates, keys and protocols",
+   "applies": "all",
+   "status": "supported",
+   "note": "`./securax crypto` reads the real certificates, web server settings, backups, SSH and the public address, and `--cbom` writes it as a CycloneDX bill of materials.",
+   "evidence": [
+    "cmd:crypto",
+    "test:governance/tests/test_crypto.py",
+    "test:governance/tests/test_cert_in_pqc.py"
+   ]
+  },
+  {
+   "id": "2",
+   "title": "Find and rank what a quantum computer would break (RSA, Diffie-Hellman, elliptic curves)",
+   "applies": "all",
+   "status": "supported",
+   "note": "The inventory marks each row and ranks secrets that can be recorded today first.",
+   "evidence": [
+    "cmd:crypto",
+    "test:governance/tests/test_crypto.py"
+   ]
+  },
+  {
+   "id": "3",
+   "title": "Judge exposure to harvest now, decrypt later",
+   "applies": "all",
+   "status": "supported",
+   "note": "Every row says whether a recording would matter later and for how many years its contents must stay secret; the ranking uses both. Sensitive classes stay on local models.",
+   "evidence": [
+    "cmd:crypto",
+    "test:governance/tests/test_cert_in_pqc.py",
+    "journey:gateway_residency"
+   ]
+  },
+  {
+   "id": "4",
+   "title": "A migration plan with dates, by criticality and sensitivity",
+   "applies": "all",
+   "status": "supported",
+   "note": "Doc 40, section Quantum-safe plan: four phases with dates, each open step in the queue with a due date.",
+   "evidence": [
+    "test:governance/tests/test_cert_in_pqc.py",
+    "file:docs/securax/40-ENCRYPTION-IN-TRANSIT.md"
+   ]
+  },
+  {
+   "id": "5",
+   "title": "Be able to change algorithms easily",
+   "applies": "all",
+   "status": "partial",
+   "note": "Key exchange, certificate curve and ciphers are one line each and reach every machine by an update. Sign-in tokens accept RS256 and HS256 only.",
+   "evidence": [
+    "file:governance/tls.py",
+    "test:governance/tests/test_tls.py"
+   ],
+   "next": "Let the token verifier take new algorithms by configuration, ML-DSA included when the libraries carry it.",
+   "priority": "medium"
+  },
+  {
+   "id": "6",
+   "title": "Ask vendors about quantum readiness and buy accordingly",
+   "applies": "all",
+   "status": "partial",
+   "note": "`./securax crypto` checks the router's own library and this machine's Tailscale version. What each cloud provider plans for signatures is not recorded.",
+   "evidence": [
+    "cmd:crypto"
+   ],
+   "next": "Record each provider's plan at the yearly vendor review.",
+   "priority": "low"
+  },
+  {
+   "id": "7",
+   "title": "Test interoperability, speed and security before a wide rollout",
+   "applies": "all",
+   "status": "supported",
+   "note": "The tls_edge journey negotiates the hybrid exchange and proves that an older client still connects. The front door's certificate is rehearsed against a test authority before it goes live.",
+   "evidence": [
+    "journey:tls_edge",
+    "test:governance/tests/test_front_door_certificate.py",
+    "file:sandbox/door_rehearsal.py"
+   ]
+  },
+  {
+   "id": "8",
+   "title": "Watch and reassess regularly",
+   "applies": "all",
+   "status": "partial",
+   "note": "The Command Center re-reads the key exchange and the backups on every refresh.",
+   "evidence": [
+    "cmd:crypto",
+    "file:governance/cockpit.py"
+   ],
+   "next": "Tell the owner once when a row gets worse, and put a half-yearly review in the calendar.",
+   "priority": "medium"
+  },
+  {
+   "id": "a",
+   "title": "Check public certificate chains for ECDSA P-256 keys",
+   "applies": "all",
+   "status": "supported",
+   "note": "`./securax crypto` reads the live chain of the own front door and names any P-256 key in it.",
+   "evidence": [
+    "cmd:crypto",
+    "test:governance/tests/test_cert_in_pqc.py"
+   ]
+  },
+  {
+   "id": "b",
+   "title": "Certificate authorities on ECDSA P-384 or higher",
+   "applies": "all",
+   "status": "supported",
+   "note": "The estate's own authority has been P-384 with SHA-384 since 4 December 2026; `tls status` warns about an older one.",
+   "evidence": [
+    "file:governance/tls.py",
+    "test:governance/tests/test_tls.py"
+   ]
+  },
+  {
+   "id": "c",
+   "title": "Website and server keys on ECDSA P-384 or higher",
+   "applies": "all",
+   "status": "supported",
+   "note": "The front door asks for a P-384 certificate, and the estate's own certificates are P-384.",
+   "evidence": [
+    "file:local/compose/door-edge/40-own-certificate.sh",
+    "test:governance/tests/test_cert_in_pqc.py"
+   ]
+  },
+  {
+   "id": "d",
+   "title": "TLS 1.3 with the hybrid group X25519MLKEM768",
+   "applies": "all",
+   "status": "supported",
+   "note": "The front door speaks TLS 1.3 only, hybrid first. The home web server offers the same first and still accepts TLS 1.2 for older devices at home.",
+   "evidence": [
+    "journey:tls_edge",
+    "test:governance/tests/test_cert_in_pqc.py"
+   ]
+  },
+  {
+   "id": "e",
+   "title": "P-384 key exchange where hybrid is not possible",
+   "applies": "all",
+   "status": "supported",
+   "note": "P-384 comes straight after the hybrid group.",
+   "evidence": [
+    "test:governance/tests/test_cert_in_pqc.py"
+   ]
+  },
+  {
+   "id": "f",
+   "title": "Certificates that renew by themselves (ACME)",
+   "applies": "all",
+   "status": "supported",
+   "note": "The front door gets and renews its own certificate over its one port.",
+   "evidence": [
+    "test:governance/tests/test_front_door_certificate.py"
+   ]
+  },
+  {
+   "id": "g",
+   "title": "Follow Merkle Tree Certificates; plan quantum-safe authentication",
+   "applies": "all",
+   "status": "gap",
+   "note": "No public authority issues them yet, so there is nothing to switch on.",
+   "evidence": [],
+   "next": "Adopt them when the certificate authority and the web server support them; review by 30 June 2027.",
+   "priority": "low"
+  },
+  {
+   "id": "P2",
+   "title": "Trust anchors: own authority, code signing and key stores (ML-DSA-87, LMS or XMSS)",
+   "applies": "all",
+   "status": "partial",
+   "note": "An ML-DSA-87 authority and certificate work with the estate's own web server in a rehearsal. The authority in use stays P-384, because browsers do not accept ML-DSA certificates yet. Release signatures are Sigstore's.",
+   "evidence": [
+    "file:sandbox/pqc_rehearsal.py"
+   ],
+   "next": "Issue the internal service certificates from an ML-DSA-87 authority when every caller inside the estate can check them; follow Sigstore for releases.",
+   "priority": "medium"
+  },
+  {
+   "id": "P3",
+   "title": "Service to service: ML-KEM-1024 where both ends allow it",
+   "applies": "all",
+   "status": "supported",
+   "note": "Our own services offer SecP384r1MLKEM1024 first to each other, and ML-KEM-768 to a caller that lacks it. Proved in the rehearsal with the estate's own web server.",
+   "evidence": [
+    "test:governance/tests/test_cert_in_pqc.py",
+    "journey:tls_internal",
+    "file:sandbox/pqc_rehearsal.py"
+   ]
+  },
+  {
+   "id": "SYM",
+   "title": "AES-256 for backups, archives and key wrapping",
+   "applies": "all",
+   "status": "supported",
+   "note": "Backups are AES-256 with a key file kept off the machine; the front door offers only 256-bit ciphers.",
+   "evidence": [
+    "test:governance/tests/test_cert_in_pqc.py",
+    "journey:backup_encrypted"
+   ]
+  },
+  {
+   "id": "HASH",
+   "title": "SHA-384 or SHA-512",
+   "applies": "all",
+   "status": "partial",
+   "note": "Certificates are signed with SHA-384. Access keys are stored as SHA-256 fingerprints, which stay strong because the keys are long and random.",
+   "evidence": [
+    "test:governance/tests/test_tls.py"
+   ],
+   "next": "Move stored fingerprints to SHA-384 with the next change of their format.",
+   "priority": "low"
+  },
+  {
+   "id": "DISK",
+   "title": "Full-disk encryption with AES-256",
+   "applies": "all",
+   "status": "entity",
+   "note": "The disk of the machine belongs to whoever runs it: BitLocker on Windows, LUKS on Linux.",
+   "evidence": []
+  },
+  {
+   "id": "OT",
+   "title": "Priority 4: legacy and operational technology",
+   "applies": "all",
+   "status": "na",
+   "note": "The estate has none.",
+   "evidence": []
+  }
+ ]
+}

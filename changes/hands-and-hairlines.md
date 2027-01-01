@@ -1,0 +1,1 @@
+Hands are real hands: knuckles, veins and nails as they were photographed, resting side by side on the table instead of passing through each other; and hair thins out at the temple instead of ending in a square corner

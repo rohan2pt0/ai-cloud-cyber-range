@@ -1,0 +1,1 @@
+An agent may be told only the yes/no facts your ticket names ("age 60 or more"), never a birth date, an exact age, a name or an ID number; and every change an open model builds names the model that really built it

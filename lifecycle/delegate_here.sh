@@ -19,8 +19,6 @@ cd "$ROOT"
 scratch() { mkdir -p "$1/.claude/scratch" && printf '*\n' > "$1/.claude/scratch/.gitignore" && printf '%s' "$1/.claude/scratch"; }
 # the main checkout's folder, even when run from a worktree: a browser's socket under TMPDIR fails past about 100 characters
 SCRATCH="$(scratch "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"
-RUNG_FILE=".autobuild-rung"    # written by agent(); the commit below names it in its Built-by trailer, then it is gitignored
-rm -f "$RUNG_FILE"    # a rung left by an earlier run must never name this one
 
 # A brief one model can finish alone is one step: short, its test named, no slow audit (.claude/skills/delegate/GOLDEN-BRIEF.md).
 # Stop here, in a second, rather than after an hour of a model reading and planning. DELEGATE_FORCE=1 sends it anyway.
@@ -57,6 +55,7 @@ WT="$HOLD/build"
 git worktree add -q --detach "$WT" "$BASE"
 trap 'git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1 || true; rm -rf "$HOLD"' EXIT
 cd "$WT"
+RUNG_FILE="$HOLD/.autobuild-rung"    # written by agent() beside the checkout, so no test the gates run can overwrite it; the commit below names it
 scratch "$WT" >/dev/null    # where the model keeps its own notes, logs and screenshots
 # Tool temp files go beside the checkout, not in it (the gates scan the tree); git must not take them for part of this repo.
 mkdir -p "$HOLD/t"
@@ -68,7 +67,7 @@ fi
 
 cfg="$(mktemp)"
 python3 lifecycle/autobuild_ci.py config > "$cfg"
-export OPENCODE_CONFIG="$cfg" BUILD_MODEL=ci AUTOBUILD_AGENT="python3 lifecycle/autobuild_ci.py agent" TASK
+export OPENCODE_CONFIG="$cfg" BUILD_MODEL=ci AUTOBUILD_AGENT="AUTOBUILD_RUNG_PATH='$RUNG_FILE' python3 lifecycle/autobuild_ci.py agent" TASK
 export GIT_AUTHOR_NAME="SecuRAX autobuild" GIT_AUTHOR_EMAIL="autobuild@securax.local" GIT_COMMITTER_NAME="SecuRAX autobuild" GIT_COMMITTER_EMAIL="autobuild@securax.local"
 # Every model that can pay must also answer: when none does (refused tool calls, no answer), say why in one line and run no
 # attempt (2026-12-15: every build fell to a model whose tool calls were refused and burned three attempts silently). Exit 4.
@@ -87,9 +86,9 @@ if [ "$rc" != 0 ] || [ "$(git rev-parse HEAD)" = "$start" ]; then
 fi
 # Name which builder rung wrote this commit, from the file agent() left, so ./securax ai share counts it (owner 2026-11-23)
 if [ -f "$RUNG_FILE" ]; then
-  rung="$(head -n1 "$RUNG_FILE")"
-  if [ -n "$rung" ]; then
-    { git log -1 --format=%B; printf '\nBuilt-by: %s\n' "$rung"; } | git commit -q --amend -F -
+  built="$(python3 lifecycle/autobuild_ci.py manifest "$RUNG_FILE" "$(opencode --version 2>/dev/null | head -n1 || true)")"    # Built-by, the brief's fingerprint, the tool and the attempt
+  if [ -n "$built" ]; then
+    { git log -1 --format=%B; printf '\n%s\n' "$built"; } | git commit -q --amend -F -
   fi
 fi
 rm -f "$RUNG_FILE"    # one run's rung never names the next run's commit

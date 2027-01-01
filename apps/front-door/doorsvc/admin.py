@@ -5,6 +5,7 @@
     python -m doorsvc.admin remove ID    take a device off; it is signed out at once
     python -m doorsvc.admin signout      sign every device out
     python -m doorsvc.admin tongues      the languages the news was asked for lately (the news job reads this)
+    python -m doorsvc.admin looks        what a signed-in phone said looks wrong: a day, a tab, a screen and names of parts, never a word from the page
     python -m doorsvc.admin taste        which kinds of news the owner wants less or more of (the news job reads this)
 """
 from __future__ import annotations
@@ -39,6 +40,10 @@ def main(argv: list[str]) -> int:
         return 0
     if what == "taste":
         print(json.dumps(door.store.taste()))
+        return 0
+    if what == "looks":
+        rows = door.store.looks()
+        print("\n".join(rows) if rows else "Nothing was reported as looking wrong.")
         return 0
     if what == "tongues":
         print(" ".join(door.store.news_tongues()))
