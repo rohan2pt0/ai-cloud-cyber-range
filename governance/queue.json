@@ -6115,7 +6115,7 @@
       "added": "2026-12-31",
       "due": "2027-01-20",
       "state": "open",
-      "next": "Hands that save, the scanner, the incident clock, the phone remote and All apps speak Hindi, Marathi and Gujarati (wall/hands-words.js, scan/words.js, clock/words.js, wall/wand-words.js, hub-words.js, written by hand; a native speaker still has to read all five: for Hands that save one who knows first aid, for the clock one who knows the regulators' own words). Still English: presence; in All apps the library of features and what a health check reports; in the Life OS the sheet that joins a new device (Bring your data here, Paste). Next: that sheet, then presence."
+      "next": "Hands that save, the scanner, the incident clock, the phone remote and All apps speak Hindi, Marathi and Gujarati (wall/hands-words.js, scan/words.js, clock/words.js, wall/wand-words.js, hub-words.js, written by hand; a native speaker still has to read all five: for Hands that save one who knows first aid, for the clock one who knows the regulators' own words). Still English: presence; in All apps the library of features and what a health check reports, and the Playbook's longer text. The sheet that joins a new device speaks all three since 1 Jan 2027. Next: the app file is a few KB under its 800 KB limit, so first serve hi, mr and gu as files of their own (i18n/more, as the other languages are; the app must still open offline in that language), then the Playbook's text, then presence."
     },
     {
       "id": "egress-every-page",

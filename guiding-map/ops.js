@@ -14627,7 +14627,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (v === "wait") {
       var c = cfg(), host = ""; try { host = new URL(c.url).hostname; } catch (e) {}
       return head(_fromLate ? "Your machine did not answer" : "Bringing your data here") + '<div role="status">'
-        + p(_fromLate ? "This device is paired, but " + esc(host || "your machine") + " did not answer. Nothing is lost. If its address ends in ts.net, turn Tailscale on here." : "From " + esc(host || "your own machine") + ". This takes a few seconds.") + '</div>'
+        + p('<span translate="no" data-own>' + esc(host) + '</span> ' + (_fromLate ? '<span>This device is paired, but there was no answer. Nothing is lost.</span>' + (/\.ts\.net$/.test(host) ? ' <span>If its address ends in ts.net, turn Tailscale on here.</span>' : "") : '<span>This takes a few seconds.</span>')) + '</div>'
         + foot + (_fromLate ? btn("gm-mine-done", "gmFromAgain", "Try again") : "") + btn("gm-mine-skip", "gmFromLater", "Look around first") + '</div></div>';
     }
     return head("Bring your data here")
@@ -19847,7 +19847,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   function swapText(n) {
     var en = n[ORIG] !== undefined ? n[ORIG] : n.textContent, key = en.replace(/\s+/g, " ").trim();
-    if (!key) return;
+    if (!key || (n.parentElement && n.parentElement.closest('.gm-lab b[translate="no"]'))) return;   // a lab's or a bank's own word stays as they write it
     var tr = look(key); if (tr && lang !== "en" && stranded(n)) tr = "";
     if (tr) { if (n[ORIG] === undefined) n[ORIG] = en; var want = en.replace(key, tr); if (n.textContent !== want) n.textContent = want; }
     else if (n[ORIG] !== undefined) { if (n.textContent !== n[ORIG]) n.textContent = n[ORIG]; }
@@ -25924,8 +25924,19 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     blood: [["CBC", "blood count"], ["Lipid profile, fasting", "cholesterol"], ["HbA1c", "sugar over three months"], ["TSH", "thyroid"], ["Vitamin D (25-OH)", ""], ["Vitamin B12", ""], ["LFT", "liver"], ["KFT", "kidneys; some labs say RFT"]],
     parents: [["HbA1c", "sugar over three months"], ["ECG", "heart tracing"], ["DEXA scan", "bone density, for a mother"], ["Eye check", "cataract and glaucoma"], ["Echo or TMT", "the heart, from 60 if the doctor asks"]]
   };
+  // The same for the Playbook (owner 2027-01-01): the steps speak plainly, and the exact term to use with a bank, an adviser or a tax filer is one tap away, as they write it.
+  // [term, what it means, true only in India]. Checked 2027-01-01: Income-tax Act 2025 (house loan interest moved from section 24(b) to 22), the GST limits, SEBI's angel fund rules.
+  var EXACT_TERMS = {
+    1: [["Sweep-in FD", "a fixed deposit that opens by itself for part of your emergency money", 1], ["Liquid fund", "a fund that usually pays out in a day, for another part", 1], ["Avalanche method", "the costliest loan first"], ["Pure term plan", "life cover only, no investing"], ["Family floater", "one health policy for the whole family", 1], ["Super top-up", "extra health cover above that policy", 1], ["Personal accident cover", "pays if an injury stops your work"], ["Nominee", "the person named on an account or a policy"], ["Will with a guardian clause", "says who cares for the children"]],
+    2: [["50/30/20 rule", "needs, wants, savings"], ["SIP", "a fixed sum invested every month", 1], ["Index fund, direct plan", "the whole market, at the lowest cost", 1], ["110 minus your age", "a common rule for the share part, in percent"], ["Core and satellite", "one main fund, and at most one more"], ["Yearly rebalancing", "back to your own split, once a year"], ["Old or new tax regime", "compare both every April, for each earner", 1], ["NPS, employer\u2019s share", "ask if your employer adds to it", 1], ["Section 22, earlier 24(b)", "loan interest on a home you let out", 1]],
+    3: [["Skill audit", "what people already ask you to help with"], ["Paid pilot", "a small trial someone pays for"], ["Outside work approval", "a written yes from your employer"], ["Productised service", "one fixed package at one price"]],
+    4: [["SOP", "how a job is done, written down once"], ["Revenue, pipeline, hours", "the three numbers to watch each week"], ["GST registration", "most states: from \u20b920 lakh a year for services, \u20b940 lakh for goods. Check first", 1], ["Advance tax", "paid in June, September, December and March", 1]],
+    5: [["Accredited investor", "what SEBI now asks of people who join an angel fund", 1], ["Angel network or syndicate", "a group that chooses companies together"], ["Power law", "one or two companies pay for all the rest"], ["Position limit, 2%", "the most to put in any one experiment"], ["Drawdown limit, 10%", "the fall at which you stop, decided before you start"], ["Decision journal", "why you bought, read again every three months"]]
+  };
+  function termList(l) { return '<ul>' + l.map(function (t) { return '<li><b translate="no">' + t[0] + '</b>' + (t[1] ? '<span>' + t[1] + '</span>' : '') + '</li>'; }).join("") + '</ul>'; }
+  window.gmTermsHTML = function (n, india) { return EXACT_TERMS[n] ? '<details class="gm-lab gm-terms"><summary>The exact terms</summary>' + termList(EXACT_TERMS[n].filter(function (t) { return india || !t[2]; })) + '</details>' : ""; };
   window.gmLabHTML = function (k) {
-    return '<div class="gm-lab"><b>' + (k === "blood" ? "Ask the lab for" : "Tests to ask for") + '</b><ul>' + LAB[k].map(function (t) { return '<li><b translate="no">' + t[0] + '</b>' + (t[1] ? '<span>' + t[1] + '</span>' : '') + '</li>'; }).join("") + '</ul><button type="button" class="btn-sm" data-gm="gmLabSend" data-arg="' + k + '">Send this list</button></div>';
+    return '<div class="gm-lab"><b>' + (k === "blood" ? "Ask the lab for" : "Tests to ask for") + '</b>' + termList(LAB[k]) + '<button type="button" class="btn-sm" data-gm="gmLabSend" data-arg="' + k + '">Send this list</button></div>';
   };
   window.gmLabSend = function (k) {
     if (!LAB[k]) return; var t = "Tests I would like to book. Please tell me the price, and if you collect at home:\n" + LAB[k].map(function (x, i) { return (i + 1) + ". " + x[0] + (x[1] ? " (" + x[1] + ")" : ""); }).join("\n");
