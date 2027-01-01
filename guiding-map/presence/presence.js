@@ -5,6 +5,7 @@ import * as C from "./core.js";
 import { open as faceRoom } from "./room.js";
 import { ROOMS } from "./room-core.js";
 import { STORIES } from "./stories.js";
+import { PANEL } from "./panel.js";
 import { open as meet } from "./people.js";
 import { open as dress } from "./atelier.js";
 const KEY = "sx-presence", GATE = "sx-presence-gate", $ = id => document.getElementById(id), rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -17,14 +18,14 @@ const link = k => { const a = el("a", "", SRC[k][0]); a.href = SRC[k][1]; a.targ
 const dots = n => { const b = el("div", "bar"); b.setAttribute("role", "img"); b.setAttribute("aria-label", n + " of " + C.SETTLED + " days"); for (let i = 0; i < C.SETTLED; i++) b.append(el("i", i < n ? "on" : "")); return b; };
 
 // The room is open to everyone, lock or no lock: a hard meeting does not wait until the foundations hold
-const MEET = { ...ROOMS, ...STORIES }, asked = () => { const k = (/^#room=([a-z-]+)$/.exec(location.hash) || [])[1]; return MEET[k] ? k : "breach"; };
+const MEET = { ...ROOMS, ...PANEL, ...STORIES }, asked = () => { const k = (/^#room=([a-z-]+)$/.exec(location.hash) || [])[1]; return MEET[k] ? k : "breach"; };
 function room(k = asked()) {
   let out = null; const me = { page, end() { if (out) out(); busy = null; if (/^#room/.test(location.hash)) history.replaceState(null, "", location.pathname); trail = []; now = home; home(); }, again: () => room(k),
     others(R) { const g = el("div", "group"); Object.keys(MEET).filter(i => MEET[i] !== R).forEach(i => g.append(el("button", "row", MEET[i].name, () => { history.replaceState(null, "", "#room=" + i); now = () => room(i); room(i); }))); const d = el("div"); d.append(el("h2", "", "Another meeting"), g); return d; },
     done(...parts) { const m = get(), d = new Date().toLocaleDateString("en-CA"); put({ ...m, room: [...(m.room || []).filter(x => x !== d), d].slice(-60) }); page(...parts); } };
   out = faceRoom(me, MEET[k], k); busy = out;
 }
-const roomRow = () => { const n = (get().room || []).length, b = el("button", "row", "Face the room", () => go(() => room())), g = el("div", "group"); b.append(el("small", "", n ? "The board, the morning after a breach. Faced on " + n + (n === 1 ? " day" : " days") : "The board, the morning after a breach. Three people, five hard questions, never the same room twice")); g.append(b); return g; };
+const roomRow = () => { const n = (get().room || []).length, b = el("button", "row", "Face the room", () => go(() => room())), g = el("div", "group"); b.append(el("small", "", n ? "The board, the morning after a breach. Faced on " + n + (n === 1 ? " day" : " days") : "The board, the morning after a breach. Three people, five hard questions, never the same room twice")); const j = el("button", "row", PANEL.interview.name, () => go(() => { history.replaceState(null, "", "#room=interview"); room("interview"); })); j.append(el("small", "", "Two people on film, seven questions. Answer aloud, and hear the one thing to change")); g.append(b, j); return g; };
 
 // People who answer: a council on a decision, a hard talk said here first, and you at eighty. Open to everyone too
 const WITH = { council: ["Your council", "A real decision, argued aloud by three people who see it differently"], talk: ["The hard talk", "Say it here first, to someone who reacts"], eighty: ["You, at eighty", "Ten quiet minutes with an older you"], atelier: ["The atelier", "Dress someone in your own colours, cloths and patterns"] };

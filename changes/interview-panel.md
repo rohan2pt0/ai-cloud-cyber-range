@@ -1,0 +1,1 @@
+The interview, on film: two people across the table ask seven questions aloud, listen, and break in when you hide behind "we". You answer aloud, and it shows one thing to change and a strong answer for each question. Find it in Face the room; the two people are invented, and the screen says they are made with AI
