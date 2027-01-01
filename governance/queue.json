@@ -6123,7 +6123,7 @@
       "added": "2027-01-01",
       "due": "2027-01-15",
       "state": "open",
-      "next": "Done 1 Jan: the newsreader (Hindi, Marathi, English) and two trainers on film. The owner has chosen a new cast of six (two newsreaders, two women and two men as trainers): film them looking natural, never glossy, each against a background that suits the job (a plain studio wall, a tidy gym), once the filming credit is there; today's films stay behind them as the fallback. Then: the council and Face the room still use drawn people; film each one listening and a few fixed lines, and let the answers be heard while the globe or the paper is shown. Never the likeness of a real person; a small line says they are made with AI."
+      "next": "Done 1 Jan: the newsreader (Hindi, Marathi, English) and two trainers on film. The newsreader and two trainers of the owner's new cast of six are filmed (moves/cast, test_new_cast), natural and on plain backgrounds, with the first films behind them as the way back; the other three (one newsreader, two trainers) wait for the owner's word and the filming credit. Then: the council and Face the room still use drawn people; film each one listening and a few fixed lines, and let the answers be heard while the globe or the paper is shown. Never the likeness of a real person; a small line says they are made with AI."
     },
     {
       "id": "home-model-better",

@@ -1,0 +1,1 @@
+A new newsreader and two new trainers, filmed to look like people you could meet: plain daylight, a plain studio wall, a plain training room. Each move keeps time with the count, Muscles shows them in the lit suit, and the films before them stay behind as the way back. They are invented, and the screen says they are made with AI
