@@ -942,7 +942,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmPieceSend = function () {
     var t = "Please keep this safe for me. It is one half of a spare key to my own data; alone it opens nothing. " + (document.getElementById("gmPiece") || {}).textContent;
-    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }); } catch (e) { gmToast("Read it to them from the screen."); }
+    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }, function () { gmToast("Read it to them from the screen."); }); } catch (e) { gmToast("Read it to them from the screen."); }
   };
   window.gmSealErase = function () {
     var info = G("gm_sync_seal", {}); if (!info.may_erase) return;
@@ -25940,7 +25940,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmLabSend = function (k) {
     if (!LAB[k]) return; var t = "Tests I would like to book. Please tell me the price, and if you collect at home:\n" + LAB[k].map(function (x, i) { return (i + 1) + ". " + x[0] + (x[1] ? " (" + x[1] + ")" : ""); }).join("\n");
-    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }); } catch (e) { /* no clipboard here: the list is on the screen */ }
+    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }, function () { gmToast("Read it to them from the screen."); }); } catch (e) { gmToast("Read it to them from the screen."); }
   };
   window.gmDocShare = function () { if (_doc) navigator.share({ files: [new File([_doc.blob], _doc.name, { type: _doc.blob.type })] }).catch(function () {}); };
   // Share safely (the door's own page, /send/): the paper is handed over on this device, marked and locked there. Only where the own door is.
