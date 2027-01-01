@@ -93,3 +93,12 @@ def test_the_map_is_true_and_every_open_step_has_a_date():
     queue = {i["id"]: i for i in json.loads((ROOT / "governance/queue.json").read_text("utf-8"))["items"]}
     named = re.findall(r"`(pqc-[a-z0-9-]+)`", plan)
     assert len(set(named)) >= 3 and all(re.fullmatch(r"\d{4}-\d\d-\d\d", queue[n]["due"]) for n in named)
+
+
+def test_an_advisory_is_held_to_the_same_proof_and_named_as_one(capsys, monkeypatch):
+    from governance import regmap as rm
+    assert rm.main(["--verify"]) == 0
+    out = capsys.readouterr().out
+    assert out.count(": consistent") == len(rm.MAPS) - len(rm.ADVISORY) and "cert-in-pqc: an advisory, not a rulebook; every reference resolves" in out
+    monkeypatch.setattr(rm, "problems", lambda m, root=None: ["something without proof"])
+    assert rm.main(["cert-in-pqc", "--verify"]) == 1 and "something without proof" in capsys.readouterr().out
