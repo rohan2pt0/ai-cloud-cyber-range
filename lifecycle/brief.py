@@ -134,6 +134,15 @@ def lessons(task: str, top: int = 5) -> list[str]:
     return [x for s, _, x in scored if s][:top]
 
 
+MEASURED = "measured-not-assumed: this touches AI ({}). Measure it before and after on our own cases (governance/benchmarks.json); do not ship a drop"
+
+
+def ai_parts(files: list[str]) -> list[str]:
+    """The AI parts in governance/benchmarks.json that these files belong to."""
+    parts = json.loads((ROOT / "governance" / "benchmarks.json").read_text("utf-8"))["parts"]
+    return [p["id"] for p in parts if set(p["files"]) & set(files)]
+
+
 def checks(files: list[str], task: str = "") -> list[str]:
     seen = []
     for rx, what in CHECKS:
@@ -142,6 +151,9 @@ def checks(files: list[str], task: str = "") -> list[str]:
     if any(re.search(UI_FILES, f) for f in files) or words(task) & UI_WORDS:
         seen.append(LOOK)
         seen.append(PATTERNS)
+    ai = ai_parts(files)
+    if ai:
+        seen.append(MEASURED.format(", ".join(ai)))
     return [EFFORT, EVIDENCE] + seen + ALWAYS
 
 

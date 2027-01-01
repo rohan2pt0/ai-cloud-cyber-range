@@ -32,6 +32,10 @@ through one rule, `governance/best_fit.py`: keep only what nothing else beats on
 take the best of the rest, the cheapest inside its margin of error, then prove it on our own work. The sources are in
 `governance/evidence.json` (`./securax bench best sources` tests them live); a repository passes licence and safety before stars. Held by `governance/tests/test_best_fit.py`.
 
+**Measured, not assumed (`measured-not-assumed`, owner 2027-01-01).** Every part that uses AI is in `governance/benchmarks.json`: what good means, how it is
+measured on our own work, the last result and the day to measure again. Measure before and after a change of model, prompt or data; do not ship a drop.
+Held by `governance/tests/test_measured.py`.
+
 The principles behind it:
 - **Purpose (ikigai):** what they love, are good at, are valued for and the world needs. The Life OS wheel, OKRs and career
   compass carry it; never bury it under tooling.
