@@ -167,6 +167,7 @@ This list is generated from [`features.json`](features.json); the Command Center
 
 **On main, in the next release:**
 
+- Life OS Follow along: one tap changes the trainer between the man and the woman during a workout, and the count goes on from the same second
 - Govern marks now match on both your phone and your machine
 - A second device asks for your data first, not your life story
 - "This device isn't connected yet"
@@ -174,7 +175,6 @@ This list is generated from [`features.json`](features.json); the Command Center
 - All apps no longer crashes a phone
 - A machine you added never looks gone
 - Ask connects by itself
-- A new tablet or phone gets your data with one tap
 
 **Release 0.5.0 - 2026-12-27:**
 
