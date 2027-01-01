@@ -106,5 +106,11 @@
     main.replaceChildren(h("section", { "class": "sx-scene" }, [h("h1", {}, "Your theatre did not open"), h("p", {}, e.message && !/fetch|JSON|load failed|network/i.test(e.message) ? e.message : "Your machine is out of reach right now. It may be starting again." + (/\.ts\.net$/i.test(location.hostname) ? " On this address, Tailscale must be on." : "")),
       h("p", {}, "Your films are safe. It opens by itself when your machine answers."), h("div", { "class": "do" }, [h("button", { type: "button", "class": "sx-go", on: { click: start } }, "Try again"), h("a", { href: "/hub.html" }, "All apps")])]));
     clearTimeout(again); again = setTimeout(function () { if (!document.hidden) start(); }, 10000); }); }
+  // This page's own icon must open with the private network off too (owner 2027-01-01): the app's worker is kept here as well, and it is told once where the front door
+  // is. Without them the icon ended on the browser's "This site can't be reached". Never loud: the films play without either.
+  setTimeout(function () {
+    try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration("/").then(function (r) { if (!r) return navigator.serviceWorker.register("/sw.js"); }).catch(function () {}); } catch (e) { /* the browser keeps none */ }
+    if (/\.ts\.net$/i.test(location.hostname)) fetch("/_frontdoor.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { var u = j && String(j.url || ""); if (/^https:\/\/([a-z0-9-]+\.)+[a-z]{2,63}$/i.test(u) && !/\.ts\.net$/i.test(u)) localStorage.setItem("gm_front_door", JSON.stringify(u)); }).catch(function () {});
+  }, 1500);
   var again = 0; start(); document.addEventListener("visibilitychange", function () { if (!document.hidden && main.querySelector(".sx-scene")) start(); });
 })();
