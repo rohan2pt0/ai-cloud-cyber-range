@@ -1,0 +1,1 @@
+Fixed: the trainer who watches you, the interview Mirror and the PDF reader open again. The web server sent one kind of code file without its proper name, so browsers refused it; the server now names it, the app puts right any copy a device kept, and a test runs the real server settings.

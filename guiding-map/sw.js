@@ -197,6 +197,8 @@ function tellClients(msg) {
     .then(cs => cs.forEach(c => c.postMessage(msg)));
 }
 
+// A module must be called JavaScript or the browser refuses it; a copy this device kept from before the server said so is put right here.
+const module = href => opening(href, null).then(async r => !r.ok || /javascript/.test(r.headers.get("Content-Type") || "") ? r : new Response(await r.blob(), { headers: { "Content-Type": "text/javascript", "X-Content-Type-Options": "nosniff" } }));
 async function opening(href, range) {
   const c = await caches.open(CACHE);
   let res = await c.match(href);
@@ -297,6 +299,7 @@ self.addEventListener("fetch", e => {
 
   // The ears: the engine from the device first; a language is kept by the engine itself (hear/hear.js), so never a second 34 MB copy here.
   if (/\/hear\/packs\//.test(url.pathname)) return;
+  if (/\/(see\/packs|pdf)\/[a-z._]+\.mjs$/.test(url.pathname)) { e.respondWith(module(url.href).catch(() => new Response("", { status: 504 }))); return; }
   if (/\/see\/((see|core)\.js|see\.css|packs\/[a-z_]+\.(js|mjs|wasm|task))$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }   // the trainer's eyes: fetched when first opened, then kept
   if (/\/translate\/packs\//.test(url.pathname)) return;   // kept once, by the page itself (translate/translate.js)
   if (/\/translate\/((translate|view|worker)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
