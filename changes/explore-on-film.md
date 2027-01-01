@@ -1,0 +1,1 @@
+**Explore shows the real people:** the pictures for the workout, the watching trainer, your council, Face the room and the atelier now come from our own filmed cast, in place of the older drawn figures.
