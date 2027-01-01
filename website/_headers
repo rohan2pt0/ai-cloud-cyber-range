@@ -39,13 +39,13 @@
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), interest-cohort=()
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
-# Presence: the voice mirror may listen when asked, and what it hears is never kept or sent (threat model presence)
+# Presence: may listen when asked (threat model presence) and, for the interview's Mirror only, look (threat model interview-mirror); nothing is kept or sent
 /app/presence
   ! Permissions-Policy
-  Permissions-Policy: camera=(), microphone=(self), geolocation=(), interest-cohort=()
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), interest-cohort=()
 /app/presence.html
   ! Permissions-Policy
-  Permissions-Policy: camera=(), microphone=(self), geolocation=(), interest-cohort=()
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), interest-cohort=()
 # The 3D athlete: a phone's own viewer opens these only under their right names
 /app/moves/3d/*.usdz
   Content-Type: model/vnd.usdz+zip

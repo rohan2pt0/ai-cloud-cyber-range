@@ -33,6 +33,6 @@ export function advice(s) {
   if (s.fade < 0.35) return { key: "fade", text: "Your last words faded. Keep the last three as strong as the first three." };
   return { key: "good", text: "Steady: " + n(s.secs) + " seconds, with " + (s.pauses === 1 ? "one clear pause" : s.pauses + " clear pauses") + "." };
 }
-export const NEXT = { long: "Answer first, then stop.", gap: "Say “let me think”, then think.", rush: "One breath after each point.", start: "Begin with one plain fact.", fade: "Keep the last three words strong." };
+export const NEXT = { long: "Answer first, then stop.", gap: "Say “let me think”, then think.", rush: "One breath after each point.", start: "Begin with one plain fact.", fade: "Keep the last three words strong.", away: "Look at the lens.", lips: "Open your mouth a little wider.", tail: "Slow the last sentence." };
 export function most(keys) { const c = {}; keys.filter(k => NEXT[k]).forEach(k => { c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ""; }
 export const cutAt = (q, secs, done) => !!(q.cut && !done && secs >= 14);   // they break in once, after you have found your feet

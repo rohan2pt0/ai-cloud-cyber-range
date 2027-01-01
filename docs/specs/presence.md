@@ -104,3 +104,7 @@ or its pattern, or put a photograph of your own fabric on it. The photograph is 
 - **The taste.** Surprise me follows rules: one palette, at most one pattern, at most one shiny cloth, and pieces that meet are never the same depth.
 - **The pieces** are cut from each model's own pattern pieces by `tools/figures/wear.py`; eight of the models separate cleanly enough and only those are offered.
 - **The walk** has no recorded movement in it: the standing foot stays where it is and the body is carried over it, so nothing slides.
+
+## The Mirror (2027-01-01)
+
+On the filmed interview only, off until tapped. The camera is on while you have the floor. Afterwards you see your own face with your lips traced, the sound with its pauses, and one thing to change: face or eyes off the lens, lips hardly opening, or an end that ran together. The limits it uses are our own first settings, not from a study, and have not been tried on many faces. It never reads another person, and never says what anyone feels, means or who they are. Face model: MediaPipe Face Landmarker, Apache-2.0, fetched with `./securax voice ears`.

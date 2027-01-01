@@ -106,6 +106,138 @@
     }
    ]
   },
+  "interview-mirror": {
+   "name": "The interview's Mirror: your own face and voice shown back after an answer",
+   "scope": "presence.html on film (The interview), guiding-map/presence/mirror.js and mirror-core.js, and governance/see.py, which brings the engine and the face model to the person's own machine.",
+   "boundaries": [
+    "the world in front of the camera to the page",
+    "the makers' sites to the own machine"
+   ],
+   "elements": [
+    {
+     "id": "person",
+     "kind": "external"
+    },
+    {
+     "id": "others",
+     "kind": "external"
+    },
+    {
+     "id": "makers",
+     "kind": "external"
+    },
+    {
+     "id": "machine",
+     "kind": "process"
+    },
+    {
+     "id": "page",
+     "kind": "process"
+    }
+   ],
+   "flows": [
+    {
+     "from": "person",
+     "to": "page",
+     "data": "the camera's picture while the person has the floor; the last few seconds are held in memory and shown back once",
+     "crosses": "the world in front of the camera to the page"
+    },
+    {
+     "from": "makers",
+     "to": "machine",
+     "data": "the engine and the face model, checked against their fingerprints",
+     "crosses": "the makers' sites to the own machine"
+    },
+    {
+     "from": "machine",
+     "to": "page",
+     "data": "the same files"
+    }
+   ],
+   "threats": [
+    {
+     "id": "mr-s1",
+     "stride": "S",
+     "element": "makers",
+     "threat": "A changed face model takes the place of the right one.",
+     "status": "mitigated",
+     "mitigation": "one exact file, taken only when size and fingerprint are those written in our own code",
+     "evidence": "governance/tests/test_see.py"
+    },
+    {
+     "id": "mr-t1",
+     "stride": "T",
+     "element": "page",
+     "threat": "The mirror claims to know what a person feels or means, and they believe it.",
+     "status": "mitigated",
+     "mitigation": "it measures only lip opening, whether face and eyes are on the lens, and where the voice stopped; one plain thing is said, with no score, feeling, honesty or identity",
+     "evidence": "guiding-map/tests/test_mirror.js"
+    },
+    {
+     "id": "mr-r1",
+     "stride": "R",
+     "element": "page",
+     "threat": "Nobody can show later what the mirror saw.",
+     "status": "accepted",
+     "reason": "it is for the person only; nothing is kept, on purpose",
+     "review": "2027-06-30"
+    },
+    {
+     "id": "mr-i1",
+     "stride": "I",
+     "element": "page",
+     "threat": "A picture of the person's face is kept or sent.",
+     "status": "mitigated",
+     "mitigation": "the mirror's code has no call that writes, records or sends; pictures live in memory and are dropped with the answer's page, on leaving and when the page is put away; the page's policy refuses other sites",
+     "evidence": "guiding-map/tests/test_mirror.js"
+    },
+    {
+     "id": "mr-i2",
+     "stride": "I",
+     "element": "others",
+     "threat": "Someone else's face or lips are read.",
+     "status": "mitigated",
+     "mitigation": "a second face in the picture drops every picture held and nothing is read; another person's lips are out of scope on purpose",
+     "evidence": "guiding-map/tests/test_mirror.js"
+    },
+    {
+     "id": "mr-i3",
+     "stride": "I",
+     "element": "page",
+     "threat": "The camera stays on after the answer, or starts without being asked for.",
+     "status": "mitigated",
+     "mitigation": "off until tapped, never remembered; on only while the person has the floor; stopped at the end of the answer, on leaving and when the page is put away",
+     "evidence": "guiding-map/tests/test_mirror.js"
+    },
+    {
+     "id": "mr-i4",
+     "stride": "I",
+     "element": "page",
+     "threat": "This page may now ask for the camera and also asks the own machine for replies, so a fault in it could reach both.",
+     "status": "accepted",
+     "reason": "the owner allowed it on 2027-01-01; only this page and the scanner may ask, the browser still asks the person, and the page can reach no other site",
+     "review": "2027-06-30"
+    },
+    {
+     "id": "mr-d1",
+     "stride": "D",
+     "element": "page",
+     "threat": "A small or old phone grows slow or cannot run it.",
+     "status": "mitigated",
+     "mitigation": "about ten looks a second on a small picture, a ring of sixty; where it cannot start, the interview goes on as before",
+     "evidence": "guiding-map/tests/test_mirror.js"
+    },
+    {
+     "id": "mr-e1",
+     "stride": "E",
+     "element": "person",
+     "threat": "The camera permission spreads to other pages.",
+     "status": "mitigated",
+     "mitigation": "the server's and the public copy's rules give it to the scanner and this page only, and a test holds that",
+     "evidence": "guiding-map/tests/test_scanner.js"
+    }
+   ]
+  },
   "trainer-that-sees": {"name": "The trainer that sees: a camera that counts a workout", "scope": "scan.html#train (the one page that may use the camera, shared with the scanner and the heart), guiding-map/see, and governance/see.py, which brings the engine to the person's own machine.", "boundaries": ["the world in front of the camera to the page", "the makers' sites to the own machine"], "elements": [{"id": "person", "kind": "external"}, {"id": "others", "kind": "external"}, {"id": "makers", "kind": "external"}, {"id": "machine", "kind": "process"}, {"id": "page", "kind": "process"}, {"id": "app", "kind": "process"}], "flows": [{"from": "person", "to": "page", "data": "the camera's picture, made into 33 points and forgotten, about twenty times a second", "crosses": "the world in front of the camera to the page"}, {"from": "makers", "to": "machine", "data": "the engine and the model, checked against their fingerprints", "crosses": "the makers' sites to the own machine"}, {"from": "machine", "to": "page", "data": "the same files"}, {"from": "page", "to": "app", "data": "which move, how many, how long"}], "threats": [{"id": "ts-s1", "stride": "S", "element": "makers", "threat": "A changed engine takes the place of the right one.", "status": "mitigated", "mitigation": "one exact version of the engine and of the model, taken only when size and fingerprint are those written in our own code", "evidence": "governance/tests/test_see.py"}, {"id": "ts-t1", "stride": "T", "element": "app", "threat": "A made-up set is handed to the app as a workout.", "status": "mitigated", "mitigation": "the app takes only a known move from the last hour, with a number and a time inside sensible limits, and shows them as plain words", "evidence": "guiding-map/tests/test_trainer_sees.js"}, {"id": "ts-r1", "stride": "R", "element": "page", "threat": "Nobody can show later that a set was really done.", "status": "accepted", "reason": "it is for the person, not for proof; no picture is kept, on purpose", "review": "2027-06-30"}, {"id": "ts-i1", "stride": "I", "element": "page", "threat": "The picture of a person exercising at home leaves the phone or is kept.", "status": "mitigated", "mitigation": "the page may reach no other address (its own policy says so), it has no code that writes a picture or a film, and no sound is asked for; the camera stops at the end, on Close and when the page is put away", "evidence": "guiding-map/tests/test_trainer_sees.js"}, {"id": "ts-i2", "stride": "I", "element": "makers", "threat": "The engine reports to its makers how it is used.", "status": "mitigated", "mitigation": "the newest versions carry such an address; the pinned one has none, a test holds the version, and the page's policy would refuse the call", "evidence": "governance/tests/test_see.py"}, {"id": "ts-i3", "stride": "I", "element": "others", "threat": "Someone else in the room is in the picture.", "status": "accepted", "reason": "the picture is forgotten at once and shown only on the person's own screen, as with any mirror", "review": "2027-06-30"}, {"id": "ts-d1", "stride": "D", "element": "page", "threat": "A small phone grows hot or slow.", "status": "mitigated", "mitigation": "the lightest model, a small picture, and an end by itself some seconds after the person stops", "evidence": "guiding-map/tests/test_trainer_sees.js"}, {"id": "ts-e1", "stride": "E", "element": "person", "threat": "A person hurts themselves because a machine said lower.", "status": "mitigated", "mitigation": "it asks for a little lower only if it feels good, never counts against anyone, says to stop when it hurts and to ask a doctor first when ill, expecting or recovering", "evidence": "guiding-map/tests/test_trainer_sees.js"}]},
   "translate-here": {"name": "Translate on your own device: words into another language, with nothing sent", "scope": "guiding-map/translate (the engine, its worker and the sheet) and governance/translate.py, which brings the languages to the person's own machine.", "boundaries": ["the makers' site to the own machine", "the own machine to the device"], "elements": [{"id": "person", "kind": "external"}, {"id": "makers", "kind": "external"}, {"id": "machine", "kind": "process"}, {"id": "packs", "kind": "store"}, {"id": "app", "kind": "process"}], "flows": [{"from": "makers", "to": "machine", "data": "language files, each checked against its fingerprint", "crosses": "the makers' site to the own machine"}, {"from": "machine", "to": "packs", "data": "the whole files only"}, {"from": "packs", "to": "app", "data": "a language, once, checked again", "crosses": "the own machine to the device"}, {"from": "person", "to": "app", "data": "the words, in memory only"}], "threats": [{"id": "tl-s1", "stride": "S", "element": "makers", "threat": "Someone else answers in the makers' place.", "status": "mitigated", "mitigation": "one https address, and a file is taken only when its size and fingerprint are the ones written in our own code", "evidence": "governance/tests/test_translate.py"}, {"id": "tl-t1", "stride": "T", "element": "packs", "threat": "A changed language file turns a sentence round, or runs something.", "status": "mitigated", "mitigation": "the device checks the fingerprint again before it keeps a file; a language file is numbers for a sandboxed engine that asks the page for nothing and has no way out", "evidence": "guiding-map/tests/test_translate.js"}, {"id": "tl-t2", "stride": "T", "element": "app", "threat": "A wrong amount, date or dose is taken for the right one.", "status": "mitigated", "mitigation": "code compares every figure of the first text with the translation, tries once more, and names what did not come through above the words; each translation says it is a machine's draft and that the first text decides for money, medicine and law", "evidence": "guiding-map/tests/test_translate.js"}, {"id": "tl-t3", "stride": "T", "element": "app", "threat": "A sentence comes out with the opposite meaning, and no figure shows it.", "status": "accepted", "reason": "no rule can catch it; the first text stays, the sheet says that it decides, and the draft is never sent or signed by the app", "review": "2027-06-30"}, {"id": "tl-r1", "stride": "R", "element": "app", "threat": "Nobody can show later what the machine wrote.", "status": "accepted", "reason": "nothing is recorded, on purpose; a kept note says that a device translated it, and from which language", "review": "2027-06-30"}, {"id": "tl-i1", "stride": "I", "element": "app", "threat": "What was translated leaves the device.", "status": "mitigated", "mitigation": "there is no address in the engine, the worker or the sheet but the person's own machine, and that one is only asked for language files; the app's own rule on where a page may send holds as well", "evidence": "guiding-map/tests/test_translate.js"}, {"id": "tl-i2", "stride": "I", "element": "machine", "threat": "The machine can see which language a device fetched.", "status": "accepted", "reason": "it is the person's own machine, nobody else's, and it keeps no list of who fetched what", "review": "2027-06-30"}, {"id": "tl-d1", "stride": "D", "element": "app", "threat": "A long text or a small phone freezes the app.", "status": "mitigated", "mitigation": "the work is done in a worker, one sentence at a time, with a Stop; at most 20,000 letters; the engine leaves memory two minutes after the last use and at once when the sheet closes", "evidence": "guiding-map/tests/test_translate.js"}, {"id": "tl-d2", "stride": "D", "element": "makers", "threat": "The makers take their files away.", "status": "mitigated", "mitigation": "what is on the machine and on the device stays and keeps working with no connection; a machine without them does not offer to translate", "evidence": "governance/tests/test_translate.py"}, {"id": "tl-e1", "stride": "E", "element": "app", "threat": "Words that are translated run as part of the page.", "status": "mitigated", "mitigation": "both texts are shown as words only, escaped, and the page runs no inline code", "evidence": "guiding-map/tests/test_translate.js"}]},
   "speak-and-type": {"name": "Speak and it is typed: a voice becomes words in a note", "scope": "guiding-map/speak.js, the device's own ears (guiding-map/hear, the languages from the person's own machine: governance/hear.py) and the gateway model named hearing. Since 2026-12-30 the device writes it down where the language was fetched, and nothing leaves; the hosted model stays as the other way, by choice.", "boundaries": ["the microphone", "the own gateway to a hosted model"], "elements": [{"id": "person", "kind": "external"}, {"id": "nearby", "kind": "external"}, {"id": "app", "kind": "process"}, {"id": "gateway", "kind": "process"}, {"id": "model-host", "kind": "external"}], "flows": [{"from": "person", "to": "app", "data": "sound, in memory only, at most two and a half minutes", "crosses": "the microphone"}, {"from": "app", "to": "gateway", "data": "the sound and a fixed instruction"}, {"from": "gateway", "to": "model-host", "data": "the same, under the estate's limits, stop switch and record", "crosses": "the own gateway to a hosted model"}, {"from": "model-host", "to": "app", "data": "words", "crosses": "the own gateway to a hosted model"}], "threats": [{"id": "sp-s1", "stride": "S", "element": "app", "threat": "Another page or site borrows the microphone.", "status": "mitigated", "mitigation": "only the app's own page carries microphone=(self), no site may frame it, and the browser asks the person as well", "evidence": "guiding-map/tests/test_speak.js"}, {"id": "sp-t1", "stride": "T", "element": "model-host", "threat": "What comes back is a page or a command, not words.", "status": "mitigated", "mitigation": "it is put into a text field as text and nothing else; the gateway's output checks read it first", "evidence": "guiding-map/tests/test_speak.js"}, {"id": "sp-t2", "stride": "T", "element": "app", "threat": "A changed engine or language file listens for somebody else.", "status": "mitigated", "mitigation": "the engine travels with the app; each language has one exact version and fingerprint, checked by the machine that fetches it and again by the engine on the device; the app may send nothing to an outside address", "evidence": "guiding-map/tests/test_ears.js"}, {"id": "sp-r1", "stride": "R", "element": "model-host", "threat": "Nobody can show what was sent.", "status": "accepted", "reason": "the gateway records that a voice was sent, when and at what cost, never the sound: keeping it would be the greater harm", "review": "2027-06-30"}, {"id": "sp-i1", "stride": "I", "element": "app", "threat": "The app listens when nobody asked, or keeps the sound.", "status": "mitigated", "mitigation": "it listens only after a tap, shows that it does, stops when the app is put away or after 150 seconds, and writes no sound anywhere", "evidence": "guiding-map/tests/test_speak.js"}, {"id": "sp-i2", "stride": "I", "element": "gateway", "threat": "A private life goes to a hosted model without the person knowing, or in sealed mode.", "status": "mitigated", "mitigation": "the first time it says where the voice goes and waits for a yes; while it listens the way is written there; a failure of the device's own ears is sent on only for one who had said yes before; in sealed mode only the device's own ears are offered", "evidence": "guiding-map/tests/test_ears.js"}, {"id": "sp-i3", "stride": "I", "element": "nearby", "threat": "Voices of people nearby are sent too.", "status": "accepted", "reason": "the instruction leaves their words out of the text, but their sound cannot be removed first; the note says when it listens", "review": "2027-06-30"}, {"id": "sp-d1", "stride": "D", "element": "gateway", "threat": "A runaway use empties the account.", "status": "mitigated", "mitigation": "the gateway's rate limit, monthly caps per provider and in all, and the stop switch hold for it like for any model; no other model stands in for it", "evidence": "plugins/catalog.json"}, {"id": "sp-e1", "stride": "E", "element": "model-host", "threat": "Words said by someone nearby act as an instruction to the model or the app.", "status": "mitigated", "mitigation": "the model has no tools and its answer only becomes text the person reads", "evidence": "guiding-map/tests/test_speak.js"}]},

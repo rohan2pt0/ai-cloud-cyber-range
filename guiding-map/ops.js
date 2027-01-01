@@ -14906,6 +14906,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         7: "Check the nominee on bank, mutual fund, demat, EPF, PPF and insurance. A nominee often only holds the money for your heirs." }
     }
   };
+  /* ── Do it here (owner 2027-01-01, queue do-it-here): a step never only names a place. The words and links are in how.js, fetched just after the app opens; until then a step is plain. */
+  window.gmHow = function (step) { return window.SXHow ? window.SXHow(step) : ""; };
+  setTimeout(function () { var s = document.createElement("script"); s.src = "how.js"; s.onerror = function () { s.remove(); }; document.head.appendChild(s); }, 1500);
   /* ── Life moments: a friend, a thinking partner and a guide ────────────
      One question ("What's on your mind?", up to three answers), one mood line, one next step per answer, and a personal
      order for the More sheet and the rows under More for today. All of it is rules on this device: no network, no AI.

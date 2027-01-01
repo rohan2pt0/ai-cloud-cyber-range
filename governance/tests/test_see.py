@@ -41,6 +41,16 @@ def test_a_changed_half_or_missing_answer_takes_nothing(tmp_path, monkeypatch):
     assert not see.fetch(short.__getitem__, tmp_path) and not (tmp_path / "ready.json").exists()
 
 
+def test_the_face_model_arrives_by_fingerprint_or_not_at_all(tmp_path, monkeypatch):
+    data = made(monkeypatch)
+    face = b"a face"
+    monkeypatch.setattr(see, "FACE", (see.FACE[0], len(face), hashlib.sha256(face).hexdigest()))
+    data[see.FACE[0]] = face + b"x"
+    assert not see.face(data.__getitem__, tmp_path) and not (tmp_path / "face.json").exists()
+    data[see.FACE[0]] = face
+    assert see.face(data.__getitem__, tmp_path) and see.face(data.__getitem__, tmp_path) and (tmp_path / "face.task").read_bytes() == face
+
+
 def test_the_pinned_engine_is_the_one_that_reports_to_nobody():
     assert see.ENGINE[0].endswith("tasks-vision-0.10.21.tgz"), "look for an address it reports to (grep http in vision_bundle.mjs) before the version is changed"
     ours = see.HERE / "vision_bundle.mjs"

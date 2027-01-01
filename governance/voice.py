@@ -43,6 +43,7 @@ def ears() -> int:
     told = translate.fetch()
     print(f"Phones can translate by themselves between {len(told)} languages." if told else "The languages to translate could not be fetched. The app does not offer it yet.")
     print("Phones can watch a workout by themselves." if see.fetch() else "The trainer's eyes could not be fetched. The trainer works the way it did before.")
+    print("The interview can show your own face back to you." if see.face() else "The interview's mirror could not be fetched. The interview works the way it did before.")
     return 0 if got else 1
 
 
