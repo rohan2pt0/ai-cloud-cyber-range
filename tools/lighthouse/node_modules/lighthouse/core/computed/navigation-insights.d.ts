@@ -1,0 +1,28 @@
+export { NavigationInsightsComputed as NavigationInsights };
+declare const NavigationInsightsComputed: typeof NavigationInsights & {
+    request: (dependencies: {
+        trace: LH.Trace;
+        settings: Partial<import("../index.js").Util.ImmutableObject<Pick<import("../../types/lhr/settings.js").ConfigSettings, "throttlingMethod"> & Partial<Omit<import("../../types/lhr/settings.js").ConfigSettings, "throttling">> & {
+            throttling?: Partial<import("../index.js").Config.Settings["throttling"]>;
+        }>>;
+        SourceMaps: LH.Artifacts["SourceMaps"];
+        HostDPR: LH.Artifacts["HostDPR"];
+    }, context: LH.Artifacts.ComputedContext) => Promise<import("@paulirish/trace_engine/models/trace/insights/types.js").InsightSet>;
+};
+/**
+ * @fileoverview Gets insights from the shared trace engine for the navigation audited by Lighthouse.
+ * Only usable in navigation mode.
+ */
+declare class NavigationInsights {
+    /**
+      * @param {{trace: LH.Trace, settings: Partial<LH.Artifacts.ComputedSettings>, SourceMaps: LH.Artifacts['SourceMaps'], HostDPR: LH.Artifacts['HostDPR']}} data
+      * @param {LH.Artifacts.ComputedContext} context
+     */
+    static compute_(data: {
+        trace: LH.Trace;
+        settings: Partial<LH.Artifacts.ComputedSettings>;
+        SourceMaps: LH.Artifacts["SourceMaps"];
+        HostDPR: LH.Artifacts["HostDPR"];
+    }, context: LH.Artifacts.ComputedContext): Promise<import("@paulirish/trace_engine/models/trace/insights/types.js").InsightSet>;
+}
+//# sourceMappingURL=navigation-insights.d.ts.map
