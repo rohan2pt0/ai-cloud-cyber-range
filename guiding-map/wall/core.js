@@ -17,3 +17,10 @@ export const shard = q => { const c = plain(q)[0] || ""; return c >= "a" && c <=
 // The bigger place first: each list is already in that order. A name that starts with the words beats one that only holds them.
 export function find(text, names, q, most = 6) { const k = plain(q), a = [], b = []; if (k.length < 2) return a; for (const line of text.split("\n")) { if (!line) continue; const f = line.split("\t"), n = plain(f[1] || f[0]), hit = n === k || n.startsWith(k + " ") ? 0 : n.startsWith(k) ? 1 : 2; if (hit > 1 && !(f[1] && plain(f[0]).startsWith(k))) continue; (hit ? b : a).push({ n: f[0], cc: f[2], area: names.areas[+f[3]] || "", lat: +f[4], lon: +f[5], tz: names.zones[+f[6]] || "" }); if (a.length >= most) break; } return a.concat(b).slice(0, most); }
 export function within(p, lang) { let c = ""; if (p.cc) try { c = new Intl.DisplayNames(lang || "en", { type: "region" }).of(p.cc); } catch (e) {} return [p.area === p.n ? "" : p.area, c].filter(Boolean).join(", "); }
+
+// How a screen keeps up (owner 2027-01-01: "the news and all 3D items like earth is too much slow on TV"). Told the time between pictures while something moves, it answers how many dots to
+// draw: fewer when the pictures come late, within two seconds, down to a floor, and never back up, because a picture that changes its sharpness to and fro is worse than a soft one.
+export function pacer(start, floor, late = 45) {
+  let q = start, n = 0, sum = 0; return { get q() { return q; }, rest() { n = sum = 0; },
+    tell(gap) { if (!(gap > 0) || gap > 1500) { n = sum = 0; return false; } n++; sum += gap; if (n < 6 || sum < 500) return false; const mean = sum / n; n = sum = 0; if (mean <= late || q <= floor) return false; q = Math.max(floor, q * Math.max(0.6, Math.sqrt(late / mean))); return true; } };
+}

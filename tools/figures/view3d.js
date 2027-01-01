@@ -37,7 +37,7 @@ window.SXView3D = function (canvas, tier) {
   const ring = new Mesh(new RingGeometry(0.22, 0.27, 48).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0x2f7bf6, transparent: true, opacity: 0.95 })); ring.visible = false; scene.add(ring);
 
   const cam = new PerspectiveCamera(30, 1, 0.1, 40), all = new Map(), q1 = new Quaternion(), q2 = new Quaternion(), q3 = new Quaternion(), ray = new Raycaster();
-  let gone = false, now = null, rm = null, w = 0, h = 0, yaw = 0.75, up = 0.16, far = 1; const tmp = new Vector3(); let sharp = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : tier === "hi" ? 2.5 : 2);
+  let gone = false, now = null, rm = null, w = 0, h = 0, yaw = 0.75, up = 0.16, far = 1; const tmp = new Vector3(); const TV = /Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i.test(navigator.userAgent); let sharp = TV ? 0.75 : Math.min(window.devicePixelRatio || 1, lite ? 1.5 : tier === "hi" ? 2.5 : 2);
 
 
   // One file holds him and all his moves, so a new move is ready at once. Two bodies on the same skeleton (tools/anatomy): the ordinary person, whom
@@ -126,7 +126,7 @@ window.SXView3D = function (canvas, tier) {
     turn(dx, dy) { if (rm) { set.rotation.y += dx * 0.009; return; } yaw -= dx * 0.009; up = Math.max(-0.05, Math.min(1.35, up + dy * 0.007)); }, zoom(k) { far = Math.max(0.45, Math.min(1.6, far * k)); }, yaw: () => yaw,
     where(bone) { const b = now && now.bones[bone]; return b ? b.getWorldPosition(new Vector3()).toArray() : null; },   // for the test that he moves without a jump
     // How many dots it draws: fewer when the device runs late, never below one for one
-    sharp(k) { if (k) { sharp = Math.max(1, k); w = 0; } return sharp; },
+    sharp(k) { if (k) { sharp = Math.max(TV ? 0.45 : 1, k); w = 0; } return sharp; },
     // The muscle under a finger (0 to 1 across the picture and down it): its name, what it is fastened to, what it does and how hard it works now
     touch(x, y) { if (!now || rm) return null; ray.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), cam); const h = now.f.pick(ray); now.f.light(h && h.kind === "muscle" ? h.id : null); return h; },
     calm() { if (now) now.f.light(null); }, muscles: () => (now ? now.f.muscles : []), layer(k) { if (now) now.f.layer(k); }, only(ids) { if (now) now.f.only(...(ids || [])); },
