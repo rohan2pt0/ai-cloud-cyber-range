@@ -10,10 +10,14 @@
   }, SHE = { squat: [0.04, 2.54, 5.08], pushup: [0.33, 2.7, 4.54], row: [0.04, 2.34, 5.08], press: [0.04, 3.3, 5.1] }, LITAT = { he: { squat: [0.12, 2.83, 4.92], pushup: [0.21, 2.27, 4.12], row: [0.04, 2.73, 5.1], press: [0.08, 2.5, 5.1] }, she: { squat: [0.08, 2.77, 5.08], pushup: [0.25, 2.52, 4.46], row: [0.04, 2.23, 5.1], press: [0.04, 3.17, 5.1] } }, WARM = ["easy", "march", "roll"], LIT = ["squat", "march", "pushup", "row", "press", "plank"], DIR = "moves/film/", VW = 1344, VH = 768;
   // The same two people in a suit that shows the muscles, the working ones lit. What was not filmed that way is shown in their own clothes
   function file(n, who, lit) { if (lit && n === "easy") n = "squat"; return DIR + (who === "she" ? "she/" : "") + (lit && LIT.indexOf(n) >= 0 ? "lit-" : "") + n + ".mp4"; }
+  // The new cast (owner 2027-01-01: "this set is good, utilize the same") comes first; the films above stay behind it for the day one of theirs cannot be had. Each film has its own moments
+  var CAST = { he: { squat: [0.17, 2.54, 4.88], pushup: [0.21, 2.46, 4.21], row: [0.04, 2.35, 5], press: [0.3, 2.2, 4.4] }, she: { squat: [0.08, 2.58, 5], pushup: [0.33, 2.56, 4.38], row: [0.04, 2.48, 5], press: [0.04, 2.3, 4.7] } }, CASTLIT = { he: { squat: [0.17, 2.65, 5], pushup: [0.33, 2.42, 4.29], row: [0.04, 2.17, 5], press: [0.3, 2.2, 4.4] }, she: { squat: [0.08, 2.33, 4.96], pushup: [0.29, 2.62, 4.58], row: [0.04, 2.21, 5], press: [0.2, 2.4, 4.7] } };
+  function first(n, who, lit) { return file(n, who, lit).replace(DIR, "moves/cast/"); }
   function clip(A) { return A.act && F[A.act] ? A.act : A.k === "warm" ? "easy" : A.k === "done" ? "idle" : A.id; }
   // Where the film should be at this moment of the count, and how fast it moves there. Pure.
-  function want(name, A, m, who, lit) {
-    var t = lit && LITAT[who === "she" ? "she" : "he"][name] || who === "she" && SHE[name] || F[name].t; if (A.k !== "work" || !t) return null; var x = Math.max(0, Math.min(1, A.ph || 0)), turn = x >= 1 || !m;
+  function times(name, who, lit, cast) { var h = who === "she" ? "she" : "he"; return cast && (lit ? CASTLIT : CAST)[h][name] || lit && LITAT[h][name] || who === "she" && SHE[name] || F[name].t; }
+  function want(name, A, m, who, lit, cast) {
+    var t = times(name, who, lit, cast); if (A.k !== "work" || !t) return null; var x = Math.max(0, Math.min(1, A.ph || 0)), turn = x >= 1 || !m;
     return A.up ? { at: t[1] + (t[2] - t[1]) * x, v: turn ? 0 : (t[2] - t[1]) / m.b } : { at: t[0] + (t[1] - t[0]) * x, v: turn ? 0 : (t[1] - t[0]) / m.a };
   }
   // The film is laid so that he fills the free part of the screen, and the room goes on past its edges. Pure.
@@ -23,12 +27,16 @@
     if (all.w > all.h && x > 0) x = 0; return { x: x, y: y, w: W, h: H };
   }
   function stage(canvas, who, lit) {
-    var d = document, host = d.createElement("div"), got = {}, els = {}, now = "", gone = false, size = "", last = 0;
+    var d = document, host = d.createElement("div"), got = {}, blobs = {}, els = {}, now = "", gone = false, size = "", last = 0;
     host.className = "sx-film"; var made = d.createElement("small"); made.textContent = "Made with AI"; host.appendChild(made);
     function get(n) {
-      return got[n] || (got[n] = fetch(file(n, who, lit)).then(function (r) { if (!r.ok) throw new Error(n); return r.blob(); }).then(function (b) {
-        return new Promise(function (yes, no) { if (gone) return no(new Error("closed")); var v = els[n] = d.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.onloadeddata = function () { yes(v); }; v.onerror = function () { no(new Error(n)); }; v.src = URL.createObjectURL(b); host.appendChild(v); v.load(); });
-      }).catch(function (e) { delete got[n]; throw e; }));
+      return got[n] || (got[n] = load1(first(n, who, lit), n, true).catch(function (e) { if (gone) throw e; return load1(file(n, who, lit), n, false); }).catch(function (e) { delete got[n]; throw e; }));
+    }
+    function load1(path, n, cast) {
+      var one = blobs[path] = blobs[path] || fetch(path).then(function (r) { if (!r.ok) throw new Error(n); return r.blob(); }); one.catch(function () { delete blobs[path]; });   // two moves may share a film: it is fetched once
+      return one.then(function (b) {
+        return new Promise(function (yes, no) { if (gone) return no(new Error("closed")); var v = d.createElement("video"); v.sxCast = cast; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.onloadeddata = function () { els[n] = v; yes(v); }; v.onerror = function () { URL.revokeObjectURL(v.src); v.remove(); no(new Error(n)); }; v.src = URL.createObjectURL(b); host.appendChild(v); v.load(); });
+      });
     }
     function place(name) {
       var o = canvas.closest("#gmCoach") || canvas.parentNode, st = canvas.parentNode; if (!o || !st) return; if (host.parentNode !== o) { o.appendChild(host); o.classList.add("co-real"); }
@@ -39,10 +47,10 @@
     }
     function draw(_, o) {
       var A = o.now || {}, n = clip(A), v = els[n], ms = performance.now(); if (!v || v.readyState < 2) { if (F[n]) get(n).catch(function () {}); v = els[now]; n = now; if (!v) return; }
-      place(n); if (n !== now) { if (els[now]) { var old = els[now]; old.classList.remove("on"); setTimeout(function () { if (els[now] !== old) old.pause(); }, 450); } now = n; v.classList.add("on"); try { v.currentTime = F[n].t && A.k === "work" ? F[n].t[0] : 0; } catch (e) {} last = 0; }
-      if (o.still || !o.run) { if (!v.paused) v.pause(); if (o.still && F[n].t) { var to = A.u > 0.5 ? F[n].t[1] : 0; if (Math.abs(v.currentTime - to) > 0.1) v.currentTime = to; } return; }
+      place(n); if (n !== now) { if (els[now]) { var old = els[now]; old.classList.remove("on"); setTimeout(function () { if (els[now] !== old) old.pause(); }, 450); } now = n; v.classList.add("on"); try { v.currentTime = F[n].t && A.k === "work" ? times(n, who, lit, v.sxCast)[0] : 0; } catch (e) {} last = 0; }
+      if (o.still || !o.run) { if (!v.paused) v.pause(); if (o.still && F[n].t) { var to = A.u > 0.5 ? times(n, who, lit, v.sxCast)[1] : 0; if (Math.abs(v.currentTime - to) > 0.1) v.currentTime = to; } return; }
       if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } if (ms - last < 180) return; last = ms;
-      var g = want(n, A, (w.GM_COACH || {})[A.id], who, lit), r = F[n].rate || 1, D = v.duration || 5.16; if (A.k === "cool") r = 0.8;
+      var g = want(n, A, (w.GM_COACH || {})[A.id], who, lit, v.sxCast), r = F[n].rate || 1, D = v.duration || 5.16; if (A.k === "cool") r = 0.8;
       if (g) { var e = g.at - v.currentTime; if (e > D / 2) e -= D; if (e < -D / 2) e += D; if (Math.abs(e) > 0.9) { v.currentTime = g.at; e = 0; } r = Math.max(0.07, Math.min(2.5, g.v + e * 1.6)); }
       if (Math.abs(r - v.playbackRate) > 0.04) v.playbackRate = r;
     }
@@ -51,5 +59,5 @@
       end: function () { gone = true; Object.keys(els).forEach(function (n) { els[n].pause(); URL.revokeObjectURL(els[n].src); els[n].removeAttribute("src"); }); if (host.parentNode) host.parentNode.classList.remove("co-real"); host.remove(); } };
     return api;
   }
-  w.SXFilm = { stage: stage, want: want, lay: lay, clip: clip, file: file, CLIPS: F };
+  w.SXFilm = { stage: stage, want: want, lay: lay, clip: clip, file: file, first: first, CAST: CAST, CASTLIT: CASTLIT, CLIPS: F };
 })(window);

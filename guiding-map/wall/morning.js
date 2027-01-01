@@ -38,8 +38,8 @@ let last = ""; async function teller(box, calm, hindi, tv) {
 // voice that tells the stories; in between, the globe has the screen. Her film is silent and her voice comes from the same player as every other line, so a TV that lets the music sound lets her sound
 const MADE = { en: "Made with AI", hi: "AI से बना", mr: "AI ने बनवलेले" };
 async function reel(box, lang, part, M) {
-  const at = new URL("../moves/film/" + lang + "-" + part, location.href).href, get = x => fetch(at + x).then(r => (r.ok ? r : Promise.reject(new Error(part)))), late = ms => rest(ms).then(() => Promise.reject(new Error("late")));
-  const [film, sound] = await Promise.race([Promise.all([get(".mp4").then(r => r.blob()), get(".mp3").then(r => r.arrayBuffer())]), late(9000)]), v = document.createElement("video"), url = URL.createObjectURL(film); let line = null, over = false;
+  const at = d => new URL("../moves/" + d + "/" + lang + "-" + part, location.href).href, get = (x, d = "film") => fetch(at(d) + x).then(r => (r.ok ? r : Promise.reject(new Error(part)))), late = ms => rest(ms).then(() => Promise.reject(new Error("late")));
+  const [film, sound] = await Promise.race([Promise.all([get(".mp4", "cast").catch(() => get(".mp4")).then(r => r.blob()), get(".mp3").then(r => r.arrayBuffer())]), late(9000)]), v = document.createElement("video"), url = URL.createObjectURL(film); let line = null, over = false;
   v.muted = true; v.playsInline = true; v.preload = "auto"; const seen = new Promise((y, n) => { v.onloadeddata = y; v.onerror = () => n(new Error(part)); }); v.src = url; await Promise.race([seen, late(5000)]);
   const me = { stop() { if (over) return; over = true; if (line) line.stop(); box.classList.remove("on"); setTimeout(() => { v.pause(); v.remove(); URL.revokeObjectURL(url); }, 800); },
     async play(hears) { line = await M.line(sound, 0); if (over) return line.stop(); const small = document.createElement("small"); small.textContent = MADE[lang]; box.replaceChildren(v, small); await v.play(); if (over) return; box.classList.add("on"); M.hush(0.34); line.play(); if (hears) hears(true);
