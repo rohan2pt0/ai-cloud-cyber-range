@@ -1821,7 +1821,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // Everything you can walk into, on one page of pictures (owner 2026-12-30: "I could not find any options to do so": the globe and the heart were only in Find).
   // One list: a new scene is added here with its own picture, and More, the Menu and Find lead to it.
   var EXPLORE = [["globe", "The living earth", "As it is this minute", "gmGlobe"], ["heart", "Your heart", "Your own pulse in a true heart", "gmHeart"], ["hands", "Hands that save", "Learn CPR in one minute", "gmHands"], ["workout", "Follow a workout", "A trainer shows each move", "gmCoach"], ["watch", "Let the trainer watch you", "He counts, and puts one thing right", "gmTrainerSees"],
-    ["council", "Your council", "A decision, argued aloud", "gmCouncil"], ["room", "Face the room", "A hard meeting, before the real one", "gmFaceRoom"], ["atelier", "The atelier", "Dress a person your way", "gmAtelier"]];
+    ["council", "Your council", "A decision, argued aloud", "gmCouncil"], ["room", "Face the room", "A hard meeting, before the real one", "gmFaceRoom"]];   // the atelier is a pastime, not a help: it waits in Find (owner 2027-01-01)
   window.GM_EXPLORE = EXPLORE;
   window.gmExploreGo = function (i) { var x = EXPLORE[+i]; if (!x) return; gmClose(); window[x[3]](); };
   window.gmExplore = function () {

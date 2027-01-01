@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-T6oDYE4gUtPX0u5RO3FIoQtW623WD7Q+LVtfXlKWPKA=' 'sha256-el097CvvHE9QZqfPYC+g/xVBGwJlfvnQ3zBVJONxyjo=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-pQCUheNbx0Nqv5PHYvsZsZU1i020GAYGMdbdRaNhMuM=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-KPTdr2IhcBF+CARuk/s3u4lJMUg85zAnLzCeoCUyciQ=' 'sha256-T6oDYE4gUtPX0u5RO3FIoQtW623WD7Q+LVtfXlKWPKA=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-pQCUheNbx0Nqv5PHYvsZsZU1i020GAYGMdbdRaNhMuM=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -11557,7 +11557,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // Everything you can walk into, on one page of pictures (owner 2026-12-30: "I could not find any options to do so": the globe and the heart were only in Find).
   // One list: a new scene is added here with its own picture, and More, the Menu and Find lead to it.
   var EXPLORE = [["globe", "The living earth", "As it is this minute", "gmGlobe"], ["heart", "Your heart", "Your own pulse in a true heart", "gmHeart"], ["hands", "Hands that save", "Learn CPR in one minute", "gmHands"], ["workout", "Follow a workout", "A trainer shows each move", "gmCoach"], ["watch", "Let the trainer watch you", "He counts, and puts one thing right", "gmTrainerSees"],
-    ["council", "Your council", "A decision, argued aloud", "gmCouncil"], ["room", "Face the room", "A hard meeting, before the real one", "gmFaceRoom"], ["atelier", "The atelier", "Dress a person your way", "gmAtelier"]];
+    ["council", "Your council", "A decision, argued aloud", "gmCouncil"], ["room", "Face the room", "A hard meeting, before the real one", "gmFaceRoom"]];   // the atelier is a pastime, not a help: it waits in Find (owner 2027-01-01)
   window.GM_EXPLORE = EXPLORE;
   window.gmExploreGo = function (i) { var x = EXPLORE[+i]; if (!x) return; gmClose(); window[x[3]](); };
   window.gmExplore = function () {
