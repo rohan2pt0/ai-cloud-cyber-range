@@ -1,0 +1,22 @@
+{
+ "about": "The fewest taps to the things a person does most (owner 2026-12-05: human friction at the bare minimum, always). guiding-map/tests/test273.js presses the real buttons, counts, and fails when a journey needs more than its number here. A number here only goes down.",
+ "counted_from": "Today, just opened",
+ "journeys": [
+  {"id": "what-next", "say": "See what to do next", "taps": 0, "facts": 0},
+  {"id": "habit", "say": "Tick a small thing on Today", "taps": 1, "facts": 0},
+  {"id": "money", "say": "Open the money picture", "taps": 1, "facts": 0},
+  {"id": "spend", "say": "Log a spend, in one line", "taps": 2, "facts": 1},
+  {"id": "remind", "say": "Be reminded of something tomorrow", "taps": 2, "facts": 1},
+  {"id": "pay", "say": "Change my pay", "taps": 2, "facts": 1},
+  {"id": "family", "say": "Add someone to the family", "taps": 2, "facts": 0},
+  {"id": "help", "say": "Reach a number to call in an emergency", "taps": 2, "facts": 0},
+  {"id": "backup", "say": "Find how to save a copy", "taps": 2, "facts": 0},
+  {"id": "papers", "say": "See what falls due", "taps": 2, "facts": 0}
+ ],
+ "first_answer": {
+  "add a child": "Add or change your family", "new baby": "Add or change your family", "my salary": "Update my numbers", "change my pay": "Update my numbers", "update my numbers": "Update my numbers",
+  "insurance": "My insurance", "term plan": "My insurance", "health insurance": "My insurance", "backup": "Save a copy (backup)", "pin": "Lock the app", "lock the app": "Lock the app",
+  "emergency number": "Help now", "call 1930": "Help now", "112": "Help now", "ambulance": "Help now", "photo size": "Photo or signature to a form’s size", "passport photo": "Photo or signature to a form’s size",
+  "dark mode": "Theme dark or light", "vaccine": "Vaccine plan", "scan a paper": "Scan papers", "sign a pdf": "PDF tools", "workout": "Follow a workout", "passport": "Papers and renewals", "fraud": "Scams and emergencies", "delete my data": "Erase this device"
+ }
+}

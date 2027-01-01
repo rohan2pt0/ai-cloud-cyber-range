@@ -15190,9 +15190,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     } catch (e) {}
   };
   window.gmHelpNow = function () {
-    gmSheet('<div class="sx-sheet-t">Help now</div><div class="gm-lm"><p class="gm-lm-p">If you or someone near you may be in danger, call your local emergency number now, or go to someone near you.</p>'
+    // India's own numbers, one tap each (2027-01-01: this page told a person in danger to call "your local emergency number" and named none). Each is on a government page: india.gov.in/directory/helpline, ncw.gov.in.
+    var near = window.gmRegionIN && gmRegionIN() ? '<div class="gm-help">' + [["112", "Any emergency", "Police, fire or ambulance"], ["1930", "Money stolen online", "Call at once: the first hour matters most"], ["14416", "A heavy mind", "Tele-MANAS, free, day and night"], ["181", "A woman in danger", ""], ["1098", "A child in danger", ""], ["14567", "An older person who needs help", ""]].map(function (x) {
+      return '<a href="tel:' + x[0] + '"><b translate="no">' + x[0] + '</b><span>' + x[1] + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</span></a>'; }).join("") + '</div><p class="gm-lm-p">Somewhere else?</p>' : "";
+    gmSheet('<div class="sx-sheet-t">Help now</div><div class="gm-lm">' + near + '<p class="gm-lm-p">If you or someone near you may be in danger, call your local emergency number now, or go to someone near you.</p>'
       + '<p class="gm-lm-p">Find a Helpline lists free helplines in many countries. It opens a website outside this app.</p>'
-      + '<a class="btn btn-p gm-lm-go" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">Open findahelpline.com</a></div>', { label: "Help now" });
+      + '<a class="btn ' + (near ? "btn-s" : "btn-p") + ' gm-lm-go" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">Open findahelpline.com</a></div>', { label: "Help now" });
   };
 
   /* -- Guide: the chosen answer runs one of the systems the app already has (build-the-system) -- */
@@ -17070,6 +17073,11 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div class="gm-sp-wrap">' + us.map(function (x, i) { return b("us", "u", i, x.m, rupees(x.a)); }).join("") + cats.map(function (c, i) { return b("", "c", i, c); }).join("") + '</div><input id="gmSpWhat" class="gm-sp-what" type="text" autocomplete="off" maxlength="40" placeholder="Words, if you want them" aria-label="What for"></div>');
     var a = document.getElementById("gmSpAmt"), w = document.getElementById("gmSpWhat"), go = function (e) { if (e.key !== "Enter") return; e.preventDefault(); if (this === a && !w.value.trim()) return spSay("Now tap what it was for."); window.gmSpendTap("w"); }; if (!a || !w) return;
     a.addEventListener("keydown", go); w.addEventListener("keydown", go); try { a.focus(); } catch (e) {}
+  };
+  // one spend, kept as it was typed in Find ("spent 450 on lunch"): the kind is worked out from the words, one tap on Undo takes it back
+  window.gmSpendKeep = function (n, words) {
+    var s = { d: ymd(), a: Math.round(n * 100) / 100, cat: (window.gmSpendCategory && gmSpendCategory(words)) || "Other", m: words, from: "quick" }, list = G("gm_spend", []); if (!Array.isArray(list)) list = [];
+    gmSnap("logged " + rupees(s.a) + " for " + (s.m || s.cat)); list.unshift(s); S_("gm_spend", list.slice(0, 400)); gmClose(); if (window.renderAll) renderAll(); gmToast(rupees(s.a) + " logged \u00b7 " + (s.m || s.cat));
   };
   function spSay(t) { var p = document.getElementById("gmSpSay"); if (p) p.textContent = t; }
   window.gmSpendTap = function (k) {
@@ -22730,6 +22738,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     q = String(q || "").trim(); var out = { first: [], last: [] }, T = window.SXType; if (!T || q.length < 2) return out;
     var s = T.sum(q); if (s) out.first.push({ t: s.text, sub: "The answer. Tap to copy", go: "today", run: function () { try { navigator.clipboard.writeText(s.text).then(function () { gmToast("Copied: " + s.text); }, function () { gmToast(s.text); }); } catch (e) { gmToast(s.text); } } });
     if (s || !/[a-z\u0900-\u0dff]{2}/i.test(q)) return out;
+    // "spent 450 on lunch": the amount, what for, and one tap
+    var sp = /^(?:i )?(?:spent|paid|bought)\b(.*)$/i.exec(q), am = sp && /(?:\u20b9|rs\.? ?)?(\d[\d,]*(?:\.\d+)?)(?!\d)(?: ?(?:rs|rupees))?/i.exec(sp[1]), n = am ? parseFloat(am[1].replace(/,/g, "")) : 0;
+    if (n > 0 && n <= 1e8) { var what = sp[1].replace(am[0], " ").replace(/^\s*(?:for|on|at|to|of)\b|\b(?:for|on|at|to|of)\s*$/gi, " ").replace(/\s+/g, " ").trim().replace(/^(?:for|on|at|to|of) /i, "").slice(0, 40); out.first.push({ t: "Log " + window.gmRsX(n) + (what ? ": " + what : ""), sub: "As a spend, today", go: "money", run: function () { window.gmSpendKeep(n, what); } }); return out; }
     var w = T.when(q); if (w && w.rest.length > 1) out.first.push({ t: "Remind me: " + w.rest, sub: w.say, go: "deadlines", run: function () { window.gmTypeRemind(q); } });
     if (/\s/.test(q)) {   // a few words can be kept or asked; one word is a search
       out.last.push({ t: "Save as a note", sub: "\u201c" + (q.length > 60 ? q.slice(0, 60) + "\u2026" : q) + "\u201d", go: "inbox", run: function () { gmSnap("saved a note"); window.gmInboxAdd(q, "note", { from: "find" }); renderAll(); gmToast("Saved to Notes"); } });
@@ -22742,6 +22753,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     gmSnap("added a reminder"); var it = window.gmInboxAdd(w.rest + (w.time ? " (" + w.time + ")" : ""), "action", { due: w.date, next: w.rest, from: "find" });
     renderAll(); gmToast("On your list for " + w.say); return it;
   };
+  window.gmNumsOpen = function () { goTab("money"); setTimeout(function () { if (window.gmOpenNums) gmOpenNums(); }, 120); };
+  window.gmCoverOpen = function () { goTab("risk"); };
   window.gmFindLang = function () { window.gmFindShow("ops", "Language"); };
   // Go to the very line: open its screen, unfold what holds it, bring it to the middle and mark it for a moment.
   window.gmFindShow = function (tab, line) {
@@ -22758,8 +22771,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   // The Find dialog shows this when a query matches nothing, so a blank box never appears (queue find-screens).
   window.gmFindFallback = function () { return { kind: "Nothing matched. Try:", items: topScreens() }; };
+  // What a person most often means by a few everyday words, so that it comes first (2027-01-01: of 45 tried, "add a child" gave a vaccine plan, "pin" a council, "change my pay" nothing).
+  var MEANT = [[/\b(add|new|my|change)\b.*\b(child|baby|son|daughter|wife|husband|partner|family)\b/, "Add or change your family"], [/\b(salary|income|pay|take ?home|savings?|spending|numbers)\b.*|\b(update|change)\b.*\b(numbers|money)\b/, "Update my numbers"],
+    [/^(pin|passcode|app lock|fingerprint|face id|lock the app|lock)$/, "Lock the app"], [/^(my )?back ?ups?$/, "Save a copy (backup)"], [/\b(help now|i need help|emergency( number)?|police|ambulance|helpline|suicide|in danger|call (112|1930|181|1098))\b|^(112|1930|181|1098|14416|14567)$/, "Help now"],
+    [/\b(photo|signature|picture|image)\b.*\b(size|kb|resize|smaller|form)\b|^(resize|passport (size )?photo)$/, "Photo or signature to a form\u2019s size"], [/\b(term (plan|cover|insurance)|life cover|life insurance|health insurance|mediclaim)\b|^(my )?insurance$/, "My insurance"]];
   window.gmFind = function (q) {
-    var nq = norm(q).trim();
+    var nq = norm(q).trim(), meant = MEANT.filter(function (m) { return m[0].test(nq); }).map(function (m) { return m[1]; })[0] || "";
     if (nq.length < 2) return [];
     var nw = nq.split(/[^a-z0-9\u0900-\u0dff]+/).filter(function (w) { return w.length > 1 && !/^(my|the|to|an|of|for|on|in|is|it|how|do|can|want|me|and|with|from|please|new|add|get|see|show|open)$/.test(w); });
     if (nw.length === 1 && nw[0] !== nq) nw.push(nw[0]);   // "my backup" asks for backup
@@ -22767,7 +22784,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var seen = {};
     var add = function (gi, t, sub, go, run, also) {   // also: hidden words that match but are never shown
       var fs = [norm(t), norm(sub), also ? norm(also) : ""], best = function (w) { return Math.max(scoreField(fs[0], w), scoreField(fs[1], w), scoreField(fs[2], w)); };
-      var sc = best(nq);
+      var sc = gi === 0 && t === meant ? 9 : best(nq);
       if (!sc && nw.length > 1) {   // a few words together ("lost my phone"): every one that carries meaning must be found
         var each = nw.map(best); sc = Math.min.apply(null, each) ? Math.min.apply(null, each) - 0.5 : 0;
       }
@@ -22798,6 +22815,10 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       act("Vaccine plan", "Each child\u2019s vaccines, with dates", "gmVaxOpen", "vaccine vaccination vaccines immunisation immunization polio bcg measles hpv child baby kids tika teeka schedule");
       act("Family checklist", "IDs, schemes, vaccines and pensions, for each person", "gmVitalOpen", "aadhaar pan senior citizen scheme pension jeevan pramaan life certificate vaccine vaccination polio baby child sukanya ssy ppf cibil credit score nominee doctor ca lawyer parents family member");
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
+      act("Update my numbers", "Your pay, spending and savings", "gmNumsOpen", "salary income take home pay spending expenses savings net worth update change numbers");
+      act("Help now", "Numbers to call, one tap each", "gmHelpNow", "emergency police fire ambulance helpline danger suicide 112 1930 181 1098 14416 14567 women child elder crisis");
+      act("Photo or signature to a form\u2019s size", "The exact KB and pixels it asks for", "gmDocFit", "photo size resize kb pixels signature upload exam form compress smaller image picture");
+      act("My insurance", "Life, health and accident cover, and what is missing", "gmCoverOpen", "term plan term insurance life cover life insurance health insurance mediclaim family floater super top-up accident policy sum assured");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
       act("Presence", "How you look, speak, write and carry yourself: two minutes a day", "gmPresence", "personality development grooming etiquette manners speaking voice posture walk communication presentation interview skin glow face dress clothes confidence table dining diplomatic listening soft skills");
