@@ -5,6 +5,7 @@ name: supply-chain-watch
 on:
   schedule:
     - cron: "41 5 * * 1"     # Mondays: the full watch
+    - cron: "52 21 * * 4"    # Thursdays: again, at a quieter hour, so one refused search is not a week without one
     - cron: "23 5 * * *"     # daily: known holes in what we pin (under a minute; red when one is high or critical)
   workflow_dispatch:
 
