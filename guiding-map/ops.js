@@ -10469,6 +10469,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       // Running late: draw fewer dots, never fewer moments. If that did not help (a phone saving power), the full sharpness comes back.
       var pace = { n: 0, sum: 0, was: 0, from: 0, done: false };
       function keepUp(dt) {
+        // on a TV: seven late pictures are enough to know, and it never goes back to a sharpness it cannot carry (owner 2027-01-01: everything in 3D was too slow there)
+        if (live && onTv) { if (dt > 1.5) return; pace.n++; pace.sum += dt; if (pace.n < 7 || pace.sum < 0.5) return; var late = pace.sum / pace.n; pace.n = pace.sum = 0; if (late > 0.045 && view3.sharp() > 0.46) { view3.sharp(view3.sharp() * Math.max(0.6, Math.sqrt(0.045 / late))); slow++; } return; }
         if (!live || pace.done || dt > 0.25) return; pace.n++; pace.sum += dt; if (pace.n < 75) return; var avg = pace.sum / pace.n; pace.n = pace.sum = 0;
         if (pace.from) { if (avg > pace.was * 0.85) { view3.sharp(pace.from); pace.done = true; return; } pace.from = 0; }
         if (avg > 0.0215 && view3.sharp() > 1) { pace.was = avg; pace.from = view3.sharp(); view3.sharp(Math.max(1, pace.from * 0.7)); slow++; } 
@@ -10488,6 +10490,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       function tick(dt) { if (!P || !run) return; t = Math.min(P.total, t + dt); events(); paint(); }
       // One picture's worth of time. The screen drives it, or, in the person's room, the room does: a page's own clock stops there.
       function beat(now) {
+        if (onTv && live && now - last < 30) return;   // thirty pictures a second are plenty across a room
         var dt = last ? (now - last) / 1000 : 0; last = now;
         if (dt > 0 && !inRoom) keepUp(dt);
         if (P) { if (inRoom && !putDown) figure(gmCoachAt(P, t)); else if (getting && !live && held < 5) { held += Math.min(dt, 0.1); if (held > 1.5) paint(); } else if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); paint(); } else paint(); }   // the count waits for him, up to five seconds, the first time only

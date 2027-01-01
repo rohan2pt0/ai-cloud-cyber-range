@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-LV/p8rD1Iy8tqIERejMqEMob5euz2dr0dUH+LU4mhjQ=' 'sha256-T6oDYE4gUtPX0u5RO3FIoQtW623WD7Q+LVtfXlKWPKA=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-oakFv1nzOeW/5maHP3PmHhofLfgHRoS8T3Bi1yWAq0Q=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-LV/p8rD1Iy8tqIERejMqEMob5euz2dr0dUH+LU4mhjQ=' 'sha256-T6oDYE4gUtPX0u5RO3FIoQtW623WD7Q+LVtfXlKWPKA=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-s9KLYxu47mCaUfnzLqp259IKj+36YZKNLkmGIj/685s=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -5040,11 +5040,12 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
 
   // How much picture this device can carry: "lite" halves it in memory, "hi" fetches the sharper one. Pure.
   I.tier = function (d) {
-    d = d || {}; if (d.save || /(^|-)2g|^3g/.test(d.net || "")) return d.mem && d.mem <= 2 ? "lite" : "std";
+    d = d || {}; if (d.tv) return "lite"; if (d.save || /(^|-)2g|^3g/.test(d.net || "")) return d.mem && d.mem <= 2 ? "lite" : "std";
     if ((d.mem && d.mem <= 2) || (d.cores && d.cores <= 2)) return "lite";
     if ((d.mem ? d.mem >= 6 : true) && d.cores >= 6 && (d.px || 0) >= 800) return "hi"; return "std";
   };
-  I.device = function () { var c = navigator.connection || {}; return { mem: navigator.deviceMemory, cores: navigator.hardwareConcurrency, save: !!c.saveData, net: c.effectiveType, px: Math.min(innerWidth, innerHeight) * (window.devicePixelRatio || 1) }; };
+  I.TV = /Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i;   // a TV: a large picture and a small engine, whatever it says of itself
+  I.device = function () { var c = navigator.connection || {}; return { tv: I.TV.test(navigator.userAgent), mem: navigator.deviceMemory, cores: navigator.hardwareConcurrency, save: !!c.saveData, net: c.effectiveType, px: Math.min(innerWidth, innerHeight) * (window.devicePixelRatio || 1) }; };
 
   // Him in the person's own room: "webxr" (Android: the browser's own room view, inside this app, so the voice and the count go on),
   // "quicklook" (iPhone, iPad: Apple's viewer), or "" (none). Google's Scene Viewer is not used: in 2026 the Google app closes it as it opens.
@@ -20193,6 +20194,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       // Running late: draw fewer dots, never fewer moments. If that did not help (a phone saving power), the full sharpness comes back.
       var pace = { n: 0, sum: 0, was: 0, from: 0, done: false };
       function keepUp(dt) {
+        // on a TV: seven late pictures are enough to know, and it never goes back to a sharpness it cannot carry (owner 2027-01-01: everything in 3D was too slow there)
+        if (live && onTv) { if (dt > 1.5) return; pace.n++; pace.sum += dt; if (pace.n < 7 || pace.sum < 0.5) return; var late = pace.sum / pace.n; pace.n = pace.sum = 0; if (late > 0.045 && view3.sharp() > 0.46) { view3.sharp(view3.sharp() * Math.max(0.6, Math.sqrt(0.045 / late))); slow++; } return; }
         if (!live || pace.done || dt > 0.25) return; pace.n++; pace.sum += dt; if (pace.n < 75) return; var avg = pace.sum / pace.n; pace.n = pace.sum = 0;
         if (pace.from) { if (avg > pace.was * 0.85) { view3.sharp(pace.from); pace.done = true; return; } pace.from = 0; }
         if (avg > 0.0215 && view3.sharp() > 1) { pace.was = avg; pace.from = view3.sharp(); view3.sharp(Math.max(1, pace.from * 0.7)); slow++; } 
@@ -20212,6 +20215,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       function tick(dt) { if (!P || !run) return; t = Math.min(P.total, t + dt); events(); paint(); }
       // One picture's worth of time. The screen drives it, or, in the person's room, the room does: a page's own clock stops there.
       function beat(now) {
+        if (onTv && live && now - last < 30) return;   // thirty pictures a second are plenty across a room
         var dt = last ? (now - last) / 1000 : 0; last = now;
         if (dt > 0 && !inRoom) keepUp(dt);
         if (P) { if (inRoom && !putDown) figure(gmCoachAt(P, t)); else if (getting && !live && held < 5) { held += Math.min(dt, 0.1); if (held > 1.5) paint(); } else if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); paint(); } else paint(); }   // the count waits for him, up to five seconds, the first time only
