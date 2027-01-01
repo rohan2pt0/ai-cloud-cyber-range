@@ -10,6 +10,7 @@ for the versioning and release policy.
 <!-- --8<-- [start:recent] -->
 ## [Unreleased]
 ### Fixed
+- **Life OS Follow along: one tap changes the trainer between the man and the woman during a workout, and the count goes on from the same second.**
 - **Govern marks now match on both your phone and your machine.** The machine sends its merged marks back through the pairing you already have, and your phone's Govern page takes them when it opens; the later mark wins and notes never leave the machine.
 - **A second device asks for your data first, not your life story.** The first question is now "Do you already use SecuRAX on another device?". Yes, and one paste brings everything; the set-up questions come only after a no. On your own machine's page it waits for the machine's answer and asks nothing. If the machine does not answer, it says so and what to do.
 - **"This device isn't connected yet"** now stands on All apps and Your machines, with one button that connects it. The server's All apps page can copy the link for an app installed on the home screen.
