@@ -1,0 +1,1 @@
+**Measured, not assumed:** every part of SecuRAX that uses AI is now on one list with what good means for it, how it is measured and the last result, or the date by which it will have one. A new AI part that is not on the list fails the checks.

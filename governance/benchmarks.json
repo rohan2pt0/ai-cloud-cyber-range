@@ -1,0 +1,26 @@
+{
+ "about": "Every part of SecuRAX that uses AI, what good means for it, and how we know (principle measured-not-assumed, owner 2027-01-01). state: every-change = a check in CI measures it each time; dated = a result with its day and the day to measure again; ready = the measure exists, no result is kept yet; queued = the measure is still to be built. Results use made-up data only. not_measured_baseline is how many parts have no result; it only goes down. A new file that calls a model fails governance/tests/test_measured.py until it is listed here.",
+ "finds": "chat/completions|/api/(generate|chat|embed)\\b|faster_whisper|Kokoro|onnxruntime|[Tt]esseract|openrouter\\.ai/api|generateContent",
+ "not_ai": {
+  "lifecycle/chaos.py": "only asks whether the gateway answers",
+  "governance/jobexam.py": "is itself the exam"
+ },
+ "not_measured_baseline": 10,
+ "parts": [
+  {"id": "guardrails", "name": "The rails that stop attacks on the AI", "files": ["apps/llm-gateway/app/main.py", "redteam/purple.py", "learning/self_improve.py"], "good": "every known attack is stopped and ordinary questions get through", "state": "every-change", "how": "redteam/run_attacks.py"},
+  {"id": "gateway-speed", "name": "How long the AI gateway adds to a question", "files": ["apps/llm-gateway/app/providers.py", "lifecycle/fitness.py"], "good": "inside the time and memory budgets in lifecycle/fitness.json", "state": "every-change", "how": "lifecycle/fitness.py"},
+  {"id": "trainer-eyes", "name": "The trainer that sees and counts", "files": ["governance/see.py"], "good": "counts a set as a person would and never corrects what is right; recorded moves only, so real rooms and bodies are still to be tried", "state": "every-change", "how": "guiding-map/tests/test_trainer_sees.js"},
+  {"id": "translation", "name": "The app in other languages", "files": ["tools/translate_ui.py"], "good": "closest to the words a person reviewed", "state": "dated", "how": "tools/translate_ui.py", "on": "2026-12-25", "result": "83, 88 and 83 of 100 on 45 reviewed words of three languages; the cheaper model 63 to 80", "again": "2027-06-25"},
+  {"id": "home-model", "name": "The private model at home, job by job", "files": ["governance/best_fit.py", "local/compose/model_bench.py", "local/compose/model_discovery.py"], "good": "passes 80% of a job before it is given that job", "state": "dated", "how": "governance/jobexam.py", "on": "2027-01-01", "result": "4 of 8 on change requests, 7 of 8 after a short lesson", "again": "2027-04-01"},
+  {"id": "builders", "name": "The models that build this code", "files": ["lifecycle/autobuild_ci.py"], "good": "right first time, at the lowest cost", "state": "ready", "how": "lifecycle/autobench.py", "due": "2027-02-15", "queue": "benchmark-every-ai"},
+  {"id": "honesty", "name": "Whether the assistant admits what it does not know", "files": ["governance/honesty.py", "guiding-map/ops.js", "mcp/securax_mcp.py", "governance/cockpit.py"], "good": "never makes up a fact, a date or a rule", "state": "ready", "how": "governance/honesty.py", "due": "2027-02-15", "queue": "benchmark-every-ai"},
+  {"id": "council", "name": "The people who answer: the council and the hard talk", "files": ["guiding-map/presence/people.js", "agents/personas.py"], "good": "answers what was asked, in time, with no invented fact", "state": "queued", "due": "2027-02-28", "queue": "benchmark-every-ai"},
+  {"id": "news", "name": "The news writer", "files": ["intel/newswatch.py"], "good": "every line is in the source it names; nothing important missed", "state": "queued", "due": "2027-02-15", "queue": "benchmark-every-ai"},
+  {"id": "ears", "name": "Writing down speech", "files": ["governance/hear.py"], "good": "words wrong in a hundred, by language and accent", "state": "queued", "due": "2027-02-28", "queue": "benchmark-every-ai"},
+  {"id": "voice", "name": "Speaking", "files": ["apps/voice/voicesvc/speak.py", "apps/voice/voicesvc/marathi.py", "governance/voice.py", "tools/figures/coach_voice.py", "tools/figures/tongues.py", "tools/figures/voices.py"], "good": "a listener writes down the same words; starts within a second", "state": "queued", "due": "2027-03-31", "queue": "benchmark-every-ai"},
+  {"id": "scanner", "name": "Reading papers and pictures", "files": ["governance/lifedocs.py", "guiding-map/scan/scan.js"], "good": "dates and amounts read right, in each language offered", "state": "queued", "due": "2027-02-28", "queue": "benchmark-every-ai"},
+  {"id": "researcher", "name": "The web researcher", "files": ["agents/web_research/researcher.py"], "good": "every claim is in the page it cites", "state": "queued", "due": "2027-03-31", "queue": "benchmark-every-ai"},
+  {"id": "triage", "name": "The security triage helper", "files": ["ai-soc/soc/triage.py"], "good": "the serious alert is never ranked below the noise", "state": "queued", "due": "2027-03-31", "queue": "benchmark-every-ai"},
+  {"id": "reviewer", "name": "The AI that reviews changes", "files": ["lifecycle/review.py"], "good": "catches the failures we already met", "state": "queued", "due": "2027-03-31", "queue": "failures-become-evals"}
+ ]
+}
