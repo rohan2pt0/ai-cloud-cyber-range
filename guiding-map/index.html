@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-1zxQON3B5jlI74GuuMDxjByxPMngjsD+FwQprUCSpog=' 'sha256-7F69e89xgmN60QfrJDysa0NgRh6HmcMOwY+HOS1RweU=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-SiX+UNSnF8uK4e3RMSAEJOmf5QcfEWOIJwteKorw2V8=' 'sha256-ZsqG7rFXbDyTKtd3tdW+L45QiJ/rhX6xm26rSvCkBFM=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-1zxQON3B5jlI74GuuMDxjByxPMngjsD+FwQprUCSpog=' 'sha256-7F69e89xgmN60QfrJDysa0NgRh6HmcMOwY+HOS1RweU=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-F5fcRgp4QF3JRkXja4dH+m9Yq04gh2HHNoNT4yEEw4E=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-ZsqG7rFXbDyTKtd3tdW+L45QiJ/rhX6xm26rSvCkBFM=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -10795,7 +10795,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmPieceSend = function () {
     var t = "Please keep this safe for me. It is one half of a spare key to my own data; alone it opens nothing. " + (document.getElementById("gmPiece") || {}).textContent;
-    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }); } catch (e) { gmToast("Read it to them from the screen."); }
+    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }, function () { gmToast("Read it to them from the screen."); }); } catch (e) { gmToast("Read it to them from the screen."); }
   };
   window.gmSealErase = function () {
     var info = G("gm_sync_seal", {}); if (!info.may_erase) return;
@@ -35765,7 +35765,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmLabSend = function (k) {
     if (!LAB[k]) return; var t = "Tests I would like to book. Please tell me the price, and if you collect at home:\n" + LAB[k].map(function (x, i) { return (i + 1) + ". " + x[0] + (x[1] ? " (" + x[1] + ")" : ""); }).join("\n");
-    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }); } catch (e) { /* no clipboard here: the list is on the screen */ }
+    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }, function () { gmToast("Read it to them from the screen."); }); } catch (e) { gmToast("Read it to them from the screen."); }
   };
   window.gmDocShare = function () { if (_doc) navigator.share({ files: [new File([_doc.blob], _doc.name, { type: _doc.blob.type })] }).catch(function () {}); };
   // Share safely (the door's own page, /send/): the paper is handed over on this device, marked and locked there. Only where the own door is.
