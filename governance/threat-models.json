@@ -296,7 +296,7 @@
      "element": "app",
      "threat": "Nobody can show later that a check was made.",
      "status": "accepted",
-     "reason": "it is for the person only",
+     "reason": "the check is for the person alone, and keeping a record of it would keep something about a password",
      "review": "2027-06-30"
     },
     {
