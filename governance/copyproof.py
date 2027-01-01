@@ -295,8 +295,9 @@ def _github(phrase: str, token: str) -> list[str]:
         return sorted({x["repository"]["full_name"] for x in json.load(r).get("items", [])})
 
 
-def patient(ask, tries: int = 6, sleep=time.sleep):
-    """Ask again when the search says "too many questions" (it did on the first real run, 2026-12-25), after as long as it asks for."""
+def patient(ask, tries: int = 8, sleep=time.sleep):
+    """Ask again when the search says "too many questions" (it did on the first real run, 2026-12-25), after as long as it asks for.
+    Seven minutes were not enough on 2026-12-28, so the later waits are five minutes each."""
     def again(phrase: str) -> list[str]:
         for i in range(tries):
             try:
@@ -305,24 +306,32 @@ def patient(ask, tries: int = 6, sleep=time.sleep):
                 if e.code not in (403, 429) or i == tries - 1:
                     raise
                 wait = e.headers.get("Retry-After", "") if e.headers else ""
-                sleep(min(180, int(wait) + 1 if wait.isdigit() else 30 * (i + 1)))
+                sleep(min(900, int(wait) + 1 if wait.isdigit() else 30 * (i + 1) if i < 3 else 300))
         return []
     return again
 
 
-def watch(own: str, ask, n: int = 8, seed: str = "", pause: float = 10.0) -> dict:
-    """Someone else's repositories holding our sentences. Our own repository must be found too, or the search did not really look."""
+def watch(own: str, ask, n: int = 8, seed: str = "", pause: float = 20.0) -> dict:
+    """Someone else's repositories holding our sentences. Our own repository must be found too, or the search did not really look.
+    When the search stops answering, what it already said is kept: `looked` counts only the sentences it answered for."""
     found: dict[str, int] = {}
-    control = 0
+    control = looked = 0
     for i, s in enumerate(canaries(n, seed, small=True)):
         if i:
             time.sleep(pause)       # the search allows ten questions a minute
-        for repo in ask(s):
+        try:
+            repos = ask(s)
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 429) or not looked:
+                raise
+            break
+        looked += 1
+        for repo in repos:
             if repo.lower() == own.lower():
                 control += 1
             else:
                 found[repo] = found.get(repo, 0) + 1
-    return {"looked": n, "control": control, "found": dict(sorted(found.items(), key=lambda x: -x[1]))}
+    return {"looked": looked, "control": control, "found": dict(sorted(found.items(), key=lambda x: -x[1]))}
 
 
 def _commits() -> list[str]:

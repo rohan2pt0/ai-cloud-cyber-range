@@ -4,6 +4,7 @@ import json
 import pathlib
 import re
 import sysconfig
+import urllib.error
 
 import pytest
 
@@ -198,3 +199,24 @@ def test_the_marks_stay_out_of_the_repository_and_nothing_calls_home():
 def test_every_release_carries_its_seal_and_signs_it():
     y = (ROOT / ".github" / "workflows" / "release.yml").read_text("utf-8")
     assert y.index("copyproof.py seal --out") < y.index("sha256sum -- *") < y.index("attest-build-provenance"), "sealed first, then signed"
+
+
+def test_a_search_that_stops_answering_keeps_what_it_said():
+    """2026-12-28: the weekly watch gave up after seven minutes and threw every answer away, so nobody had looked."""
+    def refusing(after, said):
+        asked = []
+
+        def ask(s):
+            asked.append(s)
+            if len(asked) > after:
+                raise urllib.error.HTTPError("https://api.github.com", 429, "Too Many Requests", {}, None)
+            return said
+        return ask
+    r = cp.watch("me/mine", refusing(2, ["me/mine", "you/copy"]), n=5, seed="w", pause=0)
+    assert r == {"looked": 2, "control": 2, "found": {"you/copy": 2}}
+    with pytest.raises(urllib.error.HTTPError):
+        cp.watch("me/mine", refusing(0, []), n=5, seed="w", pause=0)
+    slept = []
+    with pytest.raises(urllib.error.HTTPError):
+        cp.patient(refusing(0, []), sleep=slept.append)("x")
+    assert slept == [30, 60, 90, 300, 300, 300, 300]
