@@ -5462,10 +5462,10 @@
       "id": "tk-rail-3",
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
-      "due": "2027-01-08",
+      "due": "2027-02-15",
       "state": "open",
       "brief": "Life OS tickets: once a day, if the person turned it on, the latest ticket-log hash (32 bytes, never the log) is stamped by public OpenTimestamps calendars; offline it waits and tries next time (owner 2026-12-22; queue id ticket-rail, slice 3 of 3).\nTest first: add guiding-map/tests/test386.js (jsdom, copy test374.js; stub fetch). It must fail now because there is no gmTicketAnchor. It passes when: with gm_anchor_on false nothing is sent; when on, gmTicketAnchor.run() POSTs exactly the 32 raw hash bytes of gmTicketLog's head to /digest on two calendars (a.pool.opentimestamps.org, b.pool.opentimestamps.org), at most once per day, with no cookie, header or field carrying person data; each reply is kept as a pending proof under that day in gm_anchors (newest 400 kept); a fetch error or offline keeps the day pending and the app never waits or shows an error; gmTicketAnchor.status() reports the last anchored day.\nChange: guiding-map/ops.js (gmTicketAnchor beside gmTicketLog, run once after load when idle); then node build.js. Do not touch: the log format, check(), sign-in or sync.\nReuse: gmTicketLog's head hash, the hex/bytes helpers near gmTicketKey; fetch with credentials \"omit\".\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test386 to npm test in guiding-map/package.json.\nOut of scope (a later slice): upgrading proofs to a Bitcoin block, verifying proofs, the on/off control screen.",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR Also here (ticket-rail): rail to full ACDP: device-bound key, signed audit chain, MCP gateway (agent-mcp)",
+      "next": "Held 2026-12-31: nothing in SecuRAX acts on a ticket yet, so this would add a button that leads nowhere (north star: a thing a person cannot use is paper). Build it in the same change as the first agent that really acts (agent-mcp, agent-stack-action). It would also send to an outside service: the owner decides first. the dispatcher builds it with the open models once after_main is met; Claude reviews the PR Also here (ticket-rail): rail to full ACDP: device-bound key, signed audit chain, MCP gateway (agent-mcp)",
       "spec": "docs/specs/doot-adoption.md",
       "after_main": [
         [
@@ -5499,10 +5499,10 @@
       "id": "tk-manifest-2",
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
-      "due": "2027-01-08",
+      "due": "2027-02-15",
       "state": "open",
       "brief": "Life OS AI Council: every proposal records which model and version made it, taken from the gateway's reply and never from the AI's own words, and a ticket that lists allowed models refuses a proposal from any other; with no model known it fails closed, while the on-device \"No AI was used\" answer still works (owner 2026-12-22; queue id ticket-manifest, slice 2 of 2).\nTest first: add guiding-map/tests/test377.js (jsdom, copy test355.js with its stubbed gateway). It must fail now because council proposals carry no model. It passes when: a proposal from the stubbed gateway carries model \"provider/name@version\" from the reply's model field, even if the answer text claims another model; the council ledger entry records it; Accept under a ticket whose models list excludes it is refused with a plain reason; a reply with no model field is refused for tickets with a models list; the device fallback proposal carries model \"device@none\" and is always allowed.\nChange: guiding-map/ops.js (the council's proposal build and Accept path; pass the proposal's model to gmTicket.check); then node build.js. Do not touch: the gateway, advisors.json, the rejection pipeline's other checks.\nReuse: gmTicket.check and its models rule (test371); the council ledger.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test377 to npm test in guiding-map/package.json.\nOut of scope (a later slice): build agents' manifests, an eval-suite version.",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
+      "next": "Held 2026-12-31: nothing in SecuRAX acts on a ticket yet, so this would add a button that leads nowhere (north star: a thing a person cannot use is paper). Build it in the same change as the first agent that really acts (agent-mcp, agent-stack-action). The council this brief names has since been replaced by presence.html, and its test file is gone: write the brief again first. the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
       "spec": "docs/specs/doot-adoption.md",
       "after_main": [
         [
@@ -5519,10 +5519,10 @@
       "id": "tk-card-3",
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
-      "due": "2027-01-08",
+      "due": "2027-02-15",
       "state": "open",
       "brief": "Life OS Inbox: any Inbox item (typed or spoken) can become a drafted ticket in one tap; code fills it from safe defaults the person corrects one fact at a time, and it then waits on the yes/no card (owner 2026-12-22; queue id ticket-card, slice 3 of 3).\nTest first: add guiding-map/tests/test379.js (jsdom, copy test368.js). It must fail now because Inbox items have no \"Let an agent do this\" action. It passes when: an Inbox item shows one quiet action that calls gmTicketDraft(item); the draft's purpose is picked by a fixed keyword table into gmTicket.PURPOSES (else \"other\"), money cap 0 unless the words hold a rupee amount, count 3, expiry 7 days, models empty; the draft is a pending ticket on the card, never allowed by itself; changing one fact (cap, count, expiry, purpose) is one inline control at a time and re-makes the ticket's hash; an item whose words match a T4 type (will, property, nomination, vote) gets no draft, only the line \"This can't be handed to an agent\".\nChange: guiding-map/ops.js (gmTicketDraft beside gmTicketCard; the action on Inbox items near gmInboxDecide); then node build.js. Do not touch: gmTicket.check, the log, the key, the gateway.\nReuse: gmTicket.make and PURPOSES, gmTicketCard, the quiet-action class, K.t.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test379 to npm test in guiding-map/package.json.\nOut of scope (a later slice): an AI proposing the draft, voice confirmation.",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
+      "next": "Held 2026-12-31: nothing in SecuRAX acts on a ticket yet, so this would add a button that leads nowhere (north star: a thing a person cannot use is paper). Build it in the same change as the first agent that really acts (agent-mcp, agent-stack-action). the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
       "spec": "docs/specs/doot-adoption.md",
       "after_main": [
         [
@@ -5583,10 +5583,10 @@
       "id": "tk-pred-3",
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
-      "due": "2027-01-12",
+      "due": "2027-02-15",
       "state": "open",
       "brief": "Life OS tickets: the yes/no facts an agent may share go out as one signed statement (the facts, the ticket digest, one named recipient, issued and expiry within 24 hours), signed by the device key, so a recipient can check it came from this person's device under this ticket and was not changed or replayed elsewhere (owner 2026-12-22; queue id ticket-predicates, slice 3 of 3).\nTest first: add guiding-map/tests/test382.js (jsdom, copy test370.js and test373.js set-up). It must fail now because there is no gmFactStatement. It passes when: gmFactStatement.make(ticket, member, recipient) holds only gmTicket.read's facts plus digest, recipient, issued, expiry and a signature from gmTicketKey; gmFactStatement.verify(statement, publicKey, recipient, now) is true when untouched and false after any change, for another recipient, after expiry, or with another key; a revoked ticket makes make() return null; the statement never contains a birth date, age number, name or ID.\nChange: guiding-map/ops.js (gmFactStatement beside gmTicket.read; gmTicketKey exports the public key as JWK); then node build.js. Do not touch: gmFacts, check() rules, the card.\nReuse: gmTicket.read, gmTicket.digest, gmTicketKey.sign and verify.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test382 to npm test in guiding-map/package.json.\nOut of scope (a later slice): issuer-signed credentials (DigiLocker, W3C VC), sharing over the network.",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
+      "next": "Held 2026-12-31: nothing in SecuRAX acts on a ticket yet, so this would add a button that leads nowhere (north star: a thing a person cannot use is paper). Build it in the same change as the first agent that really acts (agent-mcp, agent-stack-action). the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
       "spec": "docs/specs/doot-adoption.md",
       "after_main": [
         [
@@ -6060,7 +6060,7 @@
       "added": "2026-12-27",
       "due": "2027-01-17",
       "state": "open",
-      "next": "worst first: 1) Risk is nine screens tall on a phone: one risk open, the rest folded; 2) Growth mixes a forecast, a routine and a paste-a-message box: give each its place; 3) Plan shows five time spans at once: open the nearest, fold four; 4) the Wealth Playbook's gate line and S1 to S5 tabs still speak in jargon; 5) two pages are both called Command Center (/command/ and All apps): make them one. Photograph again after each",
+      "next": "Done 2026-12-31 (test_screens_calm): 2 Growth, 3 Plan and 5 the two Command Centers; 1 Risk was shortened on 2026-12-30 (about three screens). 4, the Playbook, in plain words with one next step. Photographed again the same day, 23 tabs: the Playbook now says the cushion Money says, Life never says on track above an undrawn map, check-ups and the Scorecard use plain words, Kids never says 0 of 0. The same walk with a made-up family, at 1280 px and in Hindi, the same day: bars in proportion on a wide screen, a partner or a home loan already typed is never asked again, the first lines of each screen in Hindi, Marathi and Gujarati with their amounts. Next: the folded text in those languages (a native reader checks it), and Tamil and the other thirteen through the translate run. The list as it was: worst first: 1) Risk is nine screens tall on a phone: one risk open, the rest folded; 2) Growth mixes a forecast, a routine and a paste-a-message box: give each its place; 3) Plan shows five time spans at once: open the nearest, fold four; 4) the Wealth Playbook's gate line and S1 to S5 tabs still speak in jargon; 5) two pages are both called Command Center (/command/ and All apps): make them one. Photograph again after each",
       "rre": [
         3,
         4,

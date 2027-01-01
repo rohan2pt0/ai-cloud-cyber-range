@@ -10646,7 +10646,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     // time, the Stack and the Playbook
     { id: "quarters", k: ["q1", "q2", "q3", "q4", "quarters", "quarter"], t: "Q1 to Q4 (quarters of the year)", d: "The year split into four three-month blocks. In India's financial year Q1 is April to June, Q2 July to September, Q3 October to December and Q4 January to March." },
     { id: "stacklayers", k: ["l0", "l1", "l2", "l3", "l4"], t: "Layers 0 to 4 of the Stack", d: "The Stack's five layers, lowest first: L0 identity and safety, L1 trust, L2 flow, L3 compounding, L4 optionality. Finish a lower layer before you start the next." },
-    { id: "stages", k: ["s1", "s2", "s3", "s4", "s5"], t: "S1 to S5 (the Playbook money sequence)", d: "The five stages of the money Playbook, in order: S1 protect, S2 automate, S3 expand, S4 systemize, S5 multiply. S1 protect first; finish a stage before the next." },
+    { id: "stages", k: ["s1", "s2", "s3", "s4", "s5"], t: "The five steps of the Playbook", d: "In order: be safe, save first, earn more, let it run, grow. Finish one before you begin the next." },
     // health and everyday tech
     { id: "vo2max", k: ["vo2max", "vo2 max"], t: "VO2max", d: "The most oxygen your body can use during hard exercise. It is one of the strongest predictors of long life, and short hard intervals raise it." },
     { id: "json", k: ["json"], t: "JSON (a plain data file)", d: "A simple text format that stores data as labelled values, so a program can read and write it. Think of it as a spreadsheet saved as plain text." },
@@ -13737,7 +13737,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + ".road-col,.okr-card,.kc{border-radius:16px;box-shadow:var(--shadow)}"
       + ".road-col{padding:14px}.info{border-radius:12px;font-size:13px;line-height:1.55}"
       // ui-rules-lint slice 3: on a wide screen, running text keeps a readable measure (at most ~75 characters a line)
-      + "@media (min-width:700px){#sections p,#sections li,#sections div:not(:has(div,table,button,svg,canvas,input,select,textarea,img,ul,ol)){max-width:49ch}}"
+      + "@media (min-width:700px){#sections p,#sections li,#sections div:not(:has(div,table,button,svg,canvas,input,select,textarea,img,ul,ol)){max-width:49ch}#sections div:empty{max-width:none}}"   // a bar or a line has no words to keep short: capped, +3.6 and +2.1 drew the same length
       + ".cat-t{font-size:17px;letter-spacing:-.01em}"
       + ":root{--flow1:#1f5f6b;--flow2:#b8902f;--flow3:#0b6e52;--flow4:#a8603a}"
       + "html[data-theme=dark]{--flow1:#2f8f98;--flow2:#d4af37;--flow3:#1f9f78;--flow4:#c47a4e}"
@@ -15357,7 +15357,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (list.length) stages.push({ h: h, lines: list });
       at += take[i];
     });
-    return { picks: picks, stages: stages, top: rank.length ? rank[0].f.item.sysT : "" };
+    return { picks: picks, stages: stages, urgent: lmBand() === "now", top: rank.length ? rank[0].f.item.sysT : "" };
   };
   // Every system step is one short sentence; its why is one quiet line under it.
   function lmClause(t) { return String(t); }
@@ -18688,7 +18688,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function sysLocal() { return !window.gmAway(); }
   function sysExplicit(id) { var f = G("gm_facts", {}) || {}; return Object.prototype.hasOwnProperty.call(f, id); }
   function sysDerived(id) {
-    if (id === "partner") return !!(window.P && P.pdob);
+    // a name, a birth date or a home loan already typed is an answer: never ask it again
+    if (id === "partner") return !!(window.P && (P.pdob || (!P.example && String(P.pname || "").trim())));
+    if (id === "home") return !!(window.P && !P.example && (P.loans || []).some(function (l) { return /home|house|housing/i.test(String((l && l.type) || "")) && num(l.remaining) > 0; }));
     if (id === "kids") return !!(window.P && P.kids && P.kids.length);
     return false;
   }
@@ -18880,12 +18882,16 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     order.forEach(function (g) { known[g.id] = 1; });
     var extra = running.filter(function (s) { return !known[s.spoke]; });
     if (extra.length) order.push({ id: "_", label: "More" });
+    var groups = 0, later = "", laterN = 0, laterOpen = false;   // five areas in view; the rest wait one tap away (declutter)
     order.forEach(function (g) {
       var list = running.filter(function (s) { return g.id === "_" ? !known[s.spoke] : s.spoke === g.id; });
       if (!list.length) return;
+      if (++groups > 5) { laterN += list.length; laterOpen = laterOpen || list.some(function (s) { return s.id === openId; });
+        later += '<div class="cat-t">' + esc(g.label) + '</div>' + list.map(function (s) { return sysCardHTML(s, openId); }).join(""); return; }
       h += '<div class="cat-t">' + esc(g.label) + '</div>';
       list.forEach(function (s) { h += sysCardHTML(s, openId); });
     });
+    if (later) h += '<details class="road-col gm-sys-later"' + (laterOpen ? " open" : "") + '><summary style="cursor:pointer;font-weight:800">Also running (' + laterN + ')</summary>' + later + '</details>';
     var projects = (d.projects || []).filter(function (p) { return (p.when || []).every(sysFactOn); });   // a project appears only where the person's own facts call for it
     if (projects.length) {
       h += '<div class="cat-t">Projects</div>';
@@ -20111,7 +20117,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     // ask once (kaizen-1): savings typed in the profile already answer "how much cash", so the question is not asked again
     if (id === "cash") { var l = G1("gm_life", {}) || {}; return !!(l.ef && !(G1("gm_examples", {}) || {}).ef) || !!G1("gm_ask_cash", false) || !!(window.P && !P.example && +P.sav > 0); }
     if (Object.prototype.hasOwnProperty.call(facts(), id)) return true;
-    if (id === "partner") return !!(window.P && P.pdob && !P.example);
+    if (id === "partner") return !!(window.P && !P.example && (P.pdob || String(P.pname || "").trim()));
+    if (id === "home") return !!(window.P && !P.example && (P.loans || []).some(function (l) { return /home|house|housing/i.test(String((l && l.type) || "")) && +l.remaining > 0; }));
     if (id === "kids") return !!(window.P && P.kids && P.kids.length && !P.example);
     if ((id === "parents70" || id === "parentsAway") && !facts().parents) return true;   // only asked when parents depend on you
     return false;
@@ -23736,6 +23743,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       var n = b.nextSibling; if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^\s*·\s*/, "");
       b.parentNode.removeChild(b);
     });
+    if (!pic && !f.target && next.id === "fine") next = window.gmLifeNext({})[0];   // no map drawn yet: never say it is on track
     if (pic) {   // the picture leads, but short: each kind against its healthy band folds under one line, so Do this next is in view on a phone
       var rows = [].slice.call(pic.querySelectorAll(".gm-mix-row"));
       if (rows.length) {

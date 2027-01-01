@@ -1,0 +1,1 @@
+One figure for your emergency money on every screen. Check-ups, the Scorecard, Life and Kids say things plainly: the next check-up first, goals anyone could have, and no page that says you are on track before you have typed a number.

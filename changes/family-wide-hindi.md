@@ -1,0 +1,1 @@
+The most important line on each screen, amounts and all, now also reads in Hindi, Marathi and Gujarati. Bars on a wide screen are as long as their numbers. A partner's name or a home loan you have typed is never asked for again.
