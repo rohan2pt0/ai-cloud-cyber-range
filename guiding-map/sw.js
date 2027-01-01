@@ -16,7 +16,7 @@ const SHELL = [
   "./light-512.png",
   "./light-badge.png",
   "./first-light.webp", "./first-night.webp", "./first-glow.webp", "./first-light-phone.mp4", "./first-light-lite.mp4", "./first-light.mp3",
-  "./remember.js", "./ways.js", "./clock.html", "./clock/clock.js", "./clock/core.js", "./clock/clock.css", "./clock/rules.json", "./scan.html", "./scan/camera.js", "./heart/heart.js", "./heart/pulse-core.js", "./heart/heart.css", "./living/heart.js", "./moves/3d/heart.bin", "./moves/3d/chest.bin", "./wall/hands.html", "./wall/hands.js", "./wall/press.js", "./wall/wall.css", "./presence.html", "./presence/presence.js", "./presence/core.js", "./presence/skills.js", "./presence/room.js", "./presence/room-core.js", "./presence/cast.js", "./presence/people.js", "./presence/ears.js", "./presence/reply.js", "./presence/people-core.js", "./presence/atelier.js", "./presence/atelier-core.js", "./wall/score.js", "./presence/stories.js", "./presence/presence.css",   // the incident clock must open with no signal the first time too
+  "./remember.js", "./ways.js", "./clock.html", "./clock/clock.js", "./clock/words.js", "./clock/core.js", "./clock/clock.css", "./clock/rules.json", "./scan.html", "./scan/camera.js", "./scan/words.js", "./words-live.js", "./hub-words.js", "./heart/heart.js", "./heart/pulse-core.js", "./heart/heart.css", "./living/heart.js", "./moves/3d/heart.bin", "./moves/3d/chest.bin", "./wall/hands.html", "./wall/hands.js", "./wall/hands-words.js", "./wall/press.js", "./wall/wall.css", "./presence.html", "./presence/presence.js", "./presence/core.js", "./presence/skills.js", "./presence/room.js", "./presence/room-core.js", "./presence/cast.js", "./presence/people.js", "./presence/ears.js", "./presence/reply.js", "./presence/people-core.js", "./presence/atelier.js", "./presence/atelier-core.js", "./wall/score.js", "./presence/stories.js", "./presence/presence.css",   // the incident clock must open with no signal the first time too
   "./story.html", "./studio/fit.js", "./studio/film.js", "./story/score.mp3", "./story/score-phone.mp3", "./story/today.webp", "./story/goals.webp", "./story/rest.webp", "./story/wide.webp", "./moves/3d/view.js", "./moves/3d/figure.glb", "./moves/3d/athlete-squat.glb"   // the film plays with no signal
 ];
 
@@ -147,7 +147,7 @@ self.addEventListener("install", e => {
         .then(async () => { const now = await names(c); for (const u of SHELL.filter(u => LATER.test(u))) await carried(c, u, now); })   // the films already here come along; no network
         // the languages this device has read before come along to the new version, so it still opens in them with no signal
         .then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k.indexOf("guiding-map-") === 0 && k !== CACHE).map(k => caches.open(k).then(o => o.keys()))))
-        .then(all => [...new Set(all.flat().map(q => q.url).filter(u => /\/i18n\/more\/[a-z]{2}\.json$/.test(u)))]
+        .then(all => [...new Set(all.flat().map(q => q.url).filter(u => /\/i18n\/(more|thoughts)\/[a-z]{2}\.json$/.test(u)))]
           .reduce((before, u) => before.then(() => fetch(u, { credentials: "same-origin" }).then(res => { if (cacheable(res)) return c.put(u, res); }).catch(() => {})), Promise.resolve()))
         .catch(() => {})
     )).then(() => { at = "installed"; return self.skipWaiting(); })
@@ -303,7 +303,7 @@ self.addEventListener("fetch", e => {
   if (/\/hear\/((hear|cut|tinyasr)\.js|wasm\/[a-z-]+\.wasm)$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
   // A language the person chose: from the device first, so the app opens in it at once and with no signal. Each build brings its own copy.
-  if (/\/i18n\/more\/[a-z]{2}\.json$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
+  if (/\/i18n\/(more|thoughts)\/[a-z]{2}\.json$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
   const net = () =>
     fetch(new Request(req, { credentials: "same-origin", redirect: "follow", cache: "no-cache" }))   // revalidate: skip the browser's heuristic freshness

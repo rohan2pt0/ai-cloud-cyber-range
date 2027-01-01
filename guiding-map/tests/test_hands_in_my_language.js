@@ -1,0 +1,16 @@
+// test_hands_in_my_language (31 Dec 2026): "Hands that save" is read in a hurry, so it speaks the reader's language. A wrong number here could cost a life: every one is held.
+const fs = require("fs"), os = require("os"), path = require("path"), M = path.join(__dirname, "..", "wall"), rd = f => fs.readFileSync(path.join(M, f), "utf8");
+let P = 0, F = 0; const ok = (n, c, d) => { if (c) P++; else { F++; console.log("FAIL " + n + (d !== undefined ? " :: " + String(d).slice(0, 300) : "")); } };
+(async () => {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), "hands-")); fs.writeFileSync(path.join(t, "package.json"), '{"type":"module"}'); for (const f of ["hands-words.js", "press.js"]) fs.copyFileSync(path.join(M, f), path.join(t, f));
+  const { WORDS, NAMES, which, say } = await import("file://" + path.join(t, "hands-words.js")), { word, told, call } = await import("file://" + path.join(t, "press.js")), nums = s => (s.match(/\{\d\}|\d+/g) || []).sort().join(), SCRIPT = [null, /[\u0900-\u097f]/, /[\u0900-\u097f]/, /[\u0a80-\u0aff]/];
+  ok("every line is there in all four, none twice", WORDS.every(w => w.length === 4 && w.every(x => x.trim())) && new Set(WORDS.map(w => w[0])).size === WORDS.length);
+  const bad = WORDS.filter(w => [1, 2, 3].some(i => nums(w[i]) !== nums(w[0]))); ok("no number changes on the way", !bad.length, bad.map(w => w[0]).join(" | ")); ok("each in its own letters", WORDS.every(w => [1, 2, 3].every(i => SCRIPT[i].test(w[i]))));
+  const js = rd("hands.js"), said = [...js.matchAll(/(?:el\("\w+", "[^"]*", |T\(|list\(|\? |: |", )"([A-Z{][^"]{4,})"/g)].map(m => m[1]).concat([...js.matchAll(/"([A-Z][^"]*[.:?])"/g)].map(m => m[1])), known = new Set(WORDS.map(w => w[0]));
+  ok("every sentence the page says has its words", said.length > 30 && said.every(s => known.has(s) || /^(Content-Type|DOMContent|POST|Language)/.test(s)), said.filter(s => !known.has(s)).join(" | "));
+  for (const r of [0, 60, 110, 150]) ok("what it says of the pace, " + r, known.has(word(r)), word(r)); for (const a of [[5, 0], [100, 90], [100, 50], [100, 10]]) ok("and at the end, " + a, known.has(told(...a, 60)), told(...a, 60));
+  ok("the app's language comes first, then the phone's", which("hi", ["mr-IN"]) === "hi" && which(undefined, ["fr-FR", "mr-IN"]) === "mr" && which("", ["fr-FR"]) === "en" && which("constructor", []) === "en"); ok("the app says it in the link, and the page itself keeps nothing", /"#l-" \+ l/.test(fs.readFileSync(path.join(M, "..", "ops.js"), "utf8")) && !/localStorage|sessionStorage|cookie/.test(js + rd("hands-words.js")));
+  ok("the number to call stands in the sentence", ["hi", "mr", "gu", "en"].every(l => say(l, "Call {1}, on speaker", call("IN")).includes("112"))); ok("a line without a translation stays in English", say("hi", "Fake line") === "Fake line");
+  ok("the words travel with the page, and open with no signal", /from "\.\/hands-words\.js"/.test(js) && /"\.\/wall\/hands-words\.js"/.test(fs.readFileSync(path.join(M, "..", "sw.js"), "utf8")) && !/fetch|import /.test(rd("hands-words.js").replace(/^\/\/.*$/gm, ""))); ok("each language in its own name, one tap", Object.keys(NAMES).join() === "en,hi,mr,gu" && /tongues\(\)\)/.test(js));
+  fs.rmSync(t, { recursive: true, force: true }); console.log("test_hands_in_my_language: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
+})();

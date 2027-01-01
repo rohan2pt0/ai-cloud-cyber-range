@@ -452,7 +452,7 @@ class Collector:
     def c_incidents(self):
         inc = _load("securax_incident", "governance/incident.py")
         regs = inc.load_regulators()
-        over = soon = open_n = 0
+        over = soon = open_n = at_once = 0
         nxt = None
         from datetime import datetime, timezone
         now = datetime.fromtimestamp(self.now, timezone.utc)
@@ -462,16 +462,18 @@ class Collector:
                 continue
             open_n += 1
             for d in inc.deadlines(st, regs, now):
-                if d["status"] == "overdue":
+                if inc.at_once(d):
+                    at_once += 1
+                elif d["status"] == "overdue":
                     over += 1
                 elif d["status"] == "open" and d["remaining_s"] is not None:
                     if d["remaining_s"] <= 3600:
                         soon += 1
                     nxt = d["remaining_s"] if nxt is None else min(nxt, d["remaining_s"])
-        s = "red" if over else ("amber" if soon or open_n else "green")
-        val = "no open incidents" if not open_n else f"{open_n} open · {over} overdue" + (f" · next due in {inc.fmt_remaining(nxt)}" if nxt is not None else "")
+        s = "red" if over or at_once else ("amber" if soon or open_n else "green")
+        val = "no open incidents" if not open_n else f"{open_n} open · {over} overdue" + (f" · {at_once} to send now" if at_once else "") + (f" · next due in {inc.fmt_remaining(nxt)}" if nxt is not None else "")
         self.add("incidents", "Incident reporting clocks", "KRI", "Respond", val, s, "Regulators set hard deadlines (often 6 hours) from the moment an incident is detected.",
-                 "File what is overdue" if over else ("Prepare the next filing" if soon else ""), "./securax incident status", urgent=bool(over or soon), importance=3)
+                 "File what is overdue" if over else "Send what is asked for without delay" if at_once else ("Prepare the next filing" if soon else ""), "./securax incident status", urgent=bool(over or soon or at_once), importance=3)
 
     def c_findings(self):
         fd = _load("securax_findings", "governance/findings.py")

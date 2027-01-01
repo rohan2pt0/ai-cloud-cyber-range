@@ -90,6 +90,7 @@
    "used_by": [
     "guiding-map/heart/heart.js",
     "guiding-map/wall/hands.js",
+    "guiding-map/wall/hands-words.js",
     "guiding-map/wall/wall.js"
    ],
    "next": [

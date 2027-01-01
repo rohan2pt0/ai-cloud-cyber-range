@@ -72,7 +72,7 @@
   }
   function done() {
     var me = now; if (!me || !me.stream) return; var rate = me.ctx.sampleRate, parts = me.parts, n = me.n, quiet = me.loud < 3; stop(); if (quiet || n < rate * 0.3) return fail("Nothing was heard. Hold the phone nearer and try again.");
-    bar('<p role="status">Writing it down</p>');
+    bar('<p role="status">Writing it down</p><span class="sx-wait sx-own" aria-hidden="true"><i></i><i></i><i></i></span>');
     var typed = function (w) { if (now !== me) return; if (!w) return fail("No words were heard. Try again a little nearer."); close(); me.o.put(w); };
     if (here()) return to16(parts, n, rate).then(function (x) { me.parts = null; return me.o.ear.write(me.o.lang(), x); }).then(function (w) { typed(words(w)); }).catch(function () {
       if (now !== me) return; if (me.o.far !== false && me.o.ok()) { bar('<p role="status">Writing it down through Google\u2019s model</p>'); return hosted(); }     // agreed to before, so it may stand in
@@ -91,7 +91,7 @@
   }
   function write2() {
     var me = now, o = me.o, l = o.lang(), first = near(o) === 1 ? o.ear.get(l, function (p) { var e = document.getElementById("sxSpP"); if (now === me && e) e.textContent = "Fetching the language, " + p + "%"; }) : Promise.resolve();
-    me.stop = new AbortController(); bar('<p role="status" id="sxSpP">Opening it</p><div class="sx-sp-bar" aria-hidden="true"><i id="sxSpB"></i></div><p id="sxSpW" class="sx-sp-w"></p><div class="sx-sp-row"><button type="button" class="btn btn-s" data-sp="stop">Stop here</button></div>');
+    me.stop = new AbortController(); bar('<p role="status" id="sxSpP">Opening it</p><span class="sx-wait sx-own" aria-hidden="true"><i></i><i></i><i></i></span><div class="sx-sp-bar" aria-hidden="true"><i id="sxSpB"></i></div><p id="sxSpW" class="sx-sp-w"></p><div class="sx-sp-row"><button type="button" class="btn btn-s" data-sp="stop">Stop here</button></div>');
     first.catch(function () { throw new Error("line"); }).then(function () { if (now !== me) throw new Error("closed"); return o.ear.file(l, me.file, function (p, w) {
       if (now !== me) return; var a = document.getElementById("sxSpP"), b = document.getElementById("sxSpB"), c = document.getElementById("sxSpW"); if (a) a.textContent = "Writing it down, " + p + "%"; if (b) b.style.width = p + "%"; if (c) c.textContent = w.slice(-14).map(function (x) { return x.text; }).join(" "); }, me.stop.signal); })
       .then(function (t) { if (now !== me) return; if (!t) return me.stop.signal.aborted ? close() : fail2("No words were heard in it. Was it another language?"); close(); o.put(t); })

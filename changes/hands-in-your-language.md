@@ -1,0 +1,1 @@
+**Hands that save speaks your language:** what to do when a heart stops, in Hindi, Marathi and Gujarati as well as English, one tap apart, with no signal needed. Every number is held to the 2025 guidelines by a test, and the page still keeps nothing about anyone.

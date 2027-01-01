@@ -16,7 +16,10 @@ async function read() {
 // While the big screen tells the world's day, this phone offers the way to yours: it opens here, and nothing of it is sent to the screen
 function mine(on) { let a = $("mine"); if (!on) { if (a) a.remove(); return; } if (a) return; a = document.createElement("a"); a.id = "mine"; a.className = "b"; a.href = "../"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Your own day, on this phone only"; $("hand").append(a); }
 (async () => {
-  if (!id || !key) return over("Scan the code on the TV", "Open this address with /tv at the end in the TV’s own browser. A code appears there.");
+  if (!id || !key) {   // opened without the code: say the very words to type on the TV, and leave a way back
+    over("Point your phone at the TV", "In the TV’s own browser, open the address below. A code appears there: scan it with this phone’s camera.");
+    const w = document.createElement("p"), a = document.createElement("a"); w.className = "addr"; w.textContent = location.host + "/tv"; a.className = "b"; a.href = "../"; a.textContent = "Back to My SecuRAX"; $("hand").append(w, a); return;
+  }
   try { const r = await ask(); if (r.status === 403) return over("Let this phone in first", "The first phone has to be one your door knows. Sign in once, then scan the code on the TV again. After that anyone in the room can scan it.", true); if (!r.ok) return over("This code has ended", "Look at the TV for a new one, and scan that."); }
   catch (e) { return over("No connection", "Check the Wi-Fi or mobile data, then scan the code again."); }
   say("You have the globe", "Hold the pad and point at the TV."); controls($("hand"), send, { wand: true });

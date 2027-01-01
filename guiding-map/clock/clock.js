@@ -4,12 +4,15 @@ import * as C from "./core.js";
 const KEY = "sx-incidents", WHO = "sx-incident-who", $ = id => document.getElementById(id), H = 3600e3;
 const SHORT = { "cert-in": ["CERT-In", "Almost every organisation in India"], "rbi-bank": ["RBI, for a bank", "Banks and other RBI-regulated entities that are not NBFCs"], "rbi-nbfc": ["RBI, for an NBFC", "Every registered NBFC"], "sebi-cscrf": ["SEBI", "Brokers, funds, depositories and others SEBI regulates"], "irdai": ["IRDAI", "Insurers and insurance intermediaries"], "dpdp": ["Data Protection Board", "When people’s personal data was exposed"] };
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, all = () => read(KEY, {});
-const local = t => new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }), clock = t => new Date(t).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+// The page is worn in the person's language by words.js; the notice itself, and every time in it, stays in English for the one who receives it.
+const TONGUE = document.documentElement.lang, OWN = TONGUE !== "en", LOC = OWN ? TONGUE + "-IN-u-nu-latn" : undefined;
+const local = t => new Date(t).toLocaleString(OWN ? "en-IN" : undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }), said = t => new Date(t).toLocaleString(LOC, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }), clock = t => new Date(t).toLocaleString(LOC, { weekday: "short", hour: "numeric", minute: "2-digit" });
 const left = s => { const a = Math.abs(s) / 1000, h = Math.floor(a / 3600), m = Math.floor(a % 3600 / 60); return h > 47 ? Math.floor(h / 24) + " days" : h ? h + " h " + m + " min" : m + " min"; };
 const name = id => (SHORT[id] || [id])[0], say = t => { $("out").textContent = t; };
 let rules = null, id = null, tick = null, trail = [];
 function el(tag, cls, text, on) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (tag === "button") { e.type = "button"; e.onclick = on; } return e; }
 function page(...parts) { clearInterval(tick); say(""); $("p").replaceChildren(...parts.filter(Boolean)); $("b").hidden = !trail.length; window.scrollTo(0, 0); }
+const own = e => { e.setAttribute("data-own", ""); return e; };   // the person's own words, and the notice: never turned
 const go = (f, ...a) => { trail.push(now); now = () => f(...a); now(); }, home = (f, ...a) => { trail = []; now = () => f(...a); now(); }; let now = start;
 $("b").onclick = () => { now = trail.pop() || start; now(); };
 async function put(kind, data) { const m = all(), next = await C.append(m[id] || [], kind, data, Date.now()); m[id] = next; try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { say("This device has no room left. Write it on paper, with the time."); return false; } }
@@ -18,7 +21,7 @@ const mine = () => C.state(id, all()[id] || []);
 function start() {   // no case, or the open ones
   const m = all(), open = Object.keys(m).map(k => C.state(k, m[k])).sort((a, b) => a.closed - b.closed || Date.parse(b.opened_at) - Date.parse(a.opened_at)), live = open.filter(s => !s.closed);
   const go1 = el("button", live.length ? "b q" : "b", live.length ? "A different incident" : "Start the clock", () => go(when)), g = el("div", "group");
-  open.forEach(s => { const n = C.next(C.deadlines(s, Date.now()))[0], r = el("button", "row", s.title || "Incident", () => { id = s.id; go(show); }); r.append(el("small", "", s.closed ? "Closed" : n ? "Next: " + name(n.regulator) + ", by " + clock(n.due) : "Every notice is sent")); g.append(r); });
+  open.forEach(s => { const n = C.next(C.deadlines(s, Date.now()))[0], r = el("button", "row", "", () => { id = s.id; go(show); }); r.append(own(el("span", "", s.title || "Incident")), el("small", "", s.closed ? "Closed" : n ? "Next: " + name(n.regulator) + ", by " + clock(n.due) : "Every notice is sent")); g.append(r); });
   page(el("h1", "", live.length ? "Your incidents" : "Something has happened at work?"), live.length ? null : el("p", "", "Start the clock now and fill in the rest as you learn it. You will see who must be told, by when, with the notice ready to send."), open.length ? g : null, go1,
     open.length ? null : el("p", "", "It stays on this device. It is a clock and a draft, not legal advice: you send each notice yourself."));
 }
@@ -39,34 +42,34 @@ function who(t) {
 }
 function show() {
   const s = mine(), rows = C.deadlines(s, Date.now()), todo = C.next(rows), n = todo[0], top = el("section"), big = el("div", "big"), sub = el("p");
-  if (s.closed) top.append(el("h1", "", s.title), el("p", "", "Closed " + local(Date.parse(s.closed_at)) + "."));
+  if (s.closed) top.append(own(el("h1", "", s.title)), el("p", "", "Closed " + said(Date.parse(s.closed_at)) + "."));
   else if (!n) top.append(el("h1", "", "Every notice is sent"), el("p", "", "Keep adding what is done. Close the case when it is over."));
   else {
-    const o = C.obligation(s, n.regulator, n.obligation); top.append(el("p", "", s.title), el("h1", "", o.label), big, sub); if (!n.verified) top.append(el("p", "warn", "This rule is not confirmed against the official text yet. Check the time and the place with your compliance team."));
+    const o = C.obligation(s, n.regulator, n.obligation); top.append(own(el("p", "", s.title)), el("h1", "", o.label), big, sub); if (!n.verified) top.append(el("p", "warn", "This rule is not confirmed against the official text yet. Check the time and the place with your compliance team."));
     top.append(el("button", "b", "Write this notice", () => go(write, n.regulator, n.obligation)));
     const beat = () => { const d = n.due - Date.now(), late = d < 0 && n.within; top.className = late ? "late" : ""; big.textContent = n.within ? left(d) : "Now"; sub.textContent = !n.within ? "The rule says without delay. It gives no hour." : late ? "past the time. Send it now, and say why it is late." : "left, until " + clock(n.due); }; beat(); setTimeout(() => { clearInterval(tick); tick = setInterval(beat, 15000); });
   }
   const later = el("details"), g = el("div", "group"); later.append(el("summary", "", "Later (" + Math.max(0, todo.length - 1) + ") and what is done"), g);
-  const row = (r, t) => { const e = el("button", "row", name(r.regulator) + ": " + r.label, () => go(write, r.regulator, r.obligation)); e.append(el("small", "", t)); g.append(e); };
+  const row = (r, t) => { const e = el("button", "row", "", () => go(write, r.regulator, r.obligation)); e.append(name(r.regulator), ": ", r.label, el("small", "", t)); g.append(e); };
   todo.slice(1).forEach(r => row(r, r.within ? (r.status === "overdue" ? "Past its time" : "By " + clock(r.due)) : "Without delay")); rows.filter(r => r.status === "waiting").forEach(r => row(r, "Counts from the notice before it"));
   rows.filter(r => r.status === "on_time" || r.status === "late").forEach(r => row(r, (r.status === "late" ? "Sent late, " : "Sent in time, ") + clock(r.filed_at)));
-  rows.filter(r => r.status === "conditional").forEach(r => { const e = el("button", "row", name(r.regulator) + ": " + r.label, async () => { await put("set", { ["applies:" + r.regulator + "/" + r.obligation]: "yes" }); show(); }); e.append(el("small", "", "Only if the " + r.condition + ". Tap if so.")); g.append(e); });
+  rows.filter(r => r.status === "conditional").forEach(r => { const e = el("button", "row", "", async () => { await put("set", { ["applies:" + r.regulator + "/" + r.obligation]: "yes" }); show(); }); e.append(name(r.regulator), ": ", r.label, el("small", "", "Only if the " + r.condition + ". Tap if so.")); g.append(e); });
   const more = el("details"); more.append(el("summary", "", "Notes, reminders and the case file"));
   if (!s.closed) { const t = el("textarea"); t.setAttribute("aria-label", "What was done or learnt"); t.placeholder = "What was done or learnt"; more.append(t, el("button", "b q", "Add with the time", async () => { if (t.value.trim() && await put("note", { text: t.value.trim() })) { show(); say("Added."); } })); if (todo.some(r => r.within && r.status === "open")) more.append(el("button", "b q", "Remind me an hour before each", () => save("deadlines.ics", C.calendar(s, rows, Date.now()), "text/calendar"))); }
-  s.notes.slice().reverse().forEach(x => more.append(el("p", "", local(Date.parse(x.ts)) + ": " + x.text)));
+  s.notes.slice().reverse().forEach(x => more.append(own(el("p", "", said(Date.parse(x.ts)) + ": " + x.text))));
   more.append(el("button", "b q", "Save the case file", async () => { const ev = all()[id], bad = await C.verify(ev); save(id + ".jsonl", C.file(ev), "application/x-ndjson"); say(bad.length ? "Saved, but the record was changed outside this page: " + bad[0] + "." : "Saved, and the record is whole. On your machine: ./securax incident import " + id + ".jsonl"); }));
   if (!s.closed) more.append(el("button", "b q", "Close the case", async () => { if (todo.length) return say(todo.length + (todo.length === 1 ? " notice is" : " notices are") + " still to be sent."); await put("close", {}); show(); })); else more.append(el("button", "b q", "Remove it from this device", () => go(remove)));
   page(top, rows.length > 1 ? later : null, more);
 }
 function write(rid, oid) {   // the facts, one at a time; each is asked once for the whole case
   const s = mine(), need = C.missing(s, rid, oid).filter(f => !skip.has(f.key)), f = need[0]; if (!f) return notice(rid, oid);
-  const t = el("textarea"), next = async v => { if (v && !await put("set", { [f.key]: v })) return; if (!v) skip.add(f.key); write(rid, oid); }; t.id = "f"; t.value = s.facts[f.key] || ""; const l = el("label", "", ""); l.append(el("h1", "", f.label), t);
+  const t = el("textarea"), next = async v => { if (v && !await put("set", { [f.key]: v })) return; if (!v) skip.add(f.key); write(rid, oid); }; t.id = "f"; t.value = s.facts[f.key] || ""; const l = el("label", "", ""); l.append(el("h1", "", f.label), t); if (OWN) l.append(el("p", "", "The notice goes out in English, so answer in English if you can."));
   page(el("p", "", need.length === 1 ? "The last one" : need.length + " short answers, then the notice is ready"), l, el("button", "b", "Next", () => t.value.trim() ? next(t.value.trim()) : say("Write it, or tap Not known yet.")), el("button", "b q", "Not known yet", () => next("")), el("button", "b q", "Show me the notice now", () => notice(rid, oid))); t.focus({ preventScroll: true });
 }
 const skip = new Set();
 function notice(rid, oid) {
   const s = mine(), o = C.obligation(s, rid, oid), text = C.draft(s, rid, oid, local), done = s.filings.some(f => f.regulator === rid && f.obligation === oid), ref = el("input"), gaps = C.missing(s, rid, oid).length; ref.id = "ref"; ref.placeholder = "Reference or ticket number"; ref.setAttribute("aria-label", ref.placeholder);
-  page(el("h1", "", o.label), el("p", "", "Send it to: " + o.channel), s.rules[rid].verified ? null : el("p", "warn", "Not confirmed against the official text yet. Check the time and the place first."), el("pre", "", text),
+  page(el("h1", "", o.label), el("p", "", "Send it to: " + o.channel), s.rules[rid].verified ? null : el("p", "warn", "Not confirmed against the official text yet. Check the time and the place first."), own(el("pre", "", text)),
     gaps ? el("button", "b q", "Fill the " + (gaps === 1 ? "gap" : gaps + " gaps"), () => { skip.clear(); write(rid, oid); }) : null,
     el("button", done ? "b q" : "b", "Copy the notice", () => navigator.clipboard.writeText(text).then(() => say("Copied. Paste it where it goes, then come back and record it."), () => say("Copying is blocked here. Press and hold the text instead."))),
     done ? el("p", "", "Already recorded as sent.") : el("h2", "", "When it is sent"), done ? null : ref,

@@ -1,4 +1,5 @@
 """The translator keeps only what code accepts, never touches a reviewed word, and sends only the app's own English."""
+import json
 import re
 
 import pytest
@@ -106,3 +107,27 @@ def test_a_downloaded_language_has_its_own_file_and_may_begin_empty(monkeypatch,
     monkeypatch.setattr(T, "I18N", tmp_path)
     new = T.words("es")
     assert new["strings"] == {} and new["_meta"]["locale"] == "es-ES" and "native Spanish" in new["_meta"]["note"]
+
+
+def test_the_daily_thought_is_kept_by_its_english_line_and_a_wrong_meaning_is_left_out(tmp_path, monkeypatch):
+    """A line that changes falls back to English; what a second look calls wrong twice never ships (31 Dec 2026)."""
+    (tmp_path / "t").mkdir()
+    (tmp_path / "i18n").mkdir()
+    lines = [{"id": "a", "text": "Fake calm line.", "who": "Fake Person", "src": "Fake Book 2.47"}, {"id": "b", "text": "Fake wrong line.", "who": "Fake Person", "src": "Fake Book 2.47"}]
+    (tmp_path / "t" / "thoughts.json").write_text(json.dumps({"thoughts": lines}), encoding="utf-8")
+    for name in ("reviewed.json", "glossary.hi.json"):
+        (tmp_path / "i18n" / name).write_text('{"keep": [], "terms": {}}' if "glossary" in name else "{}", encoding="utf-8")
+    (tmp_path / "i18n" / "lifeos.hi.json").write_text('{"_meta": {}, "strings": {}}', encoding="utf-8")
+    (tmp_path / "i18n" / "thoughts").mkdir()
+    (tmp_path / "i18n" / "thoughts" / "hi.json").write_text(json.dumps({"_meta": {}, "strings": {"A line that is gone.": "पुराना"}}), encoding="utf-8")
+    monkeypatch.setattr(T, "THOUGHTS", tmp_path / "t")
+    monkeypatch.setattr(T, "I18N", tmp_path / "i18n")
+
+    def call(prompt, items, key):
+        if "tr" in next(iter(items.values())):
+            return {k: "wrong meaning" for k, v in items.items() if v["en"] == "Fake wrong line."}
+        return {k: "नकली 2.47" if "2.47" in s else "नकली" for k, s in items.items()}
+
+    new, bad, left = T.thoughts("hi", 100, "fake", call)
+    got = json.loads((tmp_path / "i18n" / "thoughts" / "hi.json").read_text(encoding="utf-8"))["strings"]
+    assert set(got) == {"Fake calm line.", "Fake Person", "Fake Book 2.47"} and (new, left) == (3, 1)

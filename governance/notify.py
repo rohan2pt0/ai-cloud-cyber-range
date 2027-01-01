@@ -236,7 +236,7 @@ def _run_json(argv: list[str]) -> dict:
 def incident_lines() -> list[str]:
     p = subprocess.run([sys.executable, str(ROOT / "governance" / "incident.py"), "due", "--within", "24"],
                        cwd=ROOT, text=True, capture_output=True, timeout=60)
-    return [ln for ln in p.stdout.splitlines() if ln.startswith(("OVERDUE", "DUE SOON"))]
+    return [ln for ln in p.stdout.splitlines() if ln.startswith(("OVERDUE", "DO NOW", "DUE SOON"))]
 
 
 def build_digest(cockpit: dict | None = None, incidents: list[str] | None = None) -> tuple[str, str]:

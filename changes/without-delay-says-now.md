@@ -1,0 +1,1 @@
+**"Without delay" is no longer called overdue:** a breach drill showed two notices as OVERDUE in the minute the case was opened. The rule gives no hour, so `./securax incident`, the cockpit and the daily message now say NOW, first in the list, and still alert.

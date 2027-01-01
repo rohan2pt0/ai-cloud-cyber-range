@@ -208,9 +208,14 @@ def deadlines(st: dict, regs: dict[str, dict], now: datetime) -> list[dict]:
             else:
                 status = "overdue" if now > due else "open"
             out.append({"regulator": rid, "obligation": o["id"], "label": o["label"], "channel": o["channel"], "due": iso(due) if due else None,
-                        "status": status, "filed_at": iso(f) if f else None, "verified": bool(r.get("verified")),
+                        "within_hours": o["within_hours"], "status": status, "filed_at": iso(f) if f else None, "verified": bool(r.get("verified")),
                         "remaining_s": int((due - now).total_seconds()) if due and not f else None})
     return out
+
+
+def at_once(d: dict) -> bool:
+    """A notice the rule asks for "without delay", not sent yet. It has no hour, so a case opened this minute must not call it overdue (drill, 1 Jan 2027)."""
+    return d.get("within_hours") == 0 and d["status"] in ("open", "overdue")
 
 
 def fmt_remaining(s: int | None) -> str:
@@ -437,6 +442,9 @@ def show(c: Case, now: datetime, as_json: bool = False) -> int:
     for d in sorted(dl, key=lambda x: x["due"] or "9"):
         mark = {"overdue": "🔴 OVERDUE", "open": "🟡 due", "on_time": "✅ filed on time", "late": "🟠 filed LATE", "waiting": "⏳ waits for earlier filing", "unknown": "?", "conditional": "◻ if applicable"}[d["status"]]
         due = local(parse_time(d["due"])) if d["due"] else "—"
+        if at_once(d):
+            print(f"  {'🔴 NOW':<26} {d['regulator']}/{d['obligation']:<12} without delay: the rule gives no hour  → {d.get('channel', '')}" + ("" if d["verified"] else "  ⚠ unverified rule"))
+            continue
         if d["status"] == "conditional":
             print(f"  {mark:<26} {d['regulator']}/{d['obligation']:<12} only if: {d['condition']}  (confirm with: incident set {st['id']} applies:{d['regulator']}/{d['obligation']}=yes)")
             continue
@@ -470,7 +478,10 @@ def cmd_due(a, now: datetime) -> int:
         if st["closed"]:
             continue
         for d in deadlines(st, regs, now):
-            if d["status"] == "overdue":
+            if at_once(d):                   # no hour to miss, so it is never called late; it still comes first and still alerts
+                print(f"DO NOW   {st['id']} {d['regulator']}/{d['obligation']} without delay, open since {local(parse_time(d['due']))}")
+                worst = 2
+            elif d["status"] == "overdue":
                 print(f"OVERDUE  {st['id']} {d['regulator']}/{d['obligation']} was due {local(parse_time(d['due']))}")
                 worst = 2
             elif d["status"] == "open" and d["remaining_s"] is not None and d["remaining_s"] <= a.within * 3600:

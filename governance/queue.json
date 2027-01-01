@@ -6110,12 +6110,20 @@
       "next": "Done 2026-12-28: everyone now sees an ordinary person (person.glb, MakeHuman, CC0) on the same skeleton and motion; the bare body is the muscle view, off until its notice is agreed to."
     },
     {
+      "id": "pages-in-my-language",
+      "ask": "Owner 2026-12-31: photographs of the entire Life OS, and fix what they show; the pages beside the app read only in English",
+      "added": "2026-12-31",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "Hands that save, the scanner, the incident clock, the phone remote and All apps speak Hindi, Marathi and Gujarati (wall/hands-words.js, scan/words.js, clock/words.js, wall/wand-words.js, hub-words.js, written by hand; a native speaker still has to read all five: for Hands that save one who knows first aid, for the clock one who knows the regulators' own words). Still English: presence; in All apps the library of features and what a health check reports; in the Life OS the sheet that joins a new device (Bring your data here, Paste). Next: that sheet, then presence."
+    },
+    {
       "id": "egress-every-page",
       "ask": "Owner 2026-12-28: data leakage protection across SecuRAX, for a person others would like to read",
       "added": "2026-12-28",
       "due": "2027-01-10",
-      "state": "open",
-      "next": "The app itself is done (threat model egress, sealed mode). All apps, Govern and Vantage carry the same rule since 2026-12-28 (test_egress_pages); the machines page and the vault already had their own. Left: a fixed rule in the header when the app is served from the person's own machine, and the inline scripts named one by one instead of all allowed."
+      "state": "done",
+      "next": "The app itself is done (threat model egress, sealed mode). All apps, Govern and Vantage carry the same rule since 2026-12-28 (test_egress_pages); the machines page and the vault already had their own. Every page names its scripts by fingerprint since 31 Dec 2026, so planted code does not run (held by test_egress_pages, tried in a real browser). The outside addresses stay in the page's own rule, not a header: only the device knows which machines are the person's own."
     },
     {
       "id": "sovereign-fewer-parts",

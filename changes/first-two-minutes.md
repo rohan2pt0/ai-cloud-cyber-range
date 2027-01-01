@@ -1,0 +1,1 @@
+**The first two minutes, walked as a new person would:** what you say is on your mind is what Today opens with, until it is done; Money, Score, the Wheel and the warning signs say plainly when they show an example, so no invented figure passes for yours; something else is asked by name, then by date; the whole first minute now reads in Hindi, Marathi and Gujarati.

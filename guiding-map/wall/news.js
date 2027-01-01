@@ -65,5 +65,5 @@ export async function taste(box, before) {
 }
 // On the phone: each story's own page, at the maker's, to read in full
 export function more(p) {
-  const box = document.createElement("div"); box.id = "more"; box.className = "more"; for (const s of p.stories) { if (!/^https:\/\//.test(s.link || "")) continue; const a = document.createElement("a"), q = document.createElement("small"); a.href = s.link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = s.title; q.textContent = s.from[0]; a.append(q); box.append(a); } return box;
+  const box = document.createElement("div"); box.id = "more"; box.className = "more"; for (const s of p.stories) { if (!/^https:\/\//.test(s.link || "")) continue; const a = document.createElement("a"), q = document.createElement("small"); a.href = s.link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = s.title; q.textContent = s.from[0]; a.append(q); a.setAttribute("data-own", ""); box.append(a); } return box;
 }

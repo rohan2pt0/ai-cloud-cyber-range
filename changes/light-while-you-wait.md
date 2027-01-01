@@ -1,0 +1,1 @@
+**Light while you wait, and a glint when it is done:** the opening's three quiet points now stand wherever the Life OS is working on something (reading a file or a screenshot, writing down your words, translating, a busy button), and a tick gives one fine glint. They mean only these two things and rest when less motion is asked for.
