@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-3de4SgMd1tMP4Lzn+1Cq55eyARme+LLyR5OxZccsV1g=' 'sha256-7F69e89xgmN60QfrJDysa0NgRh6HmcMOwY+HOS1RweU=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-xs7XFzU8NsZcKGd8G8NkbsKvbVQ5NiytG41hl1BfKk0=' 'sha256-y2Ku9OIVTXbtcwJnL305tqH5pEvOOcnhudpH3Adza6k=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-3de4SgMd1tMP4Lzn+1Cq55eyARme+LLyR5OxZccsV1g=' 'sha256-7F69e89xgmN60QfrJDysa0NgRh6HmcMOwY+HOS1RweU=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-RlomNuhAfIa6okvU54StCGd+DVY8Rjfyexek1TkQRz8=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-xs7XFzU8NsZcKGd8G8NkbsKvbVQ5NiytG41hl1BfKk0=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -14723,8 +14723,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + f("start", "Start date", "2019-04-01");
     if (MH_LIFE[p.type]) h += f("term", "Policy term (years)", "20") + (p.type === "term" ? "" : f("ppt", "Premium-paying term (years)", "same as the term"));
     if (isLife) h += f("sv", "Surrender value today (₹)", "ask the insurer", "Where to find this: the insurer's app or policy status, or the branch.") + f("pu", "Paid-up value (₹)", "ask the insurer") + f("mv", "Maturity value, if the bond shows one (₹)", "optional");
-    if (p.type === "term") h += '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ' + (p.st === "applied" ? "" : "checked") + ' data-onchange="gmMhSetP(' + i + ',\'st\',this.checked?\'\':\'applied\')">Issued and in force</label>';
-    if (p.type === "health") h += '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ' + (p.emp ? "checked" : "") + ' data-onchange="gmMhSetP(' + i + ',\'emp\',this.checked?1:\'\')">From my employer (it ends with the job)</label>';
+    if (p.type === "term") h += '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ' + (p.st === "applied" ? "" : "checked") + ' data-onchange="gmMhSetP(' + i + ',\'st\',this.checked)">Issued and in force</label>';
+    if (p.type === "health") h += '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ' + (p.emp ? "checked" : "") + ' data-onchange="gmMhSetP(' + i + ',\'emp\',this.checked)">From my employer (it ends with the job)</label>';
     return h + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" data-onclick="gmMhDel(\'policies\',' + i + ')">Remove</button></details>';
   }
   function mhFundHTML(fd, i) {
@@ -14941,7 +14941,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmMhSetP = function (i, k, v) {
     var s = mhState(), p = s.policies[i]; if (!p || ["who", "sa", "prem", "start", "term", "ppt", "sv", "pu", "mv", "st", "emp"].indexOf(k) < 0) return;
-    if (k === "who") p.who = MH_MEMBERS[v] ? v : "me"; else if (k === "start") p.start = llParse(v) ? llIso(llParse(v)) : ""; else if (k === "st") p.st = v === "applied" ? "applied" : "";
+    if (k === "who") p.who = MH_MEMBERS[v] ? v : "me"; else if (k === "start") p.start = llParse(v) ? llIso(llParse(v)) : ""; else if (k === "st") p.st = v === "applied" || v === false ? "applied" : "";   // the tick says "issued": without it, only applied for
+   
     else if (k === "emp") p.emp = v ? 1 : ""; else p[k] = mhSet(v) ? mhN(v, 0, 1e11) : "";
     delete p.ex; mhSave(s, "Saved.");
   };
@@ -22015,7 +22016,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div style="font-weight:800;font-size:13.5px;color:var(--text)">' + (due ? "\u23f1 Quarterly check-in is due" : "\u2713 Quarterly check-in done for " + qKeyNow()) + '</div>'
       + (due ? '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 9px">About 5 minutes, all taps: grade last quarter, rate the 8 areas of life, pick up to 3 goals from your lowest scores.</div>' : '<div style="height:8px"></div>')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmQuarter">Start</button>' : '')
-      + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmQuarter({gradeOnly:true})">Update progress (taps)</button>' : '')
+      + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmQuarterGrade()">Update progress (taps)</button>' : '')
       + (due ? '' : '<a href="#" class="gm-inl" style="font-size:12.5px" data-onclick="gmQuarter();return false">Redo</a>')
       + '<a href="#" class="gm-inl" style="font-size:14px;color:var(--text);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px" data-onclick="gmCalendar(\'rhythm\');return false">Add to calendar</a></div></div>';
   }
@@ -23097,7 +23098,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     }
     renderAll();
   };
-  window.gmCarOffer = function (i, k, v) { var c = car(); if (!c.offers[i]) return; c.offers[i][k] = v; carPut(c); renderAll(); };
+  window.gmCarOffer = function (i, k, v) { var c = car(); if (!c.offers[i]) return; c.offers[i][k] = typeof v === "number" && isNaN(v) ? 0 : v; carPut(c); renderAll(); };
   window.gmCarGate = function (i, k) { var c = car(), o = c.offers[i]; if (!o) return; o.gates = o.gates || {}; var s = o.gates[k] || "?"; o.gates[k] = s === "?" ? "y" : s === "y" ? "n" : "?"; carPut(c); renderAll(); };
   window.gmCarScore = function (i, k, v) { var c = car(), o = c.offers[i]; if (!o) return; o.scores = o.scores || {}; o.scores[k] = o.scores[k] === v ? 0 : v; carPut(c); renderAll(); };
   window.gmCarAdd = function () { var c = car(), IN = carIN(); c.offers.push({ name: "New option", ctc: 0, varPct: 0, basicPct: 40, pf: IN, grat: IN, health: true, mode: "salary", gates: {}, scores: {} }); carPut(c); renderAll(); };
@@ -23215,7 +23216,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   function offFld(i, label, k, v, unit) {
     return '<label style="display:block;margin:6px 0;font-size:12px;color:var(--text)">' + esc(label) + (unit ? ' <span style="color:var(--muted)">(' + unit + ')</span>' : '') + '<input inputmode="decimal" value="' + esc(v === undefined ? "" : v)
-      + '" data-onchange="gmCarOffer(' + i + ',\'' + k + '\',+this.value||0)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px"></label>';
+      + '" data-onchange="gmCarOffer(' + i + ',\'' + k + '\',+this.value)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px"></label>';
   }
   function tog(i, k, on, label, yes, no) {
     var val = yes ? (on ? "'" + no + "'" : "'" + yes + "'") : (on ? "false" : "true");
@@ -25557,7 +25558,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
       + row(SXI.life, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
       + row(SXI.note, "PDF tools", "", "gmClose();gmDocs()")
-      + (gmTheatre() ? row(SXI.film, "Theatre", "", "gmGo(gmTheatre())") : "")
+      + (gmTheatre() ? row(SXI.film, "Theatre", "", "gmTheatreOpen()") : "")
       + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmLmReset()") : "")
       + (bkDue ? "" : row(SXI.save, "Save a copy", bkAge.replace(/^last /, ""), "gmClose();gmExportNow()"))
       + '</div>'
@@ -25577,7 +25578,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
       + (window.SXEars && SXEars.any() ? row(SXI.note, "Remove the language kept for speaking", "", "gmClose();gmEarsForget()") : "")
       + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
-      + (gmSecondOk() ? row(SXI.apps, "Second address", "", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
+      + (gmSecondOk() ? row(SXI.apps, "Second address", "", "gmSecondOpen()") : "")
       + '</div>'
       + '<div class="sx-head">Help</div><div class="sx-rows sx-group">'
       + row(SXI.moon || SXI.list, "Watch the film", "", "gmGoPage('story.html')")
@@ -25944,6 +25945,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     for (i = 0; Array.isArray(list) && i < list.length; i++) { try { u = new URL(list[i].url); if (u.protocol === "https:" && !u.port && own.test(u.hostname)) return u.origin; } catch (e) { /* not an address */ } }
     return "";
   };
+  window.gmTheatreOpen = function () { gmGo(gmTheatre()); };
+  window.gmSecondOpen = function () { if (gmSecondOk()) gmGo(window.gmSecondHost.replace(/\/?$/, "/") + "app/"); };
   window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
   // A page of the private network is asked first, and with that network off it opens by the front door (shared/way.js).
   var _leave = window.gmGo; window.gmGo = function (url) { if (window.SXWay && SXWay.away(url)) SXWay.go(url, _leave); else _leave(url); };

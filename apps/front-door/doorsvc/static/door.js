@@ -1,7 +1,8 @@
 /* The front door's page: sign in with a passkey, add a device from a one-time link, see and remove devices. It keeps nothing on the device. */
 (function () {
   "use strict";
-  var $ = function (i) { return document.getElementById(i); }, enrol = (/^#enrol=([A-Za-z0-9_-]{20,100})$/.exec(location.hash) || [])[1] || "", inside = false;
+  var $ = function (i) { return document.getElementById(i); }, enrol = (/^#enrol=([A-Za-z0-9_-]{20,100})$/.exec(location.hash) || [])[1] || "", inside = false,
+    HOME = { theatre: "/theatre/", range: "/range/" }[(/(?:^|; )sx_to=(theatre|range)(?:;|$)/.exec(document.cookie) || [])[1]] || "/";   // where the sign-in leads: one of three places of this very door, never an address from outside
   if (location.hash) history.replaceState(null, "", location.pathname);   // the one-time code does not stay in the address or the history
   function bytes(t) { t = t.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(t + "===".slice((t.length + 3) % 4)), function (c) { return c.charCodeAt(0); }); }
   function text(b) { var s = ""; new Uint8Array(b).forEach(function (c) { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
@@ -30,7 +31,7 @@
     return "This did not work. Check your connection and try again.";
   }
   function go() {
-    if (inside) { location.href = "/"; return; }
+    if (inside) { location.href = HOME; return; }
     if (!window.PublicKeyCredential) { say("This browser is too old for passkeys. Update it, or use another one."); return; }
     $("go").disabled = true; say("");
     var kind = enrol ? "enrol" : "signin";
@@ -43,7 +44,7 @@
   function lit(on) { document.body.classList.toggle("in", on); }
   function rise() {                                                        // the sun comes up while the app opens
     lit(true); document.body.classList.add("rise"); $("title").textContent = "Good to see you"; $("say").textContent = "";
-    setTimeout(function () { location.href = "/"; }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
+    setTimeout(function () { location.href = HOME; }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
   }
   function draw() {
     if (enrol) { $("title").textContent = "Make this device yours"; $("say").textContent = "From now on, your face, your finger or this device's code opens it."; $("gow").textContent = "Add this device"; }
