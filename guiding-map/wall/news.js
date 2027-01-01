@@ -53,6 +53,10 @@ function tell(p, now, lang) {
   });
   out.push({ look: { ...whole, far: 3.2, mood: "dawn", hit: "good" }, k: "That is all", h: "You are up to date", say: "That is all that matters this morning. The full stories are on your phone. Go well.".replace("this morning", now.getHours() < 12 ? "this morning" : "today") }); return out;
 }
+// The screen looks again by itself (owner 2027-01-01: "The news doesn't updates itself"). What this screen has not told yet comes first; a headline says the hour it was made
+export const first = (p, heard) => ({ ...p, stories: [...p.stories.filter(s => !heard.includes(s.id)), ...p.stories.filter(s => heard.includes(s.id))] });
+export const LATEST = { en: "The latest", hi: "ताज़ा ख़बर", mr: "ताजी बातमी", gu: "તાજા સમાચાર" };
+export function headline(p, n, lang, now = Date.now()) { if (!p || !p.stories.length || now - p.made * 1000 > 12 * 36e5) return null; const s = p.stories[n % p.stories.length], t = (lang && s[lang] && s[lang].title) || ""; return { k: (t && LATEST[lang]) || LATEST.en, h: t || s.title, s: new Date(p.made * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " · " + both(s.from), at: s.at, lang: t ? lang : "en" }; }
 // lang: what this screen likes to hear. The door remembers that somebody asked for it, and the machine then has it ready (intel/newswatch.py)
 export async function get(link, lang) { try { const r = await fetch("news", { cache: "no-store", headers: { ...(link ? { "X-Room": link.id, "X-Screen": link.screen } : {}), ...(lang ? { "X-News-In": lang } : {}) } }); return r.ok && /json/.test(r.headers.get("content-type") || "") ? fit(await r.json()) : null; } catch (e) { return null; } }
 // What this home hears more or less of: four kinds, folded under one line, set once and kept at the own door. Only a signed-in phone gets it; anywhere else the line is not there

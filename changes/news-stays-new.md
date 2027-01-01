@@ -1,0 +1,1 @@
+The news on the big screen renews itself: the screen asks for a new edition every ten minutes, flies to the latest headlines while nobody is speaking and shows the hour they were made; what you have not heard comes first, and a story told hours ago steps behind the new ones

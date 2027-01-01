@@ -36,6 +36,7 @@ OUT, STATE = ROOT / "portal" / "news.json", ROOT / "vault" / "newswatch.json"
 SPENT = ROOT / "vault" / "newswatch-spent.json"             # what the paid AI cost today, in rupees
 BIG = 4                                                # so many agree that it is told to everyone
 MOST, A_KIND, OLD_H, REST_H, KEEP = 5, 2, 40, 20, 60      # stories, of one kind, hours a story is news, hours before it is old to you, stories remembered
+HEARD_H, HEARD = 5, 3.0                                 # after so many hours a story steps behind the new ones by so much: the next edition is a new one (owner 2027-01-01)
 
 _spec = importlib.util.spec_from_file_location("securax_regwatch", ROOT / "governance" / "regwatch.py")
 RW = importlib.util.module_from_spec(_spec)
@@ -165,8 +166,11 @@ def choose(stories: list[dict], told: dict, now: float, book: dict, taste: dict 
         land, s["at"] = where(s, book)
         s["kind"] = kind(s, land)
         old = next((t for t in told.values() if len(s["w"] & set(t["w"])) >= max(2, 0.6 * min(len(s["w"]), len(t["w"])))), None)
-        s["old"] = bool(old and now - old["at"] > REST_H * 3600 and s["agree"] < old["agree"] + 2)
-    for s in sorted((s for s in stories if s["score"] > 0 and not s["old"]), key=lambda s: -s["score"] - 1.5 * taste.get(s["kind"], 0) * (s["agree"] < BIG)):
+        grew = bool(old and s["agree"] >= old["agree"] + 2)
+        s["old"] = bool(old and now - old["at"] > REST_H * 3600 and not grew)
+        s["heard"] = HEARD if old and now - old["at"] > HEARD_H * 3600 and not grew else 0.0
+        s["since"] = int(old["at"]) if old and not grew else int(now)
+    for s in sorted((s for s in stories if s["score"] > 0 and not s["old"]), key=lambda s: s["heard"] - s["score"] - 1.5 * taste.get(s["kind"], 0) * (s["agree"] < BIG)):
         if len(out) < MOST and (count.get(s["kind"], 0) < A_KIND + taste.get(s["kind"], 0) or s["agree"] >= BIG and count.get(s["kind"], 0) < A_KIND):
             count[s["kind"]] = count.get(s["kind"], 0) + 1
             out.append(s)
@@ -458,7 +462,7 @@ def page(chosen: list[dict], now: float, old: dict | None = None) -> dict:
     def one(s: dict) -> dict:
         lead = s["of"][0]
         say = s.get("say") or {"title": lead["title"][:110], "what": "", "why": ""}
-        return {"id": s["id"], "kind": s["kind"], **say, **{c: s[c] for c in TONGUES if c in s}, "at": s["at"], "from": names(s), "link": lead["link"]}
+        return {"id": s["id"], "kind": s["kind"], **say, **{c: s[c] for c in TONGUES if c in s}, "at": s["at"], "from": names(s), "link": lead["link"], **({"since": s["since"]} if "since" in s else {})}
     return {"made": int(now), "stories": [one(s) for s in chosen], "week": week(old or {}, chosen, now)}
 
 
