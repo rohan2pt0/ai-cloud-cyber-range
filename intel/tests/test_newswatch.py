@@ -374,3 +374,12 @@ def test_an_open_page_gives_only_which_stories_were_chosen():
     assert N.score(alone, NOW) == 0.0 and N.score(told, NOW) > 0, "a story only a page names has no facts to tell it from"
     with pytest.raises(ValueError):
         N.read_page(b"x" * (N.RW.MAX_BYTES + 1), V, NOW)
+
+
+def test_a_page_s_pick_finds_the_newsroom_that_reports_it():
+    at = {"at": NOW - 3600, "link": "https://x"}
+    page = {**at, "feed": "visionias", "name": "Vision IAS", "role": "picks", "title": "Tamil nadu statewide drought declaration relief funding", "text": "", "page": True}
+    paper = {**at, "feed": "hindu-national", "name": "The Hindu", "role": "reports", "title": "Tamil Nadu drought relief: a letter to the centre seeking funds", "text": "A letter was sent."}
+    other = {**paper, "title": "Kerala opens a new bridge over the river", "text": "It is long."}
+    got = [s for s in N.gather([page, paper, other]) if len(s["of"]) > 1]
+    assert len(got) == 1 and {i["name"] for i in got[0]["of"]} == {"Vision IAS", "The Hindu"} and N.score(got[0], NOW) > 3

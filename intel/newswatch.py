@@ -136,7 +136,7 @@ def gather(items: list[dict]) -> list[dict]:
                 like = max(like, 0.45)                                                  # much is written of one country today, and of the same thing there
             if like > best:
                 best, home = like, s
-        if home and best >= 0.4:
+        if home and best >= (0.3 if i.get("page") or any(x.get("page") for x in home["of"]) else 0.4):   # the words of an address are more, and plainer, than a headline's
             home["of"].append(i)
             home["wide"] |= i["w"] if home["w"] & i["w"] & lands else set()
         else:
