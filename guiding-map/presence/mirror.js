@@ -23,7 +23,7 @@ export function off() { if (live) live.drop(); }
 // One answer: heard(loudness), rest(true) while they break in, end(levels) gives {advice, pane}
 export function turn() {
   off();
-  let stream = null, timer = 0, E = null, loud = 0, resting = false, over = false, why = "", pane = null; const seen = [], shots = [], video = document.createElement("video"); video.muted = true; video.playsInline = true; video.setAttribute("playsinline", "");
+  let stream = null, timer = 0, E = null, loud = 0, resting = false, over = false, other = false, why = "", pane = null; const seen = [], shots = [], video = document.createElement("video"); video.muted = true; video.playsInline = true; video.setAttribute("playsinline", "");
   const shut = () => { over = true; clearTimeout(timer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; };
   const wipe = () => { shots.splice(0).forEach(s => { s.pic.width = 0; }); seen.length = 0; };
   const me = { drop() { shut(); wipe(); if (pane) pane.remove(); pane = null; if (live === me) live = null; } }; live = me;
@@ -33,7 +33,7 @@ export function turn() {
     let r; try { r = E.eyes.detectForVideo(pic, performance.now()); } catch (e) { return; }
     const n = r.faceLandmarks.length, m = n === 1 ? measure(r.faceLandmarks[0], r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories, w, h) : null;
     seen.push({ faces: n > 1 ? n : m ? 1 : 0, loud, open: m ? m.open : 0, away: !!(m && m.away) });
-    if (n > 1) wipe(), seen.push({ faces: n }); else if (m) { shots.push({ pic, p: r.faceLandmarks[0] }); if (shots.length > KEEP) shots.shift().pic.width = 0; }   // another face: nothing is kept
+    if (n > 1) other = true, wipe(), seen.push({ faces: n }); else if (m && !other) { shots.push({ pic, p: r.faceLandmarks[0] }); if (shots.length > KEEP) shots.shift().pic.width = 0; }   // another face: nothing is kept, before or after
   };
   (async () => {
     try { const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } }); if (over) return s.getTracks().forEach(t => t.stop()); stream = s; }
