@@ -7,10 +7,10 @@
 <meta name="description" content="Every SecuRAX app in one place: your AI, your health check, your vault, your Life OS and the documentation.">
 <link rel="icon" href="icon-192.png">
 <script>/* on the public site the page is put together for a phone before it is shown, so nothing jumps; never hidden longer than a second and a half */
-if(document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')){document.documentElement.classList.add("sx-wait");setTimeout(function(){document.documentElement.classList.remove("sx-wait")},1500)}</script>
+if(document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')){document.documentElement.classList.add("hub-wait");setTimeout(function(){document.documentElement.classList.remove("hub-wait")},1500)}</script>
 <!-- sx-egress:start -->
 <script>
-if (!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')) (function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src 'self' 'sha256-547daPXdGz7SWumWsv6UzAuzcdNpmsEUtMxi+OrpbgQ=' 'sha256-llbNjbnE7odVBWRtzilOWGcja3i430ZkjzJgKlBEtGc=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-twhIolClSx3T1GeIEZ5x50ZFL7Up2n0mjAiOGVcD0rI='; worker-src 'self'; object-src 'none'; base-uri 'self'"; document.head.appendChild(m); })();
+if (!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')) (function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src 'self' 'sha256-kZlItn7aknMwy/0DG+LHxmV4K+rpFaFKUeqWAmuF9ng=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-twhIolClSx3T1GeIEZ5x50ZFL7Up2n0mjAiOGVcD0rI=' 'sha256-zWHXA8lShSxdlxhrQZXAmvWzWN18vTBsnnBBIp45wCA='; worker-src 'self'; object-src 'none'; base-uri 'self'"; document.head.appendChild(m); })();
 window.SX_OWN_ONLY = 1;
 /* gm:egress */
 /* SXEgress: where this page may send anything at all (threat model `egress`, 2026-12-28). The published policy has to allow every address,
@@ -271,7 +271,7 @@ window.SX_OWN_ONLY = 1;
   .tile:active{transform:scale(.985)} .tile:hover{border-color:var(--leaf)} @media (prefers-reduced-motion:reduce){.tile{transition:none}}
   .tile .tt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
   .tile .tv{font-size:16px;font-weight:600;color:var(--ink)}
-.sx-wait main{visibility:hidden}
+.hub-wait main{visibility:hidden}
 .rows-g:has(.deep){display:flex;flex-direction:column}.deep{order:9}.col>h2:first-child{margin-top:8px}.deep>summary{min-height:56px;display:flex;align-items:center;padding:0 16px;font-weight:600;cursor:pointer}
 </style>
 <!-- sx-lux:start -->
@@ -644,7 +644,7 @@ window.SX_OWN_ONLY = 1;
   }
   function enterPhone(){ if(PHONE) return; PHONE = true;
     if(cockpitLink) cockpitLink.href = "../portal/cockpit.html";   // hosted: the daily snapshot the site build publishes, not the node-only page
-    try{ renderPhone(); }catch(e){} document.documentElement.classList.remove("sx-wait"); try{ loadFinder(); }catch(e){} }
+    try{ renderPhone(); }catch(e){} document.documentElement.classList.remove("hub-wait"); try{ loadFinder(); }catch(e){} }
   // green = running (confirmed) · amber = a core app still starting (first 3 min) · red = a core app not responding ·
   // grey filled = an optional add-on that isn't running (normal — e.g. lite mode) · grey ring = reachable but status
   // can't be verified from this address (open the https:// names for a live check). Re-checked every 5 s, so the page
