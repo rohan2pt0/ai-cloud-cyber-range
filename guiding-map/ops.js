@@ -10780,7 +10780,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       var tag = (p.tagName || "").toUpperCase();
       if (SKIP.indexOf(" " + tag + " ") >= 0) return true;
       var cn = "" + (p.className || "");
-      if (cn.indexOf("gm-term") >= 0 || cn.indexOf("gm-pop") >= 0 || cn.indexOf("gm-q") >= 0) return true;
+      if (cn.indexOf("gm-term") >= 0 || cn.indexOf("gm-hero") >= 0 || cn.indexOf("gm-pop") >= 0 || cn.indexOf("gm-q") >= 0) return true;
       if (cn.indexOf("gm-thought") >= 0) return true;   // a quotation is left whole ("fire" in it is a flame, not FIRE)
       if (cn.indexOf("hab-anchor") >= 0) return true;   // a habit's IF-THEN is everyday words ("the first sip" is tea, not a SIP)
       p = p.parentNode;

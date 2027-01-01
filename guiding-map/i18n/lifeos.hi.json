@@ -3088,9 +3088,8 @@
   "Covers:": "इनके लिए:",
   "you": "आप",
   "parents": "माता-पिता",
-  "Next check-up: blood tests": "अगली जाँच: खून की जाँच",
-  "Next check-up: teeth and eyes": "अगली जाँच: दाँत और आँखें",
-  "Next check-up: parents, children and skin": "अगली जाँच: माता-पिता, बच्चे और त्वचा",
-  "Next check-up: finish what is open": "अगली जाँच: जो बाकी है उसे पूरा करें"
+  "Next check-up: Family health Q1: blood work": "अगली जाँच: परिवार का स्वास्थ्य Q1: खून की जाँच",
+  "Next check-up: Family health Q2: dental and vision": "अगली जाँच: परिवार का स्वास्थ्य Q2: दाँत और आँखें",
+  "Next check-up: Family health Q3: children and parents": "अगली जाँच: परिवार का स्वास्थ्य Q3: बच्चे और माता-पिता"
  }
 }

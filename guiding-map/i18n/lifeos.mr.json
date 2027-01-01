@@ -2909,9 +2909,8 @@
   "Covers:": "यांच्यासाठी:",
   "you": "तुम्ही",
   "parents": "आई-वडील",
-  "Next check-up: blood tests": "पुढची तपासणी: रक्त तपासणी",
-  "Next check-up: teeth and eyes": "पुढची तपासणी: दात आणि डोळे",
-  "Next check-up: parents, children and skin": "पुढची तपासणी: आई-वडील, मुलं आणि त्वचा",
-  "Next check-up: finish what is open": "पुढची तपासणी: राहिलेलं पूर्ण करा"
+  "Next check-up: Family health Q1: blood work": "पुढची तपासणी: कौटुंबिक आरोग्य Q1: रक्त तपासणी",
+  "Next check-up: Family health Q2: dental and vision": "पुढची तपासणी: कौटुंबिक आरोग्य Q2: दात आणि डोळे",
+  "Next check-up: Family health Q3: children and parents": "पुढची तपासणी: कौटुंबिक आरोग्य Q3: मुलं आणि आई-वडील"
  }
 }

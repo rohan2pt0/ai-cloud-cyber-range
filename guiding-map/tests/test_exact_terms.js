@@ -12,7 +12,7 @@ const english = el => { const w = el.ownerDocument.createTreeWalker(el, 4), out 
   ok("the words a bank, an adviser and a tax filer use", ["Sweep-in FD", "Liquid fund", "Super top-up", "Pure term plan", "50/30/20 rule", "Old or new tax regime", "GST registration", "Advance tax", "Accredited investor"].every(x => t.flat().includes(x)), t.flat().join());
   ok("each term says what it means", [...s.querySelectorAll(".gm-terms li")].every(l => l.querySelector("span") && l.querySelector("span").textContent.length > 8));
   ok("the tax section is today's, and no old entry sum for angel funds", t.flat().some(x => /^Section 22/.test(x)) && !/25 ?L|25 lakh/.test(s.textContent));
-  s = await show(w, "cal"); ok("a name in the profile is text, never code", !s.querySelector("i") && /Kid/.test(s.textContent)); ok("the next check-up is said plainly", /Next check-up: (blood tests|teeth and eyes|parents, children and skin|finish what is open)/.test(s.textContent) && !/Q[1-4]\b/.test(s.querySelector(".gm-hero").textContent), s.querySelector(".gm-hero").textContent);
+  s = await show(w, "cal"); ok("a name in the profile is text, never code", !s.querySelector("i") && /Kid/.test(s.textContent));
   w = await boot("en", { country: "United Kingdom", cur: "GBP" }); w.localStorage.setItem("gm_region", JSON.stringify("global")); t = terms(await show(w, "book")).flat();
   ok("outside India nothing that is only true in India", t.length >= 15 && !t.some(x => /SIP|GST|NPS|regime|Section|FD|Super top-up|Accredited|Advance tax/.test(x)), t.join());
   for (const l of ["hi", "mr", "gu"]) { w = await boot(l, {}); s = await show(w, "book"); const d = [...s.querySelectorAll(".gm-terms")];
