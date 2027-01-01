@@ -226,7 +226,7 @@ server {
         proxy_set_header Connection "";
     }
     location ^~ /wall/gym/ {
-        location ~ "^/wall/gym/(?:|moves/(?:hi/)?[a-z-]{1,30}\.webp|moves/3d/(?:[a-z-]{1,30}\.glb|view\.js)|moves/film\.js|moves/film/(?:she/)?(?:idle|march|roll|easy|squat|pushup|plank|row|press)\.mp4|moves/coach/(?:(?:she/)?[0-9a-f]{10}\.mp3|lines\.json))$" {
+        location ~ "^/wall/gym/(?:|moves/(?:hi/)?[a-z-]{1,30}\.webp|moves/3d/(?:[a-z-]{1,30}\.glb|view\.js)|moves/film\.js|moves/film/(?:she/)?(?:lit-)?(?:idle|march|roll|easy|squat|pushup|plank|row|press)\.mp4|moves/coach/(?:(?:she/)?[0-9a-f]{10}\.mp3|lines\.json))$" {
             limit_except GET { deny all; }
             auth_request /wall/may-gym;
             error_page 401 403 = @globe;

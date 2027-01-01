@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-QgR/uh9bXnDdpKBSXSTGgDjbbXDg2XIyMeZgFDqQpGQ=' 'sha256-dnAAY/+QGJQuSzPoKA5LltkS0TX/JDJykmM7dfmROdM='; worker-src 'self'; object-src 'none'; base-uri 'self'">
+<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-0JmRlyOZda/QRszP1VdgeSD5y6Tq3/jE8mW42kF4jQM=' 'sha256-dnAAY/+QGJQuSzPoKA5LltkS0TX/JDJykmM7dfmROdM='; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vantage: The CISO&#x27;s operating system: see far, decide well, lead calmly</title>
 <meta name="description" content="A personal operating system for a CISO or security executive: daily rituals, reviews, top risks, decisions, team, KPIs and KRIs, playbooks and visible progress. Offline first.">
@@ -2152,9 +2152,9 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   var lib = null, reel = null;
   I.can3D = function () { try { return !!window.WebGL2RenderingContext && !/^(file|about):/.test(location.protocol); } catch (e) { return false; } };
   // The filmed trainer (moves/film.js): a plain film any TV plays, behind the same few calls as the drawn one
-  I.film = function (canvas, who) {
+  I.film = function (canvas, who, lit) {
     reel = reel || new Promise(function (yes, no) { var s = document.createElement("script"); s.src = "moves/film.js"; s.onload = yes; s.onerror = function () { reel = null; no(new Error("no film")); }; document.head.appendChild(s); });
-    return reel.then(function () { var v = canvas.sxFilm; if (v && v.who !== (who || "")) { v.end(); v = null; } if (!v) { v = canvas.sxFilm = window.SXFilm.stage(canvas, who); var end = v.end; v.end = function () { if (canvas.sxFilm === v) canvas.sxFilm = null; end(); }; } return v; });
+    return reel.then(function () { var v = canvas.sxFilm; if (v && v.who !== (who || "") + (lit ? "+lit" : "")) { v.end(); v = null; } if (!v) { v = canvas.sxFilm = window.SXFilm.stage(canvas, who, lit); var end = v.end; v.end = function () { if (canvas.sxFilm === v) canvas.sxFilm = null; end(); }; } return v; });
   };
   I.stage = function (canvas, tier) {
     if (!I.can3D()) return Promise.resolve(null); if (canvas.sx3d) return Promise.resolve(canvas.sx3d);

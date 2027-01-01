@@ -50,9 +50,9 @@
   var lib = null, reel = null;
   I.can3D = function () { try { return !!window.WebGL2RenderingContext && !/^(file|about):/.test(location.protocol); } catch (e) { return false; } };
   // The filmed trainer (moves/film.js): a plain film any TV plays, behind the same few calls as the drawn one
-  I.film = function (canvas, who) {
+  I.film = function (canvas, who, lit) {
     reel = reel || new Promise(function (yes, no) { var s = document.createElement("script"); s.src = "moves/film.js"; s.onload = yes; s.onerror = function () { reel = null; no(new Error("no film")); }; document.head.appendChild(s); });
-    return reel.then(function () { var v = canvas.sxFilm; if (v && v.who !== (who || "")) { v.end(); v = null; } if (!v) { v = canvas.sxFilm = window.SXFilm.stage(canvas, who); var end = v.end; v.end = function () { if (canvas.sxFilm === v) canvas.sxFilm = null; end(); }; } return v; });
+    return reel.then(function () { var v = canvas.sxFilm; if (v && v.who !== (who || "") + (lit ? "+lit" : "")) { v.end(); v = null; } if (!v) { v = canvas.sxFilm = window.SXFilm.stage(canvas, who, lit); var end = v.end; v.end = function () { if (canvas.sxFilm === v) canvas.sxFilm = null; end(); }; } return v; });
   };
   I.stage = function (canvas, tier) {
     if (!I.can3D()) return Promise.resolve(null); if (canvas.sx3d) return Promise.resolve(canvas.sx3d);
