@@ -1389,7 +1389,7 @@ window.SECURAX_FEATURES = {
    "group": "Your own tools",
    "icon": "book",
    "name": "Face the room: a hard meeting before the real one",
-   "what": "Three real-looking people sit round a table, look at you and ask, in voices of their own, what a board asks the morning after a breach. Who they are, where they sit and which room it is change every time, and you choose the cast: a boardroom or a design studio. You answer aloud; they nod, lose patience and break in. After each answer you get one thing to change and what a strong answer holds. On an Android phone they can sit at your own table. What you say becomes words on your own device and they answer it: a figure, a promise, blame, a day. No recording is kept or sent.",
+   "what": "Three real-looking people sit round a table, look at you and ask, in voices of their own, what a board asks the morning after a breach. Who they are, where they sit and which room it is change every time, and you choose the cast: a boardroom or a design studio. You answer aloud; they nod, lose patience and break in. After each answer you get one thing to change and what a strong answer holds. On an Android phone they can sit at your own table. What you say becomes words on your own device and they answer it: a figure, a promise, blame, a day. The interview is on film: two people across the table ask seven questions, and you get one thing to change after each. No recording is kept or sent.",
    "cmd": "./securax open",
    "path": "/presence.html#room",
    "port": 0,

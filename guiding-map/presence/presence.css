@@ -33,3 +33,8 @@ ol.r{list-style:none;padding:0;margin:16px 0;counter-reset:n}ol.r li{counter-inc
 @media(max-height:520px) and (orientation:landscape){.room:not(.own):not(.plain):not(.atelier) canvas{width:54%}.room:not(.own):not(.plain):not(.atelier) .room-foot{inset-inline:auto 0;top:0;width:46%;max-height:none;padding-top:72px;background:rgba(7,11,18,.96)}.room-ask{font-size:19px;margin-bottom:10px}}
 .room-top{z-index:2}
 #p>.b+.group,#p>.group+.group{margin-top:16px}.chips .chip{padding-block:10px;line-height:1.35;border-radius:26px}
+.panel-film{position:absolute;inset:0;isolation:isolate;background:#9a9893;overflow:hidden}.panel-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .28s}.panel-film video.on{opacity:1;z-index:1}.panel-film small{position:absolute;z-index:2;inset-inline-start:calc(76px + env(safe-area-inset-left));top:calc(23px + env(safe-area-inset-top));color:#1b1b1b;font-size:13px}
+@media(min-width:900px){.filmed .room-foot{inset-inline:auto 32px;bottom:32px;width:420px;border-radius:28px;background:rgba(12,13,17,.88);padding:22px}.panel-film video{width:112%;height:112%;left:-12%}}
+@media(max-aspect-ratio:17/20){.panel-film{background:#070b12}.panel-film video{height:64%}.filmed .room-foot{max-height:62%}}
+@media(max-height:520px) and (orientation:landscape){.panel-film{inset-inline-end:46%}}
+@media(prefers-reduced-motion:reduce){.panel-film video{transition:none}}
