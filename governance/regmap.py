@@ -35,6 +35,7 @@ _spec.loader.exec_module(_ccsp)
 
 MAPS = {"rbi": "regmap-rbi-nbfc.json", "cscrf": "regmap-sebi-cscrf.json", "mit-ai-risk": "regmap-mit-ai-risk.json", "nist-ai-600-1": "regmap-nist-ai-600-1.json", "pqc": "regmap-pqc.json", "caf": "regmap-uk-caf-4.json",
         "owasp-ai": "regmap-owasp-llm-agentic.json", "free-ai": "regmap-rbi-free-ai.json", "ztmm": "regmap-ztmm.json", "cert-in-pqc": "regmap-cert-in-pqc.json"}
+ADVISORY = {"cert-in-pqc"}                                      # advice with dates, held to the same proof but never counted among the rulebooks
 STATUSES = ("supported", "partial", "gap", "entity", "na")
 SCORE = {"supported": 1.0, "partial": 0.5, "gap": 0.0}          # only these are "software scope"
 ICON = {"supported": "✅", "partial": "🟡", "gap": "⬜", "entity": "🏛", "na": "➖"}
@@ -181,7 +182,8 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
             cat = None
         if a.verify:
-            print(f"{key}: " + ("\n".join(probs) if probs else "consistent (every reference resolves, every 'supported' is proven)"))
+            good = "consistent (every reference resolves, every 'supported' is proven)" if key not in ADVISORY else "an advisory, not a rulebook; every reference resolves, every 'supported' is proven"
+            print(f"{key}: " + ("\n".join(probs) if probs else good))
             continue
         if a.json:
             print(json.dumps({key: {"coverage": coverage(m, cat), "integrity_problems": probs}}, indent=2))
