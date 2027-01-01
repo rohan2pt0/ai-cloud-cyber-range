@@ -1,0 +1,1 @@
+The TV keeps up: the news, the living globe, the trainer and the heart start light there and give up sharpness before movement. In a slow test browser the globe went from 2 to 33 steps a second and the trainer from 4 to 13 (not measured on a real TV)

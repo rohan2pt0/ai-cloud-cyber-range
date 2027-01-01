@@ -1,0 +1,1 @@
+**The exact terms are back, one tap away:** every step of the Playbook keeps its plain words and now folds in the terms a bank, an adviser or a tax filer uses (sweep-in FD, super top-up, GST registration, accredited investor and more), checked against today’s rules. The whole Playbook, Check-ups and the sheet that joins a second device read fully in Hindi, Marathi and Gujarati.

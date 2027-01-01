@@ -8,7 +8,7 @@ import { AddEquation, BufferAttribute, BufferGeometry, CanvasTexture, Color, Cus
 import { twoline2satrec, propagate, gstime, eciToGeodetic, eciToEcf, ecfToLookAngles } from "satellite.js";
 import { ground } from "./ground.js";
 import { LIGHT, TOP, DEEP } from "./light.js";
-import { sun, D } from "../../guiding-map/wall/core.js";
+import { sun, D, pacer } from "../../guiding-map/wall/core.js";
 
 const GLOW = { transparent: true, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor, depthWrite: false };
 export const at = (lat, lon, r = 1, v = new Vector3()) => v.set(Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D), Math.cos(lat * D) * Math.cos(lon * D)).multiplyScalar(r);
@@ -47,7 +47,7 @@ const AIR_F = n => LIGHT(n) + `uniform vec3 uSun; varying vec3 vP; void main() {
   float m = max(0., -dot(o, d)), low = length(o + d * m) - RG, glow = exp(-pow((low - 95. * uThick) / (7. * uThick), 2.)) * smoothstep(.1, -.3, dot(normalize(o + d * m), uSun)); vec3 c = air(o, d, max(0., g.x), end, uSun, 0., thru) * 7.5 + vec3(.10, .34, .16) * glow * .035; gl_FragColor = vec4(film(c), 1.); }`;
 
 // open(canvas, {base, pictures, heights}): the earth is fetched from beside the page; the near ground only when the page names where from. Calls ready() when the earth is there; the towns and the coast follow.
-export async function open(canvas, { base = "", lite = false, calm = false, pictures = "", heights = "" } = {}) {
+export async function open(canvas, { base = "", lite = false, tv = false, calm = false, pictures = "", heights = "" } = {}) {
   const r = new WebGLRenderer({ canvas, antialias: !lite, alpha: false, powerPreference: "high-performance" }), scene = new Scene(), cam = new PerspectiveCamera(32, 1, 0.01, 60), world = new Group(); r.outputColorSpace = SRGBColorSpace; r.setClearColor(0x03060c); scene.add(world);
   const load = u => new Promise((yes, no) => new TextureLoader().load(base + u, t => { t.anisotropy = Math.min(8, r.capabilities.getMaxAnisotropy()); yes(t); }, undefined, no)), linear = t => { t.colorSpace = SRGBColorSpace; return t; };
   const [day, night] = await Promise.all([load("day.webp"), load("night.webp")]), S = { value: new Vector3(1, 0, 0) }, near = { value: 0 }, time = { value: 0 }, px = { value: 1 }, U = { uDay: { value: linear(day) }, uNight: { value: linear(night) }, uSun: S, uNear: near, uSky: { value: day }, uClouds: { value: 0 }, uThick: { value: DEEP } }; let cloudy = 0;
@@ -73,6 +73,9 @@ export async function open(canvas, { base = "", lite = false, calm = false, pict
 
   // Where we look: a place and a height above it. A turn has weight and settles; a flight rises, crosses and comes down
   const C = { lat: 18, lon: 76, far: 3.0, vx: 0, vy: 0, head: 0 }; let fly = null, w = 0, h = 0, last = 0, gone = false, follow = false, clock = () => new Date(); const LOW = 0.0014, HIGH = 5; let up1 = 0, still = 0, slow = 0.02, sharp = 1;
+  // A TV has a small engine behind a large picture. There the earth is drawn only as often as something on it changes: thirty times a second while it travels, now and then while it hangs still, and
+  // less when someone stands before it and needs the engine too (busy). What is on the glass stays there in between.
+  const pace = tv ? pacer(0.72, 0.4) : null; let drawn = -1e9, went = false, busy = false; if (pace) sharp = pace.q;
   const spread = () => Math.min(1, Math.max(0.0003, C.far / 2.4));
   const me = {
     cam: C, clock(f) { clock = f; },
@@ -84,7 +87,11 @@ export async function open(canvas, { base = "", lite = false, calm = false, pict
     // Where a place is on the screen now, or null when it is behind the earth
     screen(lat, lon, up = 1) { const p = at(lat, lon, up === 1 && C.far < 0.4 ? 1 + land.at(lat, lon) : up), f = cam.position.clone().sub(p); if (f.dot(p) < 0.02) return null; p.project(cam); return Math.abs(p.x) > 1 || Math.abs(p.y) > 1 ? null : [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h]; },
     draw(ms) {
-      const t = ms / 1000, dt = Math.min(0.1, Math.max(0.001, t - last)); last = t; time.value = calm ? 0.8 : t; slow = slow * 0.97 + dt * 0.03; if (slow > 0.055 && sharp > 0.55) { sharp *= 0.8; slow = 0.02; w = 0; }   // a screen that cannot keep up gets a softer picture, never a stutter
+      if (pace) {
+        const goes = !!fly || Math.abs(C.vx) + Math.abs(C.vy) > 0.02, wait = goes ? (busy ? 48 : 30) : busy ? 1000 : follow || shakes.length ? 120 : C.far < 0.5 ? 60 : 500, gap = ms - drawn; if (gap < wait && canvas.clientWidth === w) return false;
+        if (goes && went && !busy && pace.tell(gap)) { sharp = pace.q; w = 0; } if (!goes) pace.rest(); if (goes && !went) last = ms / 1000 - 0.03; went = goes; drawn = ms;
+      }
+      const t = ms / 1000, dt = Math.min(pace ? 0.5 : 0.1, Math.max(0.001, t - last)); last = t; time.value = calm ? 0.8 : t; if (!pace) { slow = slow * 0.97 + dt * 0.03; if (slow > 0.055 && sharp > 0.55) { sharp *= 0.8; slow = 0.02; w = 0; } }   // a screen that cannot keep up gets a softer picture, never a stutter
       const cw = canvas.clientWidth, ch = canvas.clientHeight, d = clock(); if (gone || !cw || !ch) return;
       if (cw !== w || ch !== h) { w = cw; h = ch; const q = Math.min(devicePixelRatio || 1, lite ? 1 : 2) * sharp; r.setPixelRatio(q); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); px.value = q * Math.max(0.8, Math.min(w, h) / 800); }
       if (fly) { fly.t += dt; const u = Math.min(1, fly.t / fly.secs), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, s = Math.sin(fly.ang) || 1, p = fly.ang < 1e-4 ? fly.b.clone() : fly.a.clone().multiplyScalar(Math.sin((1 - e) * fly.ang) / s).addScaledVector(fly.b, Math.sin(e * fly.ang) / s); C.lat = Math.asin(Math.max(-1, Math.min(1, p.y / p.length()))) / D; C.lon = Math.atan2(p.x, p.z) / D; C.far = Math.exp(Math.log(fly.from) * (1 - e) + Math.log(fly.to) * e) + fly.rise * Math.sin(Math.PI * e); if (u >= 1) fly = null; }
@@ -97,8 +104,10 @@ export async function open(canvas, { base = "", lite = false, calm = false, pict
       up1 += ((C.far < 0.5 ? land.at(C.lat, C.lon) : 0) - up1) * Math.min(1, dt * 2.5); still = fly || Math.abs(C.vx) + Math.abs(C.vy) > 0.02 * spread() ? 0 : still + dt; if (C.far < 0.06 && !calm) C.head += dt * 0.045 * Math.min(1, still / 3); else if (C.far > 0.4) C.head *= Math.exp(-dt * 1.5);
       const tip = Math.max(0, 1 - C.far / 0.9) * 0.55 + S01(0.12, 0.012, C.far) * 0.55, p = at(C.lat, C.lon), up = new Vector3(0, 1, 0), north = up.clone().addScaledVector(p, -p.y).normalize().applyAxisAngle(p, C.head), wide = cam.aspect < 1 ? 1 / Math.max(0.5, cam.aspect) : 1, f = C.far * wide; cam.up.copy(north);
       cam.near = Math.max(4e-5, f * 0.06); cam.far = f < 0.5 ? 2.2 : 14; cam.updateProjectionMatrix(); cam.position.copy(p).multiplyScalar(1 + up1 + f * Math.cos(tip)).addScaledVector(north, -f * Math.sin(tip)); cam.lookAt(p.multiplyScalar((1 + up1) * Math.max(0, 1 - Math.max(0, C.far - 0.9) * 0.6))); cam.updateMatrixWorld(); stars.position.copy(cam.position); stars.scale.setScalar(cam.far * 0.9 / 30);
-      if (here) at(here.place[0], here.place[1], 1 + land.at(...here.place) + 2e-6, here.position); land.update(cam, h * r.getPixelRatio(), full, noon, C.far); r.render(scene, cam);
+      if (here) at(here.place[0], here.place[1], 1 + land.at(...here.place) + 2e-6, here.position); land.update(cam, h * r.getPixelRatio(), full, noon, C.far); r.render(scene, cam); return true;
     },
+    // Someone stands before the earth and needs the engine: it is drawn less, and travels a little less smoothly
+    busy(v) { busy = !!v; }, pace: () => ({ sharp, width: canvas.width, goes: went }),
     end() { gone = true; r.dispose(); r.forceContextLoss(); }
   };
   return me;

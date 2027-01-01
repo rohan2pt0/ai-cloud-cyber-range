@@ -10469,6 +10469,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       // Running late: draw fewer dots, never fewer moments. If that did not help (a phone saving power), the full sharpness comes back.
       var pace = { n: 0, sum: 0, was: 0, from: 0, done: false };
       function keepUp(dt) {
+        // on a TV: seven late pictures are enough to know, and it never goes back to a sharpness it cannot carry (owner 2027-01-01: everything in 3D was too slow there)
+        if (live && onTv) { if (dt > 1.5) return; pace.n++; pace.sum += dt; if (pace.n < 7 || pace.sum < 0.5) return; var late = pace.sum / pace.n; pace.n = pace.sum = 0; if (late > 0.045 && view3.sharp() > 0.46) { view3.sharp(view3.sharp() * Math.max(0.6, Math.sqrt(0.045 / late))); slow++; } return; }
         if (!live || pace.done || dt > 0.25) return; pace.n++; pace.sum += dt; if (pace.n < 75) return; var avg = pace.sum / pace.n; pace.n = pace.sum = 0;
         if (pace.from) { if (avg > pace.was * 0.85) { view3.sharp(pace.from); pace.done = true; return; } pace.from = 0; }
         if (avg > 0.0215 && view3.sharp() > 1) { pace.was = avg; pace.from = view3.sharp(); view3.sharp(Math.max(1, pace.from * 0.7)); slow++; } 
@@ -10488,6 +10490,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       function tick(dt) { if (!P || !run) return; t = Math.min(P.total, t + dt); events(); paint(); }
       // One picture's worth of time. The screen drives it, or, in the person's room, the room does: a page's own clock stops there.
       function beat(now) {
+        if (onTv && live && now - last < 30) return;   // thirty pictures a second are plenty across a room
         var dt = last ? (now - last) / 1000 : 0; last = now;
         if (dt > 0 && !inRoom) keepUp(dt);
         if (P) { if (inRoom && !putDown) figure(gmCoachAt(P, t)); else if (getting && !live && held < 5) { held += Math.min(dt, 0.1); if (held > 1.5) paint(); } else if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); paint(); } else paint(); }   // the count waits for him, up to five seconds, the first time only
@@ -10780,7 +10783,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       var tag = (p.tagName || "").toUpperCase();
       if (SKIP.indexOf(" " + tag + " ") >= 0) return true;
       var cn = "" + (p.className || "");
-      if (cn.indexOf("gm-term") >= 0 || cn.indexOf("gm-pop") >= 0 || cn.indexOf("gm-q") >= 0) return true;
+      if (cn.indexOf("gm-term") >= 0 || cn.indexOf("gm-hero") >= 0 || cn.indexOf("gm-pop") >= 0 || cn.indexOf("gm-q") >= 0) return true;
       if (cn.indexOf("gm-thought") >= 0) return true;   // a quotation is left whole ("fire" in it is a flame, not FIRE)
       if (cn.indexOf("hab-anchor") >= 0) return true;   // a habit's IF-THEN is everyday words ("the first sip" is tea, not a SIP)
       p = p.parentNode;
@@ -14627,7 +14630,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (v === "wait") {
       var c = cfg(), host = ""; try { host = new URL(c.url).hostname; } catch (e) {}
       return head(_fromLate ? "Your machine did not answer" : "Bringing your data here") + '<div role="status">'
-        + p(_fromLate ? "This device is paired, but " + esc(host || "your machine") + " did not answer. Nothing is lost. If its address ends in ts.net, turn Tailscale on here." : "From " + esc(host || "your own machine") + ". This takes a few seconds.") + '</div>'
+        + p('<span translate="no" data-own>' + esc(host) + '</span> ' + (_fromLate ? '<span>This device is paired, but there was no answer. Nothing is lost.</span>' + (/\.ts\.net$/.test(host) ? ' <span>If its address ends in ts.net, turn Tailscale on here.</span>' : "") : '<span>This takes a few seconds.</span>')) + '</div>'
         + foot + (_fromLate ? btn("gm-mine-done", "gmFromAgain", "Try again") : "") + btn("gm-mine-skip", "gmFromLater", "Look around first") + '</div></div>';
     }
     return head("Bring your data here")
@@ -15190,9 +15193,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     } catch (e) {}
   };
   window.gmHelpNow = function () {
-    gmSheet('<div class="sx-sheet-t">Help now</div><div class="gm-lm"><p class="gm-lm-p">If you or someone near you may be in danger, call your local emergency number now, or go to someone near you.</p>'
+    // India's own numbers, one tap each (2027-01-01: this page told a person in danger to call "your local emergency number" and named none). Each is on a government page: india.gov.in/directory/helpline, ncw.gov.in.
+    var near = window.gmRegionIN && gmRegionIN() ? '<div class="gm-help">' + [["112", "Any emergency", "Police, fire or ambulance"], ["1930", "Money stolen online", "Call at once: the first hour matters most"], ["14416", "A heavy mind", "Tele-MANAS, free, day and night"], ["181", "A woman in danger", ""], ["1098", "A child in danger", ""], ["14567", "An older person who needs help", ""]].map(function (x) {
+      return '<a href="tel:' + x[0] + '"><b translate="no">' + x[0] + '</b><span>' + x[1] + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</span></a>'; }).join("") + '</div><p class="gm-lm-p">Somewhere else?</p>' : "";
+    gmSheet('<div class="sx-sheet-t">Help now</div><div class="gm-lm">' + near + '<p class="gm-lm-p">If you or someone near you may be in danger, call your local emergency number now, or go to someone near you.</p>'
       + '<p class="gm-lm-p">Find a Helpline lists free helplines in many countries. It opens a website outside this app.</p>'
-      + '<a class="btn btn-p gm-lm-go" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">Open findahelpline.com</a></div>', { label: "Help now" });
+      + '<a class="btn ' + (near ? "btn-s" : "btn-p") + ' gm-lm-go" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">Open findahelpline.com</a></div>', { label: "Help now" });
   };
 
   /* -- Guide: the chosen answer runs one of the systems the app already has (build-the-system) -- */
@@ -17070,6 +17076,11 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div class="gm-sp-wrap">' + us.map(function (x, i) { return b("us", "u", i, x.m, rupees(x.a)); }).join("") + cats.map(function (c, i) { return b("", "c", i, c); }).join("") + '</div><input id="gmSpWhat" class="gm-sp-what" type="text" autocomplete="off" maxlength="40" placeholder="Words, if you want them" aria-label="What for"></div>');
     var a = document.getElementById("gmSpAmt"), w = document.getElementById("gmSpWhat"), go = function (e) { if (e.key !== "Enter") return; e.preventDefault(); if (this === a && !w.value.trim()) return spSay("Now tap what it was for."); window.gmSpendTap("w"); }; if (!a || !w) return;
     a.addEventListener("keydown", go); w.addEventListener("keydown", go); try { a.focus(); } catch (e) {}
+  };
+  // one spend, kept as it was typed in Find ("spent 450 on lunch"): the kind is worked out from the words, one tap on Undo takes it back
+  window.gmSpendKeep = function (n, words) {
+    var s = { d: ymd(), a: Math.round(n * 100) / 100, cat: (window.gmSpendCategory && gmSpendCategory(words)) || "Other", m: words, from: "quick" }, list = G("gm_spend", []); if (!Array.isArray(list)) list = [];
+    gmSnap("logged " + rupees(s.a) + " for " + (s.m || s.cat)); list.unshift(s); S_("gm_spend", list.slice(0, 400)); gmClose(); if (window.renderAll) renderAll(); gmToast(rupees(s.a) + " logged \u00b7 " + (s.m || s.cat));
   };
   function spSay(t) { var p = document.getElementById("gmSpSay"); if (p) p.textContent = t; }
   window.gmSpendTap = function (k) {
@@ -19847,7 +19858,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   function swapText(n) {
     var en = n[ORIG] !== undefined ? n[ORIG] : n.textContent, key = en.replace(/\s+/g, " ").trim();
-    if (!key) return;
+    if (!key || (n.parentElement && n.parentElement.closest('.gm-lab b[translate="no"]'))) return;   // a lab's or a bank's own word stays as they write it
     var tr = look(key); if (tr && lang !== "en" && stranded(n)) tr = "";
     if (tr) { if (n[ORIG] === undefined) n[ORIG] = en; var want = en.replace(key, tr); if (n.textContent !== want) n.textContent = want; }
     else if (n[ORIG] !== undefined) { if (n.textContent !== n[ORIG]) n.textContent = n[ORIG]; }
@@ -22730,6 +22741,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     q = String(q || "").trim(); var out = { first: [], last: [] }, T = window.SXType; if (!T || q.length < 2) return out;
     var s = T.sum(q); if (s) out.first.push({ t: s.text, sub: "The answer. Tap to copy", go: "today", run: function () { try { navigator.clipboard.writeText(s.text).then(function () { gmToast("Copied: " + s.text); }, function () { gmToast(s.text); }); } catch (e) { gmToast(s.text); } } });
     if (s || !/[a-z\u0900-\u0dff]{2}/i.test(q)) return out;
+    // "spent 450 on lunch": the amount, what for, and one tap
+    var sp = /^(?:i )?(?:spent|paid|bought)\b(.*)$/i.exec(q), am = sp && /(?:\u20b9|rs\.? ?)?(\d[\d,]*(?:\.\d+)?)(?!\d)(?: ?(?:rs|rupees))?/i.exec(sp[1]), n = am ? parseFloat(am[1].replace(/,/g, "")) : 0;
+    if (n > 0 && n <= 1e8) { var what = sp[1].replace(am[0], " ").replace(/^\s*(?:for|on|at|to|of)\b|\b(?:for|on|at|to|of)\s*$/gi, " ").replace(/\s+/g, " ").trim().replace(/^(?:for|on|at|to|of) /i, "").slice(0, 40); out.first.push({ t: "Log " + window.gmRsX(n) + (what ? ": " + what : ""), sub: "As a spend, today", go: "money", run: function () { window.gmSpendKeep(n, what); } }); return out; }
     var w = T.when(q); if (w && w.rest.length > 1) out.first.push({ t: "Remind me: " + w.rest, sub: w.say, go: "deadlines", run: function () { window.gmTypeRemind(q); } });
     if (/\s/.test(q)) {   // a few words can be kept or asked; one word is a search
       out.last.push({ t: "Save as a note", sub: "\u201c" + (q.length > 60 ? q.slice(0, 60) + "\u2026" : q) + "\u201d", go: "inbox", run: function () { gmSnap("saved a note"); window.gmInboxAdd(q, "note", { from: "find" }); renderAll(); gmToast("Saved to Notes"); } });
@@ -22742,6 +22756,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     gmSnap("added a reminder"); var it = window.gmInboxAdd(w.rest + (w.time ? " (" + w.time + ")" : ""), "action", { due: w.date, next: w.rest, from: "find" });
     renderAll(); gmToast("On your list for " + w.say); return it;
   };
+  window.gmNumsOpen = function () { goTab("money"); setTimeout(function () { if (window.gmOpenNums) gmOpenNums(); }, 120); };
+  window.gmCoverOpen = function () { goTab("risk"); };
   window.gmFindLang = function () { window.gmFindShow("ops", "Language"); };
   // Go to the very line: open its screen, unfold what holds it, bring it to the middle and mark it for a moment.
   window.gmFindShow = function (tab, line) {
@@ -22758,8 +22774,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   // The Find dialog shows this when a query matches nothing, so a blank box never appears (queue find-screens).
   window.gmFindFallback = function () { return { kind: "Nothing matched. Try:", items: topScreens() }; };
+  // What a person most often means by a few everyday words, so that it comes first (2027-01-01: of 45 tried, "add a child" gave a vaccine plan, "pin" a council, "change my pay" nothing).
+  var MEANT = [[/\b(add|new|my|change)\b.*\b(child|baby|son|daughter|wife|husband|partner|family)\b/, "Add or change your family"], [/\b(salary|income|pay|take ?home|savings?|spending|numbers)\b.*|\b(update|change)\b.*\b(numbers|money)\b/, "Update my numbers"],
+    [/^(pin|passcode|app lock|fingerprint|face id|lock the app|lock)$/, "Lock the app"], [/^(my )?back ?ups?$/, "Save a copy (backup)"], [/\b(help now|i need help|emergency( number)?|police|ambulance|helpline|suicide|in danger|call (112|1930|181|1098))\b|^(112|1930|181|1098|14416|14567)$/, "Help now"],
+    [/\b(photo|signature|picture|image)\b.*\b(size|kb|resize|smaller|form)\b|^(resize|passport (size )?photo)$/, "Photo or signature to a form\u2019s size"], [/\b(term (plan|cover|insurance)|life cover|life insurance|health insurance|mediclaim)\b|^(my )?insurance$/, "My insurance"]];
   window.gmFind = function (q) {
-    var nq = norm(q).trim();
+    var nq = norm(q).trim(), meant = MEANT.filter(function (m) { return m[0].test(nq); }).map(function (m) { return m[1]; })[0] || "";
     if (nq.length < 2) return [];
     var nw = nq.split(/[^a-z0-9\u0900-\u0dff]+/).filter(function (w) { return w.length > 1 && !/^(my|the|to|an|of|for|on|in|is|it|how|do|can|want|me|and|with|from|please|new|add|get|see|show|open)$/.test(w); });
     if (nw.length === 1 && nw[0] !== nq) nw.push(nw[0]);   // "my backup" asks for backup
@@ -22767,7 +22787,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var seen = {};
     var add = function (gi, t, sub, go, run, also) {   // also: hidden words that match but are never shown
       var fs = [norm(t), norm(sub), also ? norm(also) : ""], best = function (w) { return Math.max(scoreField(fs[0], w), scoreField(fs[1], w), scoreField(fs[2], w)); };
-      var sc = best(nq);
+      var sc = gi === 0 && t === meant ? 9 : best(nq);
       if (!sc && nw.length > 1) {   // a few words together ("lost my phone"): every one that carries meaning must be found
         var each = nw.map(best); sc = Math.min.apply(null, each) ? Math.min.apply(null, each) - 0.5 : 0;
       }
@@ -22798,6 +22818,10 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       act("Vaccine plan", "Each child\u2019s vaccines, with dates", "gmVaxOpen", "vaccine vaccination vaccines immunisation immunization polio bcg measles hpv child baby kids tika teeka schedule");
       act("Family checklist", "IDs, schemes, vaccines and pensions, for each person", "gmVitalOpen", "aadhaar pan senior citizen scheme pension jeevan pramaan life certificate vaccine vaccination polio baby child sukanya ssy ppf cibil credit score nominee doctor ca lawyer parents family member");
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
+      act("Update my numbers", "Your pay, spending and savings", "gmNumsOpen", "salary income take home pay spending expenses savings net worth update change numbers");
+      act("Help now", "Numbers to call, one tap each", "gmHelpNow", "emergency police fire ambulance helpline danger suicide 112 1930 181 1098 14416 14567 women child elder crisis");
+      act("Photo or signature to a form\u2019s size", "The exact KB and pixels it asks for", "gmDocFit", "photo size resize kb pixels signature upload exam form compress smaller image picture");
+      act("My insurance", "Life, health and accident cover, and what is missing", "gmCoverOpen", "term plan term insurance life cover life insurance health insurance mediclaim family floater super top-up accident policy sum assured");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
       act("Presence", "How you look, speak, write and carry yourself: two minutes a day", "gmPresence", "personality development grooming etiquette manners speaking voice posture walk communication presentation interview skin glow face dress clothes confidence table dining diplomatic listening soft skills");
@@ -25924,8 +25948,19 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     blood: [["CBC", "blood count"], ["Lipid profile, fasting", "cholesterol"], ["HbA1c", "sugar over three months"], ["TSH", "thyroid"], ["Vitamin D (25-OH)", ""], ["Vitamin B12", ""], ["LFT", "liver"], ["KFT", "kidneys; some labs say RFT"]],
     parents: [["HbA1c", "sugar over three months"], ["ECG", "heart tracing"], ["DEXA scan", "bone density, for a mother"], ["Eye check", "cataract and glaucoma"], ["Echo or TMT", "the heart, from 60 if the doctor asks"]]
   };
+  // The same for the Playbook (owner 2027-01-01): the steps speak plainly, and the exact term to use with a bank, an adviser or a tax filer is one tap away, as they write it.
+  // [term, what it means, true only in India]. Checked 2027-01-01: Income-tax Act 2025 (house loan interest moved from section 24(b) to 22), the GST limits, SEBI's angel fund rules.
+  var EXACT_TERMS = {
+    1: [["Sweep-in FD", "a fixed deposit that opens by itself for part of your emergency money", 1], ["Liquid fund", "a fund that usually pays out in a day, for another part", 1], ["Avalanche method", "the costliest loan first"], ["Pure term plan", "life cover only, no investing"], ["Family floater", "one health policy for the whole family", 1], ["Super top-up", "extra health cover above that policy", 1], ["Personal accident cover", "pays if an injury stops your work"], ["Nominee", "the person named on an account or a policy"], ["Will with a guardian clause", "says who cares for the children"]],
+    2: [["50/30/20 rule", "needs, wants, savings"], ["SIP", "a fixed sum invested every month", 1], ["Index fund, direct plan", "the whole market, at the lowest cost", 1], ["110 minus your age", "a common rule for the share part, in percent"], ["Core and satellite", "one main fund, and at most one more"], ["Yearly rebalancing", "back to your own split, once a year"], ["Old or new tax regime", "compare both every April, for each earner", 1], ["NPS, employer\u2019s share", "ask if your employer adds to it", 1], ["Section 22, earlier 24(b)", "loan interest on a home you let out", 1]],
+    3: [["Skill audit", "what people already ask you to help with"], ["Paid pilot", "a small trial someone pays for"], ["Outside work approval", "a written yes from your employer"], ["Productised service", "one fixed package at one price"]],
+    4: [["SOP", "how a job is done, written down once"], ["Revenue, pipeline, hours", "the three numbers to watch each week"], ["GST registration", "most states: from \u20b920 lakh a year for services, \u20b940 lakh for goods. Check first", 1], ["Advance tax", "paid in June, September, December and March", 1]],
+    5: [["Accredited investor", "what SEBI now asks of people who join an angel fund", 1], ["Angel network or syndicate", "a group that chooses companies together"], ["Power law", "one or two companies pay for all the rest"], ["Position limit, 2%", "the most to put in any one experiment"], ["Drawdown limit, 10%", "the fall at which you stop, decided before you start"], ["Decision journal", "why you bought, read again every three months"]]
+  };
+  function termList(l) { return '<ul>' + l.map(function (t) { return '<li><b translate="no">' + t[0] + '</b>' + (t[1] ? '<span>' + t[1] + '</span>' : '') + '</li>'; }).join("") + '</ul>'; }
+  window.gmTermsHTML = function (n, india) { return EXACT_TERMS[n] ? '<details class="gm-lab gm-terms"><summary>The exact terms</summary>' + termList(EXACT_TERMS[n].filter(function (t) { return india || !t[2]; })) + '</details>' : ""; };
   window.gmLabHTML = function (k) {
-    return '<div class="gm-lab"><b>' + (k === "blood" ? "Ask the lab for" : "Tests to ask for") + '</b><ul>' + LAB[k].map(function (t) { return '<li><b translate="no">' + t[0] + '</b>' + (t[1] ? '<span>' + t[1] + '</span>' : '') + '</li>'; }).join("") + '</ul><button type="button" class="btn-sm" data-gm="gmLabSend" data-arg="' + k + '">Send this list</button></div>';
+    return '<div class="gm-lab"><b>' + (k === "blood" ? "Ask the lab for" : "Tests to ask for") + '</b>' + termList(LAB[k]) + '<button type="button" class="btn-sm" data-gm="gmLabSend" data-arg="' + k + '">Send this list</button></div>';
   };
   window.gmLabSend = function (k) {
     if (!LAB[k]) return; var t = "Tests I would like to book. Please tell me the price, and if you collect at home:\n" + LAB[k].map(function (x, i) { return (i + 1) + ". " + x[0] + (x[1] ? " (" + x[1] + ")" : ""); }).join("\n");
@@ -26598,7 +26633,7 @@ function renderPlaybook(){
   return body.replace(/(<\/div>)([^<]*\u00B7[^<]*)/g,function(m,d,txt){
    var it=txt.split(/\s+\u00B7\s+/).map(function(x){return x.trim();}).filter(Boolean);
    return (it.length<2||it.some(function(x){return x.length<20;}))?m:d+'<ul class="pb-list">'+it.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'; }); }
- function sec(n,t,body){ body=pbList(body); return '<details class="okr-card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;font-size:16px;color:var(--text)">'+n+'. '+t+'</summary><div style="font-size:15px;line-height:1.6;color:var(--text);margin-top:8px">'+body+'</div></details>'; }
+ function sec(n,t,body){ body=pbList(body)+(window.gmTermsHTML?gmTermsHTML(n,IN):''); return '<details class="okr-card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;font-size:16px;color:var(--text)">'+n+'. '+t+'</summary><div style="font-size:15px;line-height:1.6;color:var(--text);margin-top:8px">'+body+'</div></details>'; }
  function h(t){ return '<div style="font-weight:800;color:var(--gold);margin:10px 0 2px;font-size:14px">'+t+'</div>'; }
  function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }   // a loan's name is typed by the person
  function fin(v){ return (typeof v==="number") && isFinite(v) && v>0; }
@@ -26664,11 +26699,11 @@ function renderPlaybook(){
 
  x+=sec(1,'Be safe: what could ruin you, first',
   h('Emergency money'+(fin(efTarget)?': '+M(efTarget):''))+'Six months of costs. Three are enough with two steady incomes. Build it one month at a time, and keep it where you can take it out the same day or the next. Use it for four things only: a lost job, a medical bill, an urgent family need, or a gap in pay longer than two months.'
-  +h('Loans that cost 9% a year or more')+(hiLoans.length? 'Pay the most costly first, and the least you must on the rest:<br>'+hiLoans.sort(function(a,b){return b.rate-a.rate;}).map(function(l){return '\u2022 '+esc(l.type||'Loan')+' @ '+esc(l.rate)+'%: '+M(+l.remaining);}).join('<br>') : 'You have none. A cheaper loan is rarely worth hurrying.'+(IN?' For a home you let out, count the tax you save on the interest before you pay early.':''))
+  +h('Loans that cost 9% a year or more')+(hiLoans.length? 'Pay the most costly first, and the least you must on the rest:<br>'+hiLoans.sort(function(a,b){return b.rate-a.rate;}).map(function(l){return '\u2022 '+esc(l.type||'Loan')+' @ '+esc(l.rate)+'%: '+M(+l.remaining);}).join('<br>') : '<span>You have none. A cheaper loan is rarely worth hurrying.</span>'+(IN?' <span>For a home you let out, count the tax you save on the interest before you pay early.</span>':''))
   +h('Insurance')+'\u2460 Life cover'+(fin(coverLo)&&fin(coverHi)?' of '+M(coverLo)+' to '+M(coverHi):' of 10 to 15 years of pay')+': plain cover, never mixed with investing \u2461 Health cover for the whole family, with a large top-up: it is the cheapest cover for the money \u2462 Accident cover if you ride or drive every day \u2463 A named person on every account, and a signed will that says who cares for the children');
 
  x+=sec(2,'Save first, then spend',
-  h('Save a fifth of your pay')+'A common start: half for needs, three tenths for wants, a fifth saved. You save '+(srate!==null?M(MV&&MV.known?MV.save:net-exp)+' a month, '+srate+'% now (gate 20%: past it, step 3 opens)':sUnknown?'an amount not known yet':'an amount we do not know yet')+'. Let the money leave your account by itself, a day or two after payday.'
+  h('Save a fifth of your pay')+'<span>A common start: half for needs, three tenths for wants, a fifth saved.</span> <span>You save '+(srate!==null?M(MV&&MV.known?MV.save:net-exp)+' a month, '+srate+'% now (gate 20%: past it, step 3 opens)':sUnknown?'an amount not known yet':'an amount we do not know yet')+'.</span> <span>Let the money leave your account by itself, a day or two after payday.</span>'
   +h('Where it goes')+'Most people do well with one low-cost fund that holds the whole market, kept for ten years or more. The younger you are, the more of it can be in shares. Put it back in balance once a year, no more. Before you add a fund, drop one.'
   +h('Tax, in one sitting a year')+(IN?'Compare the old and the new tax rules for each earner \u00B7 Take everything your employer adds to your pension: it is free money \u00B7 Keep rent, loan and saving papers in one folder as they come':'Take everything your employer adds to your pension: it is free money \u00B7 Keep rent, loan and saving papers in one folder as they come'));
 
@@ -26687,7 +26722,7 @@ function renderPlaybook(){
 
  x+=sec(5,'Grow, with money you can afford to lose',
   h('When')+'Only once you are on the way to the amount that makes work a choice'+(fin(fire)?' ('+M(fire)+')':'')+'. This money can go to zero, and your family\u2019s plan must not notice. Keep all of it under a tenth of what you invest.'
-  +h('Young companies')+'Most give back nothing, and one or two pay for all the rest. So put small sums into 20 to 30 of them over years, never a large sum into three. Expect to wait 7 to 10 years. Begin in a group with others who have done it. '+(IN?'India has its own rules on who may join and how much: read SEBI\u2019s current ones first.':'Read your regulator\u2019s rules on who may join first.')
+  +h('Young companies')+'<span>Most give back nothing, and one or two pay for all the rest. So put small sums into 20 to 30 of them over years, never a large sum into three. Expect to wait 7 to 10 years. Begin in a group with others who have done it.</span> <span>'+(IN?'India has its own rules on who may join and how much: read SEBI\u2019s current ones first.':'Read your regulator\u2019s rules on who may join first.')+'</span>'
   +h('AI helps you read, you decide')+'Let it sort, sum up and question your plan. You say yes to every purchase yourself \u00B7 Keep any experiment tiny, and write down beforehand when you will stop \u00B7 Write down why you decided, and read it again every three months');
 
  x+='<div class="info" style="margin-top:6px">Do only the next step. The ones before it need a look now and then; the ones after it can wait.</div>';

@@ -1,0 +1,1 @@
+**Everyday words find the right thing first, and help has real numbers:** “add a child”, “change my pay”, “pin” or “term plan” now give the right answer on top; “spent 450 on lunch” logs the spend in one tap; and “Help now” lists India’s own numbers (112, 1930, 14416 and more), one tap each. Ten everyday jobs are held to one or two taps.

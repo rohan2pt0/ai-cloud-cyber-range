@@ -16,11 +16,12 @@
 
   // How much picture this device can carry: "lite" halves it in memory, "hi" fetches the sharper one. Pure.
   I.tier = function (d) {
-    d = d || {}; if (d.save || /(^|-)2g|^3g/.test(d.net || "")) return d.mem && d.mem <= 2 ? "lite" : "std";
+    d = d || {}; if (d.tv) return "lite"; if (d.save || /(^|-)2g|^3g/.test(d.net || "")) return d.mem && d.mem <= 2 ? "lite" : "std";
     if ((d.mem && d.mem <= 2) || (d.cores && d.cores <= 2)) return "lite";
     if ((d.mem ? d.mem >= 6 : true) && d.cores >= 6 && (d.px || 0) >= 800) return "hi"; return "std";
   };
-  I.device = function () { var c = navigator.connection || {}; return { mem: navigator.deviceMemory, cores: navigator.hardwareConcurrency, save: !!c.saveData, net: c.effectiveType, px: Math.min(innerWidth, innerHeight) * (window.devicePixelRatio || 1) }; };
+  I.TV = /Tizen|SMART-TV|SmartTV|Web0S|BRAVIA|GoogleTV|AFT[A-Z]/i;   // a TV: a large picture and a small engine, whatever it says of itself
+  I.device = function () { var c = navigator.connection || {}; return { tv: I.TV.test(navigator.userAgent), mem: navigator.deviceMemory, cores: navigator.hardwareConcurrency, save: !!c.saveData, net: c.effectiveType, px: Math.min(innerWidth, innerHeight) * (window.devicePixelRatio || 1) }; };
 
   // Him in the person's own room: "webxr" (Android: the browser's own room view, inside this app, so the voice and the count go on),
   // "quicklook" (iPhone, iPad: Apple's viewer), or "" (none). Google's Scene Viewer is not used: in 2026 the Google app closes it as it opens.
