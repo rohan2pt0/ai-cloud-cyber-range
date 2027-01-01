@@ -1,0 +1,1 @@
+The filmed interview has a Mirror, off until tapped: after an answer you see your own face with your lips traced, the sound of your answer with its pauses, and one thing to change. All on your device; nothing is recorded, kept or sent.
