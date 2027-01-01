@@ -25885,6 +25885,19 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   var _doc = null, _sg = null;
   window.gmDocSave = function () { if (!_doc) return; var a = document.createElement("a"); a.href = URL.createObjectURL(_doc.blob); a.download = _doc.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000); };
+  // The names a pathology lab knows (owner 2027-01-01: "Earlier test names were precise which i can tell pathology lab"): the plain sentence says what is looked at, this says
+  // what to ask for. The names stay as a lab writes them in every language; the list that is sent names nobody.
+  var LAB = {
+    blood: [["CBC", "blood count"], ["Lipid profile, fasting", "cholesterol"], ["HbA1c", "sugar over three months"], ["TSH", "thyroid"], ["Vitamin D (25-OH)", ""], ["Vitamin B12", ""], ["LFT", "liver"], ["KFT", "kidneys; some labs say RFT"]],
+    parents: [["HbA1c", "sugar over three months"], ["ECG", "heart tracing"], ["DEXA scan", "bone density, for a mother"], ["Eye check", "cataract and glaucoma"], ["Echo or TMT", "the heart, from 60 if the doctor asks"]]
+  };
+  window.gmLabHTML = function (k) {
+    return '<div class="gm-lab"><b>' + (k === "blood" ? "Ask the lab for" : "Tests to ask for") + '</b><ul>' + LAB[k].map(function (t) { return '<li><b translate="no">' + t[0] + '</b>' + (t[1] ? '<span>' + t[1] + '</span>' : '') + '</li>'; }).join("") + '</ul><button type="button" class="btn-sm" data-gm="gmLabSend" data-arg="' + k + '">Send this list</button></div>';
+  };
+  window.gmLabSend = function (k) {
+    if (!LAB[k]) return; var t = "Tests I would like to book. Please tell me the price, and if you collect at home:\n" + LAB[k].map(function (x, i) { return (i + 1) + ". " + x[0] + (x[1] ? " (" + x[1] + ")" : ""); }).join("\n");
+    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }); } catch (e) { /* no clipboard here: the list is on the screen */ }
+  };
   window.gmDocShare = function () { if (_doc) navigator.share({ files: [new File([_doc.blob], _doc.name, { type: _doc.blob.type })] }).catch(function () {}); };
   // Share safely (the door's own page, /send/): the paper is handed over on this device, marked and locked there. Only where the own door is.
   window.gmAtDoor = function () { return /(^|; )sx_door=1(;|$)/.test(document.cookie); };
