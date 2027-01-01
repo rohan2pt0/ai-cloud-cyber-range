@@ -33,7 +33,7 @@
       var r = el("div", "sx-row"), t = el("div"), x = el("button", "btn quiet", "Remove"); x.type = "button"; x.setAttribute("aria-label", "Remove " + nice(s.name));
       t.appendChild(el("b", null, nice(s.name))); t.appendChild(el("span", null, (s.last4 ? "ends " + s.last4 + " \u00b7 " : "") + "saved " + s.day));
       x.addEventListener("click", function () {
-        if (x.textContent === "Remove") { x.textContent = "Tap again to remove"; setTimeout(function () { x.textContent = "Remove"; }, 4000); return; }
+        if (x.textContent === "Remove") { x.textContent = "Tap again. It cannot come back"; setTimeout(function () { x.textContent = "Remove"; }, 4000); return; }
         call({ do: "remove", name: s.name }).then(load).then(function () { say(nice(s.name) + " is removed."); }).catch(fail);
       });
       r.appendChild(t); r.appendChild(x); list.appendChild(r);

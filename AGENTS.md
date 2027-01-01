@@ -120,6 +120,10 @@ The principles behind it:
   how often it is used. Safe and frequent (save a backup, tick a habit): one tap, in plain sight, the default. Rare: folded under one line.
   Irreversible (erase, overwrite, a readable copy of private data): away from the daily path and the safe buttons, never a primary, says
   what will be lost, offers the safe step first, and needs a typed confirmation. `guiding-map/tests/test46.js` holds it on the Life OS.
+  **And a way back, always (owner, 2026-12-31):** a tap made only to see what something is must lose nothing. Small removals: one tap through
+  `gmTake(label, keys, act)`, which shows Undo and keeps the piece seven days in Recently removed. Costly or unclear ones: `gmAskFirst` says what it is,
+  what goes and what stays, and the main button keeps it. Final ones: a typed word. Name a menu row for the thing, never for the damage. Each removal has
+  a line in `governance/removals.json`; `guiding-map/tests/test_undo_every_removal.js` fails on one that is missing or does not do what it says.
 - **Built for the world, at home in one place (`global-ready`, owner 2026-11-10):** SecuRAX launches for ultra-high-net-worth people
   worldwide, while the owner uses it at home first. So: every visible word goes through the catalog (`K.t` in the kit, its
   overlays for an edition's content); numbers, dates and money through `Intl` with the person's region; CSS uses logical

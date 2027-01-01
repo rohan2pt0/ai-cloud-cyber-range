@@ -1303,7 +1303,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     S_("gm_sync_cfg", { url: url, key: key, user: user });
     gmSyncInit(true); renderAll();
   };
-  window.gmSyncOff = function () { gmSnap("turned cross-device sync off"); localStorage.removeItem("gm_sync_cfg"); gmLiveStop(); renderAll(); };
+  window.gmSyncOff = function () { gmTake("Sync with your other devices", ["gm_sync_cfg"], function () { localStorage.removeItem("gm_sync_cfg"); }, { say: "Sync is off on this device" }); gmLiveStop(); renderAll(); };
 
   // Over HTTPS the sync address is this page's own origin (/sync is proxied by the Command Center's web server): sync.<domain>
   // is another origin, and the sync service allows no cross-site calls from the Life OS, so a phone given it never synced.
@@ -1338,7 +1338,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         + (c.access ? '<div class="info">Another device: open <b>' + esc(location.host) + '</b> there and sign in. It pairs itself.</div>'
           : '<button class="btn btn-p" data-sync-share data-gm="gmSyncShare">Add another device</button>'
             + '<div class="f-label" style="text-transform:none;letter-spacing:0;margin:6px 0 10px">Sends a link to your own phone, iPad or laptop (AirDrop, Nearby Share or a note to yourself). Opening it there turns sync on: nothing to type. It holds your sync key, so send it to no one else.</div>')
-        + sealSyncHTML() + '<button class="btn btn-s" data-gm="gmSyncOff">Turn sync off</button>';
+        + sealSyncHTML() + '<button class="btn btn-s" data-gm="gmAskFirst" data-arg="gmSyncOff">Turn sync off</button>';
     } else if (estateUp) {
       // only where this page's own address answered as a SecuRAX estate (gmEstateProbe): the address is then real, never invented
       h += moveHTML() + '<div class="info">This page comes from <b>your own SecuRAX estate</b>, so your devices can also stay in step through it, not a cloud service. '
@@ -2551,7 +2551,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     // every change says it landed (owner 2026-11-19: "I don't know whether what I enter is getting saved")
     if (typeof gmToast === "function") gmToast("Saved: " + x.name + (num(x.amt) ? " · " + rs(monthlyOf(x)) + " a month" : "") + (k === "kind" ? (x.kind === "want" ? " · could pause" : " · must pay") : ""));
   };
-  window.gmFixedDel = function (id) { S_("gm_fixed", fixedList().filter(function (y) { return y.id !== id; })); spendSync(); bustDerived(); renderAll(); };
+  window.gmFixedDel = function (id) { var x = fixedList().filter(function (y) { return y.id === id; })[0]; gmTake(x && (x.n || x.name) || "A fixed cost", ["gm_fixed"], function () { S_("gm_fixed", fixedList().filter(function (y) { return y.id !== id; })); }); spendSync(); bustDerived(); renderAll(); };
   (function spendStyle() {
     var css = ".gm-rs{background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}.gm-rs .gm-rs-h{font-size:15px;font-weight:700;line-height:1.5}"
       + ".gm-rs-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:var(--cardAlt,var(--border))}.gm-rs-bar i{display:block;min-width:0}"
@@ -3437,7 +3437,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmPropDel = function (i) {
     var p = props();
     gmSnap("removed the property \u201c" + ((p[i] && p[i].n) || "untitled") + "\u201d");
-    p.splice(i, 1); S_("gm_props", p); renderAll();
+    gmTake((p[i] && p[i].n) || "A property", ["gm_props"], function () { p.splice(i, 1); S_("gm_props", p); }); renderAll();
   };
   var PROP_RULES = {
     val: { min: 0, max: 100000, lakh: true }, loan: { min: 0, max: 100000, lakh: true },
@@ -5110,7 +5110,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     else if (k === "emp") p.emp = v ? 1 : ""; else p[k] = mhSet(v) ? mhN(v, 0, 1e11) : "";
     delete p.ex; mhSave(s, "Saved.");
   };
-  window.gmMhDel = function (kind, i) { var s = mhState(); if (!Array.isArray(s[kind]) || !s[kind][i]) return; s[kind].splice(i, 1); mhSave(s, "Removed."); };
+  window.gmMhDel = function (kind, i) { var s = mhState(); if (!Array.isArray(s[kind]) || !s[kind][i]) return; var x = s[kind][i], n = String(x.name || x.n || x.label || "").trim(); gmTake(n || (kind === "funds" ? "A fund" : "A policy"), [MH_K], function () { s[kind].splice(i, 1); mhSave(s, ""); }); };
   window.gmMhAddFund = function () { var s = mhState(); s.funds.push({ name: "", value: "", plan: "" }); mhSave(s, ""); };
   window.gmMhSetF = function (i, k, v) {
     var s = mhState(), f = s.funds[i]; if (!f || ["name", "value", "plan"].indexOf(k) < 0) return;
@@ -5182,7 +5182,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (!n || !(m >= 1 && m <= 12) || !(d >= 1 && d <= new Date(2024, m, 0).getDate())) return false;
     var a = gmPeople(); if (a.length >= 40) return false; a.push({ n: n, m: m, d: d }); S_("gm_people", a); return true;
   };
-  window.gmPeopleDel = function (i) { var a = gmPeople(); a.splice(i, 1); S_("gm_people", a); if (typeof renderAll === "function") renderAll(); };
+  window.gmPeopleDel = function (i) { var a = gmPeople(); gmTake(a[i] && a[i].n || a[i] && a[i].name || "A person", ["gm_people"], function () { a.splice(i, 1); S_("gm_people", a); }); if (typeof renderAll === "function") renderAll(); };
   window.gmPeopleSave = function () {
     var v = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
     var who = String(v("gmPplN")).trim().slice(0, 40);
@@ -7974,7 +7974,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (document.visibilityState === "visible") gmOdSync();
     }, 60000);
   };
-  window.gmOdSyncOff = function () { localStorage.removeItem("gm_sync_od"); localStorage.removeItem("gm_sync_odk"); renderAll(); };
+  window.gmOdSyncOff = function () { gmTake("OneDrive sync on this device", ["gm_sync_od", "gm_sync_odk"], function () { localStorage.removeItem("gm_sync_od"); localStorage.removeItem("gm_sync_odk"); }, { mins: 30, say: "OneDrive sync is off on this device" }); renderAll(); };
 
   /* ═══ Add a device by scanning (owner 2026-12-09; friction sync-paste-key; threat model sync-join) ═══
      A device with OneDrive sync on seals its sync key under a fresh one-time code (80 bits, the move's PBKDF2 and AES-GCM) and
@@ -8124,7 +8124,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         + 'Backups go to a private app folder in OneDrive that only this app can see, not your general Documents.</div>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
         + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmMsPull">Refresh now</button>'
-        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmMsOff">Disconnect</button></div>'
+        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmAskFirst" data-arg="gmMsOff">Disconnect</button></div>'
         + window.gmOnHTML();
       if (G("gm_sync_od", null)) {
         var odl = G("gm_sync_od_last", null), odf = G("gm_sync_od_fails", 0);
@@ -8132,7 +8132,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
           + (odl ? 'Last sync ' + esc(odl) + '.' : 'Not synced yet.') + (odf ? ' <b style="color:var(--red)">' + gmN(odf, "failed attempt") + ': ' + esc(G("gm_sync_od_err", "")) + '</b>' : '') + '</div>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-onclick="gmOdSyncShow()">Sync now</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-sync-add data-gm="gmSyncAddDevice">Add a device</button>'
-          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmOdSyncOff">Stop OneDrive sync on this device</button></div>';
+          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmAskFirst" data-arg="gmOdSyncOff">Stop OneDrive sync on this device</button></div>';
       } else {
         // own sync first (queue sovereign-fewer-parts): with a machine of your own in step, OneDrive is a spare route under one line, never the advice
         if (cfg()) h += '<details class="ms-own" id="odSpare" style="margin-top:10px"><summary>A spare route through OneDrive (optional)</summary><div class="info">Your devices already stay in step through your own machine. This is only for the days it is off.</div>';
@@ -8984,6 +8984,113 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     bustDerived();
     renderAll();
   };
+  /* ── Nothing goes for good by accident (owner 2026-12-31: "I clicked on it accidentally, I wished to check what it is") ──
+     Friction grows with what a tap can cost, and a way back stays open. Every removal is listed in governance/removals.json with its level:
+       undo   small and easy to put back: one tap, then Undo, and seven days in "Recently removed";
+       ask    costly to redo, or hard to understand from its name: gmAskFirst says what it is, what goes and what stays, and the main button keeps it;
+       typed  cannot come back: a typed word, with a copy offered first.
+     What is kept is only the piece that went, on this device (gm_undo...: never synced, backed up or moved), so a later edit elsewhere survives an undo. */
+  var TK = "gm_undo_kept", TK_DAYS = 7, TK_MAX = 30, TK_ROOM = 200000;
+  function tkSame(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function tkObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  // the difference one action made: { a: items gone, r: items come } for a list, { o: per key } for a record, { v, n } for a value
+  function tkDiff(was, now) {
+    if (Array.isArray(was) && Array.isArray(now)) {
+      var left = now.map(function (x) { return JSON.stringify(x); }), gone = [];
+      was.forEach(function (x, i) { var k = left.indexOf(JSON.stringify(x)); if (k < 0) gone.push([i, x]); else left.splice(k, 1); });
+      return { a: gone, r: left };
+    }
+    if (tkObj(was) && tkObj(now)) {
+      var o = {};
+      Object.keys(was).forEach(function (k) { if (!own(now, k)) o[k] = { g: was[k] }; else if (!tkSame(was[k], now[k])) o[k] = tkDiff(was[k], now[k]); });
+      Object.keys(now).forEach(function (k) { if (!own(was, k)) o[k] = { c: now[k] }; });
+      return { o: o };
+    }
+    return { v: was, n: now };
+  }
+  function tkBack(cur, d) {
+    if (d.a) {
+      if (!Array.isArray(cur)) return cur; var out = cur.slice();
+      d.r.forEach(function (j) { for (var i = 0; i < out.length; i++) if (JSON.stringify(out[i]) === j) { out.splice(i, 1); return; } });
+      d.a.forEach(function (p) {
+        var x = p[1], at = -1; out.forEach(function (y, i) { if (tkSame(x, y) || tkObj(x) && tkObj(y) && x.id !== undefined && x.id === y.id) at = i; });
+        if (at < 0) out.splice(Math.min(p[0], out.length), 0, x);                       // already there again, or changed since: the newer one stays
+      });
+      return out;
+    }
+    if (d.o) {
+      if (!tkObj(cur)) return cur; var r = Object.assign({}, cur);
+      Object.keys(d.o).forEach(function (k) {
+        var e = d.o[k];
+        if (own(e, "g")) { if (!own(r, k)) r[k] = e.g; } else if (own(e, "c")) { if (own(r, k) && tkSame(r[k], e.c)) delete r[k]; } else if (own(r, k)) r[k] = tkBack(r[k], e);
+      });
+      return r;
+    }
+    return tkSame(cur, d.n) ? d.v : cur;
+  }
+  function tkRead(keys) { var o = {}; keys.forEach(function (k) { var s = localStorage.getItem(k); if (s !== null) try { o[k] = JSON.parse(s); } catch (e) { /* not a record */ } }); return o; }
+  // What a device still has to do when the way back closes: only for things too large to keep twice.
+  var TK_LATE = { ears: function () { if (!Object.keys(earsHere()).length) import("./hear/hear.js").then(function (m) { return m.forget(); }).catch(function () { /* the files stay until the next time */ }); } };
+  function tkList() { var a = G(TK, []); return Array.isArray(a) ? a.filter(function (x) { return x && x.d && x.d.o; }) : []; }
+  function tkSave(a) {
+    while (a.length > TK_MAX || a.length > 1 && JSON.stringify(a).length > TK_ROOM) { var x = a.pop(); if (TK_LATE[x.late]) TK_LATE[x.late](); }
+    try { if (a.length) _set0(TK, JSON.stringify(a)); else localStorage.removeItem(TK); return true; } catch (e) { return false; }   // no room: the action still counts, as with gm_undo
+  }
+  function tkSweep() { var a = tkList(), keep = a.filter(function (x) { return x.until > Date.now(); }); if (keep.length === a.length) return; a.forEach(function (x) { if (keep.indexOf(x) < 0 && TK_LATE[x.late]) TK_LATE[x.late](); }); tkSave(keep); }
+  setTimeout(tkSweep, 15000);
+  // gmTake("the card X", ["gm_cards"], act): does it, keeps what went, and says so with Undo beside it. opts: { mins, late, say }
+  window.gmTake = function (label, keys, act, opts) {
+    opts = opts || {}; var was = tkRead(keys), out = act(), d = tkDiff(was, tkRead(keys)); if (!Object.keys(d.o).length) return out;
+    var e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), until: Date.now() + (opts.mins || TK_DAYS * 1440) * 60000, label: String(label).slice(0, 90), d: d }; if (opts.late) e.late = opts.late;
+    tkSave([e].concat(tkList()));
+    gmToastUndo(opts.say || "Removed", function () { window.gmPutBack(e.id); }, opts.say ? "" : e.label);
+    return out;
+  };
+  window.gmPutBack = function (id) {
+    var a = tkList(), e = a.filter(function (x) { return x.id === id; })[0]; if (!e || e.until < Date.now()) { tkSweep(); gmToast("That can no longer be put back."); return false; }
+    var keys = Object.keys(e.d.o), cur = tkRead(keys), next = tkBack(cur, e.d);
+    keys.forEach(function (k) { if (!own(next, k)) localStorage.removeItem(k); else if (!tkSame(cur[k], next[k])) localStorage.setItem(k, JSON.stringify(next[k])); });
+    tkSave(a.filter(function (x) { return x !== e; }));
+    // goals and the profile live in memory too
+    try { if (window.load) { if (own(e.d.o, "sovS")) window.S = window.load("sovS") || window.S; if (own(e.d.o, "sovP")) window.P = window.load("sovP") || window.P; } } catch (x) { /* the stored copy is right */ }
+    bustDerived(); if (document.getElementById("gmTakenList")) window.gmTakenOpen(); renderAll(); gmToast("Put back."); return true;
+  };
+  window.gmTakenGone = function (id) { var one = tkList().filter(function (x) { return x.id === id; })[0]; if (one) gmConfirm("Remove <b>" + esc(one.label) + "</b> for good? It cannot be put back after this.", function () { tkGone(id); }); };
+  function tkGone(id) { var a = tkList(); a.forEach(function (x) { if (x.id === id && TK_LATE[x.late]) TK_LATE[x.late](); }); tkSave(a.filter(function (x) { return x.id !== id; })); window.gmTakenOpen(); }
+  window.gmTakenCount = function () { return tkList().filter(function (x) { return x.until > Date.now(); }).length; };
+  window.gmTakenOpen = function () {
+    tkSweep(); var a = tkList();
+    gmSheet('<div class="sx-sheet-t">Recently removed</div><p style="margin:0 0 8px;font-size:16px;line-height:1.5">' + (a.length ? "Kept on this device only, for up to seven days." : "Nothing here. What you remove waits here for seven days.") + '</p><ul id="gmTakenList" style="list-style:none;margin:0;padding:0">'
+      + a.map(function (x) {
+        var left = Math.max(1, Math.ceil((x.until - Date.now()) / 86400000));
+        return '<li style="padding:10px 0;border-bottom:1px solid var(--border)"><div style="font-size:16px;line-height:1.45">' + esc(x.label) + '</div><div style="font-size:14px;color:var(--muted)">' + (x.until - x.at < 86400000 ? "Goes today" : left === 1 ? "1 day left" : left + " days left") + '</div>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-s" style="min-height:44px" data-gm="gmPutBack" data-arg="' + esc(x.id) + '">Put it back</button>'
+          + '<button type="button" class="gm-quiet" style="min-height:44px" data-gm="gmTakenGone" data-arg="' + esc(x.id) + '">Remove for good</button></div></li>';
+      }).join("") + '</ul>', { label: "Recently removed" });
+  };
+  // The same quiet message as gmToast, with one button that stays long enough to be reached.
+  window.gmToastUndo = function (say, back, what) {
+    gmToast(say); var t = document.getElementById("gmToast"); if (!t) return; t.id = "gmToastUndo"; var old = document.querySelectorAll("#gmToastUndo"); if (old.length > 1) old[0].remove();
+    t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.style.display = "flex"; t.style.alignItems = "center"; t.style.gap = "6px"; t.style.fontSize = "15px"; t.style.padding = "4px 6px 4px 16px"; t.style.textAlign = "start"; t.style.width = "max-content";
+    if (what) { t.textContent = ""; var s1 = document.createElement("span"), s2 = document.createElement("b"); s1.textContent = say; s2.textContent = what; s2.style.cssText = "font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw"; t.appendChild(s1); t.appendChild(s2); }
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "Undo"; b.style.cssText = "background:none;border:0;box-shadow:none;color:#f3d991;font:inherit;font-weight:700;min-width:56px;min-height:44px;cursor:pointer";
+    b.addEventListener("click", function () { t.remove(); back(); }); t.appendChild(b); setTimeout(function () { t.remove(); }, 10000);
+  };
+  // Before anything that costs something to redo: what it is, what goes, what stays, and how it comes back. The main button changes nothing.
+  var ASK = {
+    gmEarsForget: ["Speaking on this device", "This file turns your voice into words here, with no internet, so your voice never leaves this device.", "Remove it and it frees about 34 MB. Your notes, your recordings and everything you wrote stay. You can take it back for seven days; after that it is fetched again the next time you speak.", "Remove the file", "Keep it"],
+    gmSyncOff: ["Stop syncing this device?", "This device stops sharing changes with your other devices.", "Everything on it stays, and so does the copy on your machine. You can undo this for seven days.", "Stop syncing", "Keep syncing"],
+    gmOdSyncOff: ["Stop OneDrive sync here?", "This device stops sharing changes with your other devices, and it forgets the key that opens the shared copy.", "Everything on it stays. You can undo this for thirty minutes; after that, join again by scanning from another device.", "Stop syncing", "Keep syncing"],
+    gmMsOff: ["Disconnect Microsoft?", "Your calendar, tasks, mail and notes from Microsoft leave this app, and OneDrive copies pause.", "Nothing is deleted at Microsoft. To come back, sign in again.", "Disconnect", "Stay connected"],
+    gmLmReset: ["Back to the normal order?", "What you moved, pinned or hid on your screens goes back to how it came.", "None of your data changes. You can undo this for seven days.", "Reset the order", "Keep my order"]
+  };
+  window.gmAskFirst = function (fn) {
+    var a = own(ASK, fn) && ASK[fn]; if (!a) return;
+    gmDlg('<div id="gmAskFirst" style="font-weight:700;font-size:18px;margin-bottom:8px">' + a[0] + '</div><p style="font-size:16px;line-height:1.5;margin:0 0 8px">' + a[1] + '</p><p style="font-size:16px;line-height:1.5;margin:0 0 14px">' + a[2] + '</p>'
+      + '<button type="button" class="btn btn-p" data-gm="gmClose">' + a[4] + '</button><button type="button" class="btn btn-s" id="gmAskGo" style="margin-top:8px">' + a[3] + '</button>');
+    document.getElementById("gmAskGo").addEventListener("click", function () { gmClose(); window[fn](); });
+  };
+
   function undoBar() { var s = window.gmSlipBar ? gmSlipBar() : ""; return (s || (window.gmHelpBar ? gmHelpBar() : "")) + undoLine(); }   // an entry to check comes before the undo line
   function undoLine() {
     var u = undoFresh(); if (!u) return "";
@@ -12301,7 +12408,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function personalFeedHTML() {
     if (!feedCfg()) return "";
     var b = '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm=';
-    return b + '"gmPersonalFeed">Copy my private dates link</button>' + (G(FEED_K, null) || G(FEED_OFF_K, null) ? b + '"gmPersonalFeedOff">Turn the private link off</button>' : "");
+    return b + '"gmPersonalFeed">Copy my private dates link</button>' + (G(FEED_K, null) || G(FEED_OFF_K, null) ? '<details class="gm-feed-off"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px">Turn the private link off</summary><p style="font-size:15px;line-height:1.5;margin:0 0 8px">Every calendar that follows the link stops getting your dates. The dates stay in this app. A new link will be a different one, so each calendar has to be given it again.</p>' + b + '"gmPersonalFeedOff">Turn it off</button></details>' : "");
   }
   window.gmPersonalFeedPublish = function () { return feedNext(feedPublish); };
   function feedPublish() {
@@ -13268,7 +13375,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmCarAdd = function () { var c = car(), IN = carIN(); c.offers.push({ name: "New option", ctc: 0, varPct: 0, basicPct: 40, pf: IN, grat: IN, health: true, mode: "salary", gates: {}, scores: {} }); carPut(c); renderAll(); };
   window.gmCarDel = function (i) {
     var c = car(), o = c.offers[i]; if (!o) return;
-    gmConfirm("Remove <b>" + esc(o.name || "this option") + "</b> from the comparison?", function () { var c2 = car(); c2.offers.splice(i, 1); carPut(c2); renderAll(); });
+    gmConfirm("Remove <b>" + esc(o.name || "this option") + "</b> from the comparison?", function () { gmTake(o.name || "An option", [CAR_K], function () { var c2 = car(); c2.offers.splice(i, 1); carPut(c2); }); renderAll(); });
   };
   window.gmCarDone = function (id) { var c = car(); if (c.done[id]) delete c.done[id]; else c.done[id] = ymd(); carPut(c); renderAll(); };
   window.gmCarGap = function (id) { var c = car(); c.gaps[id] = !c.gaps[id]; carPut(c); renderAll(); };
@@ -13318,7 +13425,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmCarFileSave = function () { var el = document.getElementById("gmCarFileEdit"); if (el) window.gmCarImport(el.value); };
   window.gmCarFileRemove = function () {
-    gmConfirm("Remove your career file from this device? Your ticks stay.", function () { var c = car(); delete c.file; carPut(c); renderAll(); });
+    gmConfirm("Remove your career file from this device? Your ticks stay.", function () { gmTake("Your career file", [CAR_K], function () { var c = car(); delete c.file; carPut(c); }); renderAll(); });
   };
 
   /* ---- view ---- */
@@ -13433,7 +13540,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmPackRemove = function () {
     if (!confirm("Remove your pack from this device? Your ticks stay, so adding it again picks up where you were.")) return;
-    localStorage.removeItem("gm_pack"); renderAll();
+    gmTake("Your pack", ["gm_pack"], function () { localStorage.removeItem("gm_pack"); }); renderAll();
   };
   window.gmPackTick = function (id, i) {
     var p = packGet(); if (!p) return;
@@ -14991,10 +15098,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   window.gmLmUsed = lmUsed;
   window.gmLmReset = function () {
-    var v = lm();
-    delete v.goals; delete v.pins; delete v.hidden; delete v.rows; v.from = ymd();
-    S_("gm_lm", v); S_("gm_more_order", {}); gmClose(); renderAll();
-    if (typeof gmToast === "function") gmToast("Back to the normal order.");
+    gmClose();
+    gmTake("Your own order of the screens", ["gm_lm", "gm_more_order"], function () { var v = lm(); delete v.goals; delete v.pins; delete v.hidden; delete v.rows; v.from = ymd(); S_("gm_lm", v); S_("gm_more_order", {}); }, { say: "Back to the normal order" });
+    renderAll();
   };
   if (typeof document !== "undefined") (function () {
     function target(e) {
@@ -15723,8 +15829,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + row(SXI.life, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
       + row(SXI.note, "PDF tools", "", "gmClose();gmDocs()")
       + (gmTheatre() ? row(SXI.film, "Theatre", "", "gmTheatreOpen()") : "")
-      + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmLmReset()") : "")
+      + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmAskFirst('gmLmReset')") : "")
       + (bkDue ? "" : row(SXI.save, "Save a copy", bkAge.replace(/^last /, ""), "gmClose();gmExportNow()"))
+      + (gmTakenCount() ? row(SXI.list, "Recently removed", String(gmTakenCount()), "gmTakenOpen()") : "")
       + '</div>'
       + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
       + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b></div><span class="sx-val">' + SXI.chev + '</span></summary>'
@@ -15740,7 +15847,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + (cfg() ? row(SXI.apps, "Sync", window.SXSealSync && SXSealSync.on() ? "sealed" : "", "gmClose();gmSyncOpen()") : "")
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
       + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
-      + (window.SXEars && SXEars.any() ? row(SXI.note, "Remove the language kept for speaking", "", "gmClose();gmEarsForget()") : "")
+      + (window.SXEars && SXEars.any() ? row(SXI.note, "Speaking on this device", "what it is", "gmClose();gmAskFirst('gmEarsForget')") : "")
       + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "gmSecondOpen()") : "")
       + '</div>'
@@ -16556,7 +16663,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     else { var n = w.split(/[\s,;]+/).filter(function (x) { return x.length > 1; }); if (!n.length) return gmToast("Type a word first"); var l = mine(), low = l.map(function (x) { return x.toLowerCase(); }); n.forEach(function (x) { if (low.indexOf(x.toLowerCase()) < 0) l.push(x); }); S_(WR_W, l.slice(-500)); }
     _wv = null; a.value = b.value = ""; wordsShow(); try { a.focus(); } catch (e) {}
   };
-  window.gmWordDel = function (id) { var k = String(id).slice(2); if (id[0] === "s") { var s = shorts(); delete s[k]; S_("gm_short", s); } else S_(WR_W, mine().filter(function (x) { return x !== k; })); _wv = null; wordsShow(); };
+  window.gmWordDel = function (id) { var k = String(id).slice(2); gmTake(k, ["gm_short", WR_W], function () { if (id[0] === "s") { var s = shorts(); delete s[k]; S_("gm_short", s); } else S_(WR_W, mine().filter(function (x) { return x !== k; })); }); _wv = null; wordsShow(); };
   /* Speak and it is typed (speak.js, fetched when tapped; threat model speak-and-type). Offered only where the person's own gateway has the model that hears,
      and never in sealed mode, where nothing may leave their machines. */
   var _hear = null;
@@ -16577,7 +16684,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         get: function (c, tell) { return mod().then(function (m) { return m.get(c, tell).then(function () { return Promise.all(Object.keys(l).map(function (k) { return m.has(k).then(function (y) { return y ? k : ""; }); })); }); }).then(function (a) { var o = {}; a.filter(Boolean).forEach(function (k) { o[k] = 1; }); S_("gm_ears", o); }); } };
     });
   }
-  window.gmEarsForget = function () { import("./hear/hear.js").then(function (m) { return m.forget(); }).then(function () { S_("gm_ears", {}); gmToast("Removed. It can be fetched again any time"); }).catch(function () { gmToast("It could not be removed just now. Nothing changed"); }); };
+  window.gmEarsForget = function () { gmTake("The file for speaking", ["gm_ears"], function () { S_("gm_ears", {}); }, { late: "ears" }); };   // the 34 MB leaves the device when the way back closes (TK_LATE), so Undo needs no connection
   // One bar for speaking, wherever words are wanted: `at` is what it stands before, `put` takes the words.
   function speakAt(at, put, file) {
     var go = function () {
@@ -16708,7 +16815,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmNoteDelete = function () {   // no question asked: one tap, and it can be taken back
     clearTimeout(_neT); var id = _neId, a = ibAll(), was = a.filter(function (x) { return ibSafe(x.id) === ibSafe(id); })[0];
     [document.getElementById("gmNoteTitle"), document.getElementById("gmNoteBody")].forEach(function (x) { if (x) x.value = ""; }); _cl = null; if (was) { gmSnap("deleted a note"); ibSave(a.filter(function (x) { return x !== was; })); _neId = null; }
-    window.gmNoteEditSave(); if (was) gmToast("Deleted. Undo is on Today.");
+    window.gmNoteEditSave(); if (was) gmToastUndo("Note deleted", function () { if ((G("gm_undo", null) || {}).label === "deleted a note") { window.gmUndo(); gmToast("Put back."); } else gmToast("That can no longer be put back."); });
   };
   window.gmNotePhoto = function () {   // a picture or a paper: its words land in this note, read on the device
     var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf,audio/*,.opus"; inp.style.display = "none"; document.body.appendChild(inp);
@@ -16899,7 +17006,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     _cl = null; neGrow(); if (bd) try { bd.focus(); } catch (e) {}
   }
   window.gmClTick = function (k) { if (!_cl || !_cl[k]) return; _cl[k].d = !_cl[k].d; clSync(); clRender(); };
-  window.gmClDel = function (k) { if (!_cl || !_cl[k]) return; _cl.splice(k, 1); if (!_cl.length) _cl = [{ t: "", d: false }]; clSync(); clRender(); };
+  window.gmClDel = function (k) { if (!_cl || !_cl[k]) return; var gone = _cl.splice(k, 1)[0], list = _cl; if (gone.t.trim()) gmToastUndo("Line removed", function () { if (_cl === list) { _cl.splice(Math.min(k, _cl.length), 0, gone); clSync(); clRender(); } }); if (!_cl.length) _cl = [{ t: "", d: false }]; clSync(); clRender(); };
   window.gmClAdd = function () { if (!_cl) return; var n = 0; _cl.forEach(function (i, k) { if (!i.d) n = k + 1; }); _cl.splice(n, 0, { t: "", d: false }); clSync(); clRender(n); };
   window.gmNoteChecklist = function () { if (!neEl()) return; if (_cl) clClose(); else clOpen(); };
   var _spCat = "";
@@ -17806,8 +17913,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (stillWaiting().length) window.gmStillWorthOpen();   // stay on the list until the last one is decided
   };
   window.gmStillWorthDrop = function (id) {
-    var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) { x.done = "dropped"; x.dropped = ymd(); } });
-    ibSave(a); if (typeof gmClose === "function") gmClose(); renderAll();
+    gmTake("Something you let go", ["gm_inbox"], function () { var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) { x.done = "dropped"; x.dropped = ymd(); } }); ibSave(a); }, { say: "Let go" }); if (typeof gmClose === "function") gmClose(); renderAll();
     if (stillWaiting().length) window.gmStillWorthOpen();   // stay on the list until the last one is decided
   };
   window.gmStillWorthRestore = function (id) {
@@ -20568,7 +20674,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (!n) { gmToast("Write each card as its name, a comma, then its statement day, e.g. HDFC Swiggy, 13"); return 0; }
     S_(CK, c); renderAll(); gmToast(n + " card" + (n > 1 ? "s" : "") + " added."); return n;
   };
-  window.gmCardsDel = function (id) { S_(CK, cards().filter(function (x) { return x.id !== id; })); renderAll(); };
+  window.gmCardsDel = function (id) { var c = cards().filter(function (x) { return x.id === id; })[0]; gmTake(c && c.name || "A card", [CK], function () { S_(CK, cards().filter(function (x) { return x.id !== id; })); }); renderAll(); };
   /* ── Savings levers: legitimate ways to cut costs and tax, run as a system ──
      The content lives in guiding-map/levers/levers.json (window.GM_LEVERS, inlined by build.js). Facts are read from what
      the app already knows (gm_facts, the profile, the Life Map's eldest parent); a missing fact is asked once, on the card,
@@ -20875,7 +20981,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var m = pfState(); m.ticks = (m.ticks && typeof m.ticks === "object") ? m.ticks : {};
     var t = Array.isArray(m.ticks[id]) ? m.ticks[id] : []; t[i] = !t[i]; m.ticks[id] = t; S_("gm_preflight", m); renderAll();
   };
-  window.gmPfReset = function (id) { var m = pfState(); if (m.ticks) delete m.ticks[id]; S_("gm_preflight", m); renderAll(); };
+  window.gmPfReset = function (id) { gmTake("Ticks on a checklist", ["gm_preflight"], function () { var m = pfState(); if (m.ticks) delete m.ticks[id]; S_("gm_preflight", m); }, { say: "Started again" }); renderAll(); };
   // Before a device leaves for good (queue old-device-hygiene): the same ticks in a sheet of its own, opened from Find anything, so no screen grows.
   window.gmOldDevice = function (i) {
     var c = (window.GM_COUNCIL || {}).device; if (!c) return; pfStyle();
@@ -25420,7 +25526,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   function moved(was) { var n = review(work()).score; toast(n > was ? "Saved. " + was + " \u2192 " + n + " of 100." : "Saved. " + n + " of 100."); }
   window.gmCvPost = function () { var el = document.getElementById("gmCvPost"), w = work(), v = el ? String(el.value).slice(0, 9000) : ""; if (v.trim().split(/\s+/).length < 25) return toast("Paste the whole job post, so there is enough to compare."); if (!window.gmCvAsks(v).length) return toast("No skills could be read in that. Paste the part that says what they ask for."); el.blur(); w.post = v; _open.cv = true; save(w); toast("Compared on this phone. Nothing was sent."); };
-  window.gmCvPostDrop = function () { var w = work(); delete w.post; _open.cv = true; save(w); };
+  window.gmCvPostDrop = function () { gmTake("The job post you pasted", [KEY], function () { var w = work(); delete w.post; _open.cv = true; save(w); }); };
   function fixHTML(f, first) {
     return '<div class="gm-cv-fix"><div class="gm-wk-m">' + esc(f.where) + '</div>' + (f.now && f.now !== f.draft ? '<blockquote>' + esc(clip(f.now, 320)) + '</blockquote>' : "") + '<p>' + esc(f.how) + '</p>'
       + (f.edit ? '<label class="gm-wk-l">Your new words<textarea id="gmCvFx-' + esc(f.id) + '" rows="' + (f.edit === "sum" || f.edit === "add" || f.edit === "skills" ? 4 : 3) + '">' + esc(f.draft || "") + '</textarea></label><div class="gm-wk-row">' + B("gmCvFix", f.id, "Save this line", first) + '</div>' : f.act ? '<div class="gm-wk-row">' + B("gmCvAct", f.id, f.act, first) + '</div>' : "") + '</div>';
