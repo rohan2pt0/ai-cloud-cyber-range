@@ -11,15 +11,16 @@ code once. Your private pages stay off the TV until you choose My SecuRAX there.
 
 ## Who chooses
 
-People who train India's civil servants read the papers all day and pick what matters. Newsrooms say what happened. `intel/newswatch.py` reads their public feeds every three hours
+People who train India's civil servants read the papers all day and pick what matters. Newsrooms say what happened. `intel/newswatch.py` reads ten of them in the morning, at noon and in the evening
 (`intel/news-feeds.json`) and counts who agrees.
 
 | Hand | Role |
 |---|---|
-| [Vajiram & Ravi](https://vajiramandravi.com/current-affairs/upsc-mains-current-affairs/), [ForumIAS](https://forumias.com/blog/), [Insights IAS](https://www.insightsonindia.com/) | picks |
-| [The Hindu](https://www.thehindu.com/), [The Indian Express](https://indianexpress.com/section/explained/), [BBC News](https://www.bbc.com/news/world) | reports |
+| [Vajiram & Ravi](https://vajiramandravi.com/current-affairs/upsc-mains-current-affairs/), [Vision IAS](https://visionias.in/current-affairs/news-today/), [Drishti IAS](https://www.drishtiias.com/current-affairs-news-analysis-editorials), [Next IAS](https://www.nextias.com/ca), [ForumIAS](https://forumias.com/blog/), [Insights IAS](https://www.insightsonindia.com/) | picks |
+| [The Hindu](https://www.thehindu.com/), [The Indian Express](https://indianexpress.com/section/explained/), [Mint](https://www.livemint.com/economy), [BBC News](https://www.bbc.com/news/world) | reports |
 
 - A story counts when a teacher picked it **or** two newsrooms report it. The more agree, the higher it stands.
+- Vision IAS and Drishti IAS publish no current feed, so their open page of the day is read, only for which stories they chose. A story only such a page names is not told.
 - At most five, and never more than two of one kind (India, the world, money, science). A quiet day has fewer.
 - A story you heard yesterday waits, unless more of them report it today.
 - `./securax news why` shows every story that was weighed and its score.
