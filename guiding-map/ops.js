@@ -10019,16 +10019,27 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     c._id = id; c._m = M; c._img = img; c._say = say; stage.textContent = ""; stage.appendChild(c); stage.appendChild(say); stage.classList.add("gm-mv-on"); if (box) { box.classList.add("gm-mv-box"); stage.after(feel); }
     mvDraw(c, 0); return c;
   };
+  // The card shows the filmed trainer the person chose, the working muscles lit (owner 2027-01-01). drawn(): the older figure, for the day the film cannot be had
+  function filmCard(stage, id, drawn) {
+    var M = MOVES[id], im = new Image(), v = document.createElement("video"), box = stage.closest(".gs-fig"); if (!M || !v.canPlayType || !v.canPlayType("video/mp4")) return drawn();
+    var at = "moves/cast/card/" + ((G("gm_workout", {}) || {}).she ? "she-" : "") + id, back = function () { if (v.parentNode) { stage.textContent = ""; stage.classList.remove("gm-mv-on"); if (box) { box.classList.remove("gm-mv-box"); var f = box.querySelector(".gm-mv-feel"); if (f) f.remove(); } } drawn(); };
+    im.onerror = drawn; im.onload = function () {
+      if (!stage.isConnected) return; var feel = document.createElement("p"), made = document.createElement("span"); feel.className = "gm-mv-feel"; feel.textContent = "Glows where you should feel it: " + M.feel + "."; made.className = "gm-mv-made"; made.textContent = "Made with AI";
+      v.className = "gm-mv"; v.width = im.naturalWidth; v.height = im.naturalHeight; v.poster = at + ".webp"; v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "none"; v.setAttribute("role", "img"); v.setAttribute("aria-label", POSES[id].label + ". Felt in: " + M.feel + ".");
+      stage.textContent = ""; stage.appendChild(v); stage.appendChild(made); stage.classList.add("gm-mv-on"); if (box) { box.classList.add("gm-mv-box"); stage.after(feel); }
+      if (!gmWatchAllowed() || navigator.webdriver) return; v.onerror = back; v.onended = function () { v.load(); }; v.src = at + ".mp4"; var p = v.play(); if (p && p.catch) p.catch(function () {});   // once, then the picture again; Watch opens the whole set
+    }; im.src = at + ".webp";
+  }
   (function () {
     if (typeof IntersectionObserver === "undefined" || /^(file|about):/.test(location.protocol)) return;
     var IMG = {}, io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var stage = e.target, id = stage.getAttribute("data-mv"), c = stage.querySelector("canvas.gm-mv");
         if (!e.isIntersecting) { if (c && c._raf) { mvStop(c, true); mvLabel(stage, false); } return; }
-        if (c || stage._asked) { return; } stage._asked = true;
+        if (c || stage._asked) { return; } stage._asked = true; filmCard(stage, id, function () {
         var im = IMG[id] = IMG[id] || new Image(), go = function () { if (!stage.isConnected || stage.querySelector("canvas.gm-mv")) return; var k = gmMoveReady(stage, id, im), T = TEMPO[id]; if (k && gmWatchAllowed() && !navigator.webdriver) mvPlay(k, T.secs ? 4 : T.down + T.up + 2 * T.hold); };
         if (im.complete && im.naturalWidth) go(); else { im.addEventListener("load", go, { once: true }); if (!im.src) { im.decoding = "async"; im.src = "moves/" + id + ".webp"; } }
-      });
+        }); });
     }, { threshold: 0.35 });
     var seen = new WeakSet(), look = function () { document.querySelectorAll(".gm-stage[data-mv]").forEach(function (s) { if (!seen.has(s)) { seen.add(s); io.observe(s); } }); };
     document.addEventListener("toggle", look, true); look();
@@ -10410,19 +10421,19 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       // In the person's own room, by their phone's viewer; where there is none he is still here, and they are told why
       function room() {
         var id = gmCoachAt(P, t).id, stay = "You can turn him here with a finger."; hinted = true;
-        if (inRoom) { if (view3) view3.again(); putDown = false; go(false); return note("Point at the floor and move the phone slowly"); }   // the same button moves him
+        if (inRoom) { if (view3) view3.again(); turned = putDown = false; go(false); return note("Point at the floor and move the phone slowly"); }   // the same button moves him
         if (!SXImmersive.canPlace(id)) return note((SXImmersive.ar() ? "This move cannot stand in your room yet. " : "This device cannot show him in your room. ") + stay, 7000);
         if (SXImmersive.ar() === "quicklook") { note("Opening your room\u2026", 5000); go(false); SXImmersive.place(id, MV[id].name, function () { if (P) { go(true); note("Your phone did not open the room view. " + stay, 9000); } }); return; }
         var was = run; go(false); note("Opening your room\u2026");
         SXImmersive.openRoom(o).then(function (ses) {
-          inRoom = ses; putDown = false; o.classList.add("co-room"); note("Point at the floor and move the phone slowly"); buttons();
+          inRoom = ses; turned = putDown = false; o.classList.add("co-room"); note("Point at the floor and move the phone slowly"); buttons();
           var filmed = !!(view3 && view3.film) || !live; if (filmed) { noFilm = true; live = null; getting = ""; bring(id); }   // a film is flat: the trainer who stands on the floor is the 3D one, and the film comes back after
           var nav = function (e) { if (e.target.closest && e.target.closest("button,a")) e.preventDefault(); }; o.addEventListener("beforexrselect", nav);   // a button is a button, not a tap on the floor
-          var out = function () { o.removeEventListener("beforexrselect", nav); inRoom = null; o.classList.remove("co-room"); note(""); last = 0; if (P && o.isConnected) { if (filmed) { noFilm = false; live = null; getting = ""; bring(gmCoachAt(P, t).id); } buttons(); go(true); } }, tries = 0;
+          var out = function () { o.removeEventListener("beforexrselect", nav); inRoom = null; if (cut) cut.end(); cut = null; if (view3 && view3.flat) view3.flat(null); o.classList.remove("co-room"); note(""); last = 0; if (P && o.isConnected) { if (filmed) { noFilm = false; live = null; getting = ""; bring(gmCoachAt(P, t).id); } buttons(); go(true); } }, tries = 0;
           (function begin() {   // his figure may still be on its way: the room waits for him, never the other way round
             if (!o.isConnected || no3d || ++tries > 450) { ses.end().catch(function () {}); out(); return no3d ? note(stay, 6000) : undefined; }
             if (!view3 || !live || view3.film) return setTimeout(begin, 100);
-            view3.room(ses, { frame: beat, found: function () { note("Tap to put him there"); }, placed: function () { putDown = true; note("Walk round him. Drag to turn him.", 5000); buttons(); last = 0; go(true); }, end: out }).catch(function () { ses.end().catch(function () {}); note("The room view did not start. " + stay, 8000); });
+            view3.room(ses, { frame: beat, found: function () { note("Tap to put him there"); }, placed: function () { putDown = true; note(cut ? "Your trainer faces you. Drag to turn: the drawn one steps in, as a film has one side." : "Walk round him. Drag to turn him.", 5000); buttons(); last = 0; go(true); }, end: out }).catch(function () { ses.end().catch(function () {}); note("The room view did not start. " + stay, 8000); });
           })();
         }, function (e) { if (!P) return; if (was) go(true); note((e && e.name === "NotAllowedError" ? "The room view was not allowed. Tap the cube to try again. " : "Your phone did not open the room view. It needs Google Play Services for AR, from the Play Store. ") + stay, 9000); });
       }
@@ -10437,27 +10448,33 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         cut(Math.min(s.n - 1, Math.round(f))); return true;   // one clear picture: two blended ones look blurred (owner 2026-12-26)
       }
       // ── The athlete himself: a live 3D figure, worked out afresh for every frame the screen shows. The pictures stand in only where 3D cannot run ──
-      var view3 = null, live = null, inRoom = null, putDown = false, no3d = driven || !SXImmersive.can3D(), noFilm = false, getting = "", two = {}, spread = 0, held = 0, orbit = 0, hinted = false, layer = "all";
+      var asks = 0, cut = null, turned = false, view3 = null, live = null, inRoom = null, putDown = false, no3d = driven || !SXImmersive.can3D(), noFilm = false, getting = "", two = {}, spread = 0, held = 0, orbit = 0, hinted = false, layer = "all";
       function note(t, ms) { var n = q(".co-note"); if (n) { n.textContent = t || ""; n.hidden = !t; clearTimeout(note.off); if (ms) note.off = setTimeout(note, ms); } }
       function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) { b.hidden = !(A && SXImmersive.canPlace(A.id)); b.querySelector("span").textContent = inRoom ? "Move him" : "In my room"; b.setAttribute("aria-label", inRoom ? "Put him somewhere else" : "Place him in my room"); } tell(); }
       function plain() { no3d = true; live = null; getting = ""; held = 0; if (view3) { try { view3.end(); } catch (e) {} } view3 = null; stage.hidden = true; if (cv) cv.style.visibility = ""; if (P) { seen.step = undefined; paint(); } }
       // Bring a move on to the stage; the next one is made ready while this one plays, so there is no wait between them
       function bring(id, next) {
-        if (no3d || !cv) return; if (live && live.id === id) { if (next && next !== id) fetch3(next).catch(function () {}); return; } if (getting === id) return; getting = id; if (!live) stage.style.opacity = 0;
+        if (no3d || !cv) return; if (live && live.id === id) { if (next && next !== id) fetch3(next).catch(function () {}); return; } if (getting === id) return; getting = id; var mine = ++asks; if (!live) stage.style.opacity = 0;
         fetch3(id).then(function (m) {
-          if (getting !== id || !view3 || !m || !o.isConnected) return; getting = ""; view3.show(m); live = m; tell(); orbit = 0; stage.hidden = false; cv.style.visibility = "hidden"; Object.keys(shots).forEach(free); var ld = q(".co-load"); if (ld) ld.hidden = true;
+          if (mine !== asks || getting !== id || !view3 || !m || !o.isConnected) return; getting = ""; view3.show(m); live = m; tell(); orbit = 0; stage.hidden = false; cv.style.visibility = "hidden"; Object.keys(shots).forEach(free); var ld = q(".co-load"); if (ld) ld.hidden = true;
           if (figure(P ? gmCoachAt(P, t) : { id: id, u: 0, k: "home" }) && !still) { stage.style.transition = "none"; stage.style.opacity = 0; void stage.offsetWidth; stage.style.transition = "opacity .35s"; } stage.style.opacity = 1;
           if (P && !hinted && !w.turned && !view3.film) { hinted = true; note("Drag to turn him", 4500); } if (next && next !== id) fetch3(next).catch(function () {});
-        }, function () { if (getting === id || !live) plain(); });
+        }, function () { if (mine === asks && (getting === id || !live)) plain(); });   // a film given up for the room is not a failure of the room (2027-01-01)
       }
       // Anyone sees a filmed trainer, in clothes or with the muscles lit (owner 2027-01-01: the upgraded one in front, the older one behind it). The drawn body is for the anatomy and for when the film cannot be had
       function fetch3(id) { var real = !pro && !noFilm; return (real ? SXImmersive.film(stage, she ? "she" : "", suit) : SXImmersive.stage(stage, tier)).then(function (v) { if (!v) throw new Error("no 3D"); if (no3d || !o.isConnected) { v.end(); throw new Error("closed"); } if (view3 && view3 !== v && view3.film) view3.end(); view3 = v; stage.style.visibility = v.film ? "hidden" : ""; v.body(pro ? "figure" : suit ? "suit" : "person"); return v.load(id, SXImmersive.MODELS[id] + ".glb"); }).catch(function (e) { if (!real || noFilm || no3d || !o.isConnected) throw e; noFilm = true; return fetch3(id); }); }
+      // In the person's room too the filmed trainer comes first; the drawn one stands there until the film is ready, when it cannot be had, and to show the muscles
+      function roomFilm(A) {
+        var real = !suit && !pro, me = inRoom; if (real && cut === null) { cut = false; SXImmersive.cutout(she ? "she" : "").then(function (c) { if (inRoom === me && me) cut = c; else c.end(); }, function () {}); }
+        view3.flat(real && cut && !turned ? cut.draw(A, { run: run, still: still }) : null);
+      }
       function swap() { if (!live) return; var id = live.id; live = null; note("One moment\u2026"); getting = "body"; fetch3(id).then(function (m) { if (getting !== "body" || !m || !view3) return; getting = ""; view3.show(m); view3.calm(); live = m; note(""); tell(); buttons(); if (P && !run) paint(); }, function () { if (getting === "body") { getting = ""; suit = false; keep(); note("It could not be fetched. Try again when you are online.", 5000); bring(id); } }); }
       function figure(A) {
         if (live && view3) {
           if (live.id !== A.id) return true;   // the move before stays in view until the next one is ready
           var fr = SXImmersive.frame(still ? { id: A.id, u: A.u > 0.5 ? 1 : 0 } : A), walk = /^(rest|ready)$/.test(A.k) && !still && run && A.into > 2 && A.into < 14 ? 0.5 - 0.5 * Math.cos((A.into - 2) / 12 * 2 * Math.PI) : 0, goal = view === "b" ? 1.5 : walk * 1.1;   // in a rest, one slow walk round him and back
           orbit = Math.abs(goal - orbit) < 0.002 || still ? goal : orbit + (goal - orbit) * 0.09;
+          if (inRoom && view3.flat) roomFilm(A);
           try { view3.draw(fr.time, { now: A, run: run || A.k === "home", still: still, act: still ? "" : A.act, amp: A.amp, at: A.into, orbit: orbit, breath: still ? 0 : 0.5 - 0.5 * Math.cos(performance.now() / 1000 * Math.PI / 2.2) }); return true; } catch (e) { plain(); return false; }
         }
         if (!no3d && held < 1.5) return false;   // he is on his way: nothing half-drawn in the meantime
@@ -10526,7 +10543,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       }
       function close() {
         if (!C) return; C = null; if (onTv) setTimeout(function () { if (/\/wall\/gym\//.test(location.pathname)) location.replace("../index.html?tv"); else location.replace("wall/index.html?tv"); }, 0); var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
-        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); no3d = true; if (inRoom) try { inRoom.end(); } catch (e) {} [view3, stage.sx3d].forEach(function (v, i, a) { if (v && a.indexOf(v) === i) try { v.end(); } catch (e) {} }); view3 = live = null; snd.end(); Object.keys(shots).forEach(free);
+        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); no3d = true; if (inRoom) try { inRoom.end(); } catch (e) {} if (cut) cut.end(); cut = null; [view3, stage.sx3d].forEach(function (v, i, a) { if (v && a.indexOf(v) === i) try { v.end(); } catch (e) {} }); view3 = live = null; snd.end(); Object.keys(shots).forEach(free);
         document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
       }
       function pop(e) { if (e && e.state && e.state.gmCoach) return; pushed = false; close(); }
@@ -10563,7 +10580,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         if (!two[e.pointerId]) return; two[e.pointerId] = [e.clientX, e.clientY]; var ks = Object.keys(two);
         if (ks.length > 1) { var d = Math.hypot(two[ks[0]][0] - two[ks[1]][0], two[ks[0]][1] - two[ks[1]][1]); if (live && spread) { view3.zoom(spread / Math.max(1, d)); if (!run) paint(); } spread = d; return; }
         if (!drag || e.pointerId !== drag.id) return; if (Math.abs(drag.x - e.clientX) + Math.abs(drag.y - e.clientY) > 8) drag.moved = true;
-        if (live) { view3.turn(e.clientX - drag.lx, e.clientY - drag.ly); if (drag.moved && !w.turned) { w.turned = 1; keep(); note(""); } if (!run) paint(); } else { drag.at = Math.max(0, Math.min(1, drag.from + (drag.x - e.clientX) / Math.max(160, innerWidth * 0.5))); if (drag.moved) { shot(gmCoachAt(P, t).id, "b", tier); shot(gmCoachAt(P, t).id, "turn", tier); } } drag.lx = e.clientX; drag.ly = e.clientY;
+        if (live) { if (inRoom && drag.moved) turned = true; view3.turn(e.clientX - drag.lx, e.clientY - drag.ly); if (drag.moved && !w.turned) { w.turned = 1; keep(); note(""); } if (!run) paint(); } else { drag.at = Math.max(0, Math.min(1, drag.from + (drag.x - e.clientX) / Math.max(160, innerWidth * 0.5))); if (drag.moved) { shot(gmCoachAt(P, t).id, "b", tier); shot(gmCoachAt(P, t).id, "turn", tier); } } drag.lx = e.clientX; drag.ly = e.clientY;
       });
       var up = function (ev) { delete two[ev.pointerId]; spread = 0; if (!drag || ev.pointerId !== drag.id) return; if (drag.moved) { if (!live) view = drag.at > 0.5 ? "b" : "a"; } else if (P && ev.type === "pointerup" && !inRoom && !named(ev)) go(!run); drag = null; }; o.addEventListener("pointerup", up); o.addEventListener("pointercancel", up);
       o.addEventListener("wheel", function (e) { if (live && e.target.closest(".co-st")) { e.preventDefault(); view3.zoom(e.deltaY > 0 ? 1.06 : 0.94); if (!run) paint(); } }, { passive: false });
@@ -20127,7 +20144,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + "html[data-theme=dark] .gs-meta{color:var(--gold)}"
       + ".gs-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0}"
       + ".gs-cards .gs{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}"
-      + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}.gs-card .gs-fig.gm-mv-box{max-width:420px;margin-inline:auto;width:100%}.gm-stage.gm-mv-on{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(75% 60% at 50% 38%,#56627a 0%,#2a3142 52%,#121620 100%)}.gm-mv{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}.gm-mv-say{position:absolute;inset-inline-end:14px;top:12px;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}#sections .gm-mv-feel{margin:8px 0;font-size:14px;line-height:1.45;color:var(--muted)}"
+      + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}.gs-card .gs-fig.gm-mv-box{max-width:420px;margin-inline:auto;width:100%}.gm-stage.gm-mv-on{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(75% 60% at 50% 38%,#56627a 0%,#2a3142 52%,#121620 100%)}.gm-mv{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}.gm-mv-made{position:absolute;inset-inline-end:10px;bottom:8px;padding:3px 8px;border-radius:8px;background:rgba(6,10,20,.62);color:#fff;font-size:12px}.gm-mv-say{position:absolute;inset-inline-end:14px;top:12px;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}#sections .gm-mv-feel{margin:8px 0;font-size:14px;line-height:1.45;color:var(--muted)}"
       + ".gm-watch,.gm-room{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer}"
       + ".gm-watch:hover,.gm-room:hover{color:var(--text)}.gm-watch[aria-pressed=true]{color:var(--text);border-color:rgba(138,180,248,.6)}.gm-watch:focus-visible,.gm-room:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + "@media (prefers-reduced-motion:reduce){.gm-watch{display:none}}"

@@ -26,6 +26,31 @@
     var W = VW * k, H = VH * k, x = cx - (box[0] + box[1]) / 2 * W, y = all.w > all.h ? all.h - H : free.y + free.h - H * Math.min(1, box[3] + 0.03);
     if (all.w > all.h && x > 0) x = 0; return { x: x, y: y, w: W, h: H };
   }
+  // One film kept to the count: still, resting, or a little faster or slower so that it stays with the voice. Gives back when it last looked
+  function follow(v, n, A, o, who, lit, last) {
+    if (o.still || !o.run) { if (!v.paused) v.pause(); if (o.still && F[n].t) { var to = A.u > 0.5 ? times(n, who, lit, v.sxCast)[1] : 0; if (Math.abs(v.currentTime - to) > 0.1) v.currentTime = to; } return last; }
+    if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } var ms = performance.now(); if (ms - last < 180) return last; last = ms;
+    var g = want(n, A, (w.GM_COACH || {})[A.id], who, lit, v.sxCast), r = F[n].rate || 1, D = v.duration || 5.16; if (A.k === "cool") r = 0.8;
+    if (g) { var e = g.at - v.currentTime; if (e > D / 2) e -= D; if (e < -D / 2) e += D; if (Math.abs(e) > 0.9) { v.currentTime = g.at; e = 0; } r = Math.max(0.07, Math.min(2.5, g.v + e * 1.6)); }
+    if (Math.abs(r - v.playbackRate) > 0.04) v.playbackRate = r;
+    return last;
+  }
+  // The same trainer without his studio (moves/cast/cut: his colours above, how solid he is below), for the person's own room. Sizes in dots of the film; a man of 1.76 m and a woman of 1.66 m stand 400 and 412 dots a metre
+  var CUT = { he: { easy: [372, 724, 7], idle: [242, 722, 7], march: [354, 726, 7], plank: [758, 268, 7], press: [394, 720, 7], pushup: [808, 390, 7], roll: [272, 724, 7], row: [640, 472, 36], squat: [382, 728, 7] }, she: { easy: [378, 706, 7], idle: [260, 702, 7], march: [356, 714, 7], plank: [766, 296, 7], press: [536, 694, 7], pushup: [770, 416, 7], roll: [318, 704, 7], row: [684, 480, 36], squat: [390, 708, 7] } };
+  function cutout(who) {
+    var d = document, h = who === "she" ? "she" : "he", host = d.createElement("div"), got = {}, els = {}, bad = {}, now = "", gone = false, last = 0; host.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; host.setAttribute("aria-hidden", "true"); d.body.appendChild(host);
+    function get(n) {
+      return got[n] || (got[n] = fetch("moves/cast/cut/" + (h === "she" ? "she-" : "") + n + ".mp4").then(function (r) { if (!r.ok) throw new Error(n); return r.blob(); }).then(function (b) {
+        return new Promise(function (yes, no) { if (gone) return no(new Error("closed")); var v = d.createElement("video"); v.sxCast = true; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.onloadeddata = function () { v.width = v.videoWidth; v.height = v.videoHeight; els[n] = v; yes(v); }; v.onerror = function () { URL.revokeObjectURL(v.src); v.remove(); no(new Error(n)); }; v.src = URL.createObjectURL(b); host.appendChild(v); v.load(); });
+      }).catch(function (e) { bad[n] = true; throw e; }));
+    }
+    // The film of this moment, or null while it cannot be had: then the drawn trainer stands there
+    return { who: h, draw: function (A, o) {
+      var n = clip(A); if (!CUT[h][n] || bad[n]) return null; if (!els[n]) { get(n).catch(function () {}); if (!els[now]) return null; n = now; }
+      var v = els[n]; if (v.readyState < 2) return null; if (n !== now) { if (els[now]) els[now].pause(); now = n; last = 0; try { v.currentTime = F[n].t && A.k === "work" ? times(n, who, false, true)[0] : 0; } catch (e) {} }
+      last = follow(v, n, A, o, who, false, last); var z = CUT[h][n], k = h === "she" ? 412 : 400; return { v: v, w: z[0] / k, h: z[1] / k, low: z[2] / k };
+    }, end: function () { gone = true; Object.keys(els).forEach(function (n) { els[n].pause(); URL.revokeObjectURL(els[n].src); els[n].removeAttribute("src"); }); host.remove(); } };
+  }
   function stage(canvas, who, lit) {
     var d = document, host = d.createElement("div"), got = {}, blobs = {}, els = {}, now = "", gone = false, size = "", last = 0;
     host.className = "sx-film"; var made = d.createElement("small"); made.textContent = "Made with AI"; host.appendChild(made);
@@ -48,16 +73,12 @@
     function draw(_, o) {
       var A = o.now || {}, n = clip(A), v = els[n], ms = performance.now(); if (!v || v.readyState < 2) { if (F[n]) get(n).catch(function () {}); v = els[now]; n = now; if (!v) return; }
       place(n); if (n !== now) { if (els[now]) { var old = els[now]; old.classList.remove("on"); setTimeout(function () { if (els[now] !== old) old.pause(); }, 450); } now = n; v.classList.add("on"); try { v.currentTime = F[n].t && A.k === "work" ? times(n, who, lit, v.sxCast)[0] : 0; } catch (e) {} last = 0; }
-      if (o.still || !o.run) { if (!v.paused) v.pause(); if (o.still && F[n].t) { var to = A.u > 0.5 ? times(n, who, lit, v.sxCast)[1] : 0; if (Math.abs(v.currentTime - to) > 0.1) v.currentTime = to; } return; }
-      if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } if (ms - last < 180) return; last = ms;
-      var g = want(n, A, (w.GM_COACH || {})[A.id], who, lit, v.sxCast), r = F[n].rate || 1, D = v.duration || 5.16; if (A.k === "cool") r = 0.8;
-      if (g) { var e = g.at - v.currentTime; if (e > D / 2) e -= D; if (e < -D / 2) e += D; if (Math.abs(e) > 0.9) { v.currentTime = g.at; e = 0; } r = Math.max(0.07, Math.min(2.5, g.v + e * 1.6)); }
-      if (Math.abs(r - v.playbackRate) > 0.04) v.playbackRate = r;
+      last = follow(v, n, A, o, who, lit, last);
     }
     var none = function () {}, api = { film: true, who: (who || "") + (lit ? "+lit" : ""), draw: draw, show: none, body: none, calm: none, again: none, layer: none, only: none, touch: none, turn: none, zoom: none, muscles: function () { return []; }, sharp: function () { return 1; },
       load: function (id) { if (!F[id]) return Promise.reject(new Error(id)); var a = id === "squat" ? Promise.all([get("easy"), get("squat")]) : get(id); if (id === "squat") WARM.forEach(function (n) { get(n).catch(none); }); return a.then(function () { return { id: id }; }); },
       end: function () { gone = true; Object.keys(els).forEach(function (n) { els[n].pause(); URL.revokeObjectURL(els[n].src); els[n].removeAttribute("src"); }); if (host.parentNode) host.parentNode.classList.remove("co-real"); host.remove(); } };
     return api;
   }
-  w.SXFilm = { stage: stage, want: want, lay: lay, clip: clip, file: file, first: first, CAST: CAST, CASTLIT: CASTLIT, CLIPS: F };
+  w.SXFilm = { stage: stage, cutout: cutout, CUT: CUT, want: want, lay: lay, clip: clip, file: file, first: first, CAST: CAST, CASTLIT: CASTLIT, CLIPS: F };
 })(window);

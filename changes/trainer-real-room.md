@@ -1,0 +1,1 @@
+**The filmed trainer everywhere:** the exercise cards play the filmed trainer with the working muscles lit, and the same man or woman now stands in your own room. Drag to turn and the drawn trainer steps in; he is also there whenever the film cannot be. A touch on the top bar no longer pushes its buttons aside.
