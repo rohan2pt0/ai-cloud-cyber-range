@@ -550,3 +550,16 @@ def test_the_people_think_with_a_paid_model_only_after_a_yes_and_where_nothing_i
     import yaml
     p = next(m for m in yaml.safe_load(gen.generate(cat, env))["model_list"] if m["model_name"] == "people")["litellm_params"]
     assert p["extra_body"]["provider"] == {"zdr": True, "data_collection": "deny", "max_price": {"prompt": 0.3, "completion": 1.3}}, "what is said there is private"
+
+
+def test_the_model_that_refuses_less_sleeps_until_a_machine_can_carry_it():
+    cat = gen.load_catalog()
+    far, here = {"REMOTE_OLLAMA_BASE": "http://100.64.0.9:11434", "OPENMIND_MODEL": "some-model:30b"}, {"OPENHERE_MODEL": "some-model:30b"}
+    for asleep in ({}, {"REMOTE_OLLAMA_BASE": far["REMOTE_OLLAMA_BASE"]}, {"OPENMIND_MODEL": "x"}, {**far, "REMOTE_OLLAMA_BASE": "https://models.example.com"}):
+        assert "open-mind" not in gen.generate(cat, asleep)
+    awake = gen.generate(cat, far)
+    assert "model_name: open-mind-local" in awake and "ollama/some-model:30b" in awake and "100.64.0.9" in awake
+    assert "model_name: open-mind-here-local" in gen.generate(cat, here)
+    assert "open-mind" not in gen.generate(cat, gen.home_gate(far, probe=lambda b: False, state="/dev/null"))      # its machine is off
+    for rungs in (v for k, v in cat["chains"].items() if not k.startswith("_")):
+        assert not {"openmind", "openhere"} & set(rungs)                                                         # nobody meets it by accident

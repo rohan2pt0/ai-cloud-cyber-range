@@ -68,6 +68,7 @@ services:
       RATE_LIMIT_PER_MIN: "30"
       # Identity (apps/llm-gateway/app/identity.py). Off by default on a laptop; `./securax gateway-auth enable` turns it on.
       AUTH_MODE: ${AUTH_MODE:-off}
+      OPENMIND_FOR: ${OPENMIND_FOR:-}                 # who may use the model that refuses less (app/reserved.py); empty: nobody
       GATEWAY_API_KEYS_B64: ${GATEWAY_API_KEYS_B64:-}
       OIDC_ISSUER: ${OIDC_ISSUER:-}
       OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}

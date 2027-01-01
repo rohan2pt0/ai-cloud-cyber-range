@@ -41,6 +41,7 @@ from . import (
     identity,
     killswitch,
     provider_keys,
+    reserved,
     residency,
     spend,
 )
@@ -709,13 +710,14 @@ async def models(request: Request) -> dict:
     model through the gateway. It mirrors the LiteLLM router's LIVE models (so a newly enabled
     provider plugin shows up automatically), and falls back to SERVED_MODELS when the router can't
     be reached. `bank-assistant` = fast default (cloud Gemini, local fallback); `-local` = sovereign."""
-    await _authn(request, "models")
+    ident = await _authn(request, "models")
     ids = await _upstream_model_ids()
     if not ids:
         ids = [m.strip() for m in os.getenv("SERVED_MODELS", "bank-assistant,bank-assistant-local,builder").split(",") if m.strip()]
     # stable de-dup preserving order
     seen: set[str] = set()
     ids = [i for i in ids if not (i in seen or seen.add(i))]
+    ids = [i for i in ids if not reserved.is_reserved(i) or reserved.allowed(ident)]
     ids += careful.aliases(ids)              # `<chat model>-careful`: draft, check each claim, rewrite (app/careful.py)
     return {"object": "list",
             "data": [{"id": i, "object": "model", "created": 0, "owned_by": "securax"} for i in ids]}
@@ -1001,6 +1003,13 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
         _metrics["rate_limited"] += 1
         _emit({"req_id": req_id, **who, "decision": "rate_limited", "category": "LLM10"})
         raise HTTPException(429, "rate limit exceeded", headers={"Retry-After": "60"})
+
+    # A model kept for named people (app/reserved.py): anyone else is told no, and nobody can make it act.
+    if reserved.is_reserved(asked):
+        if not reserved.allowed(ident):
+            _emit({"req_id": req_id, **who, "decision": "reserved", "model": asked, "category": "LLM06"})
+            raise HTTPException(403, "this model is kept for the person who asked for it; every other model still answers")
+        reserved.talk_only(payload)
 
     # Human-in-command: a person stopped this model (or all AI) with `./securax ai stop`. Nothing is sent anywhere.
     stop = killswitch.stopped(payload.get("model") or "")

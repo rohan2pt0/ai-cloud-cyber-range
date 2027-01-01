@@ -105,7 +105,7 @@ def advice(m: dict) -> str:
         return f"short of {'; '.join(why)}.  {what}"
     if m.get("graphics_gb", 0) >= 8 or m.get("memory_gb", 0) >= 40:
         has = f"a {m['graphics_gb']:.0f} GB graphics card" if m.get("graphics_gb", 0) >= 8 else f"{m['memory_gb']:.0f} GB of memory"
-        return f"room to grow: {has} can carry a stronger model than the default.  ./securax ai best   names the best one that fits"
+        return f"room to grow: {has} can carry a stronger model than the default.  ./securax bench best   names the best one that fits; the model that refuses less can wake too (doc 56)"
     return ""
 
 
