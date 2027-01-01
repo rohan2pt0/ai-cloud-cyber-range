@@ -1,0 +1,1 @@
+People around the table sit as people do: hands on the wood, each in a way of their own that changes now and then. No torn threads or frayed cuffs: every sleeve ends in a neat cuff, and the saree blouse looks like cotton, not leather.
