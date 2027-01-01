@@ -1,0 +1,1 @@
+**The watch for copied code now gets its answer:** it waits as long as GitHub's search asks, keeps what it has already learned, and looks twice a week. The first scheduled search had been refused and found out nothing.
