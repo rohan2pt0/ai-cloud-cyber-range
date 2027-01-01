@@ -12095,7 +12095,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div style="font-weight:800;font-size:15.5px;margin:6px 0 10px;line-height:1.45">' + title + '</div>' + body
       + '<div style="display:flex;gap:8px;margin-top:12px">' + (extra || "") + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:9px 12px" data-gm="gmClose">Stop (progress is saved)</button></div>');
   }
-  window.gmQuarterGrade = function () { gmQuarter({ gradeOnly: true }); };   // a button names one action and plain values, nothing inside another (shared/do.js)
+  window.gmQuarterUpdate = function () { gmQuarter({ gradeOnly: true }); };   // a button names one action and plain values, nothing inside another (shared/do.js)
   window.gmQuarter = function (opts) {
     opts = opts || {};
     var krs = [];
@@ -12165,7 +12165,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div style="font-weight:800;font-size:13.5px;color:var(--text)">' + (due ? "\u23f1 Quarterly check-in is due" : "\u2713 Quarterly check-in done for " + qKeyNow()) + '</div>'
       + (due ? '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 9px">About 5 minutes, all taps: grade last quarter, rate the 8 areas of life, pick up to 3 goals from your lowest scores.</div>' : '<div style="height:8px"></div>')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmQuarter">Start</button>' : '')
-      + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmQuarterGrade()">Update progress (taps)</button>' : '')
+      + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmQuarterUpdate()">Update progress (taps)</button>' : '')
       + (due ? '' : '<a href="#" class="gm-inl" style="font-size:12.5px" data-onclick="gmQuarter();return false">Redo</a>')
       + '<a href="#" class="gm-inl" style="font-size:14px;color:var(--text);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px" data-onclick="gmCalendar(\'rhythm\');return false">Add to calendar</a></div></div>';
   }

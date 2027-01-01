@@ -33,7 +33,7 @@ function joined(src, at) {   // from inside a '...' string: the text up to the e
     if (url === DOOR) { const all = [...w.document.querySelectorAll("#gmOverlay [data-onclick]")].map(e => e.getAttribute("data-onclick")).filter(c => !w.SXDo.check(c)); ok("every row of the Menu names something that is there", !all.length, all.join()); }
     w.close(); }
   // the values the mended controls hand on mean what they meant
-  const { w } = await at(DOOR, { cookie: 1 }); w.localStorage.setItem("gm_mh", JSON.stringify({ policies: [] })); ok("Update progress opens the one-step check-in", typeof w.gmQuarterGrade === "function"); w.close();
+  const { w } = await at(DOOR, { cookie: 1 }); w.localStorage.setItem("gm_mh", JSON.stringify({ policies: [] })); ok("Update progress opens the one-step check-in", typeof w.gmQuarterUpdate === "function"); w.close();
   ok("issued means in force, not issued means only applied for", /p\.st = v === "applied" \|\| v === false \? "applied" : ""/.test(ops)); ok("words in a number box count as none, never as a broken number", /isNaN\(v\) \? 0 : v/.test(ops));
   const th = rd("theatre/theatre.js"); ok("the Theatre's own icon keeps the worker and learns the front door", /register\("\/sw\.js"\)/.test(th) && /_frontdoor\.json/.test(th));
   console.log("test_every_button_answers: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
