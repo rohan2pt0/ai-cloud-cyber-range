@@ -151,4 +151,8 @@ def test_it_is_off_and_private_by_default():
 
 def test_a_redirect_names_no_port(site):
     """Found on the opened door (2026-12-28): behind port 443 nginx named its own port, and the bare address led to a page nobody outside can reach."""
+    # after the sign-in, back to what was asked for: two fixed words, and nothing a caller writes is among them (owner 2027-01-01)
+    for path, word in (("/theatre/", "theatre"), ("/theatre/?x=https://evil.example", "theatre"), ("/range/", "range")):
+        assert site(path, Sec_Fetch_Mode="navigate")[1]["Set-Cookie"] == f"sx_to={word}; Max-Age=180; Path=/door/; Secure; SameSite=Lax"
+    assert "Set-Cookie" not in site("/x?/theatre/", Sec_Fetch_Mode="navigate")[1] and "Set-Cookie" not in site("/", Sec_Fetch_Mode="navigate")[1]
     assert site("/", Sec_Fetch_Mode="navigate")[1]["Location"] == "/door/" and site("/door")[1]["Location"] == "/door/"
