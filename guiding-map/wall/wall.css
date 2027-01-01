@@ -37,3 +37,5 @@ body.hands{overflow:auto;background:#07090f}body.hands::after{display:none}.hand
 .tongues{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tongues .chip{min-height:48px;padding:0 16px;border-radius:24px}.tongues .chip[aria-pressed=true]{background:#1b3352;color:#fff;box-shadow:inset 0 0 0 1px #9ec5ff}
 /* A TV: a soft edge cut anew for every picture costs more than the person it frames, so here the edge is laid over once, and nothing fades while something moves */
 .tv #who{-webkit-mask-image:none;mask-image:none;bottom:-4vh}.tv #names span{text-shadow:0 0 2px #000}
+/* The newsreader on film: she has the whole screen while she speaks, and the dark half of her studio holds the words */
+#reel{position:fixed;inset:0;z-index:0;opacity:0;pointer-events:none;transition:opacity .7s;background:#05080d}#reel.on{opacity:1}#reel video{width:100%;height:100%;object-fit:cover;object-position:72% 30%;display:block}#reel small{position:absolute;inset-inline-end:16px;bottom:12px;font-size:clamp(13px,.9vw,20px);color:#fff;background:rgba(12,16,24,.62);border-radius:10px;padding:2px 9px}
