@@ -332,3 +332,15 @@ def test_the_week_is_kept_for_seven_days_and_only_what_a_question_needs():
     assert {w["id"]: w["told"] for w in later["week"]} == {"c": int(NOW + 86400), "a": int(NOW)}, "told once, on the day it was first told"
     assert [w["id"] for w in N.page([], NOW + 7.5 * 86400, later)["week"]] == ["c"]
     assert N.page([], NOW, {"week": ["x", {}, {"id": "z"}]})["week"] == [] and len(N.page([told(str(n)) for n in range(50)], NOW)["week"]) == 30
+
+
+def test_the_next_edition_is_a_new_one(made):
+    """Owner 2027-01-01: the news does not update itself. After some hours a story steps behind the new ones, and each says since when it is told."""
+    def s(words, agree):
+        return {"w": set(words.split()), "of": [{"feed": n, "name": n, "role": "reports", "at": NOW, "title": words, "text": ""} for n in "abcdefg"[:agree]]}
+    told = {"x": {"at": NOW - 6 * 3600, "w": ["bridge", "river", "opens"], "agree": 3}}
+    first = N.choose([s("bridge river opens", 3), s("comet moon passes", 2)], told, NOW, N.places())
+    assert first[0]["w"] == {"comet", "moon", "passes"} and first[0]["since"] == int(NOW) and first[1]["since"] == int(NOW - 6 * 3600)
+    assert N.choose([s("bridge river opens", 5), s("comet moon passes", 2)], told, NOW, N.places())[0]["w"] == {"bridge", "river", "opens"}, "one that grew is new again"
+    told["x"]["at"] = NOW - 2 * 3600
+    assert N.choose([s("bridge river opens", 3), s("comet moon passes", 2)], told, NOW, N.places())[0]["w"] == {"bridge", "river", "opens"}, "not within the same morning"
