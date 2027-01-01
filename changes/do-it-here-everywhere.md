@@ -1,0 +1,1 @@
+Every goal and risk checklist step that sends you somewhere else now says Do it here, using what the app already has (scanner, reminders, Remember) before any outside site; a test keeps new steps from only naming a place.

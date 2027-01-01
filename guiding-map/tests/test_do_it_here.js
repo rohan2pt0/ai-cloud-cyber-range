@@ -13,5 +13,9 @@ let P = 0, F = 0; const ok = (n, c, d) => { if (c) P++; else { F++; console.log(
   w.fetch = () => Promise.reject(new Error("offline")); ok("no line is said, not called clean", (await w.gmLeaks(pw)) === null);
   const box = w.document.createElement("div"); box.innerHTML = w.gmHow(steps[6]); w.document.body.append(box); const inp = box.querySelector("input"); inp.value = pw; box.querySelector(".gm-pw-go").click(); await new Promise(r => setTimeout(r, 100));
   ok("the box is emptied at once and nothing is kept", inp.value === "" && !Object.keys(w.localStorage).some(k => (w.localStorage.getItem(k) || "").includes(pw + '"')));
+  // everywhere: every goal and risk checklist step that sends the person somewhere has its way there. A new one fails here until it has one.
+  const OUT = /\b[a-z0-9-]+\.(com|in|org|net|io|gov\.in|co\.in)\b|\b(app|portal|website|online|download|install)\b|\b(CIBIL|EPFO|UAN|Aadhaar|DigiLocker|NPS|PPF|CAS|Kite|Zerodha|Groww|Bitwarden|Anki|Coursera|NPTEL|YouTube|Strava|WhatsApp|Google|LinkedIn|ITR|AIS|26AS|e-?filing|FASTag|PUC|RC|PAN|KYC|UPI|Policybazaar|ABHA)\b/i, bare = new Set(); let read = 0;
+  for (const fn of ["openK", "openR"]) for (let i = 0; i < 60; i++) { try { w[fn](i); } catch (e) { continue; } for (const el of w.document.querySelectorAll("#m_sys .step-t")) { const c = el.cloneNode(true); c.querySelectorAll(".gm-how").forEach(x => x.remove()); read++; if (OUT.test(c.textContent) && !el.querySelector(".gm-how")) bare.add(c.textContent.trim().slice(0, 90)); } }
+  ok("the checklists were read", read > 150, String(read)); ok("no step only names a place", bare.size === 0, [...bare].join(" | "));
   console.log("test_do_it_here: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
 })().catch(e => { console.log("FAIL 1 " + e.stack); process.exit(1); });
