@@ -14906,7 +14906,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     }
   };
   /* ── Do it here (owner 2027-01-01, queue do-it-here): a step never only names a place. Under it: what to tap, one button to the official page, and, where the app can do the
-     job itself, the job. The one call that leaves is the password check: five characters of a fingerprint to Pwned Passwords, never the password (threat model password-leak-check). */
+     job itself, the job. */
   var QTR = [["CIBIL", "https://www.cibil.com/freecibilscore"], ["Experian", "https://www.experian.in/"], ["Equifax", "https://www.equifax.co.in/"], ["CRIF High Mark", "https://www.crifhighmark.com/"]];
   function gmHowList() {
     var apple = /iPhone|iPad|Mac OS/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent), q = Math.floor(new Date().getMonth() / 3), b = QTR[q];
@@ -14917,7 +14917,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       [/Separate email/i, ["Make a new address that says nothing about you.", "In each bank, broker and insurer app, change the email to it.", "Never give it to a shop or a form."], []],
       [/^Phone: PIN/i, apple ? ["Settings, Face ID and Passcode: turn both on.", "Settings, General, Software Update, Automatic Updates: all on.", "Install apps only from the App Store."] : ["Settings, Security: set a screen lock and add your fingerprint.", "Settings, System, Software update: turn automatic updates on.", "Settings, Apps, Special app access, Install unknown apps: every app should say Not allowed."], []],
       [/CIBIL checked/i, ["Each bureau gives one full report free every year. Take one each quarter and it costs nothing.", "This quarter it is " + b[0] + ". You need your PAN and phone.", "A loan you never took: raise a dispute with the bureau and the lender, and call 1930."], [["Get this quarter’s free report", b[1]]]],
-      [/haveibeenpwned/i, ["Check a password below. It never leaves your device.", "For an email address, their own site checks it free.", "Anything found: change that password everywhere you used it."], [["Check an email address", "https://haveibeenpwned.com/"]], true],
+      [/haveibeenpwned/i, ["Their own site checks an email address free, and a password without it leaving your device.", "Anything found: change that password everywhere you used it."], [["Check a password", "https://haveibeenpwned.com/Passwords"], ["Check an email address", "https://haveibeenpwned.com/"]]],
       // the goal and risk checklists (owner 2027-01-01: everywhere, not one page). What the app already does is used first: its scanner, its reminders, its Remember.
       [/direct-plan account/i, ["Open MF Central, or your broker’s direct-fund app, and finish KYC once.", "When you pick a fund, the name must say Direct. Never Regular."], [["Open MF Central", "https://www.mfcentral.com/"]]],
       [/PPF/i, ["Open or top up PPF in your bank’s app, or at a post office.", "Pay before the 5th: that month’s interest counts.", "The tax deduction counts only under the old tax regime."], [["India Post", "https://www.indiapost.gov.in/"]]],
@@ -14940,29 +14940,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (!g) return "";
     return '<details class="gm-how"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Do it here</summary><ol style="margin:0 0 8px;padding-inline-start:20px">'
       + g[1].map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>"
-      + (g[3] ? '<div class="gm-pw"><input type="password" autocomplete="off" aria-label="A password to check" placeholder="A password to check" style="width:100%;min-height:44px"><button type="button" class="btn-sm gm-pw-go" style="min-height:44px;margin-top:6px">Has it leaked?</button><p role="status" class="gm-pw-out" style="margin:6px 0"></p></div>' : "")
       + g[2].map(function (l) { return '<a class="gm-inl" href="' + l[1] + '"' + (/^https:/.test(l[1]) ? ' target="_blank" rel="noopener noreferrer"' : "") + ' style="display:inline-flex;align-items:center;min-height:44px;margin-inline-end:16px">' + l[0] + "</a>"; }).join("")
       + (g[4] || []).map(function (a) { return '<button type="button" class="btn-sm" data-gm="' + a[1] + '" style="min-height:44px">' + a[0] + "</button>"; }).join("") + "</details>";
   };
-  // How many known leaks hold this password: a number, or null when it could not be asked.
-  window.gmLeaks = function (pw) {
-    return Promise.resolve().then(function () { return crypto.subtle.digest("SHA-1", new TextEncoder().encode(pw)); }).then(function (d) {
-      var hex = Array.prototype.map.call(new Uint8Array(d), function (v) { return (v < 16 ? "0" : "") + v.toString(16); }).join("").toUpperCase();
-      return fetch("https://api.pwnedpasswords.com/range/" + hex.slice(0, 5), { headers: { "Add-Padding": "true" }, referrerPolicy: "no-referrer", credentials: "omit", cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("line");
-        return r.text();
-      }).then(function (t) { var m = t.match(new RegExp("^" + hex.slice(5) + ":(\\d+)", "m")); return m ? Number(m[1]) : 0; });
-    }).catch(function () { return null; });
-  };
-  document.addEventListener("click", function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest(".gm-pw-go") : null; if (!b) return;
-    var box = b.parentNode, inp = box.querySelector("input"), out = box.querySelector(".gm-pw-out"), pw = inp.value; if (!pw) { out.textContent = "Type the password first."; return; }
-    inp.value = ""; out.textContent = "Checking…";
-    window.gmLeaks(pw).then(function (n) {
-      out.textContent = n === null ? "Could not check just now. Try again when you are online." : n ? "Leaked: it is in known leaks " + n.toLocaleString() + " times. Change it wherever you use it." : "Not in the known leaks. That does not prove it is strong: use a long one, once only.";
-    });
-  });
-
   /* ── Life moments: a friend, a thinking partner and a guide ────────────
      One question ("What's on your mind?", up to three answers), one mood line, one next step per answer, and a personal
      order for the More sheet and the rows under More for today. All of it is rules on this device: no network, no AI.
