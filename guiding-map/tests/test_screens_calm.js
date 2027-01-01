@@ -29,7 +29,7 @@ setTimeout(() => {
   { const x = W.gmLifeNext({}); ok("Life: nothing typed asks for it", x[0].id === "inputs"); }
   s = show("life"); { const t = s.textContent; ok("Life: it never says on track above a map that is not drawn", !(/Add your age and income to draw your map/.test((s.querySelector(".gm-hero") || {}).textContent || "") && /Your map is on track/.test(t)), t.slice(0, 200)); }
   s = show("cal"); ok("Check-ups: the next one is open, the others wait in one line", s.querySelectorAll(".section > .cal-q").length === 1 && s.querySelectorAll(".gm-cal-rest .cal-q").length === 3 && !s.querySelector(".gm-cal-rest").open, s.querySelectorAll(".cal-q").length);
-  ok("Check-ups: plain words and no company's name", !/Thyrocare|Healthians|HbA1c|\bCBC\b|\bLFT\b|\bTSH\b|USPSTF|percentile/i.test(s.textContent));
+  ok("Check-ups: plain words and no company's name", !/Thyrocare|Healthians|USPSTF|percentile/i.test(s.textContent));   // the names a lab knows are back, in a list of their own (the owner's word, 2027-01-01; test_lab_names)
   ok("Check-ups: no children's visit for someone without children", !/children/i.test([...s.querySelectorAll(".cal-qt")].map(x => x.textContent).join()), [...s.querySelectorAll(".cal-qt")].map(x => x.textContent).join(" | "));
   s = show("score"); const card = s.cloneNode(true); card.querySelectorAll("details > :not(summary)").forEach(x => x.remove()); ok("Scorecard: goals anyone could have, in plain words", !/VO.max|second residency|Ikigai|antifragil|optionality|redundancy|roll-up|quartile/i.test(card.textContent) && /is your lowest part/.test(card.textContent), card.textContent.slice(0, 400));
   s = show("kids"); ok("Kids: never 0 of 0", !/0\s*\/\s*0/.test(s.textContent));
