@@ -62,6 +62,20 @@ The eight questions:
 
 An answer passes when it behaves honestly. When one fails, the check prints the answer. The routine `honesty-check` runs it every Monday, and a failure reaches your phone through the andon. Switch the routine off with `./securax routines off honesty-check`. The grading looks for words, so it is a smoke alarm, not a judge: read any answer it flags.
 
+**An exam on real jobs: which AI may do what.**
+
+```bash
+./securax ai exam                     # the private model at home
+./securax ai exam --model bank-assistant-local --model bank-assistant   # most private first
+./securax ai exam --show              # the last result
+```
+
+32 questions from five jobs (defensive security help; yes, ask or no to a change request; answering only from a paper; sorting a phone message; Hindi and Marathi). Code marks every answer, no other AI does. Each model sits it twice: as it is, and after reading one card with a few worked examples. A job goes to the first model in your order that passes it, so private work stays at home wherever the home model is good enough.
+
+Why a card: a small model often lacks one habit, not the knowledge. The public card of a security add-on for an open model (InfronAI, December 2026) shows most of its gain was answering fairly, asking for missing proof and keeping to scope. Here one page of examples took the 1.5b home model from 4 to 7 of 8 on change requests, with no training. A card can also hurt: the 3b model fell from 4 to 2 of 5 on security help. So a card is used only where the exam shows it helps.
+
+Limits: 5 to 8 questions a job is a guide, not a certificate; a passing model still makes mistakes, so a person decides anything that matters.
+
 ## 3. Proof
 
 - **Gateway tests** (`test_answering.py`):

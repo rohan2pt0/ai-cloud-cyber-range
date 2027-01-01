@@ -1,0 +1,1 @@
+**An exam for the AI, on your own jobs:** `./securax ai exam` asks 32 questions from five real jobs, marks them by code, and names the first model that passes each, the private one at home first. A short lesson with worked examples took the small home model from 4 to 7 of 8 on change requests, with no training.
