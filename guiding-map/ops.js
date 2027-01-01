@@ -26586,4 +26586,112 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   } catch (e) {}
 })();
 /* sx-part:end */
+/* The Playbook: five steps with money, in order. Here and not in the page, so the first screen stays light. */
+function renderPlaybook(){
+ // A run of clauses joined by " · " reads as a short list, so a stage card scans in seconds (owner, 2026-11-13: "not tidy").
+ // Only real items become a list: a short inline enumeration inside a sentence ("a · b · c") stays a sentence, and a
+ // run numbered with circled digits (① ② ③) becomes a numbered list (owner, 2026-11-13: S1 split mid-sentence).
+ function pbList(body){
+  body=String(body).replace(/(<\/div>)([^<]*\u2460[^<]*\u2461[^<]*)/g,function(m,d,txt){
+   var it=txt.split(/\s*[\u2460-\u2469]\s*/).map(function(x){return x.trim();}).filter(Boolean);
+   return it.length<2?m:d+'<ol class="pb-list pb-num">'+it.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'; });
+  return body.replace(/(<\/div>)([^<]*\u00B7[^<]*)/g,function(m,d,txt){
+   var it=txt.split(/\s+\u00B7\s+/).map(function(x){return x.trim();}).filter(Boolean);
+   return (it.length<2||it.some(function(x){return x.length<20;}))?m:d+'<ul class="pb-list">'+it.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'; }); }
+ function sec(n,t,body){ body=pbList(body); return '<details class="okr-card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;font-size:16px;color:var(--text)">'+n+'. '+t+'</summary><div style="font-size:15px;line-height:1.6;color:var(--text);margin-top:8px">'+body+'</div></details>'; }
+ function h(t){ return '<div style="font-weight:800;color:var(--gold);margin:10px 0 2px;font-size:14px">'+t+'</div>'; }
+ function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }   // a loan's name is typed by the person
+ function fin(v){ return (typeof v==="number") && isFinite(v) && v>0; }
+ function M(v){ return fin(v) ? money(Math.round(v)) : "\u2014"; }
+
+ /* ---- live inputs (all from the user's own data; nothing hardwired) ---- */
+ var exp = +P.exp||0, net = +P.net||0, gross = +P.gross||net, nw = +P.nw||0;
+ var loans = (P.loans||[]).filter(function(l){ return (+l.remaining||0) > 0; });
+ var annualInc = 12*gross, annualExp = 12*exp;
+ // the work-optional number is the one retirement engine's target (gmRetirePlan, audit F19), never a private 25x rule
+ var RP = window.gmRetirePlan ? gmRetirePlan(P) : {ok:false, say:""};
+ var efTarget = 6*exp, fire = RP.ok ? RP.target : 0;
+ var coverLo = 10*annualInc, coverHi = 15*annualInc;
+ var srate = (net>0 && exp>0) ? Math.round(100*(net-exp)/net) : null;
+ // the saving rate is the Money tab's own (audit F2): only named saving; while it is not known, words, never a number
+ var MV = (!P.example && typeof window.gmMoneyView==="function") ? window.gmMoneyView("household") : null, sUnknown = !!(MV && MV.base>0 && !MV.known);
+ if(MV && MV.base>0) srate = MV.known ? MV.savePct : null;
+ var hiLoans = loans.filter(function(l){ return (+l.rate||0) >= 9; });
+ var hiTotal = hiLoans.reduce(function(s,l){ return s+(+l.remaining||0); },0);
+ var efL=null; try{ var lf=JSON.parse(localStorage.getItem("gm_life")||"{}"); if(lf && lf.ef!==undefined && lf.ef!=="") efL=(+lf.ef)*100000; }catch(e){}
+ if(P.example) efL=null; if(efL===null && +P.sav>0) efL=+P.sav;   // the savings already typed in My numbers: ask once; an example's own, never a figure left from the map
+ var efMonths = (fin(efL)&&exp>0) ? efL/exp : null, CU = window.gmCushion ? gmCushion("household") : null;
+ if(CU && CU.need>0 && CU.liquid>0){ efL=CU.liquid; efMonths=CU.exact; }   // one cushion for every screen: what Money says, said here too
+
+ if(CU && CU.need>0) efTarget=CU.need;
+ /* ---- five steps, in order; the first one not done is the next move, said with the person's own amounts ---- */
+ var IN=!window.gmRegionIN||gmRegionIN(), sv=fin(nw)?nw:0;
+ var gates=[
+  {s:1,name:"Be safe",   ok: hiTotal===0 && efMonths!==null && efMonths>=(CU&&CU.need>0?CU.target:6),
+   why: hiTotal>0 ? "Pay off the loans that cost 9% a year or more. "+M(hiTotal)+" is left." : (efMonths===null?"Say how much you keep for emergencies.":"Build your emergency money to "+(CU&&CU.target===12?"twelve":"six")+" months of costs. You have "+M(efL)+", so "+M(Math.max(0,efTarget-efL))+" to go.")},
+  {s:2,name:"Save first",  ok: srate!==null && srate>=20,
+   why: sUnknown?"Say where "+M(MV.unknown)+" a month goes, so your saving is known.":srate===null?"Add your pay and what you spend.":"Save a fifth of your pay. You save "+srate+"% now."},
+  {s:3,name:"Earn more",    ok: fin(nw)&&fin(annualExp)&&nw>=1*annualExp,
+   why:fin(annualExp)?"Grow what you own to one year of costs: "+M(annualExp)+". You have "+(sv?M(sv):"nothing entered yet")+".":"Add what you spend in a month."},
+  {s:4,name:"Let it run", ok: fin(nw)&&fin(annualExp)&&nw>=5*annualExp,
+   why:"Grow what you own to five years of costs: "+M(5*annualExp)+". You have "+M(sv)+"."},
+  {s:5,name:"Grow",  ok: RP.ok&&RP.progress>=100,
+   why:RP.ok?"What you hold reaches "+RP.progress+"% of the "+M(fire)+" you need to stop work at "+RP.retAge+".":RP.say}
+ ];
+ var cur=1, gateMsg="";
+ for(var i=0;i<gates.length;i++){ if(gates[i].ok){cur=Math.min(5,gates[i].s+1);} else { gateMsg=gates[i].why; cur=gates[i].s; break; } }
+
+ var done=0;
+ for(var gi=0;gi<gates.length;gi++){ if(!gates[gi].ok) break; done++; }
+ var x='<div class="section active gm-pb">'
+  +heroHTML(done," / "+gates.length,"Plays you have run","")
+  +howHTML('Five steps, one after the other, worked out from your own numbers. Change a number and the plan changes. Each step lists only the few things that do most of the work, and has a gate: the number that says it is done. Your next gate is the step shown below. The steps were once called Protect, Automate, Expand, Systemize and Multiply.')
+  +'<div class="cat-t">\uD83D\uDCD6 The Wealth Playbook</div>';
+
+ /* where you are */
+ x+='<div class="gm-pb-bar" style="display:flex;gap:4px;margin:10px 0 4px">';
+ for(var b=1;b<=5;b++){ x+='<div style="flex:1;text-align:center;padding:7px 2px;border-radius:8px;font-size:12px;font-weight:700;'+(b<cur?'background:var(--greenBg);color:var(--green)':(b===cur?'background:linear-gradient(90deg,var(--teal),#1a978a);color:var(--tealOn)':'background:var(--cardAlt);color:var(--muted)'))+'"'+(b===cur?' aria-current="step"':'')+'>'+b+'<br>'+gates[b-1].name+'</div>'; }
+ x+='</div>';
+ if(gateMsg) x+='<div class="road-col gm-pb-next" style="margin:10px 0"><div class="road-h">Your next step</div><div class="road-i" style="border:0">'+gateMsg+'</div><button class="btn primary" style="margin-top:10px" data-onclick="goTab(\'money\')">Open Money</button></div>';
+
+ /* your numbers */
+ x+='<div class="road" style="grid-template-columns:repeat(2,1fr)">'
+  +'<div class="road-col"><div class="road-h">Emergency money</div><div class="road-i">'+(fin(efTarget)?M(efTarget)+' is '+(CU&&CU.target===12?'twelve':'six')+' months of costs'+(fin(efL)?'. You have '+M(efL):''):'\u2014 Six months of what you spend')+'</div></div>'
+  +'<div class="road-col"><div class="road-h">When work becomes a choice</div><div class="road-i">'+(RP.ok&&window.gmRetireLine?gmRetireLine(RP)+'. '+RP.progress+'% of it reached by then':RP.say)+'</div></div>'
+  +'<div class="road-col"><div class="road-h">Life cover, if others need your pay</div><div class="road-i">'+(fin(coverLo)&&fin(coverHi)?M(coverLo)+' to '+M(coverHi)+', 10 to 15 years of pay':'10 to 15 years of pay')+'</div></div>'
+  +'<div class="road-col"><div class="road-h">Savings rate</div><div class="road-i">'+(srate!==null?M(MV&&MV.known?MV.save:net-exp)+" a month, "+srate+"% of "+(MV&&MV.known?M(MV.base):"your pay"):sUnknown?"not known yet: "+M(MV.unknown)+" a month is not tracked":"Add your pay and costs")+' \u00B7 gate 20%</div></div>'
+ +'</div>';
+
+ x+=sec(1,'Be safe: what could ruin you, first',
+  h('Emergency money'+(fin(efTarget)?': '+M(efTarget):''))+'Six months of costs. Three are enough with two steady incomes. Build it one month at a time, and keep it where you can take it out the same day or the next. Use it for four things only: a lost job, a medical bill, an urgent family need, or a gap in pay longer than two months.'
+  +h('Loans that cost 9% a year or more')+(hiLoans.length? 'Pay the most costly first, and the least you must on the rest:<br>'+hiLoans.sort(function(a,b){return b.rate-a.rate;}).map(function(l){return '\u2022 '+esc(l.type||'Loan')+' @ '+esc(l.rate)+'%: '+M(+l.remaining);}).join('<br>') : 'You have none. A cheaper loan is rarely worth hurrying.'+(IN?' For a home you let out, count the tax you save on the interest before you pay early.':''))
+  +h('Insurance')+'\u2460 Life cover'+(fin(coverLo)&&fin(coverHi)?' of '+M(coverLo)+' to '+M(coverHi):' of 10 to 15 years of pay')+': plain cover, never mixed with investing \u2461 Health cover for the whole family, with a large top-up: it is the cheapest cover for the money \u2462 Accident cover if you ride or drive every day \u2463 A named person on every account, and a signed will that says who cares for the children');
+
+ x+=sec(2,'Save first, then spend',
+  h('Save a fifth of your pay')+'A common start: half for needs, three tenths for wants, a fifth saved. You save '+(srate!==null?M(MV&&MV.known?MV.save:net-exp)+' a month, '+srate+'% now (gate 20%: past it, step 3 opens)':sUnknown?'an amount not known yet':'an amount we do not know yet')+'. Let the money leave your account by itself, a day or two after payday.'
+  +h('Where it goes')+'Most people do well with one low-cost fund that holds the whole market, kept for ten years or more. The younger you are, the more of it can be in shares. Put it back in balance once a year, no more. Before you add a fund, drop one.'
+  +h('Tax, in one sitting a year')+(IN?'Compare the old and the new tax rules for each earner \u00B7 Take everything your employer adds to your pension: it is free money \u00B7 Keep rent, loan and saving papers in one folder as they come':'Take everything your employer adds to your pension: it is free money \u00B7 Keep rent, loan and saving papers in one folder as they come'));
+
+ x+=sec(3,'Earn more: one small thing on the side',
+  (window.bipCardHTML?window.bipCardHTML():'')
+  +'<details class="okr-card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:15px;color:var(--muted)">Why this works</summary><div style="font-size:15px;line-height:1.6;color:var(--text);margin-top:6px">'
+  +h('Week 1: a skill audit, 30 minutes')+'Write down what people already ask you to help with. Mark the ones someone would pay for, and the ones you enjoy. Pick one.'
+  +h('The first month: sell before you build')+'Talk to ten people who have the problem, and ask one to pay for a small trial. No website, no logo and no course until someone has paid. If you have a job, get a written yes for outside work first: one email protects your main income.'
+  +h('The ladder')+'Give it five to seven hours a week, set in the calendar. The first payment proves someone wants it. Steady payments prove a business. Then sell it as a fixed package, so it stops costing you hours. Put half of what it earns back into it, and save the rest.'
+  +'</div></details>');
+
+ x+=sec(4,'Let it run without you',
+  h('Work on it, not only in it')+'Write down how you do each job while you do it \u00B7 Let a tool do whatever repeats every week \u00B7 Hand over one role as soon as it pays for itself. The test: it runs while you are away for two weeks.'
+  +h('Look once a week')+'Watch three numbers: what came in, who may buy next, and the hours you gave. Try one small improvement a month.'
+  +h('Keep it clean')+'A separate bank account from the first day \u00B7 Simple accounts once a month \u00B7 '+(IN?'Check when GST registration starts to apply to you':'Check when sales tax starts to apply to you')+' \u00B7 Put tax aside each time you are paid');
+
+ x+=sec(5,'Grow, with money you can afford to lose',
+  h('When')+'Only once you are on the way to the amount that makes work a choice'+(fin(fire)?' ('+M(fire)+')':'')+'. This money can go to zero, and your family\u2019s plan must not notice. Keep all of it under a tenth of what you invest.'
+  +h('Young companies')+'Most give back nothing, and one or two pay for all the rest. So put small sums into 20 to 30 of them over years, never a large sum into three. Expect to wait 7 to 10 years. Begin in a group with others who have done it. '+(IN?'India has its own rules on who may join and how much: read SEBI\u2019s current ones first.':'Read your regulator\u2019s rules on who may join first.')
+  +h('AI helps you read, you decide')+'Let it sort, sum up and question your plan. You say yes to every purchase yourself \u00B7 Keep any experiment tiny, and write down beforehand when you will stop \u00B7 Write down why you decided, and read it again every three months');
+
+ x+='<div class="info" style="margin-top:6px">Do only the next step. The ones before it need a look now and then; the ones after it can wait.</div>';
+ x+='</div>';
+ return x;
+}
 if (window.gmFold) window.gmFold.wrap();   // smart folds: the outermost part of every redraw in this file
