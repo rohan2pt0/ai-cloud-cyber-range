@@ -27,13 +27,14 @@
     if (all.w > all.h && x > 0) x = 0; return { x: x, y: y, w: W, h: H };
   }
   function stage(canvas, who, lit) {
-    var d = document, host = d.createElement("div"), got = {}, els = {}, now = "", gone = false, size = "", last = 0;
+    var d = document, host = d.createElement("div"), got = {}, blobs = {}, els = {}, now = "", gone = false, size = "", last = 0;
     host.className = "sx-film"; var made = d.createElement("small"); made.textContent = "Made with AI"; host.appendChild(made);
     function get(n) {
       return got[n] || (got[n] = load1(first(n, who, lit), n, true).catch(function (e) { if (gone) throw e; return load1(file(n, who, lit), n, false); }).catch(function (e) { delete got[n]; throw e; }));
     }
     function load1(path, n, cast) {
-      return fetch(path).then(function (r) { if (!r.ok) throw new Error(n); return r.blob(); }).then(function (b) {
+      var one = blobs[path] = blobs[path] || fetch(path).then(function (r) { if (!r.ok) throw new Error(n); return r.blob(); }); one.catch(function () { delete blobs[path]; });   // two moves may share a film: it is fetched once
+      return one.then(function (b) {
         return new Promise(function (yes, no) { if (gone) return no(new Error("closed")); var v = d.createElement("video"); v.sxCast = cast; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.onloadeddata = function () { els[n] = v; yes(v); }; v.onerror = function () { URL.revokeObjectURL(v.src); v.remove(); no(new Error(n)); }; v.src = URL.createObjectURL(b); host.appendChild(v); v.load(); });
       });
     }
