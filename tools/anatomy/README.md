@@ -52,7 +52,7 @@ Pass `look` as the third argument of `load` for another brand's colours (`LOOK` 
 | `motion.py` | The five moves, solved from joints and balance |
 | `pack.py` | One glTF file, written byte by byte |
 | `person.py`, `natural.py`, `wear.py` | The person: his shape, his clothes and which muscles lie under his skin, his picture and file |
-| `plain.py` | The last step after `wear.py`, once: no maker's mark on his shoes, the hem of his shorts behind the cloth, their seat bound to the hips |
+| `plain.py` | The last step after `wear.py`, once: no maker's mark on his shoes, the hem of his shorts behind the cloth, their seat bound to the hips, the shirt eased round the arms, nothing coming through it. After any change to him: `python still.py --sheets ../../guiding-map/moves` |
 | `person.js` | The person to use, with the same calls as the figure |
 | `figure.js`, `studio.js`, `still.py` | The part to use, the bench that takes pictures of him, and its command |
 
