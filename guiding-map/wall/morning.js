@@ -34,21 +34,35 @@ let last = ""; async function teller(box, calm, hindi, tv) {
     draw(ms) { if (!me.up) return; const gap = ms - before; if (pace && gap < 30) return; before = ms; if (pace && pace.tell(gap)) { lay(); slow = 0; } if (gap < 1000) slow = slow * 0.97 + gap * 0.03; if (slow > 110 + (pace ? 70 : 0)) { me.end(); return; } R.draw(ms / 1000); }, end() { if (me.gone) return; me.gone = true; me.up = false; box.classList.remove("on"); setTimeout(() => { R.end(); c.remove(); }, 700); } };
   me.ready.then(ok => { me.up = !!ok && !me.gone; if (me.up && now) me.says(now); }, () => me.end()); return me;
 }
+// The newsreader on film (owner 2027-01-01: "not animated characters ... keep as much as a realistic"): one invented woman, made with AI and said so, filmed once in each language. She says hello and goodbye in the
+// voice that tells the stories; in between, the globe has the screen. Her film is silent and her voice comes from the same player as every other line, so a TV that lets the music sound lets her sound
+const MADE = { en: "Made with AI", hi: "AI से बना", mr: "AI ने बनवलेले" };
+async function reel(box, lang, part, M) {
+  const at = new URL("../moves/film/" + lang + "-" + part, location.href).href, get = x => fetch(at + x).then(r => (r.ok ? r : Promise.reject(new Error(part)))), late = ms => rest(ms).then(() => Promise.reject(new Error("late")));
+  const [film, sound] = await Promise.race([Promise.all([get(".mp4").then(r => r.blob()), get(".mp3").then(r => r.arrayBuffer())]), late(9000)]), v = document.createElement("video"), url = URL.createObjectURL(film); let line = null, over = false;
+  v.muted = true; v.playsInline = true; v.preload = "auto"; const seen = new Promise((y, n) => { v.onloadeddata = y; v.onerror = () => n(new Error(part)); }); v.src = url; await Promise.race([seen, late(5000)]);
+  const me = { stop() { if (over) return; over = true; if (line) line.stop(); box.classList.remove("on"); setTimeout(() => { v.pause(); v.remove(); URL.revokeObjectURL(url); }, 800); },
+    async play(hears) { line = await M.line(sound, 0); if (over) return line.stop(); const small = document.createElement("small"); small.textContent = MADE[lang]; box.replaceChildren(v, small); await v.play(); if (over) return; box.classList.add("on"); M.hush(0.34); line.play(); if (hears) hears(true);
+      const keep = setInterval(() => { const gap = line.at() - v.currentTime; if (v.ended || over) return; if (Math.abs(gap) > 0.5) v.currentTime = line.at(); else v.playbackRate = Math.abs(gap) < 0.05 ? 1 : 1 + Math.max(-0.2, Math.min(0.2, gap)); }, 250);
+      await Promise.race([line.done, rest(15000)]); clearInterval(keep); M.hush(false, 1.2); await rest(300); me.stop(); } }; return me;
+}
 // ctx: facts() or lines already made (news.js), look(look), words(k, h, s), voice(text, name) -> {sound, lips} or null, kept(names) -> {bytes, lips} for a language whose lines ship with the app, or null, music(), box, calm, over()
 export function begin(ctx) {
-  let on = true, who = null, line = null; const L = ctx.lines || lines(ctx.facts()), M = ctx.music(); let heard = false;
+  let on = true, who = null, line = null, film = null, bye = null; const L = ctx.lines || lines(ctx.facts()), M = ctx.music(); let heard = false;
   const run = (async () => {
     for (let i = 0; M && !heard && i < 8; i++) { heard = M.on(); if (!heard) await rest(60); }   // a sound just opened needs a moment
     if (M) M.mood("dawn", 2); ctx.look(L[0].look); ctx.words(L[0].k, L[0].h, L[0].show || L[0].say);
-    if (heard) who = await teller(ctx.box, ctx.calm, ctx.hindi, ctx.tv).catch(() => null); if (!on) { if (who) who.end(); return; }
+    if (heard && ctx.drawn) who = await teller(ctx.box, ctx.calm, ctx.hindi, ctx.tv).catch(() => null); if (!on) { if (who) who.end(); return; }
     // One line is made while the one before is being said, so a small machine keeps up. The first silence means there is no voice here: the words are then read
     const name = who ? who.voice : ctx.hindi ? ctx.hindi.SPEAKS || "hf_beta" : "bf_emma"; let mute = !heard; const make = l => (mute ? Promise.resolve(null) : (l.clips && ctx.kept ? ctx.kept(l.clips) : ctx.voice(l.say, name)).catch(() => null).then(async v => { if (!v) { mute = true; return null; } return v; })); let next = make(L[0]);
+    if (heard && ctx.film) { film = await reel(ctx.reel, ctx.film, "hello", M).catch(() => null); if (film && on) { await film.play(ctx.hears).catch(() => film.stop()); bye = reel(ctx.reel, ctx.film, "bye", M).catch(() => null); } film = null; if (!on) return; }
     if (who) await Promise.race([who.ready.catch(() => 0), rest(ctx.wait || 9000)]);
     for (let i = 0; i < L.length && on; i++) {
       const l = L[i], v = await next; next = L[i + 1] ? make(L[i + 1]) : null; if (!on) break; if (i) ctx.look(l.look); if (v && i) await rest(900); if (!on) break; ctx.words(l.k, l.h, l.show || l.say);
       if (v && M) { M.hush(0.34); line = await M.line(v.bytes || Uint8Array.from(atob(v.sound), c => c.charCodeAt(0)).buffer, 0.12).catch(() => null); } if (!on) { if (line) line.stop(); break; }
       if (line) { const a = line; a.lips = () => (who ? who.lipsAt(v.lips, a.at()) : {}); if (who && !who.gone) who.says(a); a.play(); if (ctx.hears) ctx.hears(true); await Promise.race([a.done, rest(Math.max(30000, (a.secs || 0) * 1300 + 4000))]); if (who && !who.gone) who.says(null); if (M && on) M.hush(false, 1.2); line = null; await rest(700); } else { if (ctx.hears) ctx.hears(false); await rest(read(l.say)); } for (let t = 0; on && t < (l.wait || 0); t += 250) await rest(250);   // time to call out an answer
     }
-  })().catch(() => {}).then(() => { if (who) who.end(); if (M) M.hush(false); if (on) { on = false; ctx.over(); } });
-  return { draw: ms => who && who.draw(ms), stop() { if (!on) return; on = false; if (line) line.stop(); if (who) who.end(); if (M) M.hush(false); }, on: () => on, run };
+    if (bye && on && !mute) { film = await bye; if (film && on) await film.play(ctx.hears).catch(() => film.stop()); film = null; }
+  })().catch(() => {}).then(() => { if (bye) bye.then(b => b && b.stop()); if (who) who.end(); if (M) M.hush(false); if (on) { on = false; ctx.over(); } });
+  return { draw: ms => who && who.draw(ms), stop() { if (!on) return; on = false; if (film) film.stop(); if (line) line.stop(); if (who) who.end(); if (M) M.hush(false); }, on: () => on, drawn: () => !!who, filming: () => !!film, run };
 }

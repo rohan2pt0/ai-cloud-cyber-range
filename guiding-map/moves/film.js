@@ -1,0 +1,53 @@
+// The trainer on film (owner 2027-01-01: "the people are not realistic ... keep as much as a realistic, even for the trainer"). Two invented people, a man and a woman, made with AI, filmed once for each move; no real person's likeness.
+// It answers the few calls the 3D view answers (moves/3d/view.js), so the workout, its voice and its count stay as they are. The picture follows the count, never the other way round.
+(function (w) {
+  "use strict";
+  // start: he sets off; deep: the far end of the move; end: he is back. box: the part of the picture he needs (left, right, top, bottom), as shares of it
+  var STAND = [0.24, 0.45, 0.03, 0.99], FLOOR = [0.2, 0.8, 0.4, 0.96];
+  var F = {
+    squat: { t: [0.12, 2.6, 4.96], box: STAND }, pushup: { t: [0.29, 2.7, 4.54], box: FLOOR }, row: { t: [0.04, 2.56, 5.08], box: FLOOR }, press: { t: [0.04, 2.8, 5.08], box: [0.1, 0.62, 0.03, 0.99] },
+    plank: { box: FLOOR }, easy: { box: STAND, rate: 1.03 }, march: { box: STAND }, roll: { box: STAND }, idle: { box: STAND }
+  }, SHE = { squat: [0.04, 2.54, 5.08], pushup: [0.33, 2.7, 4.54], row: [0.04, 2.34, 5.08], press: [0.04, 3.3, 5.1] }, WARM = ["easy", "march", "roll"], DIR = "moves/film/", VW = 1344, VH = 768;
+  function clip(A) { return A.act && F[A.act] ? A.act : A.k === "warm" ? "easy" : A.k === "done" ? "idle" : A.id; }
+  // Where the film should be at this moment of the count, and how fast it moves there. Pure.
+  function want(name, A, m, who) {
+    var t = who === "she" && SHE[name] || F[name].t; if (A.k !== "work" || !t) return null; var x = Math.max(0, Math.min(1, A.ph || 0)), turn = x >= 1 || !m;
+    return A.up ? { at: t[1] + (t[2] - t[1]) * x, v: turn ? 0 : (t[2] - t[1]) / m.b } : { at: t[0] + (t[1] - t[0]) * x, v: turn ? 0 : (t[1] - t[0]) / m.a };
+  }
+  // The film is laid so that he fills the free part of the screen, and the room goes on past its edges. Pure.
+  function lay(box, free, all) {
+    var k = Math.min(free.w / ((box[1] - box[0]) * VW), free.h / ((box[3] - box[2]) * VH)), cx = free.x + free.w / 2, cy = free.y + free.h / 2; if (all.w > all.h) k = Math.min(Math.max(k, all.h / VH * 0.9), all.h / VH * 1.02);
+    var W = VW * k, H = VH * k, x = cx - (box[0] + box[1]) / 2 * W, y = all.w > all.h ? all.h - H : free.y + free.h - H * Math.min(1, box[3] + 0.03);
+    if (all.w > all.h && x > 0) x = 0; return { x: x, y: y, w: W, h: H };
+  }
+  function stage(canvas, who) {
+    var d = document, host = d.createElement("div"), got = {}, els = {}, now = "", gone = false, size = "", last = 0;
+    host.className = "sx-film"; var made = d.createElement("small"); made.textContent = "Made with AI"; host.appendChild(made);
+    function get(n) {
+      return got[n] || (got[n] = fetch(DIR + (who === "she" ? "she/" : "") + n + ".mp4").then(function (r) { if (!r.ok) throw new Error(n); return r.blob(); }).then(function (b) {
+        return new Promise(function (yes, no) { if (gone) return no(new Error("closed")); var v = els[n] = d.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.onloadeddata = function () { yes(v); }; v.onerror = function () { no(new Error(n)); }; v.src = URL.createObjectURL(b); host.appendChild(v); v.load(); });
+      }).catch(function (e) { delete got[n]; throw e; }));
+    }
+    function place(name) {
+      var o = canvas.closest("#gmCoach") || canvas.parentNode, st = canvas.parentNode; if (!o || !st) return; if (host.parentNode !== o) { o.appendChild(host); o.classList.add("co-real"); }
+      var a = o.getBoundingClientRect(), f = st.getBoundingClientRect(), full = !!o.querySelector(".co-say"), key = [name, a.width, a.height, f.left, f.top, f.width, f.height, full].join(); if (key === size) return; size = key;
+      var all = full ? a : f, tall = all.height >= all.width, L = lay(F[name].box, { x: f.left - all.left, y: f.top - all.top, w: f.width, h: f.height }, { w: all.width, h: all.height });
+      host.classList.toggle("sx-film-tall", tall); host.classList.toggle("sx-film-card", !full); host.style.cssText = "left:" + (all.left - a.left) + "px;top:" + (all.top - a.top) + "px;width:" + all.width + "px;height:" + (full && tall ? f.bottom - a.top : all.height) + "px";
+      var v = els[name]; if (v) v.style.cssText = "left:" + L.x + "px;top:" + L.y + "px;width:" + L.w + "px;height:" + L.h + "px;--fl:" + (L.x > 1 ? 9 : 0) + "%;--fr:" + (L.x + L.w < all.width - 1 ? 14 : 0) + "%;--ft:" + (L.y > 1 ? 14 : 0) + "%";
+    }
+    function draw(_, o) {
+      var A = o.now || {}, n = clip(A), v = els[n], ms = performance.now(); if (!v || v.readyState < 2) { if (F[n]) get(n).catch(function () {}); v = els[now]; n = now; if (!v) return; }
+      place(n); if (n !== now) { if (els[now]) { var old = els[now]; old.classList.remove("on"); setTimeout(function () { if (els[now] !== old) old.pause(); }, 450); } now = n; v.classList.add("on"); try { v.currentTime = F[n].t && A.k === "work" ? F[n].t[0] : 0; } catch (e) {} last = 0; }
+      if (o.still || !o.run) { if (!v.paused) v.pause(); if (o.still && F[n].t) { var to = A.u > 0.5 ? F[n].t[1] : 0; if (Math.abs(v.currentTime - to) > 0.1) v.currentTime = to; } return; }
+      if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } if (ms - last < 180) return; last = ms;
+      var g = want(n, A, (w.GM_COACH || {})[A.id], who), r = F[n].rate || 1, D = v.duration || 5.16; if (A.k === "cool") r = 0.8;
+      if (g) { var e = g.at - v.currentTime; if (e > D / 2) e -= D; if (e < -D / 2) e += D; if (Math.abs(e) > 0.9) { v.currentTime = g.at; e = 0; } r = Math.max(0.07, Math.min(2.5, g.v + e * 1.6)); }
+      if (Math.abs(r - v.playbackRate) > 0.04) v.playbackRate = r;
+    }
+    var none = function () {}, api = { film: true, who: who || "", draw: draw, show: none, body: none, calm: none, again: none, layer: none, only: none, touch: none, turn: none, zoom: none, muscles: function () { return []; }, sharp: function () { return 1; },
+      load: function (id) { if (!F[id]) return Promise.reject(new Error(id)); var a = id === "squat" ? Promise.all([get("easy"), get("squat")]) : get(id); if (id === "squat") WARM.forEach(function (n) { get(n).catch(none); }); return a.then(function () { return { id: id }; }); },
+      end: function () { gone = true; Object.keys(els).forEach(function (n) { els[n].pause(); URL.revokeObjectURL(els[n].src); els[n].removeAttribute("src"); }); if (host.parentNode) host.parentNode.classList.remove("co-real"); host.remove(); } };
+    return api;
+  }
+  w.SXFilm = { stage: stage, want: want, lay: lay, clip: clip, CLIPS: F };
+})(window);

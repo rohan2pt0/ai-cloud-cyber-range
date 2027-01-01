@@ -6110,12 +6110,20 @@
       "next": "Done 2026-12-28: everyone now sees an ordinary person (person.glb, MakeHuman, CC0) on the same skeleton and motion; the bare body is the muscle view, off until its notice is agreed to."
     },
     {
+      "id": "real-briefings",
+      "ask": "Owner 2027-01-01: realism like an intelligence service's briefing room; find where else in the Life OS it would improve life, and build the system for it",
+      "added": "2027-01-01",
+      "due": "2027-01-15",
+      "state": "open",
+      "next": "On the owner's choice from the ranked list: practice with a filmed person who reacts (interview panel, the call from a false policeman or banker, the breach drill's regulator and press), then first aid on film. Each needs a cue, one small step, a score and a review, so that it changes what the person does, not only what they see."
+    },
+    {
       "id": "people-of-light",
       "ask": "Owner 2027-01-01: real-looking people everywhere (news, trainer, council), not animated characters and no hologram look; good-looking, with personality; the trainer is a man of the owner's own age who trains every day",
       "added": "2027-01-01",
       "due": "2027-01-15",
       "state": "open",
-      "next": "Proven 1 Jan with test clips: an invented presenter speaking, an invented trainer speaking and doing a correct squat, all filmed-looking video a TV plays easily. Next, on the owner's choice of trainer and word on the cost: film each move of the trainer once, and a hello and a goodbye of the presenter in three languages, with the stories told over the globe in between so a day's news costs nothing more; then the council. The drawn people stay as the fallback. Never the likeness of a real person; a small line says they are made by AI."
+      "next": "Done 1 Jan: the newsreader (Hindi, Marathi, English) and two trainers on film. Next: the council and Face the room still use drawn people; film each one listening and a few fixed lines, and let the answers be heard while the globe or the paper is shown. Never the likeness of a real person; a small line says they are made with AI."
     },
     {
       "id": "home-model-better",
