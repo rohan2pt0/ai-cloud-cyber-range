@@ -3216,6 +3216,19 @@
   "Vaccines",
   "{n} years, girls",
   "{1} months",
-  ", the same amount every month, reaches about {1} at {2}."
+  ", the same amount every month, reaches about {1} at {2}.",
+  "Ask the lab for",
+  "Send this list",
+  "blood count",
+  "cholesterol",
+  "sugar over three months",
+  "thyroid",
+  "liver",
+  "kidneys; some labs say RFT",
+  "heart tracing",
+  "bone density, for a mother",
+  "cataract and glaucoma",
+  "the heart, from 60 if the doctor asks",
+  "Tests to ask for"
  ]
 }
