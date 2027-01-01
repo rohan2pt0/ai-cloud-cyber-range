@@ -6110,6 +6110,14 @@
       "next": "Done 2026-12-28: everyone now sees an ordinary person (person.glb, MakeHuman, CC0) on the same skeleton and motion; the bare body is the muscle view, off until its notice is agreed to."
     },
     {
+      "id": "people-of-light",
+      "ask": "Owner 2027-01-01: the people are not realistic; show real-looking people as holograms, as in science fiction films, not animated characters",
+      "added": "2027-01-01",
+      "due": "2027-01-15",
+      "state": "open",
+      "next": "The look is proven on two invented, photo-real faces against black, thrown as light over the globe and baked into plain video a TV plays easily. Next, on the owner's word for a small paid test: one speaking clip; then film each presenter once, match the mouth to each day's news on our own machine, keep the drawn people only as the fallback, and say on screen that they are made by AI."
+    },
+    {
       "id": "home-model-better",
       "ask": "Owner 2027-01-01: take the best of small, specialised AI models, make the estate more sovereign and useful, 80/20",
       "added": "2027-01-01",
