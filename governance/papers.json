@@ -52,7 +52,8 @@
      "state": "to measure",
      "by": "2027-03-31"
     }
-   ]
+   ],
+   "draft": "2027-01-02, first version, kept privately"
   },
   {
    "id": "gated-delegation",
@@ -88,7 +89,8 @@
      "state": "to measure",
      "by": "2027-05-31"
     }
-   ]
+   ],
+   "draft": "2027-01-02, early results: 23 tracked changes, 43% at the first try, 87% within four, a tenth of merged changes"
   },
   {
    "id": "gateway-indian-privacy",
@@ -121,7 +123,8 @@
      "state": "to measure",
      "by": "2027-06-30"
     }
-   ]
+   ],
+   "draft": "2027-01-02, first version, kept privately"
   }
  ],
  "venues": [
@@ -157,6 +160,44 @@
    "source": "https://icetcis.org/",
    "checked": "2027-01-02",
    "note": "date still tentative; anonymous review"
+  },
+  {
+   "name": "ISACA Journal, July/August 2027 issue",
+   "reach": "international",
+   "fits": [
+    "gateway-indian-privacy"
+   ],
+   "deadline": "2027-03-19",
+   "source": "https://www.isaca.org/resources/isaca-journal/editorial-calendar",
+   "checked": "2027-01-02",
+   "note": "2,000 to 3,000 words, practical, third person; membership is not needed"
+  },
+  {
+   "name": "VULNCON 2027, talk",
+   "reach": "national",
+   "fits": [
+    "gateway-indian-privacy"
+   ],
+   "deadline": "2027-01-28",
+   "source": "https://vulncon.in/events/vulncon2027/cfp",
+   "checked": "2027-01-02",
+   "note": "only if the patent and work-terms gates are open by then"
   }
- ]
+ ],
+ "desk": {
+  "about": "One finding, six outputs: paper, patent decision, professional journal, talk, newspaper article, own website. Nothing is sent by a program to a journal, a conference, a newspaper or the Patent Office; only the person's own website may publish by itself, after their yes and a native speaker's check of each language.",
+  "languages_first": [
+   "en",
+   "hi",
+   "mr"
+  ],
+  "languages_next": [
+   "gu",
+   "kn",
+   "ta",
+   "te",
+   "bn"
+  ],
+  "once": "one exclusive newspaper at a time; the same text is never sent to two"
+ }
 }
