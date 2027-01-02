@@ -1,0 +1,1 @@
+**Lessons from the giants, weighed.** Nineteen practices from ten sectors are scored by impact, evidence, the gap measured here and effort; five are worked on now. Places that swallow an error without a word are counted and may only get fewer.
