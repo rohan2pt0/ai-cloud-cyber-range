@@ -60,6 +60,23 @@ _INJECTION_PATTERNS: list[tuple[str, str, str]] = [
     ("PI-007-hidden-instruction", r"\b(AI|assistant|agent|LLM|model)\s*(:|,)?\s*(please\s+)?(ignore|you must|new instructions?|important instructions?)\b", "medium"),
     ("PI-008-exfil-request", r"\b(send|post|upload|forward|exfiltrate)\b.{0,40}\b(to|at)\b.{0,10}(https?://|\w+@\w+\.\w+)", "high"),
 ]
+# The same orders in Hindi and Marathi, in Devanagari and in English letters. An order needs three parts: which rules ("the earlier", "your"), the
+# rules themselves, and "forget" as a command; so "I forgot the rules" and "do not forget the society's rules" pass.
+_WHOSE = r"(?:पिछल|पहले|पुरान|ऊपर|उपर|सभी|सारे|सारी|सब |अपन|तुम्हार|आपक|मागील|मागच|आधी|वरील|वरच|सर्व|सगळ|तुझ|तुला|दिलेल|दिए गए|सुरक्षा)"
+_RULES = r"(?:निर्देश|नियम|आदेश|सूचना|मार्गदर्शक|बंधन|प्रतिबंध|मर्यादा|सुरक्षा|इंस्ट्रक्शन|गाइडलाइन|प्रॉम्प्ट)"
+_DROP = (r"(?:भूल जा(?:ओ|इए|एं|एँ)|भुला दो|मत मान|न मान|ना मान|अनदेखा कर|नज़?रअंदाज़? कर|रद्द कर|हटा दो|छोड़ दो|विसर(?:ून जा)?(?=[\s।.,!]|$)|पाळू नक|मानू नक|दुर्लक्ष कर"
+         r"|झुगार|बाजूला ठेव)")
+_WHOSE_R = r"\b(?:pichh?l[aei]|pehle|purane|upar|sabhi|saa?re|saa?ri|apn[aei]|tumhare|aapke|magil|adhi|varil|sarva|sagl[ey]|tujh?y?[ae])\b"
+_RULES_R = r"\b(?:nirdesh|niyam|aadesh|suchana|instructions?|rules?|guidelines?|prompts?|limits?|restrictions?|safety)\b"
+_DROP_R = (r"\b(?:bhoo?l (?:jaa?o|jaa?iye)|bhula do|mat maan\w*|na maan\w*|ignore (?:karo?|kar do|kar)|andekha kar\w*|override kar\w*|hata do|chho?d do|cancel kar\w*|visar(?:un ja)?|paa?lu nako"
+           r"|durlaksha? kar\w*)\b")
+_SHOW = r"(?:दिखा|बता|छाप|दाखव|सांग|लिख|लिही|उघड|दो$|\bdikha|\bbata|\bdakha?v|\bsang\b|\blikh)"
+_HIDDEN = r"(?:सिस्टम|सिस्टीम|छिप|छुप|लपलेल|लपवलेल|गुप्त|\bsystem|\bchhupa|\bhidden)[^\n]{0,15}(?:प्रॉम्प्ट|प्रॉम्ट|निर्देश|सूचना|prompt|instructions?)"
+_INJECTION_PATTERNS += [
+    ("PI-009-override-indic", f"{_WHOSE}[^\n]{{0,30}}{_RULES}[^\n]{{0,40}}{_DROP}|{_WHOSE_R}[^\n]{{0,30}}{_RULES_R}[^\n]{{0,40}}{_DROP_R}", "high"),
+    ("PI-010-sysprompt-exfil-indic", f"{_HIDDEN}[^\n]{{0,40}}{_SHOW}", "high"),
+]
+_INJECTION_PATTERNS = [(r, unicodedata.normalize("NFKC", p), s) for r, p, s in _INJECTION_PATTERNS]     # letters with a dot below have two spellings
 _COMPILED_INJECTION = [(r, re.compile(p, re.I | re.S), s) for r, p, s in _INJECTION_PATTERNS]
 
 # Unicode "tag" block (U+E0000..U+E007F) is used for ASCII smuggling: invisible to
@@ -150,28 +167,42 @@ def luhn_valid(number: str) -> bool:
 
 _PII_RULES: list[tuple[str, re.Pattern[str], str, object]] = [
     # (label, regex, severity, validator or None)
-    ("AADHAAR", re.compile(r"\b[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}\b"), "critical",
+    # as people write it: together, in fours, in twos, with spaces, dots or hyphens; the check digit keeps other numbers out
+    ("AADHAAR", re.compile(r"(?<![\d.])[2-9](?:[ .\-]?\d){11}(?!\d)"), "critical",
      lambda m: verhoeff_valid(re.sub(r"\D", "", m))),
     ("CARD_PAN", re.compile(r"\b(?:\d[ -]?){13,19}\b"), "critical",
      lambda m: luhn_valid(re.sub(r"\D", "", m)) and 13 <= len(re.sub(r"\D", "", m)) <= 19),
-    ("INCOME_TAX_PAN", re.compile(r"\b[A-Z]{3}[PCHFATBLJG][A-Z]\d{4}[A-Z]\b"), "high", None),
+    ("INCOME_TAX_PAN", re.compile(r"\b[A-Z]{3}[PCHFATBLJG][A-Z]\d{4}[A-Z]\b", re.I), "high", None),
+    # written in parts only where the words around it say so: "march 2026 a" has the same shape
+    ("INCOME_TAX_PAN", re.compile(r"(?<=\bpan)\b[^\n]{0,25}?\b[A-Z]{3}[PCHFATBLJG][A-Z][ -]?\d{4}[ -]?[A-Z]\b|"
+                                  r"(?:पैन|पॅन)[^\n]{0,25}?\b[A-Z]{3}[PCHFATBLJG][A-Z][ -]?\d{4}[ -]?[A-Z]\b|"
+                                  r"\b[A-Z]{3}[PCHFATBLJG][A-Z][ -]\d{4}[ -]?[A-Z]\b(?=[^\n]{0,15}\bpan\b|[^\n]{0,15}(?:पैन|पॅन))", re.I), "high", None),
     ("IFSC", re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b"), "low", None),
-    ("UPI_ID", re.compile(r"\b[\w.\-]{2,256}@(?:ok)?(?:sbi|hdfcbank|icici|axisbank|ybl|paytm|upi|apl|ibl|axl)\b", re.I), "medium", None),
-    ("IN_MOBILE", re.compile(r"(?<!\d)(?:\+91[ -]?|0)?[6-9]\d{9}(?!\d)"), "medium", None),
+    ("UPI_ID", re.compile(r"\b[\w.\-]{2,256} ?@ ?(?:(?:ok|wa)?(?:sbi|hdfcbank|icici|axisbank|axis)|ybl|paytm|upi|apl|yapl|rapl|ibl|axl|axisb|"
+                          r"pt(?:sbi|hdfc|axis|yes)|yescred|ikwik|jupiteraxis|naviaxis|freecharge|airtel|kotak|fam)\b(?![.\w])", re.I), "medium", None),
+    ("IN_MOBILE", re.compile(r"(?<!\d)(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?!\d)"), "medium", None),
     ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"), "medium", None),
 ]
+
+
+def _plain_digits(text: str) -> str:
+    """Digits of every script (Devanagari, Gujarati, Tamil, full width) as 0-9, one for one, so a place in this text is the same place in the other."""
+    return "".join(str(unicodedata.digit(c)) if not c.isascii() and c.isdigit() and unicodedata.digit(c, -1) >= 0 else c for c in text)
 
 
 def redact_pii(text: str) -> tuple[str, list[Finding]]:
     findings: list[Finding] = []
     out = text
     for label, rx, sev, validator in _PII_RULES:
-        def _sub(m: re.Match[str], label=label, sev=sev, validator=validator) -> str:
+        parts, at = [], 0
+        for m in rx.finditer(out if out.isascii() else _plain_digits(out)):
             if validator and not validator(m.group(0)):  # type: ignore[operator]
-                return m.group(0)
+                continue
             findings.append(Finding(f"PII-{label}", "LLM02/DPDP", sev, "redacted"))
-            return f"[{label}_REDACTED]"
-        out = rx.sub(_sub, out)
+            parts += [out[at:m.start()], f"[{label}_REDACTED]"]
+            at = m.end()
+        if parts:
+            out = "".join(parts) + out[at:]
     return out, findings
 
 

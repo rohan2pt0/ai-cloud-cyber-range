@@ -1,0 +1,1 @@
+The AI gateway now recognises Aadhaar, PAN, mobile and UPI details however they are written, Devanagari digits and spaces included, and stops more rule-breaking orders in Hindi and Marathi. Still under a quarter of a millisecond.
