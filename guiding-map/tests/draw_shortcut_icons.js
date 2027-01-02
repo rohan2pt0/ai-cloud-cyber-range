@@ -1,5 +1,5 @@
 // Draws the four icons of the press-and-hold menu (guiding-map/do-*.png) from plain lines, on the app icon's own night blue.
-//   node guiding-map/shared/shortcut_icons.js        needs a browser (playwright); run again only when a line below changes, then make them 96 colours to keep each under 20 KB
+//   node guiding-map/tests/draw_shortcut_icons.js        needs a browser (playwright); run again only when a line below changes, then make them 96 colours to keep each under 20 KB
 const { chromium } = require("playwright"), path = require("path"), OUT = path.join(__dirname, "..");
 const LINE = {
   move: '<path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/>',
