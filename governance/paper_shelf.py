@@ -73,6 +73,13 @@ def growing(root: pathlib.Path = ROOT) -> tuple[list[dict], list[str]]:
     return sorted(papers, key=lambda p: p["draft_by"]), [i["id"] for i in sorted(new, key=lambda i: i.get("added", ""), reverse=True)[:3]]
 
 
+def public() -> str:
+    """What the public site shows at the same address: that the drafts are private, and where they are. It never names a file."""
+    return page({}, {}).replace("Only a signed-in device can open this page. Tap to save a copy and edit it in Word.",
+                                "Drafts are private, so they are not on this public site. Open the Command Center at your own address and sign in to see them."
+                                ).replace("<p>Nothing here yet.</p>", "").replace('href="/hub.html"', 'href="../../app/hub.html"')
+
+
 def _day(iso: str) -> str:
     d = datetime.date.fromisoformat(iso)
     return f"{d.day} {d:%B %Y}"
@@ -128,7 +135,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("what", nargs="?", choices=["list", "add"], default="list")
     ap.add_argument("file", nargs="?", default="")
     ap.add_argument("--title", default="")
+    ap.add_argument("--public", metavar="PAGE", default="", help="write the public site's page, which names no file")
     a = ap.parse_args(argv)
+    if a.public:
+        out = pathlib.Path(a.public)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(public(), "utf-8")
+        return 0
     if a.what == "add":
         try:
             print(f"On the shelf: {add(a.file, a.title)}")

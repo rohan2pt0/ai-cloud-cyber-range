@@ -60,3 +60,11 @@ def test_the_page_shows_what_is_growing_and_what_new_work_could_become_a_paper(t
     page = P.show(tmp_path).read_text("utf-8")
     assert "Growing now (1)" in page and "1 of 3 facts measured" in page and "1 March 2027: sooner" in page and "A &lt;b&gt;" in page
     assert "could become a paper: new thing." in page and "Gone" not in page
+
+
+def test_the_public_site_says_where_the_drafts_are_and_names_none(tmp_path):
+    out = tmp_path / "portal/papers/index.html"
+    assert P.main(["--public", str(out)]) == 0
+    page = out.read_text("utf-8")
+    assert "private" in page and "your own address" in page and ".docx" not in page and "Growing now" not in page
+    assert "governance/paper_shelf.py --public website/portal/papers/index.html" in (ROOT / "website/build.sh").read_text("utf-8")

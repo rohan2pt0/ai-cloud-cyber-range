@@ -10,7 +10,7 @@
 if(document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')){document.documentElement.classList.add("hub-wait");setTimeout(function(){document.documentElement.classList.remove("hub-wait")},1500)}</script>
 <!-- sx-egress:start -->
 <script>
-if (!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')) (function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src 'self' 'sha256-2wyEa2ncigUZqAaNKn7IsUcEfvbguhP0g6+TkOMb1z4=' 'sha256-kZlItn7aknMwy/0DG+LHxmV4K+rpFaFKUeqWAmuF9ng=' 'sha256-lejz9h2M/p/C1VfQSQnOo40CS1nEjpNo+v2+R5CW9F8=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk='; worker-src 'self'; object-src 'none'; base-uri 'self'"; document.head.appendChild(m); })();
+if (!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')) (function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src 'self' 'sha256-2wyEa2ncigUZqAaNKn7IsUcEfvbguhP0g6+TkOMb1z4=' 'sha256-kZlItn7aknMwy/0DG+LHxmV4K+rpFaFKUeqWAmuF9ng=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-syxwKS/QgkVxXHJ9xkNEsZGkEXYfkI2b50GocEzbAhI='; worker-src 'self'; object-src 'none'; base-uri 'self'"; document.head.appendChild(m); })();
 window.SX_OWN_ONLY = 1;
 /* gm:egress */
 /* SXEgress: where this page may send anything at all (threat model `egress`, 2026-12-28). The published policy has to allow every address,
