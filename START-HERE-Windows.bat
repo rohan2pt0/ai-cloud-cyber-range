@@ -1,6 +1,6 @@
 @echo off
 REM ===== SecuRAX - double-click to start everything on Windows =====
-REM Needs WSL (Ubuntu) and Docker. Runs ./securax go: start, update, schedules, phones, backup and sync, then one status screen.
+REM Needs WSL (Ubuntu) and Docker. Runs ./securax go: start, backup and sync, and asks once before schedules, updates and phones.
 setlocal EnableExtensions DisableDelayedExpansion
 title SecuRAX
 set "LOG=%LOCALAPPDATA%\SecuRAX\last-run.log"

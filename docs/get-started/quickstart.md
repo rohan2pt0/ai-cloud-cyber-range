@@ -60,6 +60,9 @@ rest (start, schedules, phones, backup, sync) and ends with one status screen:
 ./securax go
 ```
 
+It asks once before it sets anything to run in the background (schedules, updates, phone access). `./securax go --plan` shows all of it
+first and changes nothing; `./securax routines uninstall` takes the schedules out again.
+
 Every line should show ✔. A ✗ line names its one fix. `./securax doctor` adds a real chat test (it should end with
 **`chat: WORKS ✔`**). Make the command available from any folder:
 
