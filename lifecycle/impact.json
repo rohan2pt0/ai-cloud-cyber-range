@@ -217,7 +217,7 @@
   "lifecycle": {
    "paths": [
     "lifecycle/**",
-    ".claude/settings.json",
+    ".claude/settings.json", ".claude/skills/grill-me/**", "stories/**",
     "tools/mutate.py",
     "tools/assurance_page.py",
     "tools/all_green.py",

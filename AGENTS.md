@@ -267,6 +267,10 @@ The core stays free to use: everything a person needs to be safe, SSO and export
 - Every feature in `features.json` carries its `added` date, so the Command Center, the docs, the README and the weekly progress message all show what is new.
 - A kit change that people would notice gets a line in `guiding-map/kit/whatsnew.json`.
 
+**One feature at a time (owner, 2027-01-03).** A new feature starts from `/grill-me`: questions, a project page, then stories in `stories/`. Build one,
+the owner uses it for a day or two, it is fixed and understood, then the next. `python3 lifecycle/stories.py` says where things stand. Repairs,
+security fixes and dated duties do not wait for it; a new feature nobody grilled does.
+
 ## 1. Pick the tier before you start
 
 **Claude is the navigator, the open models are the builders (owner, 2026-11-10).** A Claude session never builds local or
