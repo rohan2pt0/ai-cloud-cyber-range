@@ -1,0 +1,1 @@
+**All one hundred largest companies, one by one.** One way of working and one costly failure for each, with a tick only where the source was read. The most common failures were a hidden truth and a trusted insider nobody checked, so a second look at every sensitive change comes next.

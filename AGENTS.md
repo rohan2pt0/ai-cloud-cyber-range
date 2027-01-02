@@ -161,7 +161,7 @@ The principles behind it:
   before a new job; after it, ask which part to keep. Sovereign means replaceable, not isolated. Held by `governance/tests/test_rails.py`.
 - **Learn from the giants, twice (`learn-from-the-giants`, owner 2027-01-02):** copy how the best large companies work and avoid how some failed; the sourced list is
   `governance/giants.json`. Before a change that reaches everyone, ask: everyone at once? Could it lock out the repairer? Can a robot remove the last working copy? Does a key
-  leave its place? A way in without a second proof? Does a flattering number hide the truth? A yes is mended first.
+  leave its place? A way in without a second proof? Does a flattering number hide the truth? Did only its maker look at it? A yes is mended first.
 - **Fits the machine (`fits-the-machine`, owner 2027-01-02):** one loop on every phone, laptop, server and fleet: sense, decide, adapt, prove. One place per
   device answers how strong it is and how hard pressed it is now; nothing else asks the hardware. Three levels (Full, Light, Floor): each optional part names
   its lighter form. Strain counts for more than core counts; down fast, up slowly. Ornament goes first, then extras, then AI size; safety, sign-in, backups
