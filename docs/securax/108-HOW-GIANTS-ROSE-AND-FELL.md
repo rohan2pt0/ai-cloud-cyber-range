@@ -12,7 +12,7 @@ the lessons into the estate, not only into a document.
 (section 4). It found a real case on its first run: the site promised "Your private superintelligence", a claim nothing in the
 code proves. That is Builder.ai's failure in miniature, and the copy was changed the same day.
 
-Facts are from public reporting read on 2026-10-22 (section 7). Where sources disagree, or a fact is secondary reporting, it says
+Facts are from public reporting read on 2026-10-22 (section 8). Where sources disagree, or a fact is secondary reporting, it says
 so.
 
 ## 1. What took them to the top
@@ -124,7 +124,43 @@ lesson is `governance/giants.json`; `governance/tests/test_giants.py` keeps it h
 
 Looked for and left out, because no first-hand page could be read: Costco's fixed mark-up, Visa's stand-in approvals and Apple's rule of one named person for each job.
 
-## 7. Sources
+## 7. Weighed by what each would change here (2027-01-02)
+
+The first list was chosen by reading. This one is weighed. The same question went to ten sectors; each answer needed a number or a first-hand report; then
+the same thing was measured in our own files. **Score = impact (1 to 5) x evidence (1 to 3) x gap here (0 to 3) / effort (1 to 5).** Ten or more is worked on
+now. Impact and effort are judgments; the gap is counted. The talk column counts Hacker News stories with 50 points or more on the theme. It is noisy and does
+not enter the score.
+
+| Score | The practice | From | Their number | What we found here | Talk |
+|---|---|---|---|---|---|
+| 15 | The same fault twice stops new work until it is mended | [Toyota (jidoka)](https://global.toyota/en/company/vision-and-philosophy/production-system/) | No number published by Toyota; ours is the number | 8 of 24 red runs on main since 28 December were one fault, one small iPhone screen, over two days while features went on | 161 |
+| 15 | Stop weak work early and keep few things open; most ideas do not help | [AstraZeneca, Microsoft](https://www.nature.com/articles/nrd.2017.244.pdf) | AstraZeneca: 4% to 19% of its medicines reached the end after it chose harder; Microsoft: about 1 idea in 3 improved what it was meant to | 333 asks are open, 140 entered in the last 7 days, 15 are past their day |  |
+| 12 | An error is never swallowed without a word | [Yahoo, Facebook and others' data systems (University of Toronto study)](https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-yuan.pdf) | 92% of the worst failures came from badly handled small errors | 195 of 864 places in our Python and 415 in the Life OS catch an error and say nothing; many are on purpose, none is marked so |  |
+| 12 | Give an AI the fewest words that matter, not everything | [Anthropic; ETH Zurich study](https://arxiv.org/abs/2602.11988) | Rule files for coding agents: no general gain in success, over 20% more cost | AGENTS.md is about 12,000 tokens and goes out with every message | 26 |
+| 12 | Test data and settings as strictly as code | [CrowdStrike](https://controlplane.com/blog/post/cloud-outage-report-2026) | 20 of 62 large cloud outages (32%) began with a setting or a release | News, prices and model lists reach devices without one shared checker | 88 |
+| 7.5 | Close a known hole in days, and count the days | [Verizon's yearly breach study](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds) | 31% of break-ins now start with a known hole; 48% involve a supplier | Checked daily since December; the days from warning to fix are not counted, and one took two months | 25 |
+| 6 | Never end a product without notice and a way to leave with everything | [Google](https://blog.google/products/stadia/message-on-stadia-streaming-strategy/) | Google refunded Stadia buyers when it ended; the second most talked-about theme of the 23 counted | Export and the licence exist; the promise is not written on one page | 331 |
+| 5.3 | Begin with 20 to 50 small tests made from real failures | [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) | 20 to 50 tests is a good start | 10 AI parts still have no result | 15 |
+| 3 | Send a change to a few, wait, then to all | [Amazon](https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments) | First stage carries at most 10% and waits an hour or more | One server today; each phone keeps the version before |  |
+| 3 | Hold a speed limit for every screen | [Google and Deloitte study](https://web.dev/case-studies/milliseconds-make-millions) | 0.1 second faster on a phone: 8.4% more sales in shops | Held by a check; it dipped under 90 twice this week and was mended | 292 |
+| 2.5 | An AI holds only the key for its task, and backups sit where it cannot reach | [An AI agent that wiped a company's live data, April 2026](https://zenity.io/blog/ai-agent-database-deletion-pocketos) | Gone in about nine seconds, copies included (secondary reports) | Copies sit at a second provider; the builders' GitHub rights can still be narrowed | 47 |
+| 0 | A simpler stand-in decides when the main part is silent | [Visa](https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.17301.html) | Up to half fewer refusals in some cases, by its own test | Held: the AI ladder ends in plain rules |  |
+| 0 | Walk the work, and take steps away | [GE Aerospace](https://www.supplychaindive.com/news/ge-aerospace-trims-lead-times-by-60/826607) | Time to make critical parts down 60%, by its own account | Held: the friction budget only goes down |  |
+| 0 | A short list read aloud before the risky step | [Airlines and hospitals](https://pubmed.ncbi.nlm.nih.gov/19144931/) | Deaths after surgery 1.5% to 0.8% in eight hospitals, without a comparison group | Held: every nightly update asks go or no-go | 102 |
+| 0 | A passkey first | [Microsoft, Google, Amazon](https://mojoauth.com/blog/fido-passkey-index-october-2026-what-it-means) | 93% of passkey sign-ins work, 78% of the others (trade body) | Held: the front door takes passkeys | 73 |
+| 0 | Restore on a schedule; a copy nobody restored is a hope | [Netflix's way of breaking things on purpose](https://principlesofchaos.org/) | No number found | Held: restore and rebuild are rehearsed and timed | 295 |
+| 0 | Works offline, and all of it can be taken away | [Local-first software](https://www.inkandswitch.com/essay/local-first/) | The most talked-about theme of the 23 counted | Held: offline first, full export | 372 |
+| 0 | Keep the margin thin and earn the renewal | [Costco](https://www.sec.gov/Archives/edgar/data/0000909832/000090983226000093/cost-20260830.htm) | 89.8% of members renew; gross margin 11.1% | Not yet: needs customers first. Count renewals from the first sale |  |
+| 0 | Write new low-level code in a language that prevents memory mistakes | [Google](https://blog.google/security/rust-in-android-move-fast-fix-things/) | Memory faults in Android under 20% for the first time | Does not apply: our code is Python and JavaScript, which already prevent them |  |
+
+**What the weighing showed:**
+
+- Five of nineteen are worth doing now. Eight need nothing: six are already held, one waits for customers and one does not apply.
+- Our failed checks were mostly repeats. Of 24 red runs since 28 December, 8 were one fault and 3 another. Mending the first at once would have saved a third.
+- The trouble was already falling: 27% of changes turned a check red on 28 to 30 December, 9% since.
+- Nothing was kept from energy companies or from Netflix, because no measured effect could be read first-hand.
+
+## 8. Sources
 
 Read on 2026-10-22. Most are news and secondary reporting; the RBI and US Department of Justice releases are primary.
 - NVIDIA and CUDA: [Motley Fool](https://www.fool.com/terms/c/cuda-programming/), [btw.media](https://btw.media/en/jensen-huangs-long-cuda-bet-turned-the-gpu-into-a-computing-platform)

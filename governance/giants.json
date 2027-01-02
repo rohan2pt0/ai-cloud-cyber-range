@@ -148,5 +148,336 @@
     "governance/tests/test_delivery.py"
    ]
   }
- ]
+ ],
+ "scored": {
+  "about": "Every practice weighed the same way. score = impact (1-5) x evidence (1 a story, 2 the company's own word, 3 a study, a regulator or a filing) x gap here (0 held, 3 wide open; measured in our own files, never guessed) / effort (1-5). Only a score of 10 or more is worked on now; the rest wait. talked_about counts Hacker News stories of 50 points or more whose title holds the theme's words, all years: it shows what practitioners care about, it is noisy, and it never enters the score.",
+  "question": "For each sector on the list, asked the same way each quarter: which ONE way of working has the best measured result, in whose words, and which ONE failure cost the most? Keep it only with a number or a first-hand report. Say what could not be read. Then measure the same thing here before judging the gap.",
+  "sectors_asked": [
+   "technology",
+   "chips",
+   "cars and factories",
+   "aircraft engines",
+   "energy",
+   "banks and cards",
+   "shops",
+   "medicines",
+   "health care",
+   "media"
+  ],
+  "nothing_kept_from": {
+   "energy": "ExxonMobil describes its safety system in detail and gives no measured effect",
+   "media": "no first-hand Netflix number could be read",
+   "health care": "only its failure (UnitedHealth, above)",
+   "chips": "only TSMC's rule on customers, above"
+  },
+  "cut": 10,
+  "measured_on": "2027-01-02",
+  "practices": [
+   {
+    "id": "stop-when-it-repeats",
+    "who": "Toyota (jidoka)",
+    "do": "The same fault twice stops new work until it is mended",
+    "number": "No number published by Toyota; ours is the number",
+    "source": "https://global.toyota/en/company/vision-and-philosophy/production-system/",
+    "here": "8 of 24 red runs on main since 28 December were one fault, one small iPhone screen, over two days while features went on",
+    "impact": 5,
+    "evidence": 2,
+    "gap": 3,
+    "effort": 2,
+    "score": 15.0,
+    "step": "error-budget-brake",
+    "talked_about": {
+     "stories": 161,
+     "points": 32225
+    }
+   },
+   {
+    "id": "few-at-once",
+    "who": "AstraZeneca, Microsoft",
+    "do": "Stop weak work early and keep few things open; most ideas do not help",
+    "number": "AstraZeneca: 4% to 19% of its medicines reached the end after it chose harder; Microsoft: about 1 idea in 3 improved what it was meant to",
+    "source": "https://www.nature.com/articles/nrd.2017.244.pdf",
+    "here": "333 asks are open, 140 entered in the last 7 days, 15 are past their day",
+    "impact": 5,
+    "evidence": 3,
+    "gap": 3,
+    "effort": 3,
+    "score": 15.0,
+    "step": "few-at-once"
+   },
+   {
+    "id": "no-silent-errors",
+    "who": "Yahoo, Facebook and others' data systems (University of Toronto study)",
+    "do": "An error is never swallowed without a word",
+    "number": "92% of the worst failures came from badly handled small errors",
+    "source": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-yuan.pdf",
+    "here": "195 of 864 places in our Python and 415 in the Life OS catch an error and say nothing; many are on purpose, none is marked so",
+    "impact": 4,
+    "evidence": 3,
+    "gap": 2,
+    "effort": 2,
+    "score": 12.0,
+    "step": "no-silent-errors"
+   },
+   {
+    "id": "short-rulebook",
+    "who": "Anthropic; ETH Zurich study",
+    "do": "Give an AI the fewest words that matter, not everything",
+    "number": "Rule files for coding agents: no general gain in success, over 20% more cost",
+    "source": "https://arxiv.org/abs/2602.11988",
+    "here": "AGENTS.md is about 12,000 tokens and goes out with every message",
+    "impact": 4,
+    "evidence": 3,
+    "gap": 3,
+    "effort": 3,
+    "score": 12.0,
+    "step": "short-rulebook",
+    "talked_about": {
+     "stories": 26,
+     "points": 9453
+    }
+   },
+   {
+    "id": "content-like-code",
+    "who": "CrowdStrike",
+    "do": "Test data and settings as strictly as code",
+    "number": "20 of 62 large cloud outages (32%) began with a setting or a release",
+    "source": "https://controlplane.com/blog/post/cloud-outage-report-2026",
+    "here": "News, prices and model lists reach devices without one shared checker",
+    "impact": 4,
+    "evidence": 3,
+    "gap": 2,
+    "effort": 2,
+    "score": 12.0,
+    "step": "content-tested-like-code",
+    "talked_about": {
+     "stories": 88,
+     "points": 16027
+    }
+   },
+   {
+    "id": "mend-known-holes-fast",
+    "who": "Verizon's yearly breach study",
+    "do": "Close a known hole in days, and count the days",
+    "number": "31% of break-ins now start with a known hole; 48% involve a supplier",
+    "source": "https://www.verizon.com/about/news/breach-industry-wide-dbir-finds",
+    "here": "Checked daily since December; the days from warning to fix are not counted, and one took two months",
+    "impact": 5,
+    "evidence": 3,
+    "gap": 1,
+    "effort": 2,
+    "score": 7.5,
+    "step": "count-days-to-mend",
+    "talked_about": {
+     "stories": 25,
+     "points": 5251
+    }
+   },
+   {
+    "id": "say-what-happens-if-we-stop",
+    "who": "Google",
+    "do": "Never end a product without notice and a way to leave with everything",
+    "number": "Google refunded Stadia buyers when it ended; the second most talked-about theme of the 23 counted",
+    "source": "https://blog.google/products/stadia/message-on-stadia-streaming-strategy/",
+    "here": "Export and the licence exist; the promise is not written on one page",
+    "impact": 3,
+    "evidence": 2,
+    "gap": 1,
+    "effort": 1,
+    "score": 6.0,
+    "step": "promise-if-we-stop",
+    "talked_about": {
+     "stories": 331,
+     "points": 69895
+    }
+   },
+   {
+    "id": "test-the-ai-on-real-failures",
+    "who": "Anthropic",
+    "do": "Begin with 20 to 50 small tests made from real failures",
+    "number": "20 to 50 tests is a good start",
+    "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+    "here": "10 AI parts still have no result",
+    "impact": 4,
+    "evidence": 2,
+    "gap": 2,
+    "effort": 3,
+    "score": 5.3,
+    "step": "benchmark-every-ai",
+    "talked_about": {
+     "stories": 15,
+     "points": 2708
+    }
+   },
+   {
+    "id": "one-first-then-all",
+    "who": "Amazon",
+    "do": "Send a change to a few, wait, then to all",
+    "number": "First stage carries at most 10% and waits an hour or more",
+    "source": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments",
+    "here": "One server today; each phone keeps the version before",
+    "impact": 4,
+    "evidence": 3,
+    "gap": 1,
+    "effort": 4,
+    "score": 3.0,
+    "step": "staged-update"
+   },
+   {
+    "id": "fast-screens",
+    "who": "Google and Deloitte study",
+    "do": "Hold a speed limit for every screen",
+    "number": "0.1 second faster on a phone: 8.4% more sales in shops",
+    "source": "https://web.dev/case-studies/milliseconds-make-millions",
+    "here": "Held by a check; it dipped under 90 twice this week and was mended",
+    "impact": 3,
+    "evidence": 2,
+    "gap": 1,
+    "effort": 2,
+    "score": 3.0,
+    "talked_about": {
+     "stories": 292,
+     "points": 54231
+    }
+   },
+   {
+    "id": "narrow-keys-for-ai",
+    "who": "An AI agent that wiped a company's live data, April 2026",
+    "do": "An AI holds only the key for its task, and backups sit where it cannot reach",
+    "number": "Gone in about nine seconds, copies included (secondary reports)",
+    "source": "https://zenity.io/blog/ai-agent-database-deletion-pocketos",
+    "here": "Copies sit at a second provider; the builders' GitHub rights can still be narrowed",
+    "impact": 5,
+    "evidence": 1,
+    "gap": 1,
+    "effort": 2,
+    "score": 2.5,
+    "step": "dispatch-required-check",
+    "talked_about": {
+     "stories": 47,
+     "points": 9013
+    }
+   },
+   {
+    "id": "answers-when-the-bank-is-down",
+    "who": "Visa",
+    "do": "A simpler stand-in decides when the main part is silent",
+    "number": "Up to half fewer refusals in some cases, by its own test",
+    "source": "https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.17301.html",
+    "here": "Held: the AI ladder ends in plain rules",
+    "impact": 4,
+    "evidence": 2,
+    "gap": 0,
+    "effort": 2,
+    "score": 0.0
+   },
+   {
+    "id": "remove-steps",
+    "who": "GE Aerospace",
+    "do": "Walk the work, and take steps away",
+    "number": "Time to make critical parts down 60%, by its own account",
+    "source": "https://www.supplychaindive.com/news/ge-aerospace-trims-lead-times-by-60/826607",
+    "here": "Held: the friction budget only goes down",
+    "impact": 4,
+    "evidence": 2,
+    "gap": 0,
+    "effort": 2,
+    "score": 0.0
+   },
+   {
+    "id": "check-before-takeoff",
+    "who": "Airlines and hospitals",
+    "do": "A short list read aloud before the risky step",
+    "number": "Deaths after surgery 1.5% to 0.8% in eight hospitals, without a comparison group",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/19144931/",
+    "here": "Held: every nightly update asks go or no-go",
+    "impact": 4,
+    "evidence": 3,
+    "gap": 0,
+    "effort": 1,
+    "score": 0.0,
+    "talked_about": {
+     "stories": 102,
+     "points": 19584
+    }
+   },
+   {
+    "id": "sign-in-without-passwords",
+    "who": "Microsoft, Google, Amazon",
+    "do": "A passkey first",
+    "number": "93% of passkey sign-ins work, 78% of the others (trade body)",
+    "source": "https://mojoauth.com/blog/fido-passkey-index-october-2026-what-it-means",
+    "here": "Held: the front door takes passkeys",
+    "impact": 4,
+    "evidence": 2,
+    "gap": 0,
+    "effort": 3,
+    "score": 0.0,
+    "talked_about": {
+     "stories": 73,
+     "points": 15504
+    }
+   },
+   {
+    "id": "prove-the-backup",
+    "who": "Netflix's way of breaking things on purpose",
+    "do": "Restore on a schedule; a copy nobody restored is a hope",
+    "number": "No number found",
+    "source": "https://principlesofchaos.org/",
+    "here": "Held: restore and rebuild are rehearsed and timed",
+    "impact": 5,
+    "evidence": 1,
+    "gap": 0,
+    "effort": 2,
+    "score": 0.0,
+    "talked_about": {
+     "stories": 295,
+     "points": 61382
+    }
+   },
+   {
+    "id": "your-data-leaves-with-you",
+    "who": "Local-first software",
+    "do": "Works offline, and all of it can be taken away",
+    "number": "The most talked-about theme of the 23 counted",
+    "source": "https://www.inkandswitch.com/essay/local-first/",
+    "here": "Held: offline first, full export",
+    "impact": 5,
+    "evidence": 1,
+    "gap": 0,
+    "effort": 3,
+    "score": 0.0,
+    "talked_about": {
+     "stories": 372,
+     "points": 76506
+    }
+   },
+   {
+    "id": "fair-price-loyal-people",
+    "who": "Costco",
+    "do": "Keep the margin thin and earn the renewal",
+    "number": "89.8% of members renew; gross margin 11.1%",
+    "source": "https://www.sec.gov/Archives/edgar/data/0000909832/000090983226000093/cost-20260830.htm",
+    "here": "Not yet: needs customers first. Count renewals from the first sale",
+    "impact": 4,
+    "evidence": 3,
+    "gap": 0,
+    "effort": 2,
+    "score": 0.0
+   },
+   {
+    "id": "safer-language",
+    "who": "Google",
+    "do": "Write new low-level code in a language that prevents memory mistakes",
+    "number": "Memory faults in Android under 20% for the first time",
+    "source": "https://blog.google/security/rust-in-android-move-fast-fix-things/",
+    "here": "Does not apply: our code is Python and JavaScript, which already prevent them",
+    "impact": 4,
+    "evidence": 3,
+    "gap": 0,
+    "effort": 5,
+    "score": 0.0
+   }
+  ]
+ }
 }

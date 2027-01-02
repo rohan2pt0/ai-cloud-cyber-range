@@ -29,3 +29,18 @@ def test_every_builder_reads_it_and_the_doc_shows_it():
     assert "`learn-from-the-giants`" in (ROOT / "AGENTS.md").read_text("utf-8")
     doc = (ROOT / "docs/securax/108-HOW-GIANTS-ROSE-AND-FELL.md").read_text("utf-8")
     assert all(r["source"] in doc for r in ROWS)
+
+
+def test_every_practice_is_weighed_the_same_way_and_the_top_ones_have_a_step():
+    q = json.loads((ROOT / "governance/queue.json").read_text("utf-8"))
+    ids = {i["id"] for i in (q["items"] if isinstance(q, dict) else q)}
+    s = G["scored"]
+    scores = [r["score"] for r in s["practices"]]
+    assert scores == sorted(scores, reverse=True)
+    for r in s["practices"]:
+        assert r["score"] == round(r["impact"] * r["evidence"] * r["gap"] / r["effort"], 1), r["id"]
+        assert 1 <= r["impact"] <= 5 and 1 <= r["evidence"] <= 3 and 0 <= r["gap"] <= 3 and 1 <= r["effort"] <= 5, r["id"]
+        assert r["source"].startswith("https://") and r["number"] and r["here"], r["id"]
+        assert r.get("step") is None or r["step"] in ids, r["id"]
+        assert r["score"] < s["cut"] or r.get("step"), f"{r['id']}: worth doing now, and no step is queued"
+    assert sum(x >= s["cut"] for x in scores) <= len(scores) * 0.3, "the vital few only"
