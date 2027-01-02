@@ -53,8 +53,45 @@
     ["\u0917\u0941\u0930\u0941\u0935\u093e\u0930|\u0917\u0941\u0930\u0942\u0935\u093e\u0930|guruvar|guruwar", "thursday"], ["\u0936\u0941\u0915\u094d\u0930\u0935\u093e\u0930|shukravar|shukrawar", "friday"], ["\u0936\u0928\u093f\u0935\u093e\u0930|shanivar|shaniwar", "saturday"], ["\u0930\u0935\u093f\u0935\u093e\u0930|ravivar|raviwar", "sunday"]]
     .map(function (x) { return [new RegExp("(^|[\\s,.])(?:" + x[0] + ")(?=$|[\\s,.])", "gi"), "$1" + x[1]]; });
   function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  /* What comes back by itself (the world matrix, 2027-01-02): "call Ravi every month", "bins every Monday and Thursday", "rent on the 5th of every month", "\u0930\u094b\u091c". A rhythm is
+     { u: d w m or y, n: every how many, wd: [days of the week], md: day of the month }. With a named day it keeps to the calendar; without one, the next is counted from the day it was done. */
+  var WD = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 }, W = "(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:days?)?", U = { day: "d", week: "w", month: "m", year: "y", quarter: "m" };
+  var EVERY = new RegExp("\\b(?:every|each)\\s+(" + W + "(?:\\s*(?:,|and|&)\\s*" + W + ")*)(?![a-z])", "i");
+  function plus(d, r, k) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()), n = r.n * k; if (r.u === "d" || r.u === "w") x.setDate(x.getDate() + n * (r.u === "w" ? 7 : 1)); else { var day = r.md || x.getDate(), m = x.getMonth() + n * (r.u === "y" ? 12 : 1); x = new Date(x.getFullYear(), m, 1); x.setDate(Math.min(day, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); } return x; }
+  // The first day after `from` (or on it, when on is true) that the rhythm names
+  function next(r, from, on) {
+    var d = new Date(String(from).slice(0, 10) + "T00:00:00"), x, i; if (!r || !U_OK[r.u] || !(r.n >= 1 && r.n <= 366) || isNaN(d)) return "";
+    if (Array.isArray(r.wd) && r.wd.length) { for (i = on ? 0 : 1; i <= 7; i++) { x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i); if (r.wd.indexOf(x.getDay()) >= 0) return iso(x); } return ""; }
+    if (r.md && r.u === "m") { x = plus(d, { u: "m", n: 1, md: r.md }, 0); return iso(x) > iso(d) || (on && iso(x) === iso(d)) ? iso(x) : iso(plus(d, r, 1)); }
+    return on ? iso(d) : iso(plus(d, r, 1));
+  }
+  var U_OK = { d: 1, w: 1, m: 1, y: 1 }, NAME = { d: "day", w: "week", m: "month", y: "year" };
+  function rhythm(r) {
+    if (Array.isArray(r.wd) && r.wd.length) return r.wd.length === 5 && r.wd.join() === "1,2,3,4,5" ? "every weekday" : "every " + r.wd.map(function (n) { return new Date(2023, 0, 1 + n).toLocaleDateString("en", { weekday: "long" }); }).join(" and ");
+    return "every " + (r.n > 1 ? r.n + " " + NAME[r.u] + "s" : NAME[r.u]) + (r.md ? " on day " + r.md : "");
+  }
+  function every(text) {
+    var t = String(text || "").slice(0, 400), r = null, hit = "", m;
+    DAYS.forEach(function (x) { t = t.replace(x[0], x[1]); });
+    t = t.replace(/(^|\s)(?:\u0930\u094b\u091c|\u0926\u0930\u0930\u094b\u091c|\u0939\u0930 \u0926\u093f\u0928|roz|daroj|har din)(?=$|[\s,.])/gi, "$1every day").replace(/(^|\s)(?:\u0939\u0930|\u0926\u0930|har|dar)\s+(?:\u092e\u0939\u0940\u0928\u0947|\u092e\u0939\u093f\u0928\u094d\u092f\u093e\u0932\u093e|mahine|mahinyala)(?=$|[\s,.])/gi, "$1every month")
+      .replace(/(^|\s)(?:\u0939\u0930|\u0926\u0930|har|dar)\s+(?=(?:mon|tues|wednes|thurs|fri|satur|sun)day)/gi, "$1every ");
+    if ((m = /\bevery\s+weekday\b/i.exec(t))) r = { u: "w", n: 1, wd: [1, 2, 3, 4, 5] };
+    else if ((m = EVERY.exec(t))) r = { u: "w", n: 1, wd: m[1].toLowerCase().match(/sun|mon|tue|wed|thu|fri|sat/g).map(function (x) { return WD[x]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort() };
+    else if ((m = /\b(?:on\s+)?(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?every\s+month\b/i.exec(t) || /\bevery\s+month\s+on\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\b/i.exec(t)) && +m[1] >= 1 && +m[1] <= 31) r = { u: "m", n: 1, md: +m[1] };
+    else if ((m = /\b(?:every|each)\s+(?:(\d{1,3}|other|second)\s+)?(day|week|month|year|quarter)s?\b/i.exec(t))) r = { u: U[m[2].toLowerCase()], n: (/^\d/.test(m[1] || "") ? +m[1] : m[1] ? 2 : 1) * (/quarter/i.test(m[2]) ? 3 : 1) };
+    else if ((m = /\b(?:every\s+(?:morning|evening|night)|daily)\b/i.exec(t))) r = { u: "d", n: 1 };
+    else if ((m = /\b(weekly|monthly|quarterly|yearly)\s*$/i.exec(t))) r = { u: m[1][0].toLowerCase() === "q" ? "m" : m[1][0].toLowerCase(), n: /^q/i.test(m[1]) ? 3 : 1 };
+    if (!r || !(r.n >= 1 && r.n <= 366)) return null; hit = m[0];
+    var rest = (t.slice(0, m.index) + " " + t.slice(m.index + hit.length)).replace(/\s+/g, " ").trim(); return { rep: r, rest: rest, read: hit, say: rhythm(r) };
+  }
   function when(text, now) {
-    text = String(text || "").slice(0, 400); if (!window.SXChrono || !text.trim()) return null; now = now || new Date();
+    text = String(text || "").slice(0, 400); now = now || new Date(); var e = every(text);
+    if (e) {
+      var tm = /\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i.exec(e.rest), hr = tm ? +tm[1] % (tm[3] ? 12 : 24) + (/pm/i.test(tm[3] || "") ? 12 : 0) : 0, at = tm && +tm[1] < 25 && (tm[3] || tm[2]) ? ("0" + hr).slice(-2) + ":" + (tm[2] || "00") : "";
+      var left = (at ? e.rest.replace(tm[0], " ") : e.rest).replace(/\s+/g, " ").replace(/^(?:please\s+)?(?:remind me (?:to|about)|remember to|reminder:?)\s+/i, "").replace(/\s+(?:on|by|at|from)\s*$/i, "").replace(/^[\s,.:-]+|[\s,:-]+$/g, ""), f = next(e.rep, iso(now), true), fd = new Date(f + "T00:00:00");
+      return { date: f, time: at, rest: left, read: e.read, rep: e.rep, say: e.say + ", from " + (f === iso(now) ? "today" : fd.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })) + (at ? ", " + at : "") };
+    }
+    if (!window.SXChrono || !text.trim()) return null;
     DAYS.forEach(function (x) { text = text.replace(x[0], x[1]); });
     var us = false; try { us = /-US$/.test(navigator.language || ""); } catch (e) {}
     var hits = []; try { hits = window.SXChrono.parse(text, now, { forwardDate: true }, us); } catch (e) { return null; }
@@ -68,5 +105,5 @@
     var time = h.start.isCertain("hour") ? ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) : "";
     return { date: iso(d), time: time, rest: rest, read: h.text, say: d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" }) + (time ? ", " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "") };
   }
-  window.SXType = { sum: sum, when: when };
+  window.SXType = { sum: sum, when: when, every: every, next: next, rhythm: rhythm };
 })();

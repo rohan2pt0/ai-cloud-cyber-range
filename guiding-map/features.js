@@ -1385,6 +1385,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   },
   {
+   "id": "health-book",
+   "group": "Your own tools",
+   "icon": "heart",
+   "name": "My health book",
+   "what": "The medicines you take, with a word a week before they run out, and your blood test results side by side over time. Paste a lab report and it finds the results for you to check. One tap copies a page for the doctor. It never judges a number, and nothing leaves your device.",
+   "cmd": "./securax open",
+   "path": "/",
+   "port": 0,
+   "service": false,
+   "added": "2027-01-02",
+   "outcome": "No medicine runs out unnoticed, and the doctor sees your last results in one look.",
+   "shows": "My SecuRAX: Find, then My health book; and one line on Today when a medicine is to be taken or bought",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
    "id": "face-the-room",
    "group": "Your own tools",
    "icon": "book",

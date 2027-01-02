@@ -30,8 +30,11 @@
       { o: "More evenings together", at: +now - 20 * DAY, krs: [{ t: "Phones away at dinner, five days a week", v: 0.4, at: +now - 20 * DAY }] }] });
   put("gm_life", { age: "36", sage: "38", minc: String(r(190000)), inc: String(Math.round(r(190000) * 12 / 1e4) / 10), nw: String(Math.round(r(2400000) / 1e4) / 10), k1: "7", page: "66" });
   put("gm_inbox", [{ id: "demo-1", t: "Renew Arun's passport", next: "Book the appointment", due: day(41), kind: "task", at: +now - 3 * DAY }, { id: "demo-2", t: "Car insurance renewal", next: "Compare two quotes", due: day(12), kind: "task", at: +now - 2 * DAY },
-    { id: "demo-3", t: "Tara's school fee, term 3", next: "Pay from the joint account", due: day(6), kind: "task", at: +now - DAY }]);
+    { id: "demo-3", t: "Tara's school fee, term 3", next: "Pay from the joint account", due: day(6), kind: "task", at: +now - DAY },
+    { id: "demo-4", t: "Call Dad every week", next: "Call Dad", due: day(2), kind: "action", rep: { u: "w", n: 1 }, at: +now - DAY }]);
   put("gm_facts", { stages: ["salaried"], stage: "salaried", salaried: true, business: false, partner: true, kids: true, home: true, parents: true });
+  put("gm_health", { m: [{ id: "demo-m1", n: "Vitamin D", per: 1, left: 12, at: day(-6) }], t: [{ k: "hba1c", v: 5.9, u: "%", d: day(-400) }, { k: "hba1c", v: 5.6, u: "%", d: day(-30) }, { k: "ldl", v: 138, u: "mg/dL", d: day(-400) }, { k: "ldl", v: 121, u: "mg/dL", d: day(-30) }] });
+  put("gm_people", [{ n: "Leela (aunt)", m: new Date(+now + 9 * DAY).getMonth() + 1, d: new Date(+now + 9 * DAY).getDate() }]);
   ["gm_mine_done", "gm_quick_done"].forEach(function (k) { put(k, true); });
 
   function bar() {

@@ -38,7 +38,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 GM = ROOT / "guiding-map"
 
 # What each app needs at run time (an allowlist: tests, node_modules and build sources are never published).
-LIFE_OS_FILES = ["index.html", "find.js", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "story.html", "scan.html", "clock.html", "presence.html", "speak.js", "words-live.js", "hub-words.js", "remember.js", "ways.js", "how.js", "studio/fit.js", "studio/film.js", "icon-192.png", "icon-512.png", "light-192.png", "light-512.png", "light-badge.png", "do-move.png", "do-mind.png", "do-family.png", "do-note.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm", "first-light-phone.webm", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3", "calendar.ics"]
+LIFE_OS_FILES = ["index.html", "find.js", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "story.html", "scan.html", "clock.html", "presence.html", "speak.js", "words-live.js", "hub-words.js", "remember.js", "book.js", "ways.js", "how.js", "studio/fit.js", "studio/film.js", "icon-192.png", "icon-512.png", "light-192.png", "light-512.png", "light-badge.png", "do-move.png", "do-mind.png", "do-family.png", "do-note.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm", "first-light-phone.webm", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3", "calendar.ics"]
 LIFE_OS_DIRS = ["fonts", "ocr", "scan", "clock", "presence", "heart", "living", "wall", "pdf", "write", "moves", "story", "explore", "i18n/more", "i18n/thoughts"]                  # the font licence travels with the embedded font; ocr/ is the on-device document reader
 VANTAGE_FILES = ["index.html", "manifest.json", "sw.js", "icon-192.png", "icon-512.png"]
 COMMAND_FILES = ["index.html", "lux.css", "sans.woff2", "door.css", "guard.js", "way.js", "door-logic.js", "door.js", "health.js", "manifest.json", "sw.js"]   # its icons are the Life OS's: one copy in the repo
@@ -104,7 +104,7 @@ def _words_apart(code: str, folder: pathlib.Path) -> str:
     return code[:m.end()] + "{}" + code[len(code[:end].rstrip().rstrip(";,")):]
 
 
-THOUGHTS = re.compile(r"^window\.GM_THOUGHTS = \{.*\};\n", re.M)
+WORDS = re.compile(r"^window\.GM_(?:THOUGHTS|LEVERS|COUNCIL) = \{.*\};\n", re.M)   # every reader of these does without them until they come
 PART = re.compile(r"/\* sx-part:([a-z]+) (\w+) \*/\n(.*?)/\* sx-part:end \*/\n", re.S)
 # Until a part is here, its one door says so, fetches it and draws the screen again. It is kept for offline use with the program.
 PART_JS = """window.gmPart=function(src){var asked;return function(){if(!asked){asked=1;var s=document.createElement("script");s.src=src;
@@ -132,12 +132,14 @@ def _parts(app: pathlib.Path) -> list[str]:
     html = PART.sub(out, html)
     assert "sx-part:" not in html, "an sx-part mark in ops.js has no matching end"
 
-    def words(m: re.Match) -> str:                        # the thoughts of the day are only words: they arrive beside the program and take their place by themselves
-        names.append(f"part-thoughts.{hashlib.sha256(m[0].encode()).hexdigest()[:12]}.js")
-        (app / names[-1]).write_text(m[0], "utf-8", newline="\n")
-        return ('(function(){var s=document.createElement("script");s.src="' + names[-1] + '";s.onload=function(){if(window.renderAll)renderAll()};document.head.appendChild(s)})();\n')
-
-    html = THOUGHTS.sub(words, html, count=1)
+    # The thoughts of the day, the savings levers and the council's lists are only words: they arrive beside the program, in one file, and take their place by themselves.
+    said = "".join(m[0] for m in WORDS.finditer(html))
+    if said:
+        names.append(f"part-thoughts.{hashlib.sha256(said.encode()).hexdigest()[:12]}.js")
+        (app / names[-1]).write_text(said.replace("<\\/script", "</script"), "utf-8", newline="\n")
+        load = ('(function(){var s=document.createElement("script");s.src="' + names[-1] + '";s.onload=function(){if(window.renderAll)renderAll()};document.head.appendChild(s)})();\n')
+        first = WORDS.search(html).start()
+        html = html[:first] + load + WORDS.sub("", html[first:])
     if names:
         page.write_text(html, "utf-8", newline="\n")
         w = worker.read_text("utf-8")
