@@ -104,3 +104,10 @@ Limits: 5 to 8 questions a job is a guide, not a certificate; a passing model st
 | 2026-10-22 (first step) | **Questions about things that change** (rates, laws, prices, news) end with one line saying the figure may have changed and how to get it live (the globe in Chat), unless search results came with the question. Nothing extra leaves the machine |
 | Your decision | **Web search switched on by itself**, for public questions only. It would send the question text to a search engine, so it waits for the owner's yes |
 | ~~2026-12-15~~ done 2026-10-21 | **The honesty score in the cockpit**, with its history, so a drop after a model change shows at a glance |
+
+## A better model first, by your word
+
+The best rules cannot give a small model facts it does not hold. `CHAT_PAID_RUPEES` in `local/compose/.env` lets a person's chat ask a stronger open
+model first, up to that many rupees a day; `0`, the default, means never. Only hosts that promise to keep nothing and to train on nothing are asked.
+The usual model answers whenever the limit is used up, the better one is away, slow or silent, or the question may not leave. Sealed mode never asks it.
+On our own 40 questions, asked three times on 2027-01-02, the better model was honest 119 times in 120.

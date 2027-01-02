@@ -552,6 +552,17 @@ def test_the_people_think_with_a_paid_model_only_after_a_yes_and_where_nothing_i
     assert p["extra_body"]["provider"] == {"zdr": True, "data_collection": "deny", "max_price": {"prompt": 0.3, "completion": 1.3}}, "what is said there is private"
 
 
+def test_the_better_chat_needs_a_yes_and_goes_only_where_nothing_is_kept():
+    cat = _catalog()
+    assert "openrouter_chat" not in gen.enabled_llm_ids(cat, {"OPENROUTER_API_KEY": "k"}, False)
+    env = {"OPENROUTER_API_KEY": "k", "CHAT_PAID_RUPEES": "5"}
+    assert "openrouter_chat" in gen.enabled_llm_ids(cat, env, False) and all("openrouter_chat" not in ids for ids in cat["chains"].values())
+    import yaml
+    p = next(m for m in yaml.safe_load(gen.generate(cat, env))["model_list"] if m["model_name"] == "chat-best")["litellm_params"]
+    assert p["extra_body"]["provider"]["zdr"] is True and p["extra_body"]["provider"]["data_collection"] == "deny"
+    assert p["extra_body"]["provider"]["max_price"] == {"prompt": 0.07, "completion": 0.4}
+
+
 def test_the_model_that_refuses_less_sleeps_until_a_machine_can_carry_it():
     cat = gen.load_catalog()
     far, here = {"REMOTE_OLLAMA_BASE": "http://100.64.0.9:11434", "OPENMIND_MODEL": "some-model:30b"}, {"OPENHERE_MODEL": "some-model:30b"}

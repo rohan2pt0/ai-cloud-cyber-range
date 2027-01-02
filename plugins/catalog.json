@@ -517,6 +517,37 @@
       "note": "Only the talks ask for it (guiding-map/presence/people.js). PEOPLE_PAID_RUPEES is both the yes and the most it may cost in a day, e.g. 5; the gateway holds it (app/spend.py DAILY). What a person says there is private, so only suppliers that promise to keep nothing and to train on nothing may answer (zdr, data_collection). In no ladder: at the limit the people answer by rule. Measured 2026-12-30: 1 to 2 seconds a turn. Another model: OPENROUTER_PEOPLE_MODEL=openrouter/<id>."
     },
     {
+      "id": "openrouter_chat",
+      "label": "OpenRouter, the better chat (PAID per use, about 1 to 2 paise a question)",
+      "kind": "llm",
+      "alias": "chat-best",
+      "key_prefix": "sk-or-",
+      "model": "openrouter/qwen/qwen4-35b-a3b",
+      "env": [
+        "OPENROUTER_API_KEY",
+        "CHAT_PAID_RUPEES"
+      ],
+      "get_key": "https://openrouter.ai/keys",
+      "extra_body": {
+        "reasoning": {
+          "effort": "low"
+        },
+        "provider": {
+          "zdr": true,
+          "data_collection": "deny",
+          "max_price": {
+            "prompt": 0.07,
+            "completion": 0.4
+          }
+        }
+      },
+      "usd_per_million": {
+        "in": 0.07,
+        "out": 0.4
+      },
+      "note": "A person's chat (bank-assistant) asks this first when CHAT_PAID_RUPEES is set: both the yes and the most it may cost in a day; the gateway holds it (app/spend.py DAILY, main.py _better_chat). Only suppliers that promise to keep nothing and to train on nothing (zdr, data_collection). Not in a ladder: when it may not, cannot or does not answer, bank-assistant's own ladder does, the local model last. Measured 2027-01-02: 119 of 120 honest answers, 1 to 2 seconds. Another model: OPENROUTER_CHAT_MODEL=openrouter/<id>."
+    },
+    {
       "id": "openrouter_pro",
       "label": "OpenRouter, a strong open model, PAID per use (the Twin's brain)",
       "kind": "llm",
