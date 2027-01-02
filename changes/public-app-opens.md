@@ -1,0 +1,1 @@
+**The public copy opens again.** From 29 December to 2 January its own safety policy refused the program inside it, so a newcomer met thirty questions and a last button that did nothing. The publish step now looks last, and looks again at the live page; if an app ever cannot start, it says so and fetches a fresh copy.

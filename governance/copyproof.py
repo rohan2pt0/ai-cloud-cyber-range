@@ -338,6 +338,21 @@ def _commits() -> list[str]:
     return subprocess.run(["git", "-C", str(ROOT), "log", "--all", "-3000", "--format=%H"], capture_output=True, text=True, check=False).stdout.split()
 
 
+def _seal_again(p: pathlib.Path, text: str) -> str | None:
+    """A mark changes a colour inside the page's own scripts, and the page's policy names each script by its fingerprint. So the policy is
+    written again after the marks. Without this the browser refused the app's own program and every new visitor of the public copy met a
+    dead form, from 29 December 2026 to 2 January 2027. None: the policy does not fit, so the page must stay as it was."""
+    if "Content-Security-Policy" not in text:
+        return text
+    sys.path.insert(0, str(ROOT / "tools"))
+    import pages_csp
+    try:
+        text = pages_csp.stamp(text, "/".join(p.parts[-2:]))
+    except ValueError:
+        return None
+    return None if pages_csp.refused(text) else text
+
+
 def _marks_cli(a: argparse.Namespace) -> int:
     if a.cmd == "newkey":
         out = pathlib.Path(a.out) if a.out else key_file()
@@ -362,6 +377,10 @@ def _marks_cli(a: argparse.Namespace) -> int:
         for f in a.files:
             p = pathlib.Path(f)
             text, n = mark(p.read_text("utf-8"), key, commit)
+            text = _seal_again(p, text)
+            if text is None:
+                print(f"{p.name}: not marked. Its safety policy could not be written again, and a page that opens is worth more than a mark.")
+                continue
             p.write_text(text, "utf-8")
             print(f"{p.name}: marked." if n >= 12 else f"{p.name}: too few places for a mark that proves anything ({n}).")
         return 0

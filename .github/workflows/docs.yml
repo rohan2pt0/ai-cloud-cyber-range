@@ -109,6 +109,10 @@ jobs:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python3 governance/copyproof.py mark website/app/index.html
+      # The very last look before it goes out: a page whose policy refuses its own program opens as a dead form (29 December 2026 to 2 January 2027).
+      # Nothing may change a page after this line.
+      - name: Every page may run its own code
+        run: python3 tools/pages_csp.py check website
       # Second static host (queue second-static-host): the SAME built website/ folder also goes to Cloudflare Pages, so
       # GitHub Pages is not the only place the site lives. Without both secrets it logs one line and succeeds; a failure
       # here never fails the docs job (continue-on-error). Needs CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit)
@@ -151,7 +155,8 @@ jobs:
           want="$(python3 -c 'import json; print(json.load(open("website/app/build.json"))["commit"])')"
           for i in $(seq 1 18); do
             live="$(curl -fsS "https://securax.pages.dev/app/build.json?x=$i$RANDOM" | python3 -c 'import json,sys; print(json.load(sys.stdin)["commit"])' || true)"
-            [ "$live" = "$want" ] && { echo "Live: $live"; exit 0; }
+            # the right version is not enough: the page people get must be able to start
+            [ "$live" = "$want" ] && python3 tools/pages_csp.py check https://securax.pages.dev/app/ && { echo "Live: $live"; exit 0; }
             sleep 10
           done
           echo "::error::The live app still shows ${live:-nothing}, not $want. The Cloudflare deploy did not go through; run this workflow again."
