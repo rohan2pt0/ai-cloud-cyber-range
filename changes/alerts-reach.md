@@ -1,0 +1,1 @@
+**Alerts reach your phone.** Every request about alerts left out the sign-in, so your own front door refused it while the app still said alerts were on. The sign-in now goes along, the app believes only what the server confirmed, and the Menu has "Alerts are on, send a test", which rings.

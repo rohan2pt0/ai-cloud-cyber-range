@@ -189,3 +189,23 @@ def test_a_redirect_is_never_followed(env):
     push, _, _ = env
     assert any(isinstance(h, push._NoRedirect) for h in push._OPENER.handlers)
     assert push._NoRedirect().redirect_request(None, None, 302, "Found", {}, "https://169.254.169.254/") is None
+
+
+def test_a_test_alert_rings_says_only_our_words_and_cannot_wear_a_person_down(env, monkeypatch):
+    push, m, _ = env
+    _, pub, auth = _browser()
+    said, code, h = [], [201], {"Authorization": f"Bearer {DEV}"}
+    real = push.send
+    monkeypatch.setattr(push, "send", lambda text, title, user: said.append((text, user)) or real(text, title, user, poster=lambda *a: code[0]))
+    m._TESTED.clear()
+    with TestClient(m.app) as c:
+        at = f"/sync/push/test?user={USER}"
+        assert c.post(at).status_code == 401 and c.post(at, headers=h).status_code == 404 and not said
+        push.subscribe(USER, _sub(push, pub, auth), "phone")
+        assert c.post(at, headers=h).status_code == 429, "one in twenty seconds, also when the first had nowhere to go"
+        m._TESTED.clear()
+        r = c.post(at + "&text=evil", headers=h, json={"text": "evil"})
+        assert r.status_code == 200 and r.json()["sent"] == 1 and len(said) == 1 and "evil" not in said[0][0] and said[0][1] == USER
+        m._TESTED.clear()
+        code[0] = 410
+        assert c.post(at, headers=h).status_code == 404 and push.subscriptions(USER) == [], "a phone that is gone is forgotten and told"
