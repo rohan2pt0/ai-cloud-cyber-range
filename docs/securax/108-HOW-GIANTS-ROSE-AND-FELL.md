@@ -12,7 +12,7 @@ the lessons into the estate, not only into a document.
 (section 4). It found a real case on its first run: the site promised "Your private superintelligence", a claim nothing in the
 code proves. That is Builder.ai's failure in miniature, and the copy was changed the same day.
 
-Facts are from public reporting read on 2026-10-22 (section 6). Where sources disagree, or a fact is secondary reporting, it says
+Facts are from public reporting read on 2026-10-22 (section 7). Where sources disagree, or a fact is secondary reporting, it says
 so.
 
 ## 1. What took them to the top
@@ -94,7 +94,37 @@ How to feed it:
 | Never sell more pilots than you can support in person | Ola Electric |
 | Disclose where people, not software, do the work (for example a human reviewer in Concierge) | Builder.ai |
 
-## 6. Sources
+## 6. How they run their work, and where that failed (2027-01-02)
+
+Sections 1 to 5 are about them as businesses. This one is about daily work, from first-hand reports. The list with the place in SecuRAX that holds each
+lesson is `governance/giants.json`; `governance/tests/test_giants.py` keeps it honest.
+
+**Do:**
+
+| The practice | From | What they say |
+|---|---|---|
+| Decide quickly what can be undone; go slowly, with a way back, where it cannot | [Amazon](https://www.sec.gov/Archives/edgar/data/1018724/000119312516530910/d168744dex991.htm) | 2015 letter to shareholders: one-way and two-way doors |
+| Stop at the first fault, show it, and mend the cause before more is made | [Toyota](https://global.toyota/en/company/vision-and-philosophy/production-system/) | Jidoka: work stops when something is wrong, and a board lights up |
+| Many small changes, each finished and tested, never one large one | [Google](https://dora.dev/capabilities/working-in-small-batches/) | A batch that takes over a week to finish and check is too big |
+| When too much breaks, new features wait and only repairs go out | [Google](https://sre.google/workbook/error-budget-policy/) | Example policy: past the budget, all changes stop except urgent repairs and security |
+| Write down what failed without blame, and change the system so it cannot happen again | [Google](https://sre.google/sre-book/postmortem-culture/) | Post-mortems look for causes in the system, never in a person |
+| Keep working when a part we lean on is gone, without needing to change anything first | [Amazon](https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones) | Static stability: the system keeps working while a dependency is broken |
+| Never compete with the people we serve, and never use what they trust us with for ourselves | [TSMC](https://www.tsmc.com/english/aboutTSMC/values) | Says it has never competed against its customers |
+
+**Avoid:**
+
+| The lesson | From | What happened |
+|---|---|---|
+| Never send a change to everyone at once, and test data as strictly as code | [CrowdStrike, July 2024](https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/) | A faulty content file passed a faulty checker and crashed Windows computers; it was withdrawn 78 minutes later |
+| Never let the tools for a repair depend on the thing that is broken | [Meta, October 2021](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/) | One command cut its whole network; the engineers' own tools and doors went with it |
+| Never let automation remove the last working copy, or let an old plan replace a newer one | [Amazon, October 2025](https://aws.amazon.com/message/101925/) | Two automatic workers raced, and the address of a core service came out empty |
+| Keys never leave the place they work in, and each key opens one thing only | [Microsoft, 2023](https://www.microsoft.com/en-us/msrc/blog/2023/09/results-of-major-technical-investigations-for-storm-0558-key-acquisition) | Forged sign-ins with a stolen signing key; how it was taken was never proven |
+| No way in, however old or small, without a second proof | [UnitedHealth, February 2024](https://energycommerce.house.gov/posts/what-we-learned-change-healthcare-cyber-attack) | One server without a second sign-in step; perhaps a third of Americans' health data |
+| Never reward a count; measure what got better for the person, and doubt a number that flatters | [Wells Fargo, 2016](https://www.consumerfinance.gov/about-us/newsroom/consumer-financial-protection-bureau-fines-wells-fargo-100-million-widespread-illegal-practice-secretly-opening-unauthorized-accounts/) | Sales targets led staff to open over two million accounts that may not have been authorised |
+
+Looked for and left out, because no first-hand page could be read: Costco's fixed mark-up, Visa's stand-in approvals and Apple's rule of one named person for each job.
+
+## 7. Sources
 
 Read on 2026-10-22. Most are news and secondary reporting; the RBI and US Department of Justice releases are primary.
 - NVIDIA and CUDA: [Motley Fool](https://www.fool.com/terms/c/cuda-programming/), [btw.media](https://btw.media/en/jensen-huangs-long-cuda-bet-turned-the-gpu-into-a-computing-platform)

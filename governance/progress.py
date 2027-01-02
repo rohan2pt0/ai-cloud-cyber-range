@@ -211,6 +211,8 @@ def delivery_line(cwd: pathlib.Path | None = None) -> str | None:
         return None
     ships = d["ships_per_week"]
     unit = "ship" if ships == 1 else "ships"
+    if d["merges"] and not d["fixed"]:      # a title rarely says "Fix": 0% here would flatter (2027-01-02: one change in five had turned a check red)
+        return f"Delivery: {ships:g} {unit} a week (last 4 weeks). Titles cannot say how many broke something; the daily backlog report counts that from the checks"
     return f"Delivery: {ships:g} {unit} a week, {round(d['change_fail_rate'] * 100)}% needed a fix (last 4 weeks)"
 
 

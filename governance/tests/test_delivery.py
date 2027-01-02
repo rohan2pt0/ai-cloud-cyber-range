@@ -179,3 +179,11 @@ def test_red_merges_and_mending_come_from_the_checks_on_main(tmp_path, capsys):
     assert "60% of 5 merges turned a check red" in out and "Back to green in: 4.0 hours" in out and "Still red now: webkit" in out
     assert dlv.main(["--runs", str(tmp_path / "none.json")]) == 0
     assert "Red merges: not enough history yet" in capsys.readouterr().out and " 0% of" not in out
+
+
+def test_the_report_never_says_nothing_broke_because_no_title_said_fix(tmp_path):
+    g = _git(tmp_path)
+    g("init", "-q"), g("branch", "-M", "main")
+    _commit(g, "The door opens again (#1)", 1)
+    line = _progress().delivery_line(cwd=tmp_path)
+    assert "0%" not in line and "from the checks" in line

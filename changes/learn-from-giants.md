@@ -1,0 +1,1 @@
+**Learn from the giants, twice.** A new principle with a sourced list: seven ways the largest companies work that SecuRAX keeps, and six ways they failed that every wide change is checked against. The progress report no longer says 0% of changes needed a fix just because no title said so.

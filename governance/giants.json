@@ -1,0 +1,152 @@
+{
+ "about": "How the largest companies run their work, and how some of them failed at it (principle learn-from-the-giants, owner 2027-01-02). Size is not proof of good practice: a practice is kept only with a first-hand source and a place where SecuRAX already holds it, or a queued step. How companies rise and fall as businesses is docs/securax/108. Nothing here says we are like them, and no name, logo or brand of theirs is used in the product.",
+ "looked_on": "2027-01-02",
+ "adopt": [
+  {
+   "id": "two-doors",
+   "who": "Amazon",
+   "do": "Decide quickly what can be undone; go slowly, with a way back, where it cannot",
+   "fact": "2015 letter to shareholders: one-way and two-way doors",
+   "source": "https://www.sec.gov/Archives/edgar/data/1018724/000119312516530910/d168744dex991.htm",
+   "here": [
+    "governance/tests/test_way_back_first.py",
+    "guiding-map/tests/test46.js"
+   ]
+  },
+  {
+   "id": "stop-the-line",
+   "who": "Toyota",
+   "do": "Stop at the first fault, show it, and mend the cause before more is made",
+   "fact": "Jidoka: work stops when something is wrong, and a board lights up",
+   "source": "https://global.toyota/en/company/vision-and-philosophy/production-system/",
+   "here": [
+    "governance/mission.py",
+    "lifecycle/tests/test_gameday.py"
+   ]
+  },
+  {
+   "id": "small-batches",
+   "who": "Google",
+   "do": "Many small changes, each finished and tested, never one large one",
+   "fact": "A batch that takes over a week to finish and check is too big",
+   "source": "https://dora.dev/capabilities/working-in-small-batches/",
+   "here": [
+    "governance/delivery.py"
+   ]
+  },
+  {
+   "id": "error-budget",
+   "who": "Google",
+   "do": "When too much breaks, new features wait and only repairs go out",
+   "fact": "Example policy: past the budget, all changes stop except urgent repairs and security",
+   "source": "https://sre.google/workbook/error-budget-policy/",
+   "here": [
+    "governance/delivery.py"
+   ],
+   "step": "error-budget-brake"
+  },
+  {
+   "id": "no-blame",
+   "who": "Google",
+   "do": "Write down what failed without blame, and change the system so it cannot happen again",
+   "fact": "Post-mortems look for causes in the system, never in a person",
+   "source": "https://sre.google/sre-book/postmortem-culture/",
+   "here": [
+    "governance/postmortem.py",
+    "LESSONS.md"
+   ]
+  },
+  {
+   "id": "works-without",
+   "who": "Amazon",
+   "do": "Keep working when a part we lean on is gone, without needing to change anything first",
+   "fact": "Static stability: the system keeps working while a dependency is broken",
+   "source": "https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones",
+   "here": [
+    "lifecycle/chaos.py",
+    "governance/continuity.py"
+   ]
+  },
+  {
+   "id": "on-the-customers-side",
+   "who": "TSMC",
+   "do": "Never compete with the people we serve, and never use what they trust us with for ourselves",
+   "fact": "Says it has never competed against its customers",
+   "source": "https://www.tsmc.com/english/aboutTSMC/values",
+   "here": [
+    "governance/threat-models.json",
+    "LICENSING.md"
+   ]
+  }
+ ],
+ "avoid": [
+  {
+   "id": "everyone-at-once",
+   "who": "CrowdStrike, July 2024",
+   "do": "Never send a change to everyone at once, and test data as strictly as code",
+   "fact": "A faulty content file passed a faulty checker and crashed Windows computers; it was withdrawn 78 minutes later",
+   "source": "https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/",
+   "here": [
+    "governance/mission.py",
+    "guiding-map/sw.js"
+   ],
+   "step": "content-tested-like-code"
+  },
+  {
+   "id": "locked-out-by-itself",
+   "who": "Meta, October 2021",
+   "do": "Never let the tools for a repair depend on the thing that is broken",
+   "fact": "One command cut its whole network; the engineers' own tools and doors went with it",
+   "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+   "here": [
+    "governance/recovery.py",
+    "governance/tests/test_solid_way_back.py"
+   ]
+  },
+  {
+   "id": "robot-deletes-the-live-copy",
+   "who": "Amazon, October 2025",
+   "do": "Never let automation remove the last working copy, or let an old plan replace a newer one",
+   "fact": "Two automatic workers raced, and the address of a core service came out empty",
+   "source": "https://aws.amazon.com/message/101925/",
+   "here": [
+    "guiding-map/sw.js",
+    "infra/server/rebuild-drill.sh"
+   ]
+  },
+  {
+   "id": "the-key-that-left",
+   "who": "Microsoft, 2023",
+   "do": "Keys never leave the place they work in, and each key opens one thing only",
+   "fact": "Forged sign-ins with a stolen signing key; how it was taken was never proven",
+   "source": "https://www.microsoft.com/en-us/msrc/blog/2023/09/results-of-major-technical-investigations-for-storm-0558-key-acquisition",
+   "here": [
+    "guiding-map/keysafe/keysafe.js",
+    "governance/identity.json"
+   ]
+  },
+  {
+   "id": "one-door-without-a-second-lock",
+   "who": "UnitedHealth, February 2024",
+   "do": "No way in, however old or small, without a second proof",
+   "fact": "One server without a second sign-in step; perhaps a third of Americans' health data",
+   "source": "https://energycommerce.house.gov/posts/what-we-learned-change-healthcare-cyber-attack",
+   "here": [
+    "governance/identity.json",
+    "governance/threat-models.json"
+   ],
+   "step": "launch-owner-attests"
+  },
+  {
+   "id": "the-number-became-the-goal",
+   "who": "Wells Fargo, 2016",
+   "do": "Never reward a count; measure what got better for the person, and doubt a number that flatters",
+   "fact": "Sales targets led staff to open over two million accounts that may not have been authorised",
+   "source": "https://www.consumerfinance.gov/about-us/newsroom/consumer-financial-protection-bureau-fines-wells-fargo-100-million-widespread-illegal-practice-secretly-opening-unauthorized-accounts/",
+   "here": [
+    "governance/progress.py",
+    "governance/tests/test_delivery.py"
+   ]
+  }
+ ]
+}
