@@ -54,4 +54,17 @@
     return g ? '<details class="gm-how"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">What big companies learned the hard way</summary>'
       + '<p style="margin:0 0 8px">' + g[0] + '</p><p style="margin:0 0 8px"><b>Ask yourself:</b> ' + g[1] + '</p><p style="margin:0 0 8px"><b>Then:</b> ' + g[2] + "</p></details>" : "";
   };
+  /* ── Alerts: the one missing step, for this very device (ops.js gmAlertsGap says which). `door` arrives escaped. */
+  root.SXAlerts = function (gap, door, here) {
+    var go = door && !here ? '<a class="gm-inl" href="' + door + '" style="display:inline-flex;align-items:center;min-height:44px">Open your own SecuRAX address</a>' : "Open your own SecuRAX address";
+    var first = here ? [] : [go + (gap === "home" ? " in Safari" : "") + ", and sign in."], T = {
+      home: ["Your iPhone or iPad allows alerts only from an app on the Home Screen.", first.concat(["Tap the Share button, then <b>Add to Home Screen</b>.", "Open SecuRAX from its new icon, and sign in once.", "Open the Menu (the three dots) and tap <b>Allow alerts on this device</b>."])],
+      join: ["This copy of SecuRAX is not joined to your server yet, so nobody can send it an alert.", (here ? ["Sign in once more: your server did not recognise this device."] : first).concat(["Open the Menu (the three dots) and tap <b>Allow alerts on this device</b>."])],
+      blocked: ["Alerts from SecuRAX are switched off in this device\u2019s own settings.", ["Open the settings of your phone or browser, then Notifications.", "Find SecuRAX, or its address, and allow it.", "Come back and tap Allow alerts again."]],
+      browser: ["This browser cannot receive alerts.", ["Open SecuRAX in Chrome, Edge or Firefox.", "Open the Menu and tap <b>Allow alerts on this device</b>."]]
+    }[gap];
+    return T ? '<div class="sx-sheet-t">Get alerts on this device</div><p style="margin:0 0 12px;font-size:16px;line-height:1.5">' + T[0] + '</p><ol style="margin:0 0 16px;padding-inline-start:22px;font-size:16px;line-height:1.5">'
+      + T[1].map(function (t) { return '<li style="margin:0 0 10px">' + t + "</li>"; }).join("") + "</ol>"
+      + (gap === "join" && here ? '<a class="sx-b-fill" href="/door/" style="display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none">Sign in</a>' : "") : "";
+  };
 })(window);

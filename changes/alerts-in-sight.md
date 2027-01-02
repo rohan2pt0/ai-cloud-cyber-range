@@ -1,0 +1,1 @@
+**Allow alerts is offered on every device that does not have them yet.** One device's "on" used to travel to the others with the sync and hide the offer there, while the server knew no phone. Each device now goes by its own true state, and tells the server its address again once a day. When something stands in the way, the same tap shows the one missing step.

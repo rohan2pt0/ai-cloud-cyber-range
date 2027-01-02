@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-T6oDYE4gUtPX0u5RO3FIoQtW623WD7Q+LVtfXlKWPKA=' 'sha256-eN5jojAZEFNMYxU6pLrPuua3+0VrqWYn8jlM2RVi3i8=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-pQCUheNbx0Nqv5PHYvsZsZU1i020GAYGMdbdRaNhMuM=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-+VVY3FjWx09h+LWxJD/GteeKUWaWIzWAMfmnaCV47EQ=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-T6oDYE4gUtPX0u5RO3FIoQtW623WD7Q+LVtfXlKWPKA=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-pQCUheNbx0Nqv5PHYvsZsZU1i020GAYGMdbdRaNhMuM=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -10460,7 +10460,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
-  window.gmStaysHere = function (k) { return /^sx[-_]/.test(k) || k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "gm_thoughts" || k === "gm_blocked_out" || k === "gm_looks_wrong"; };   // the lock, and what a page notes about this device (sx-): its heartbeat went round and round and redrew the screen (owner 2026-12-29); gm_looks_wrong is a fault this device saw, so it never rides another device's backup or sync
+  window.gmStaysHere = function (k) { return /^sx[-_]/.test(k) || k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "gm_thoughts" || k === "gm_blocked_out" || k === "gm_looks_wrong" || k === "gm_push_on" || k === "gm_push_via"; };   // the lock, and what a page notes about this device (sx-): its heartbeat went round and round and redrew the screen (owner 2026-12-29); gm_looks_wrong is a fault this device saw, so it never rides another device's backup or sync
   // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
   var BASE = "gm_sync_base", baseNow = null;
   function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
@@ -17903,9 +17903,44 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return a;
   }
   // Paired, able to, and not on yet. Until 2026-12-28 the button sat three folds deep, so a server had nobody to tell that something was wrong.
-  window.gmAlertsMay = function () { var sc = G("gm_sync_cfg", null); return !!(sc && sc.url && sc.key && !G("gm_push_on", false) && "serviceWorker" in navigator && "PushManager" in window); };
+  // "On" is a fact about this one device. The saved word travels with the sync, so a phone that was never asked took another device's "on" for its own and hid
+  // the offer, while the server knew no phone at all (owner 2027-01-02). The browser's own answer decides; the saved word alone never does.
+  var _sub = null;   // null: not known yet, false: this device holds no address for alerts, true: it does
+  window.gmPushHere = function () {
+    if (!G("gm_push_on", false) || _sub === false) return false;
+    return !(typeof Notification !== "undefined" && Notification.permission && Notification.permission !== "granted");
+  };
+  // Once a day a device that is on tells the server its address again: a server that was rebuilt or lost it knows the phone again with no tap.
+  window.gmPushCheck = function () {
+    var sc = G("gm_sync_cfg", null);
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !navigator.serviceWorker.ready) return Promise.resolve(false);
+    return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
+      _sub = !!s;
+      if (!s || !gmPushHere() || G("gm_push_via", "") !== "estate" || !(sc && sc.url && sc.key && sc.user) || Date.now() - G("gm_private_push_at", 0) < 864e5) return false;
+      return fetch(sc.url + "/push/subscribe?user=" + encodeURIComponent(sc.user), { method: "POST", headers: syncHeaders(sc), credentials: sc.access ? "include" : "omit", body: JSON.stringify({ subscription: s.toJSON ? s.toJSON() : s, label: "phone" }) })
+        .then(function (r) { if (r.ok) S_("gm_private_push_at", Date.now()); return r.ok; });
+    }).catch(function () { return false; });
+  };
+  setTimeout(function () { gmPushCheck(); }, 4000);
+  window.gmAlertsMay = function () { var sc = G("gm_sync_cfg", null); return !!(sc && sc.url && sc.key && !gmPushHere() && "serviceWorker" in navigator && "PushManager" in window); };
+  // What stands between this device and an alert: one word, or "" when one tap is enough. Until 2027-01-02 the offer was simply not drawn, so a
+  // person was told to tap a button that was not there. iPhone and iPad allow alerts only to an app on the Home Screen.
+  window.gmAlertsGap = function () {
+    var sc = G("gm_sync_cfg", null), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return ios ? "home" : "browser";
+    if (!(sc && sc.url && sc.key)) return "join";
+    return typeof Notification !== "undefined" && Notification.permission === "denied" ? "blocked" : "";
+  };
+  window.gmAlertsHelp = function () {
+    var gap = gmAlertsGap(), door = window.SXWay ? (SXWay.atDoor() ? location.origin : SXWay.front() || "") : "", here = !!door && door.indexOf(location.origin) === 0;
+    if (!gap) return gmPushOn();
+    if (gap === "join" && here && window.gmHomePair) return gmHomePair().then(function (ok) { if (ok && !gmAlertsGap()) return gmPushOn(); show(); });
+    show();
+    function show() { if (window.SXAlerts) gmSheet(SXAlerts(gap, esc(door), here), { label: "Get alerts on this device" }); else gmToast("One moment, then tap again."); }
+  };
   window.gmPushOn = function (via) {
     var sc = G("gm_sync_cfg", null);
+    if (via !== "worker" && !(sc && sc.url && sc.user)) return gmAlertsHelp();
     if (via !== "worker" && sc && sc.url && sc.user) {   // the folded engineer path passes "worker"
       // zero-setup: the estate makes its own VAPID key and stores the subscription; nothing to paste, no second app.
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
@@ -17924,7 +17959,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
               method: "POST", headers: syncHeaders(sc), credentials: sc.access ? "include" : "omit",
               body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub, label: "phone" })
             }).then(function (r) { if (!r.ok) throw new Error("refused"); });
-          }).then(function () { S_("gm_push_on", true); S_("gm_push_via", "estate"); renderAll(); if (window.gmToast) gmToast("Alerts are on. Your server can now reach this device."); });
+          }).then(function () { _sub = true; S_("gm_push_on", true); S_("gm_push_via", "estate"); S_("gm_private_push_at", Date.now()); renderAll(); if (window.gmToast) gmToast("Alerts are on. Your server can now reach this device."); });
       }).catch(function () { alert("Alerts could not be turned on. Check that your estate is reachable and that notifications are allowed, then try again."); });
     }
     var w = (document.getElementById("pushUrl") || {}).value;
@@ -17966,7 +18001,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       }).then(function () { localStorage.removeItem("gm_push_on"); localStorage.removeItem("gm_push_via"); renderAll(); });
   };
   function pushHTML() {
-    var on = G("gm_push_on", false), c = pushCfg();
+    var on = gmPushHere(), c = pushCfg();
     var sc = G("gm_sync_cfg", null), via = G("gm_push_via", "");
     var other = '<div class="info">A web app cannot wake your phone on a schedule; your SecuRAX estate can, through the free ntfy app. '
       + 'On the estate, run <code>./securax notify setup</code> (it shows the topic to subscribe to on your phone), then '
@@ -18638,7 +18673,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
 
     // Notifications
     var perm = (typeof Notification !== "undefined") ? Notification.permission : "unsupported";
-    if (G("gm_push_on", false)) row(perm === "granted", "Nudges registered on this device",
+    if (gmPushHere()) row(perm === "granted", "Nudges registered on this device",
       perm === "granted" ? "Two a day, 7am and 7pm IST." : "Permission was revoked in browser settings \u2014 re-enable it there, then turn nudges on again.");
 
     var an = G("gm_sync_anomaly", null);
@@ -25632,7 +25667,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + row(SXI.size, "Text size", TEXTS[textAt()][0], "gmTextSize()")
       + (cfg() ? row(SXI.apps, "Sync", window.SXSealSync && SXSealSync.on() ? "sealed" : "", "gmClose();gmSyncOpen()") : "")
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
-      + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
+      + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmAlertsHelp()") : !gmPushHere() && (cfg() || (window.SXWay && (SXWay.atDoor() || SXWay.front()))) ? row(SXI.report, "Get alerts on this device", "one step first", "gmClose();gmAlertsHelp()") : "")
       + (window.SXEars && SXEars.any() ? row(SXI.note, "Speaking on this device", "what it is", "gmClose();gmAskFirst('gmEarsForget')") : "")
       + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "gmSecondOpen()") : "")
@@ -32620,7 +32655,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       place("All apps", "Theatre, Chat, Vault, Health and the rest", "hub.html", (gmTheatre() ? "" : "movie movies film films cinema tv ") + "command center centre apps vault passwords chat photos media health status server estate");
       act("Text size", "Bigger or smaller words everywhere", "gmTextSize", "font size letters bigger smaller large text zoom read eyes");
       act("Language", "English, Hindi, Marathi and more", "gmFindLang", "language marathi hindi gujarati tamil bhasha translate");
-      act("Allow alerts on this device", "One tap, no other app", "gmPushOn", "notifications alerts reminders push ring");
+      act("Allow alerts on this device", "Your server can tell you when something needs you", "gmAlertsHelp", "notifications alerts reminders push ring");
       act("Dates in my calendar", "Every date here, in the calendar you already use", "gmCalendarDated", "google calendar outlook apple calendar ics export dates reminders");
       add(0, "Resume and career", "Your path, offers and interview proofs", "career", null, "resume cv biodata interview job change offer notice period gratuity");
       add(0, "Scams and emergencies", "What to do, step by step", "risk", null, "otp scam fraud cheated hacked emergency contact first aid ambulance police earthquake flood fire disaster lost wallet stolen");
