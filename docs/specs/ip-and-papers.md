@@ -64,6 +64,15 @@ research twice: a trial we need anyway (which model finds a Marathi note) is als
    references, and a first-time author there needs an endorsement, so the references gate is done by hand.
 5. **Reuse.** The same figures make a talk, a post and a build-in-public episode, after the paper is out.
 
+**Form and standards.** One text, set in the form the venue asks for:
+- **IEEE:** the `IEEEtran` conference class, two columns, every font embedded, numbered references with a DOI or arXiv number. Anything an AI system wrote
+  is named in the Acknowledgment: which system, which sections, how ([IEEE](https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-generated-text/)).
+  Some IEEE societies do not accept a section written wholly by AI, so the author rewrites the draft in their own words.
+- **ACL:** its own class, no author name or hint of one while it is reviewed, a Limitations section, and its checklist.
+- **Always:** intervals with every number, the test and the number of comparisons named, hardware and versions named, limits stated, data and code
+  released so that another person can repeat it, and figures that read in black and white.
+- **The venue's own page decides** the page limit, paper size and dates; read it again on the day.
+
 Rhythm: one paper ready every quarter at most. Venues carry the day they were checked; pay-to-publish and one-day "international" conferences are left out.
 `governance/tests/test_papers.py` holds it.
 
