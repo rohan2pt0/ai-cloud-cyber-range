@@ -4,7 +4,36 @@
   "description": "One calm place for your day, your goals, your money and your family. It stays on your device.",
   "start_url": "./",
   "scope": "./",
-  "share_target": {"action": "./share-in", "method": "POST", "enctype": "multipart/form-data", "params": {"title": "st", "text": "sx", "url": "su", "files": [{"name": "sf", "accept": ["image/*", "application/pdf", "text/plain"]}, {"name": "sa", "accept": ["audio/*", ".opus", ".ogg", ".mp3", ".m4a"]}]}},
+  "share_target": {
+    "action": "./share-in",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "st",
+      "text": "sx",
+      "url": "su",
+      "files": [
+        {
+          "name": "sf",
+          "accept": [
+            "image/*",
+            "application/pdf",
+            "text/plain"
+          ]
+        },
+        {
+          "name": "sa",
+          "accept": [
+            "audio/*",
+            ".opus",
+            ".ogg",
+            ".mp3",
+            ".m4a"
+          ]
+        }
+      ]
+    }
+  },
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#05070e",
@@ -25,48 +54,48 @@
   ],
   "shortcuts": [
     {
-      "name": "Tick Move for today",
-      "short_name": "Move",
+      "name": "Tick Move",
+      "short_name": "Tick Move",
       "url": "./?do=ex",
       "icons": [
         {
-          "src": "light-192.png",
+          "src": "do-move.png",
           "sizes": "192x192",
           "type": "image/png"
         }
       ]
     },
     {
-      "name": "Tick Mind for today",
-      "short_name": "Mind",
+      "name": "Tick Mind",
+      "short_name": "Tick Mind",
       "url": "./?do=mf",
       "icons": [
         {
-          "src": "light-192.png",
+          "src": "do-mind.png",
           "sizes": "192x192",
           "type": "image/png"
         }
       ]
     },
     {
-      "name": "Tick Family for today",
-      "short_name": "Family",
+      "name": "Tick Family",
+      "short_name": "Tick Family",
       "url": "./?do=fm",
       "icons": [
         {
-          "src": "light-192.png",
+          "src": "do-family.png",
           "sizes": "192x192",
           "type": "image/png"
         }
       ]
     },
     {
-      "name": "Add today's note",
-      "short_name": "Note",
+      "name": "New note",
+      "short_name": "New note",
       "url": "./?do=note",
       "icons": [
         {
-          "src": "light-192.png",
+          "src": "do-note.png",
           "sizes": "192x192",
           "type": "image/png"
         }

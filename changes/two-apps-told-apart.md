@@ -1,0 +1,1 @@
+**Your own app and the public one are told apart.** Installed from your own machine it is called My SecuRAX; the public copy stays SecuRAX. In the press-and-hold menu each line has its own picture, and all four speak the same way.
