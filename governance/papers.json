@@ -1,0 +1,162 @@
+{
+ "about": "Papers that grow from work already being done (owner 2026-11-18 and 2027-01-02; docs/specs/ip-and-papers.md). A paper starts as its claims. Each claim is measured by a job we need anyway, and the draft is written only from measured claims. Made-up or public data only; no personal details, no employer, no weakness of a live system. Nothing is sent anywhere by a program: a person sends it, after every gate is open.",
+ "gates": {
+  "patent": "each idea in it is decided: file, publish or keep (section 31 protects only narrow cases; a preprint is not clearly one)",
+  "employer": "the person has read their outside-work terms and has written approval where asked",
+  "numbers": "every claim is measured, and another person could measure it again from what is public",
+  "references": "every source was opened and exists; a person has read every line",
+  "owner": "the owner says yes to this paper, this name on it and this venue"
+ },
+ "states": [
+  "growing",
+  "drafting",
+  "with the owner",
+  "sent",
+  "published",
+  "dropped"
+ ],
+ "papers": [
+  {
+   "id": "small-models-indian-languages",
+   "title": "Small private models for one person's papers and notes in Hindi, Marathi and English",
+   "reach": [
+    "national",
+    "international"
+   ],
+   "state": "growing",
+   "grows_from": [
+    "on-device-models",
+    "giants-trials"
+   ],
+   "question": "Which small open models, run on an ordinary machine with nothing leaving it, find, read and hear a person's own notes well enough?",
+   "draft_by": "2027-04-30",
+   "gates_open": [],
+   "claims": [
+    {
+     "claim": "The most downloaded model for finding notes by meaning fails in Hindi and Marathi, and a small multilingual one does not",
+     "state": "to measure",
+     "by": "2027-02-28"
+    },
+    {
+     "claim": "Which readers hold up on photographed Devanagari, not only clean print",
+     "state": "to measure",
+     "by": "2027-03-31"
+    },
+    {
+     "claim": "Words wrong in a hundred when Hindi and Marathi speech is written down",
+     "state": "to measure",
+     "by": "2027-03-31"
+    },
+    {
+     "claim": "What each costs in memory and time on an ordinary machine",
+     "state": "to measure",
+     "by": "2027-03-31"
+    }
+   ]
+  },
+  {
+   "id": "gated-delegation",
+   "title": "Code decides, models propose: one person building a large system with open models behind gates",
+   "reach": [
+    "international"
+   ],
+   "state": "growing",
+   "grows_from": [
+    "builders-without-the-slow-gate"
+   ],
+   "question": "Which gates let cheap open models do most of the building without lowering quality, and where do they still fail?",
+   "draft_by": "2027-06-10",
+   "gates_open": [],
+   "claims": [
+    {
+     "claim": "Share of builds that pass first time, per model and size of task",
+     "state": "to measure",
+     "by": "2027-04-30"
+    },
+    {
+     "claim": "What the gates stopped that a reader would have missed",
+     "state": "to measure",
+     "by": "2027-04-30"
+    },
+    {
+     "claim": "Cost of a merged change, open models against a paid one",
+     "state": "to measure",
+     "by": "2027-04-30"
+    },
+    {
+     "claim": "Lessons written from failures lower the same failure later",
+     "state": "to measure",
+     "by": "2027-05-31"
+    }
+   ]
+  },
+  {
+   "id": "gateway-indian-privacy",
+   "title": "Guarding an AI gateway for Indian personal data: what rules catch, what models add",
+   "reach": [
+    "national",
+    "international"
+   ],
+   "state": "growing",
+   "grows_from": [
+    "giants-trials",
+    "ai-harm-probes"
+   ],
+   "question": "How much do simple, readable rules catch before a model is needed, for Aadhaar, PAN, UPI and attacks written in Indian languages?",
+   "draft_by": "2027-07-31",
+   "gates_open": [],
+   "claims": [
+    {
+     "claim": "Made-up Indian identifiers caught and wrongly flagged, by rules alone and with a model",
+     "state": "to measure",
+     "by": "2027-05-31"
+    },
+    {
+     "claim": "Attacks in Hindi, Marathi and mixed script stopped, and honest questions let through",
+     "state": "to measure",
+     "by": "2027-06-30"
+    },
+    {
+     "claim": "The time each layer adds",
+     "state": "to measure",
+     "by": "2027-06-30"
+    }
+   ]
+  }
+ ],
+ "venues": [
+  {
+   "name": "ACL Rolling Review, next round after January 2027",
+   "reach": "international",
+   "fits": [
+    "small-models-indian-languages"
+   ],
+   "source": "https://www.aclweb.org/portal/content/acl-2027-first-call-papers",
+   "checked": "2027-01-02",
+   "note": "the 4 January 2027 round is too soon; reviews are anonymous"
+  },
+  {
+   "name": "ICSE 2028, research track",
+   "reach": "international",
+   "fits": [
+    "gated-delegation"
+   ],
+   "deadline": "2027-07-02",
+   "abstract": "2027-06-24",
+   "source": "https://se-deadlines.github.io/",
+   "checked": "2027-01-02",
+   "note": "read on a list kept by others; confirm on the conference's own page; its practice track may fit better"
+  },
+  {
+   "name": "ICETCIS 2027, Rashtriya Raksha University, Gandhinagar",
+   "reach": "national",
+   "fits": [
+    "gateway-indian-privacy"
+   ],
+   "deadline": "2027-08-15",
+   "source": "https://icetcis.org/",
+   "checked": "2027-01-02",
+   "note": "date still tentative; anonymous review"
+  }
+ ]
+}
