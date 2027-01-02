@@ -134,6 +134,18 @@ def lessons(task: str, top: int = 5) -> list[str]:
     return [x for s, _, x in scored if s][:top]
 
 
+def giants(task: str) -> list[str]:
+    """What the 100 largest companies learned about this kind of work (governance/giants-stack.json); never stops a brief."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("giants", ROOT / "governance" / "giants.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.for_task(task)
+    except (OSError, ValueError, KeyError, ImportError):
+        return []
+
+
 MEASURED = "measured-not-assumed: this touches AI ({}). Measure it before and after on our own cases (governance/benchmarks.json); do not ship a drop"
 
 
@@ -159,7 +171,7 @@ def checks(files: list[str], task: str = "") -> list[str]:
 
 def build(task: str) -> dict:
     files = rank(task)
-    return {"task": task, "files": [{"path": f, "what": d} for f, d, _ in files], "lessons": lessons(task), "checks": checks([f for f, _, _ in files], task)}
+    return {"task": task, "files": [{"path": f, "what": d} for f, d, _ in files], "lessons": lessons(task), "giants": giants(task), "checks": checks([f for f, _, _ in files], task)}
 
 
 def markdown(b: dict) -> str:
@@ -173,6 +185,8 @@ def markdown(b: dict) -> str:
     out += [f"- `{f['path']}`" + (f": {f['what']}" if f["what"] else "") for f in b["files"]] or ["- (no file matched: start from AGENTS.md section 2)"]
     if b["lessons"]:
         out += ["\n# Lessons that apply (from LESSONS.md)"] + [f"- {x}" for x in b["lessons"]]
+    if b.get("giants"):
+        out += ["\n# What the largest companies learned the hard way"] + [f"- {x}" for x in b["giants"]]
     out += ["\n# Done means"] + [f"- {x}" for x in b["checks"]]
     out += ["\n# Never", "- commit anything from vault/ or .env; name a real person, employer or document; print a placeholder a user must guess",
             "- add a dependency or a network call without saying why; leave a generated file out of date"]

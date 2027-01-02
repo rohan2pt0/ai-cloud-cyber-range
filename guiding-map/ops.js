@@ -1881,6 +1881,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         + ' <span style="float:right">' + status + ' ' + pct + '%</span></summary>'
         + '<div class="road-i" style="margin:8px 0 10px;font-style:italic">' + esc(L.why) + '</div>';
       if (!prevDone) h += '<div class="info" style="margin-bottom:8px">Locked by design. Finish ' + STACK[li - 1].id + ' first \u2014 this layer is not safe to stand on until it is.</div>';
+      if (li === nextIdx && window.SXGiant) h += SXGiant(L.id);
       L.items.forEach(function (it, i) {
         if (vOnly && !isVital(L.id, i)) return;
         var lf = stackFactFor(L.id, i), lk = lf ? gmLinks()[lf.id] : null;
@@ -1907,6 +1908,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       });
       h += '</details>';
     });
+    if (nextIdx < 0 && window.SXGiant) h += SXGiant("all");
     if (hiddenLayers) h += '<p class="gm-card-note" style="margin:4px 2px 12px">' + hiddenLayers + ' other layer' + (hiddenLayers > 1 ? 's wait' : ' waits') + ' until this one is done. Switch off \u2605 to see ' + (hiddenLayers > 1 ? 'them' : 'it') + '.</p>';
     h += '</div>';
     return h;
@@ -23515,7 +23517,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         + '<div class="gm-fo-row"><span>Given this year</span><b>' + esc(full(5000)) + ' to a school library</b></div>'
         + '<div class="gm-fo-row"><span>Help given</span><b>4 hours at a food bank</b></div>'
         + '<div class="gm-fo-row"><span>Planet habits</span><b>2 of 3 kept this month</b></div></div>'
-        + '<button type="button" class="btn-sm" data-gm="gmLegacyCause">Name one cause you care about</button>' + letterBackHTML() + '</div>';
+        + '<button type="button" class="btn-sm" data-gm="gmLegacyCause">Name one cause you care about</button>' + letterBackHTML() + (window.SXGiant ? SXGiant("legacy") : "") + '</div>';
       return h;
     }
     var next = !d.causes.length ? ["gmLegacyCause", "Name one cause you care about"] : !g.count ? ["gmLegacyGive", "Record a gift"] : ["gmLegacyHour", "I helped today (one hour)"];
@@ -23542,7 +23544,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div class="gm-fo-acts"><button type="button" class="gm-quiet" data-gm="gmLegacyLetter">' + (X.letter ? "Read or change it" : "Write it") + '</button></div>'
       + (X.letter ? '<details class="gm-fo-how gm-leg-danger"><summary>Erase the letter</summary><div class="gm-fo-w">You can bring it back here for 30 days. After that it is gone.</div><button type="button" class="gm-quiet" data-gm="gmLegacyLetterErase">Erase\u2026</button></details>' : letterBackHTML())
       + '</details>';
-    return h + '</div>';
+    return h + (window.SXGiant ? SXGiant("legacy") : "") + '</div>';
   };
 
   /* ── where it is seen: the Money tab (inside More) and the Life map (inside More); the wide overview's tile ── */

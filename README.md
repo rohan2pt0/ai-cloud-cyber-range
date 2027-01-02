@@ -34,11 +34,11 @@ even offline. Your data stays on your device.
 
 The latest additions, newest first (the Command Center marks each one New for 30 days):
 
+- **2027-01-02** · [Lessons of the 100 largest companies, in the order a life is built](docs/securax/108-HOW-GIANTS-ROSE-AND-FELL.md): You avoid a costly mistake another company already paid for, and hear of a change in the trade while there is time to act. `./securax giants`
 - **2026-12-30** · [The trainer watches, counts and corrects](docs/securax/14-GUIDING-MAP.md): You train with someone watching your form, at home, for nothing. `./securax open`
 - **2026-12-30** · [Translate on your own device](docs/securax/14-GUIDING-MAP.md): A letter in a language you do not read is no longer something to put off or to show a stranger. `./securax open`
 - **2026-12-30** · [Remember for good](docs/securax/14-GUIDING-MAP.md): What you learn is still there in a year, and the emergency steps are there when they are needed. `./securax open`
 - **2026-12-30** · [Your heart: a true heart that beats with yours](docs/specs/your-heart.md): Two calm minutes before a hard talk, after a run or before sleep, with your own heart as the proof. `./securax open`
-- **2026-12-30** · [Hands that save: learn CPR in one minute, on a cushion](docs/specs/your-heart.md): Everyone at home knows what to do with their two hands when a heart stops. `./securax open`
 
 **Practise and defend**
 
@@ -68,6 +68,7 @@ The latest additions, newest first (the Command Center marks each one New for 30
 | 🟢 [Cockpit](docs/securax/37-COCKPIT-STORAGE-PATCHING.md) | One page: what is at risk, what to do next, and the trends. Lamps light only when something needs you. | `./securax cockpit` |
 | 🟡 [Govern (for decision makers)](docs/securax/94-GOVERN.md) | Where the organisation stands on governance, people, process and technology; the minimum basic and the highest possible; for each gap the 5W1H and an indicative budget; the team you need; a one-page Board report; and a pack of ready policies, SOPs, registers and an executive deck. | `./securax govern` |
 | 🟡 [Vantage (the CISO's operating system)](docs/securax/95-OS-KIT-VANTAGE.md) | A phone-first app for a CISO or security executive: what needs you today, leadership rituals, the review rhythm, top risks, decisions, exceptions, tools and their value, stakeholders, team, KPIs and KRIs, playbooks and visible progress. Built from the same kit as the Life OS; a new app for any role is one file. | `./securax os` |
+| 🟢 [Lessons of the 100 largest companies, in the order a life is built](docs/securax/108-HOW-GIANTS-ROSE-AND-FELL.md) | Seven steps, protection first: what large companies learned the hard way, with one question and one small action for a person, a team or a group of companies. Official feeds are read every day, so a new trend is noticed. | `./securax giants` |
 
 **Use AI safely**
 

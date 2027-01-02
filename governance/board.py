@@ -162,6 +162,10 @@ def page(data: dict, maps: dict, static: bool = False) -> str:
     h.append("</section><section class='b'><h2>Decisions we ask for</h2>")
     for i, x in enumerate(DECISIONS):
         h.append(f"<div class='r'><label>Decision {i + 1}<textarea data-k='d{i}'>{E(x)}</textarea></label><label>Outcome<select data-k='d{i}o'><option value=''>To be decided</option><option>Approved</option><option>Approved with changes</option><option>Deferred</option></select></label></div>")
+    asks = json.loads((ROOT / "governance" / "giants-stack.json").read_text("utf-8"))["steps"]
+    h.append("</section><section class='b'><h2>Seven questions other companies learned to ask too late</h2><p>In order: protect first, grow later. Ask one at each meeting.</p>"
+             f"<div class='r'><b>1. {E(asks[0]['group']['ask'])}</b><br>{E(asks[0]['group']['do'])}</div><details><summary>The other six</summary>"
+             + "".join(f"<div class='r'><b>{n}. {E(s['group']['ask'])}</b><br>{E(s['group']['do'])}<br><span class='mut'>{E(s['lesson'])}</span></div>" for n, s in enumerate(asks[1:], 2)) + "</details>")
     h.append("</section><section class='b'><h2>SEBI Cyber Capability Index</h2><ul class='nums'><li><b id='cciN'></b>your score</li></ul><p id='cciS' role='status'></p>"
              f"<details><summary>The {len(table['parameters'])} counts</summary>")
     for p in table["parameters"]:
