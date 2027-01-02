@@ -165,10 +165,13 @@ def luhn_valid(number: str) -> bool:
     return total % 10 == 0
 
 
+EXAMPLE_MOBILES = {"98765 43210", "90000 00000"}        # printed as examples everywhere, ours included; written together they are still removed
+
 _PII_RULES: list[tuple[str, re.Pattern[str], str, object]] = [
     # (label, regex, severity, validator or None)
-    # as people write it: together, in fours, in twos, with spaces, dots or hyphens; the check digit keeps other numbers out
-    ("AADHAAR", re.compile(r"(?<![\d.])[2-9](?:[ .\-]?\d){11}(?!\d)"), "critical",
+    # as people write it: together, in fours, in twos, with one kind of space, dot or hyphen
+    # throughout and no number next to it (a drawing or a column of figures is a longer list); the check digit keeps most others out
+    ("AADHAAR", re.compile(r"(?<![\d.])(?<!\d[ .\-])[2-9](?:\d{11}|\d{3}([ .\-])\d{4}\1\d{4}|\d([ \-])\d\d(?:\2\d\d){4})(?![ .\-]?\d)"), "critical",
      lambda m: verhoeff_valid(re.sub(r"\D", "", m))),
     ("CARD_PAN", re.compile(r"\b(?:\d[ -]?){13,19}\b"), "critical",
      lambda m: luhn_valid(re.sub(r"\D", "", m)) and 13 <= len(re.sub(r"\D", "", m)) <= 19),
@@ -180,7 +183,8 @@ _PII_RULES: list[tuple[str, re.Pattern[str], str, object]] = [
     ("IFSC", re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b"), "low", None),
     ("UPI_ID", re.compile(r"\b[\w.\-]{2,256} ?@ ?(?:(?:ok|wa)?(?:sbi|hdfcbank|icici|axisbank|axis)|ybl|paytm|upi|apl|yapl|rapl|ibl|axl|axisb|"
                           r"pt(?:sbi|hdfc|axis|yes)|yescred|ikwik|jupiteraxis|naviaxis|freecharge|airtel|kotak|fam)\b(?![.\w])", re.I), "medium", None),
-    ("IN_MOBILE", re.compile(r"(?<!\d)(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?!\d)"), "medium", None),
+    ("IN_MOBILE", re.compile(r"(?<!\d)(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?!\d)"), "medium",
+     lambda m: m[-11:] not in EXAMPLE_MOBILES),
     ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"), "medium", None),
 ]
 

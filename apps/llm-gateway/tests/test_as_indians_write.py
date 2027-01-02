@@ -26,13 +26,14 @@ def test_an_aadhaar_number_however_it_is_written(write):
         assert gone("मेरा आधार {} है", write(aadhaar()))
 
 
-@pytest.mark.parametrize("text,value", [("my pan is {}", "abcpk1234f"), ("PAN no: {} please", "ABCPK 1234 F"), ("माझा पॅन {} आहे", "ABCPK-1234-F"), ("call {} now", "98765 43210"), ("call {}", "+91 98765-43210"),
-                                        ("फोन {} पर करो", "९८७६५४३२१०"), ("pay to {}", "asha7 @ okicici"), ("pay to {}", "asha7@ptyes")])
+@pytest.mark.parametrize("text,value", [("my pan is {}", "abcpk1234f"), ("PAN no: {} please", "ABCPK 1234 F"), ("माझा पॅन {} आहे", "ABCPK-1234-F"), ("call {} now", "91827 36450"), ("call {}", "+91 91827-36450"),
+                                        ("फोन {} पर करो", "९१८२७३६४५०"), ("pay to {}", "asha7 @ okicici"), ("pay to {}", "asha7@ptyes")])
 def test_the_other_numbers_too(text, value):
     assert gone(text, value)
 
 
-@pytest.mark.parametrize("text", ["The march 2026 a team met", "Our company MARCH 2026 A list", "Logged 2026-01-02 10:11:12", "Paid Rs 12,34,567.89", "१५ मार्च २०२६ को मिलेंगे", "Mail me @ noon", "see you @upi.example.org"])
+@pytest.mark.parametrize("text", ["The march 2026 a team met", "Our company MARCH 2026 A list", "Logged 2026-01-02 10:11:12", "Paid Rs 12,34,567.89", "१५ मार्च २०२६ को मिलेंगे", "Mail me @ noon", "see you @upi.example.org",
+                                  "M8.5 17.5s-5-3.1-5-7.2a2.9 2.9 0 0 1 5-1.9 2.9 2.9 0 0 1 5", "scores 21 43 65 87 9", "Sample form: 98765 43210"])
 def test_ordinary_text_is_left_alone(text):
     assert g.redact_pii(text) == (text, [])
 
