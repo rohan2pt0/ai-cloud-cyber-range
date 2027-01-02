@@ -1352,6 +1352,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.static:                 # the hosted snapshot is only the page and its JSON; everything below reads this machine
         _report(out, data, a.quiet, a.json, a.open)
         return 0
+    try:                                   # the papers page follows the register by itself
+        _load("securax_shelf", "governance/paper_shelf.py").show()
+    except Exception as e:  # noqa: BLE001 - the cockpit must render even if a page cannot
+        print(f"(papers page not written: {e})", file=sys.stderr)
     save_hist(data, c)
     atomic_write(out.parent / "health.json", json.dumps(health_card(data)))
     try:                                   # the ready-reckoner pages the Govern boxes open (doc 94 §8), next to the cockpit

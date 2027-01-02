@@ -36,3 +36,14 @@ def test_each_paper_grows_from_work_we_do_anyway_and_has_somewhere_to_go():
         assert any(p["id"] in v["fits"] for v in R["venues"]), p["id"]
     for v in R["venues"]:
         assert v["source"].startswith("https://") and v["checked"] and v["reach"] in ("national", "international")
+
+
+def test_papers_grow_together_but_reach_the_reader_one_at_a_time():
+    days = sorted(datetime.date.fromisoformat(p["draft_by"]) for p in R["papers"])
+    assert all((b - a).days >= 21 for a, b in zip(days, days[1:])), days
+
+
+def test_a_paper_about_people_says_who_took_part_and_who_agreed():
+    for p in R["papers"]:
+        if {"trainer-that-sees", "face-the-room-next"} & set(p["grows_from"]):
+            assert "consent" in p["people"] and "ethics" in p["people"], p["id"]

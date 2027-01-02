@@ -10,7 +10,7 @@
 if(document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')){document.documentElement.classList.add("hub-wait");setTimeout(function(){document.documentElement.classList.remove("hub-wait")},1500)}</script>
 <!-- sx-egress:start -->
 <script>
-if (!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')) (function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src 'self' 'sha256-2wyEa2ncigUZqAaNKn7IsUcEfvbguhP0g6+TkOMb1z4=' 'sha256-kZlItn7aknMwy/0DG+LHxmV4K+rpFaFKUeqWAmuF9ng=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk=' 'sha256-zWHXA8lShSxdlxhrQZXAmvWzWN18vTBsnnBBIp45wCA='; worker-src 'self'; object-src 'none'; base-uri 'self'"; document.head.appendChild(m); })();
+if (!document.querySelector('meta[http-equiv="Content-Security-Policy"]:not(#sxEgress):not(#sxCode)')) (function () { var m = document.createElement("meta"); m.id = "sxCode"; m.httpEquiv = "Content-Security-Policy"; m.content = "script-src 'self' 'sha256-2wyEa2ncigUZqAaNKn7IsUcEfvbguhP0g6+TkOMb1z4=' 'sha256-kZlItn7aknMwy/0DG+LHxmV4K+rpFaFKUeqWAmuF9ng=' 'sha256-lejz9h2M/p/C1VfQSQnOo40CS1nEjpNo+v2+R5CW9F8=' 'sha256-sn0QiBToAft0b7eKTdr7TT2KDjkzh5HqsMePbSPhxvk='; worker-src 'self'; object-src 'none'; base-uri 'self'"; document.head.appendChild(m); })();
 window.SX_OWN_ONLY = 1;
 /* gm:egress */
 /* SXEgress: where this page may send anything at all (threat model `egress`, 2026-12-28). The published policy has to allow every address,
@@ -572,6 +572,7 @@ window.SX_OWN_ONLY = 1;
     {t:"Life OS", i:"compass", d:"Your goals, money, health and risks", url:"index.html"},
     {t:"Security cockpit", i:"gauge", more:1, d:"How well each area is protected, and what to do first", url:"../portal/cockpit.html"},
     {t:"Board pack", i:"book", more:1, home:1, d:"A summary, three risks and the decisions, to print and sign", url:"../portal/board.html"},
+    {t:"Your papers", i:"doc", more:1, home:1, d:"Your research drafts as Word files, to save and edit", url:"../portal/papers/"},
     {t:"Rules as code", i:"book", more:1, d:"The principles and rules SecuRAX is held to", url:"../portal/index.html"},
     {t:"Estate map", i:"compass", more:1, d:"Every part, and what it leans on", url:"../portal/estate-map.html"},
     {t:"Architecture map", i:"compass", more:1, d:"Where each part runs and how data moves", url:"../docs/securax/138-ARCHITECTURE-MAP/"},
