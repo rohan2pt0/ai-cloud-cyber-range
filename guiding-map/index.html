@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-+VVY3FjWx09h+LWxJD/GteeKUWaWIzWAMfmnaCV47EQ=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-T6oDYE4gUtPX0u5RO3FIoQtW623WD7Q+LVtfXlKWPKA=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-pQCUheNbx0Nqv5PHYvsZsZU1i020GAYGMdbdRaNhMuM=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-Ic43HFSwAJTjVoZRkzB5RPLEymqZD8KTlaRixdngnCw=' 'sha256-T6oDYE4gUtPX0u5RO3FIoQtW623WD7Q+LVtfXlKWPKA=' 'sha256-fNPzDDFcEfXH8Wf26vLsAkwwVZLA6jZPel/GpQCAekU=' 'sha256-kqggVhq9EiwHqmVZca3/noqYJi6dqyWQY8RhEOjRSRE=' 'sha256-pQCUheNbx0Nqv5PHYvsZsZU1i020GAYGMdbdRaNhMuM=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-w16/3YAiRF9PsvituwICI+S33RqrWn4PFFgM8uFvt84='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -17911,15 +17911,39 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return !(typeof Notification !== "undefined" && Notification.permission && Notification.permission !== "granted");
   };
   // Once a day a device that is on tells the server its address again: a server that was rebuilt or lost it knows the phone again with no tap.
-  window.gmPushCheck = function () {
+  // The sign-in of the person's own front door is a cookie, so it must go along. It was left out on purpose-sounding words ("omit"), and from the day the front
+  // door opened every request about alerts was refused while the app still said they were on (owner 2027-01-02). To another address no cookie is sent.
+  function pushCred(sc) { return sc.access ? "include" : "same-origin"; }
+  function keyOf(s) { try { var k = s.options && s.options.applicationServerKey; return k ? btoa(String.fromCharCode.apply(null, new Uint8Array(k))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") : ""; } catch (e) { return ""; } }
+  // Ask the browser, then the server. `now`: a person is waiting for the answer, so it does not matter that today was done already.
+  window.gmPushCheck = function (now) {
     var sc = G("gm_sync_cfg", null);
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !navigator.serviceWorker.ready) return Promise.resolve(false);
-    return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) {
-      _sub = !!s;
-      if (!s || !gmPushHere() || G("gm_push_via", "") !== "estate" || !(sc && sc.url && sc.key && sc.user) || Date.now() - G("gm_private_push_at", 0) < 864e5) return false;
-      return fetch(sc.url + "/push/subscribe?user=" + encodeURIComponent(sc.user), { method: "POST", headers: syncHeaders(sc), credentials: sc.access ? "include" : "omit", body: JSON.stringify({ subscription: s.toJSON ? s.toJSON() : s, label: "phone" }) })
-        .then(function (r) { if (r.ok) S_("gm_private_push_at", Date.now()); return r.ok; });
+    return navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) {
+        _sub = !!s;
+        if (!s || !gmPushHere() || G("gm_push_via", "") !== "estate" || !(sc && sc.url && sc.key && sc.user) || (!now && Date.now() - G("gm_private_push_at", 0) < 864e5)) return false;
+        var u = encodeURIComponent(sc.user), answer = function (r) { if (!r.ok) { _sub = false; throw new Error("refused"); } return r; };   // refused: not on, whatever this device remembers, so the offer shows again
+        return fetch(sc.url + "/push/key?user=" + u, { headers: syncHeaders(sc), credentials: pushCred(sc) }).then(answer).then(function (r) { return r.json(); }).then(function (v) {
+          var has = keyOf(s); if (!has || !v.key || has === v.key) return s;                             // an address made for another server's key would never ring
+          return s.unsubscribe().then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(v.key) }); });
+        }).then(function (s2) {
+          return fetch(sc.url + "/push/subscribe?user=" + u, { method: "POST", headers: syncHeaders(sc), credentials: pushCred(sc), body: JSON.stringify({ subscription: s2.toJSON ? s2.toJSON() : s2, label: "phone" }) });
+        }).then(answer).then(function () { S_("gm_private_push_at", Date.now()); return true; });
+      });
     }).catch(function () { return false; });
+  };
+  // "Are my alerts on?" has one honest answer: one that rings.
+  window.gmPushTest = function () {
+    var sc = G("gm_sync_cfg", null);
+    gmToast("Asking your server for a test alert\u2026");
+    return gmPushCheck(true).then(function (ok) {
+      if (!ok) { if (_sub === false) return gmAlertsHelp(); return gmToast("Your server did not answer. Check the internet, then try again."); }
+      return fetch(sc.url + "/push/test?user=" + encodeURIComponent(sc.user), { method: "POST", headers: syncHeaders(sc), credentials: pushCred(sc) }).then(function (r) {
+        if (r.status === 404) { _sub = false; return gmAlertsHelp(); }   // the phone's message service no longer knows this address: allow once more
+        gmToast(r.ok ? "Sent. It should ring here within a minute." : r.status === 429 ? "One was just sent. Give it a minute." : "Your server could not send it. Try again in a few minutes.");
+      });
+    }).catch(function () { gmToast("Your server did not answer. Check the internet, then try again."); });
   };
   setTimeout(function () { gmPushCheck(); }, 4000);
   window.gmAlertsMay = function () { var sc = G("gm_sync_cfg", null); return !!(sc && sc.url && sc.key && !gmPushHere() && "serviceWorker" in navigator && "PushManager" in window); };
@@ -17948,7 +17972,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       }
       return Notification.requestPermission().then(function (perm) {
         if (perm !== "granted") { alert("Notifications were not allowed. Nothing else to do \u2014 the app still nudges you when you open it."); return; }
-        return fetch(sc.url + "/push/key?user=" + encodeURIComponent(sc.user), { headers: syncHeaders(sc), credentials: sc.access ? "include" : "omit" })
+        return fetch(sc.url + "/push/key?user=" + encodeURIComponent(sc.user), { headers: syncHeaders(sc), credentials: pushCred(sc) })
           .then(function (r) { if (!r.ok) throw new Error("refused"); return r.json(); })
           .then(function (v) {
             return navigator.serviceWorker.ready.then(function (reg) {
@@ -17956,7 +17980,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
             });
           }).then(function (sub) {
             return fetch(sc.url + "/push/subscribe?user=" + encodeURIComponent(sc.user), {
-              method: "POST", headers: syncHeaders(sc), credentials: sc.access ? "include" : "omit",
+              method: "POST", headers: syncHeaders(sc), credentials: pushCred(sc),
               body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub, label: "phone" })
             }).then(function (r) { if (!r.ok) throw new Error("refused"); });
           }).then(function () { _sub = true; S_("gm_push_on", true); S_("gm_push_via", "estate"); S_("gm_private_push_at", Date.now()); renderAll(); if (window.gmToast) gmToast("Alerts are on. Your server can now reach this device."); });
@@ -17991,7 +18015,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
         return s.unsubscribe().then(function () {
           if (via === "estate" && sc && sc.url && sc.user) {
             return fetch(sc.url + "/push/subscribe?user=" + encodeURIComponent(sc.user) + "&endpoint=" + encodeURIComponent(ep),
-              { method: "DELETE", headers: syncHeaders(sc), credentials: sc.access ? "include" : "omit" }).catch(function () {});
+              { method: "DELETE", headers: syncHeaders(sc), credentials: pushCred(sc) }).catch(function () {});
           }
           var c = pushCfg();
           if (c) return fetch(c.url + "/unsubscribe", {
@@ -25667,7 +25691,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + row(SXI.size, "Text size", TEXTS[textAt()][0], "gmTextSize()")
       + (cfg() ? row(SXI.apps, "Sync", window.SXSealSync && SXSealSync.on() ? "sealed" : "", "gmClose();gmSyncOpen()") : "")
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
-      + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmAlertsHelp()") : !gmPushHere() && (cfg() || (window.SXWay && (SXWay.atDoor() || SXWay.front()))) ? row(SXI.report, "Get alerts on this device", "one step first", "gmClose();gmAlertsHelp()") : "")
+      + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmAlertsHelp()") : !gmPushHere() && (cfg() || (window.SXWay && (SXWay.atDoor() || SXWay.front()))) ? row(SXI.report, "Get alerts on this device", "one step first", "gmClose();gmAlertsHelp()") : gmPushHere() && cfg() ? row(SXI.report, "Alerts are on", "send a test", "gmClose();gmPushTest()") : "")
       + (window.SXEars && SXEars.any() ? row(SXI.note, "Speaking on this device", "what it is", "gmClose();gmAskFirst('gmEarsForget')") : "")
       + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "gmSecondOpen()") : "")

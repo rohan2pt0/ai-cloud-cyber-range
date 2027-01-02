@@ -761,6 +761,33 @@ async def push_subscribe(request: Request,
     return {"ok": True, "devices": n}
 
 
+_TESTED: dict[str, float] = {}
+
+
+@app.post("/sync/push/test")
+async def push_test(user: str = Query(..., min_length=1, max_length=256),
+                    authorization: str | None = Header(default=None),
+                    cf_access_jwt_assertion: str | None = Header(default=None)) -> dict:
+    """One fixed line to the person's own devices, so "are my alerts on?" has an answer that rings. The words are ours, never the caller's, and one in
+    twenty seconds at most: this can neither speak for the estate nor be used to wear a person down."""
+    _auth(authorization, cf_access_jwt_assertion, user)
+    now = time.time()
+    if now - _TESTED.get(user, 0) < 20:
+        raise HTTPException(429, "one was just sent")
+    if len(_TESTED) > 1000:
+        _TESTED.clear()
+    _TESTED[user] = now
+    from . import push
+    if not await asyncio.to_thread(push.subscriptions, user):
+        raise HTTPException(404, "no device of yours has alerts on")
+    r = await asyncio.to_thread(push.send, "Alerts work. This is a test you asked for. Nothing needs doing.", "SecuRAX", user)
+    if not r["sent"] and r["gone"]:
+        raise HTTPException(404, "this phone no longer takes alerts: allow them again")
+    if not r["sent"]:
+        raise HTTPException(502, "the phone's own message service did not take it")
+    return {"ok": True, "sent": r["sent"]}
+
+
 @app.delete("/sync/push/subscribe")
 def push_unsubscribe(user: str = Query(..., min_length=1, max_length=256),
                      endpoint: str = Query(..., min_length=1, max_length=1024),
