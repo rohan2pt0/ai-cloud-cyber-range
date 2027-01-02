@@ -25287,7 +25287,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
   var _r = window.renderAll; if (typeof _r !== "function") return;
-  var landed = false;
+  var landed = false, fromHome = false, sideTab = "";
   function wide() { try { return !!(window.matchMedia && window.matchMedia("(min-width: 1024px)").matches); } catch (e) { return false; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   // the doors in the order people use them (the phone's bar, then Money and the Life map); every other screen folds under "All screens"
@@ -25315,13 +25315,15 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // The hero's sky (SXSky.vista: the real sky now, over layered ridges): drawn once per size and per ten minutes, then the same
   // canvas is put back on every redraw, so a tap never repaints it. No canvas (a test DOM): the CSS dusk stays.
   var skyCache = { key: "", cv: null };
+  // Safari keeps a canvas that left the page and came back blank until a pixel of it changes: change one, unseen.
+  function wake(cv) { var x = cv.getContext && cv.getContext("2d"); if (x && x.fillRect) { x.fillStyle = "rgba(0,0,0,.004)"; x.fillRect(0, 0, 1, 1); } }
   function sky(box) {
     var hero = box.querySelector("[data-ov-sky]"); if (!hero || !window.SXSky || typeof window.SXSky.vista !== "function") return;
     var r = hero.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height); if (W < 10 || H < 10) return;
     var key = W + "x" + H + ":" + Math.floor(Date.now() / 6e5);
     if (skyCache.key !== key) { var cv = null; try { cv = window.SXSky.vista(W, H, { text: 0.58 }); } catch (e) { cv = null; } skyCache = { key: key, cv: cv }; }
     if (!skyCache.cv) return;
-    skyCache.cv.className = "sx-vista-cv"; hero.insertBefore(skyCache.cv, hero.firstChild); hero.classList.add("sx-vista-on");
+    skyCache.cv.className = "sx-vista-cv"; hero.insertBefore(skyCache.cv, hero.firstChild); wake(skyCache.cv); hero.classList.add("sx-vista-on");
     hero.setAttribute("data-daypart", (skyCache.cv.__sx && skyCache.cv.__sx.part) || "");
   }
   /* Liquid glass (owner 2026-12-22, queue lifeos-liquid-glass): on the wide overview the real sky and its land (SXSky.vista,
@@ -25379,7 +25381,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var key = W + "x" + H + ":" + (dark ? "d" : "l") + ":" + Math.floor(Date.now() / 6e5);
     if (scene.key !== key || !scene.cv) { var cv = null; try { cv = S.vista(W, H, { full: true, ms: S.sceneMoment(Date.now(), dark), exposure: dark ? .7 : .95 }); } catch (e) { cv = null; } scene = { key: key, cv: cv }; }
     if (!scene.cv) return false;
-    scene.cv.className = "sx-scene-cv"; if (scene.cv.parentNode !== document.body) document.body.insertBefore(scene.cv, document.body.firstChild);
+    scene.cv.className = "sx-scene-cv"; if (scene.cv.parentNode !== document.body) { document.body.insertBefore(scene.cv, document.body.firstChild); wake(scene.cv); }
+    scene.W = W; scene.H = H;
     document.body.classList.add("gm-glass");
     var panels = [document.getElementById("gmSide"), document.querySelector("#dash>header")].concat([].slice.call(box.querySelectorAll(".sx-ov-card, .sx-ov-area"))).filter(Boolean);
     glassed = [];
@@ -25402,7 +25405,10 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(soonScrims); } catch (e) {}
   window.addEventListener("scroll", soonScrims, { passive: true });
   var resized = 0;
-  window.addEventListener("resize", function () { clearTimeout(resized); resized = setTimeout(function () { if (document.body.classList.contains("gm-glass") && typeof window.renderAll === "function") window.renderAll(); }, 250); });
+  window.addEventListener("resize", function () { clearTimeout(resized); resized = setTimeout(function () {
+    if (innerWidth === scene.W && innerHeight <= scene.H) return;   // only shorter: a tablet's keyboard or a browser bar; the scene already covers it
+    if (document.body.classList.contains("gm-glass") && typeof window.renderAll === "function") window.renderAll();
+  }, 250); });
   var lastTheme = document.documentElement.getAttribute("data-theme");   // the scene follows the theme: dusk and night, or day
   try { new MutationObserver(function () { var t = document.documentElement.getAttribute("data-theme"); if (t === lastTheme) return; lastTheme = t; if (document.body.classList.contains("gm-glass") && typeof window.renderAll === "function") window.renderAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); } catch (e) {}
   window.gmSideGo = function (id) {
@@ -25420,17 +25426,21 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (all[j]) { e.preventDefault(); all[j].focus(); }
   });
   window.renderAll = function () {
-    if (typeof curTab !== "undefined" && curTab === "home" && !wide()) curTab = "today";   // narrowed to a phone: back to Today
+    if (typeof curTab !== "undefined" && curTab === "home" && !wide()) { curTab = "today"; fromHome = true; }   // narrowed to a phone: back to Today
     if (wide() && !landed && typeof curTab !== "undefined" && curTab === "today") { landed = true; curTab = "home"; }   // a wide screen opens on the overview, once
     var out = _r.apply(this, arguments);
     try {
       var on = wide(), old = document.getElementById("gmSide");
       document.body.classList.toggle("gm-wide", on);
       document.body.classList.toggle("gm-ov", on && curTab === "home");
+      var more = old && old.querySelector("details"), kept = more && more.open ? old.scrollTop : -1;
       if (old) old.parentNode.removeChild(old);
       if (on) {
         landed = true;
         document.body.insertAdjacentHTML("afterbegin", sideHTML());
+        var side = document.getElementById("gmSide"), fold = side.querySelector("details");
+        if (kept >= 0 && fold && (fold.open || sideTab === curTab)) { fold.open = true; side.scrollTop = kept; }   // a redraw never shuts the list the person is in
+        sideTab = curTab;
         var box = document.getElementById("sections");
         if (box && curTab === "home" && typeof window.gmOverviewHTML === "function") { box.innerHTML = window.gmOverviewHTML(); if (!glassPage(box)) { unglass(); sky(box); } }
         else unglass();
@@ -25440,7 +25450,11 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   try {
     var mq = window.matchMedia && window.matchMedia("(min-width: 1024px)");
-    var again = function () { if (typeof window.renderAll === "function") window.renderAll(); };
+    // turning a tablet keeps the screen the person is on; only someone who came from the overview goes back to it
+    var again = function () {
+      if (wide()) { landed = true; if (fromHome && curTab === "today") curTab = "home"; fromHome = false; }
+      if (typeof window.renderAll === "function") window.renderAll();
+    };
     if (mq && mq.addEventListener) mq.addEventListener("change", again); else if (mq && mq.addListener) mq.addListener(again);
   } catch (e) {}
   window.addEventListener("load", function () { if (wide() && typeof curTab !== "undefined" && curTab === "today") { landed = false; window.renderAll(); } });

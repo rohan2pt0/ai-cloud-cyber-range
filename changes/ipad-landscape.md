@@ -1,0 +1,1 @@
+**Sideways on an iPad.** Coming back to the Overview no longer leaves a blank white page in Safari; turning the tablet keeps the screen you were on; opening the keyboard no longer redraws the page; the All screens list stays open; the example bar no longer hides behind the side menu; the installed app may be held either way.

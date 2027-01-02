@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1P4KP5G1zjx630ufQDpNG1lGWc7ig65J1YgN+KGQcBs=' 'sha256-dnAAY/+QGJQuSzPoKA5LltkS0TX/JDJykmM7dfmROdM='; worker-src 'self'; object-src 'none'; base-uri 'self'">
+<meta id="sxCode" http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Exadq4o6d0b65isZV8SytprxGFAYWqjaQmjSf2AFGbk=' 'sha256-dnAAY/+QGJQuSzPoKA5LltkS0TX/JDJykmM7dfmROdM='; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vantage: The CISO&#x27;s operating system: see far, decide well, lead calmly</title>
 <meta name="description" content="A personal operating system for a CISO or security executive: daily rituals, reviews, top risks, decisions, team, KPIs and KRIs, playbooks and visible progress. Offline first.">
@@ -765,6 +765,7 @@ html:root body #gmSide .sx-side-b.on{background:var(--sx-nav-chosen-bg);color:va
 .sx-side-more>summary{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:12px;font-size:15px;font-weight:700;color:var(--muted);cursor:pointer}
 /* the frame on a wide screen: the doors leave the top bar for the sidebar */
 body.gm-wide #dash{padding-inline-start:var(--sx-side-w)}
+body.gm-wide #sxDemo{inset-inline-start:calc(var(--sx-side-w) + 12px)!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}
 html body.gm-wide #sections{box-sizing:border-box;padding-inline:16px}
 body.gm-wide #dash>header .logo,body.gm-wide #tabBar,body.gm-wide #dash .hero,body.gm-wide #stageBar,body.gm-wide #gmNav{display:none!important}
 /* the + (new note) stands at the top right beside Search on a wide screen (owner 2026-12-25: "why the plus sign still at left side"): where the hand looks for it, always in
@@ -1615,7 +1616,7 @@ html.gm-still .sx-wait>i{animation:none;opacity:.7}html.gm-still :is(.sx-wait>i,
     if (document.getElementById("sxDemo") || !document.body) return;
     var b = document.createElement("div"), s = document.createElement("span"), a = document.createElement("button");
     b.id = "sxDemo"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Example life");
-    b.style.cssText = "position:fixed;z-index:430;left:12px;bottom:calc(90px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(calc(100vw - 24px),400px);box-sizing:border-box;padding:4px 4px 4px 16px;border-radius:999px;background:#1b1a18;color:#fff;font:600 15px/1.25 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)";
+    b.style.cssText = "position:fixed;z-index:430;inset-inline-start:12px;bottom:calc(90px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(calc(100vw - 24px),400px);box-sizing:border-box;padding:4px 4px 4px 16px;border-radius:999px;background:#1b1a18;color:#fff;font:600 15px/1.25 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)";
     s.textContent = "Example. Nothing is saved"; a.type = "button"; a.textContent = "Start mine";
     a.style.cssText = "min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#1b1a18;font:700 15px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap";
     a.addEventListener("click", function () { location.replace(location.pathname); });

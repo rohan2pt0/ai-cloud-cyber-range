@@ -660,6 +660,7 @@ html:root body #gmSide .sx-side-b.on{background:var(--sx-nav-chosen-bg);color:va
 .sx-side-more>summary{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:12px;font-size:15px;font-weight:700;color:var(--muted);cursor:pointer}
 /* the frame on a wide screen: the doors leave the top bar for the sidebar */
 body.gm-wide #dash{padding-inline-start:var(--sx-side-w)}
+body.gm-wide #sxDemo{inset-inline-start:calc(var(--sx-side-w) + 12px)!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}
 html body.gm-wide #sections{box-sizing:border-box;padding-inline:16px}
 body.gm-wide #dash>header .logo,body.gm-wide #tabBar,body.gm-wide #dash .hero,body.gm-wide #stageBar,body.gm-wide #gmNav{display:none!important}
 /* the + (new note) stands at the top right beside Search on a wide screen (owner 2026-12-25: "why the plus sign still at left side"): where the hand looks for it, always in
