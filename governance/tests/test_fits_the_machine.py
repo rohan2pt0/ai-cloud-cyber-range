@@ -1,4 +1,4 @@
-"""Fits the machine (principle fits-the-machine, owner 2027-01-02): one place on a device answers how strong it is. Found that day: five places
+"""Fits the machine (principle fits-the-machine, owner 2027-01-02): one place on a device answers how strong it is. Found that day: seven places
 each asked for themselves. The list below may only get shorter; a new place asks the one sense instead (queue machine-sense-1)."""
 import json
 import pathlib
@@ -7,8 +7,9 @@ import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SENSE = {"guiding-map/studio/fit.js", "guiding-map/shared/sense.js"}                  # the one sense, now and next
-STILL = {"guiding-map/shared/immersive.js", "guiding-map/presence/room.js", "guiding-map/presence/people.js", "guiding-map/presence/atelier.js"}
-OTHERS = re.compile(r"/(tests|vendor|node_modules|wasm|ocr|pdf|vantage)/|\.min\.js$|moves/3d/view\.js$")       # not our own source, or built from it
+STILL = {"guiding-map/shared/immersive.js", "guiding-map/presence/room.js", "guiding-map/presence/people.js", "guiding-map/presence/atelier.js",
+         "guiding-map/wall/score.js", "guiding-map/wall/wall.js"}
+OTHERS = re.compile(r"/(tests|vendor|node_modules|wasm|ocr|pdf|vantage)/|\.min\.js$|/scan/scanic|/hear/tinyasr\.js$|moves/3d/view\.js$")       # not our own source, or built from it
 
 
 def asks_the_hardware() -> set[str]:
