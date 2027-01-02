@@ -51,6 +51,7 @@ MODE = os.getenv("GUARDRAIL_MODE", "enforce")  # enforce | monitor
 UPSTREAM = os.getenv("UPSTREAM_URL", "mock")  # e.g. http://litellm:4000/v1
 # Must outlast the router's worst case (3 cloud rungs x 40s, then a 300s CPU-bound local model); a shorter
 # gateway timeout turned a slow-but-working laptop answer into a 502.
+BEST_WAIT_S = float(os.environ.get("CHAT_BEST_WAIT_S", "60"))      # how long the better chat model may take before the usual one answers instead
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "480"))
 UPSTREAM_KEY = os.getenv("UPSTREAM_API_KEY", "")
 MAX_CHARS = int(os.getenv("MAX_PROMPT_CHARS", "8000"))
@@ -656,6 +657,29 @@ async def _call_upstream(payload: dict) -> dict:
     return data
 
 
+def _better_chat(payload: dict, there, principal: str) -> tuple[dict | None, str]:
+    """The same question, addressed to the better paid model, or (None, why not). Its share of the day is set aside here. Every "no" has the
+    usual model answer: what may not leave, a person's stop, a spent limit or a long question never ends in a refusal."""
+    if not careful.eligible(payload):
+        return None, "the question uses tools"
+    if there.action != "allow":
+        return None, "this may not leave the usual place"
+    if killswitch.stopped(spend.BEST):
+        return None, "a person switched the better model off"
+    if len(json.dumps(payload.get("messages"), ensure_ascii=False, default=str)) > 24_000:
+        return None, "the question is long"
+    if spend.over(spend.provider_of(spend.BEST)) or (spend.limit() and spend.total_spent() + spend.MOST > spend.limit()) or budget.refusal(principal):
+        return None, "this month's limit is reached"
+    try:
+        room = int(payload.get("max_completion_tokens") or payload.get("max_tokens") or 2000)
+    except (TypeError, ValueError):
+        room = 2000
+    if not spend.reserve(spend.BEST):
+        return None, "today's limit is reached"
+    body = {k: v for k, v in payload.items() if k != "max_completion_tokens"}
+    return {**body, "model": spend.BEST, "n": 1, "max_tokens": max(1, min(2000, room)) + 2000}, ""      # 2,000 more to think with
+
+
 async def _spend_providers() -> None:
     """Learn which provider each model belongs to from LiteLLM's /model/info, at most every 10 minutes. A failure keeps the
     last map (or none: then a cloud model counts as 'cloud' and still meets a cap)."""
@@ -1106,6 +1130,14 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
     if ruled:
         _metrics["answer_rules"] += 1
 
+    # The better model first, for a person's conversation (owner 2027-01-02: Rs 5 a day, hosts that keep nothing, the usual model behind it).
+    better, passed_over = None, ""
+    if ruled and asked == payload.get("model") == "bank-assistant" and spend.day_cap(spend.BEST) > 0:
+        there = RES.decide(spend.BEST, in_findings, ident.data_class, request.headers.get("x-data-class", ""), request.headers.get("x-ticket-where"))
+        better, passed_over = _better_chat(payload, there, principal)
+        if better:
+            do_careful = False                           # it thinks before it answers; one question is paid for once
+
     model = str(payload.get("model") or "")
     # A model with a daily purse of its own (app/spend.py DAILY; owner 2026-12-30: the council, Rs 5 a day). Kept here, not in the page: the
     # most a call can cost is set aside before it is sent, its size is held to that, and nothing is asked twice in careful mode.
@@ -1162,8 +1194,8 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
         _INFLIGHT += 1
         try:
             _TP.set(f"00-{trace_id}-{span_id}-01")
-            resp = await _call_upstream(body)
-        except (httpx.HTTPError, ValueError) as exc:    # ValueError: upstream sent something that is not JSON
+            resp = await (asyncio.wait_for(_call_upstream(body), BEST_WAIT_S) if step == "better" else _call_upstream(body))
+        except (httpx.HTTPError, ValueError, asyncio.TimeoutError) as exc:    # ValueError: upstream sent something that is not JSON
             _metrics["upstream_error"] += 1
             _emit({"req_id": req_id, **who, "decision": "upstream_error", "step": step, "error": str(exc)[:200]})
             if step != "draft":
@@ -1175,7 +1207,7 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
             _slots().release()
         latency_ms = round((time.perf_counter() - start) * 1000)
         _observe_latency(latency_ms)
-        if step == "draft":
+        if step in ("draft", "better"):
             _note_served(asked, str(resp.get("model") or body.get("model") or ""))
 
         withheld = False
@@ -1275,7 +1307,25 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
         return (((r.get("choices") or [{}])[0].get("message") or {}).get("content") or "") if isinstance(r, dict) else ""
 
     withheld_by: dict[int, bool] = {}
-    resp = await ask(payload, "draft")
+    resp = None
+    if better:
+        better["stream"] = False
+        better.pop("stream_options", None)
+        try:
+            resp = await ask(better, "better")
+            for c in resp.get("choices", []):                # its thinking is not an answer, and no output rail has read it
+                for k in ("reasoning", "reasoning_details", "reasoning_content", "thinking_blocks", "provider_specific_fields"):
+                    (c.get("message") or {}).pop(k, None)
+            if not said(resp).strip():                       # it used all its words thinking: the usual model answers
+                raise _StepFailed("empty")
+            _metrics["chat_better"] += 1
+        except _StepFailed as why:
+            resp, better, passed_over = None, None, f"the better model did not answer ({why})"
+    if passed_over:
+        _metrics["chat_better_passed_over"] += 1
+        _emit({"req_id": req_id, **who, "decision": "chat_better_passed_over", "reason": passed_over, "category": "LLM10/cost"})
+    if resp is None:
+        resp = await ask(payload, "draft")
     state, flagged = "", 0
     if want_careful and not do_careful:
         state = "skipped"                                    # an exact-format or tool-calling caller: left alone
@@ -1328,7 +1378,7 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
     redacted = any(f.rule.startswith("PII-") for f in in_findings)
     decision = "allow" if not (blocking or out_findings or redacted) else ("flag" if MODE == "monitor" else "sanitise")
     _metrics[f"decision_{decision}"] += 1
-    _emit({"req_id": req_id, **who, "decision": decision, "model": payload.get("model"),
+    _emit({"req_id": req_id, **who, "decision": decision, "model": better["model"] if better else payload.get("model"),
            "latency_ms": latency_ms, "usage": resp.get("usage"),
            **({"careful": {"state": state, "flagged": flagged, "calls": calls}} if state else {}),
            "findings": _findings(in_findings + out_findings)})
@@ -1339,6 +1389,8 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
             "X-AI-Cost-INR": f"{cost_inr[0]:.4f}"}
     if spend_fallback:
         echo["X-AI-Spend"] = f"{spend_fallback['provider']}: this month's cap is reached; the local model answered"
+    if better or passed_over:
+        echo["X-AI-Chat"] = "better" if better else "usual; " + passed_over
     if state:
         echo["X-SecuRAX-Careful"] = state
     if _IDEM_CTX.get():

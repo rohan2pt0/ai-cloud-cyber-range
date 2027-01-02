@@ -15,6 +15,7 @@ model instead, with a header and an audit event saying so. Nothing fails silentl
                                   model LiteLLM cannot price
     AI_UNKNOWN_INR_PER_MTOK       what a paid call with no known price is charged per million tokens (default 1000: high on
                                   purpose, so an unpriced model reaches the cap early and is flagged)
+    CHAT_PAID_RUPEES              the same for chat-best, the better model a person's chat asks first; at the limit the usual model answers
     PEOPLE_PAID_RUPEES            both the yes and the most the model "people" (Your council and the other talks) may cost in one
                                   day; nothing there, or not a sane number, means never
     AI_SPEND_FALLBACK_MODEL       the local model that answers at the cap (default bank-assistant-local)
@@ -38,7 +39,8 @@ STATE = pathlib.Path(os.getenv("AI_SPEND_STATE", "/var/lib/securax/spend.json"))
 WARN_AT = 0.8
 _lock = threading.Lock()
 _led: dict = {"month": "", "inr": {}, "warned": [], "day": "", "today": {}}
-DAILY = {"people": "PEOPLE_PAID_RUPEES"}             # a model with a purse of its own: its alias, and where its daily limit is written
+BEST = "chat-best"                                     # the better model a person's chat goes to first, when a yes (a daily limit) is written down
+DAILY = {"people": "PEOPLE_PAID_RUPEES", BEST: "CHAT_PAID_RUPEES"}    # a model with a purse of its own: its alias, and where its daily limit is written
 MOST = 0.6                                           # the most one call may cost: 2,000 words out and 24,000 letters in, at twice the dearest price allowed in the catalog
 _providers: dict = {"at": 0.0, "alias": {}, "model": {}}
 

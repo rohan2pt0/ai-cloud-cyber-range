@@ -1,0 +1,1 @@
+**The chat can ask a better model first.** With a daily limit you choose (`CHAT_PAID_RUPEES`), a person's question goes to a stronger open model, only at hosts that promise to keep nothing; when the limit is used up, the model is away, or the question may not leave, the usual model answers as before. `0` means never.
