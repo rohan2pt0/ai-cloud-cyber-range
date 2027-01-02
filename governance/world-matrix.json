@@ -1,0 +1,630 @@
+{
+ "about": "Every part of a life that the world's best-known life, money, health, family, notes and AI products cover, and where the Life OS stands (owner 2027-01-02: keep comparing, and close every useful gap). A change that closes a gap changes its state here in the same commit. Held by governance/tests/test_world_matrix.py: 'missing' only goes down, a gap always has a next step, and what is left out says why.",
+ "compared": "2027-01-02",
+ "compare_again": "2027-04-02",
+ "how_checked": "Ours from the code; the others from their own pages and reviews, not installed.",
+ "missing_most": 11,
+ "parts": [
+  {
+   "id": "life-goals-and-values",
+   "area": "Direction",
+   "what": "Life goals and values",
+   "best": "LifeOS interviews you and writes a mission file",
+   "ours": "Wheel of Life, goals and key results, career compass",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "weekly-monthly-yearly-reviews",
+   "area": "Direction",
+   "what": "Weekly, monthly, yearly reviews",
+   "best": "Notion and Obsidian through templates",
+   "ours": "Built-in reviews, year in review",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "decision-journal-with-a-score",
+   "area": "Direction",
+   "what": "Decision journal with a score",
+   "best": "Not found in the 14",
+   "ours": "Calls journal: how often you were right at each confidence",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "one-next-step-chosen-for-you",
+   "area": "Direction",
+   "what": "One next step chosen for you",
+   "best": "Motion and Akiflow plan the day by schedule",
+   "ours": "One open action by risk; do now, schedule, delegate, drop",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "quick-capture-in-plain-words",
+   "area": "Tasks",
+   "what": "Quick capture in plain words",
+   "best": "Todoist: words, voice, photo and files",
+   "ours": "Inbox understands dates and sums; voice and scanned papers",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "repeating-personal-tasks",
+   "area": "Tasks",
+   "what": "Repeating personal tasks",
+   "best": "Todoist and TickTick",
+   "ours": "Type 'every Monday' anywhere: it comes back by itself",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "alarm-at-an-exact-time",
+   "area": "Tasks",
+   "what": "Alarm at an exact time",
+   "best": "Any phone app",
+   "ours": "Calendar entries carry alarms; no ringing reminder",
+   "state": "partly",
+   "next": "Needs the store app, planned 31 January"
+  },
+  {
+   "id": "calendar-two-way",
+   "area": "Tasks",
+   "what": "Calendar, two-way",
+   "best": "Notion Calendar, Todoist",
+   "ours": "Reads Outlook; gives other calendars a feed; cannot edit events",
+   "state": "partly",
+   "next": "Google Calendar reading first"
+  },
+  {
+   "id": "board-and-timeline-views",
+   "area": "Tasks",
+   "what": "Board and timeline views",
+   "best": "Notion, Todoist",
+   "ours": "None",
+   "state": "left-out",
+   "next": "Adds screens, not calm"
+  },
+  {
+   "id": "focus-timer-and-time-use",
+   "area": "Tasks",
+   "what": "Focus timer and time use",
+   "best": "TickTick has timers",
+   "ours": "Focus sessions and where your time went",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "fast-notes-with-checklists",
+   "area": "Notes",
+   "what": "Fast notes with checklists",
+   "best": "Google Keep",
+   "ours": "Full-screen notes, colours, pins, lists, voice",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "links-between-notes-graph",
+   "area": "Notes",
+   "what": "Links between notes, graph",
+   "best": "Obsidian",
+   "ours": "None",
+   "state": "missing",
+   "next": "Simple \"related notes\" found by meaning, not a graph"
+  },
+  {
+   "id": "search-by-meaning",
+   "area": "Notes",
+   "what": "Search by meaning",
+   "best": "Notion AI, Gemini",
+   "ours": "Word search; meaning search tested, not built",
+   "state": "partly",
+   "next": "Approved; planned 28 February"
+  },
+  {
+   "id": "save-a-web-page-to-read-later",
+   "area": "Notes",
+   "what": "Save a web page to read later",
+   "best": "Browser add-ons for Notion, Obsidian",
+   "ours": "Share a link into the Inbox only",
+   "state": "partly",
+   "next": "Keep the page text, offline"
+  },
+  {
+   "id": "old-ai-chats-in-one-library",
+   "area": "Notes",
+   "what": "Old AI chats in one library",
+   "best": "Not found in the 14",
+   "ours": "ChatGPT, Claude, Gemini and DeepSeek history, searchable",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "spaced-memory-practice",
+   "area": "Notes",
+   "what": "Spaced memory practice",
+   "best": "Anki is the specialist",
+   "ours": "Built in, three cards a day",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "bank-and-card-feeds",
+   "area": "Money",
+   "what": "Bank and card feeds",
+   "best": "Monarch; INDmoney through Account Aggregator",
+   "ours": "You share an SMS, or it reads bank e-mails in Outlook",
+   "state": "missing",
+   "next": "See the plan: needs a licensed partner"
+  },
+  {
+   "id": "net-worth",
+   "area": "Money",
+   "what": "Net worth",
+   "best": "Monarch, INDmoney (family too)",
+   "ours": "Yes, with household views; numbers typed or shared",
+   "state": "partly",
+   "next": "Depends on feeds"
+  },
+  {
+   "id": "spending-by-category",
+   "area": "Money",
+   "what": "Spending by category",
+   "best": "Monarch, Copilot",
+   "ours": "Shops sorted from messages read",
+   "state": "partly",
+   "next": "Real spending heads, planned 15 February"
+  },
+  {
+   "id": "subscriptions-found-and-cancelled",
+   "area": "Money",
+   "what": "Subscriptions found and cancelled",
+   "best": "Rocket Money cancels for you",
+   "ours": "Seen from messages, with a prompt to cancel",
+   "state": "partly",
+   "next": "A renewal can repeat now; find them by itself"
+  },
+  {
+   "id": "money-problems-with-the-best-fix",
+   "area": "Money",
+   "what": "Money problems with the best fix",
+   "best": "Origin and Monarch have AI advisers",
+   "ours": "Each finding gets 2 to 3 ranked fixes, worked out by code",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "cover-loans-retirement",
+   "area": "Money",
+   "what": "Cover, loans, retirement",
+   "best": "Origin plans; INDmoney shows insurance",
+   "ours": "Cover gaps, loan prepayment, retirement track, what-if",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "indian-tax-dates-and-regime-check",
+   "area": "Money",
+   "what": "Indian tax dates and regime check",
+   "best": "INDmoney is investment-led",
+   "ours": "Regime comparison, advance tax dates",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "capital-gains-tax",
+   "area": "Money",
+   "what": "Capital gains tax",
+   "best": "Brokers and INDmoney-type apps",
+   "ours": "None",
+   "state": "missing",
+   "next": "Show tax before a sale, from a broker file"
+  },
+  {
+   "id": "splitting-shared-costs",
+   "area": "Money",
+   "what": "Splitting shared costs",
+   "best": "Splitwise is the specialist",
+   "ours": "None",
+   "state": "left-out",
+   "next": "A good free app exists"
+  },
+  {
+   "id": "steps-sleep-heart-from-a-watch",
+   "area": "Health",
+   "what": "Steps, sleep, heart from a watch",
+   "best": "Apple Health, Google Health",
+   "ours": "None read; hours are typed",
+   "state": "missing",
+   "next": "Store app first, then one consent tap"
+  },
+  {
+   "id": "medicines-and-doses",
+   "area": "Health",
+   "what": "Medicines and doses",
+   "best": "Apple Health",
+   "ours": "My health book: today's tick, and a word a week before they run out",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "blood-tests-over-time",
+   "area": "Health",
+   "what": "Blood tests over time",
+   "best": "Apple Health takes lab results",
+   "ours": "My health book: reads a pasted report, keeps the trend, a page for the doctor",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "hospital-records",
+   "area": "Health",
+   "what": "Hospital records",
+   "best": "ABHA app: over 100 crore records linked",
+   "ours": "Points to health IDs; no records",
+   "state": "partly",
+   "next": "Keep a copy of papers; link out to ABHA"
+  },
+  {
+   "id": "cycle-and-menopause",
+   "area": "Health",
+   "what": "Cycle and menopause",
+   "best": "Apple Health",
+   "ours": "None",
+   "state": "missing",
+   "next": "Private, off by default, on this device"
+  },
+  {
+   "id": "food-and-calories",
+   "area": "Health",
+   "what": "Food and calories",
+   "best": "Specialist apps",
+   "ours": "None",
+   "state": "left-out",
+   "next": "Low return, high typing"
+  },
+  {
+   "id": "workout-coach-that-watches",
+   "area": "Health",
+   "what": "Workout coach that watches",
+   "best": "Apple: 12 camera tests; Fitness+ plans",
+   "ours": "Camera counts and corrects; images never kept",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "workout-history-and-bests",
+   "area": "Health",
+   "what": "Workout history and bests",
+   "best": "Ryot: 800+ exercises",
+   "ours": "Records kept, no progress screen found",
+   "state": "partly",
+   "next": "A 12-week trend"
+  },
+  {
+   "id": "cpr-practice-heart-calming",
+   "area": "Health",
+   "what": "CPR practice, heart calming",
+   "best": "Not found in the 14",
+   "ours": "Both, on the phone or TV",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "mood-over-time",
+   "area": "Mind",
+   "what": "Mood over time",
+   "best": "Exist, Daylio",
+   "ours": "One mood line today; no trend",
+   "state": "partly",
+   "next": "Show mood beside sleep and work"
+  },
+  {
+   "id": "calm-sleep-sounds-body-scan",
+   "area": "Mind",
+   "what": "Calm, sleep sounds, body scan",
+   "best": "Calm, Headspace",
+   "ours": "Built in, offline, no account",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "help-in-a-low-moment",
+   "area": "Mind",
+   "what": "Help in a low moment",
+   "best": "Crisis lines in major apps",
+   "ours": "Words of self-harm stop a scene and show real helplines",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "shared-lists-and-calendar",
+   "area": "Family",
+   "what": "Shared lists and calendar",
+   "best": "Cozi (free)",
+   "ours": "One family profile; no shared list",
+   "state": "missing",
+   "next": "Shared list first"
+  },
+  {
+   "id": "each-person-s-own-space",
+   "area": "Family",
+   "what": "Each person's own space",
+   "best": "Monarch, INDmoney family view",
+   "ours": "One profile holds all",
+   "state": "missing",
+   "next": "Planned 15 February; private by default"
+  },
+  {
+   "id": "children-s-vaccines-and-milestones",
+   "area": "Family",
+   "what": "Children's vaccines and milestones",
+   "best": "Not found in the 14",
+   "ours": "Dated schedule from a birth date, for India",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "meals-and-recipes",
+   "area": "Family",
+   "what": "Meals and recipes",
+   "best": "Cozi Max plans with AI",
+   "ours": "None",
+   "state": "left-out",
+   "next": "Shared shopping list gives most of it"
+  },
+  {
+   "id": "home-upkeep-and-warranties",
+   "area": "Family",
+   "what": "Home upkeep and warranties",
+   "best": "Monica tracks possessions and upkeep",
+   "ours": "Home and vehicle systems; no warranty dates",
+   "state": "partly",
+   "next": "Scan a bill, get the expiry date"
+  },
+  {
+   "id": "live-location-and-crash-help",
+   "area": "Family",
+   "what": "Live location and crash help",
+   "best": "Life360",
+   "ours": "None",
+   "state": "left-out",
+   "next": "Tracks people; phones do it better"
+  },
+  {
+   "id": "birthdays",
+   "area": "People",
+   "what": "Birthdays",
+   "best": "Monica, Cozi Gold",
+   "ours": "Up to 40 people, into your calendar",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "keep-in-touch-rhythm",
+   "area": "People",
+   "what": "Keep-in-touch rhythm",
+   "best": "Dex, Monica",
+   "ours": "Talk every month or every three: it asks, one tap answers",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "scan-read-and-date-papers",
+   "area": "Papers",
+   "what": "Scan, read and date papers",
+   "best": "Paperless-ngx",
+   "ours": "Scans, reads, finds due dates and missing nominees",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "ask-your-own-papers",
+   "area": "Papers",
+   "what": "Ask your own papers",
+   "best": "Paperless-ngx with a local AI",
+   "ours": "Search only",
+   "state": "partly",
+   "next": "Planned 30 June, local AI only"
+  },
+  {
+   "id": "will-nominees-family-handover",
+   "area": "Papers",
+   "what": "Will, nominees, family handover",
+   "best": "Everplans; DigiLocker nominees",
+   "ours": "Estate checklist, nominee fixes, letter, emergency page",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "trusted-person-gets-in-later",
+   "area": "Papers",
+   "what": "Trusted person gets in later",
+   "best": "Bitwarden waiting period; Apple Legacy Contact",
+   "ours": "Tells you to set these up",
+   "state": "partly",
+   "next": "Link to them; do not rebuild"
+  },
+  {
+   "id": "share-a-paper-that-expires",
+   "area": "Papers",
+   "what": "Share a paper that expires",
+   "best": "Cloud drives",
+   "ours": "Locked link, ends by date or openings",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "interview-meeting-speech-practice",
+   "area": "Learning",
+   "what": "Interview, meeting, speech practice",
+   "best": "Not found in the 14",
+   "ours": "Real-looking panel that asks back",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "job-search-and-resume",
+   "area": "Learning",
+   "what": "Job search and resume",
+   "best": "LinkedIn-type sites",
+   "ours": "Matches public jobs on your phone",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "learn-a-language",
+   "area": "Learning",
+   "what": "Learn a language",
+   "best": "Duolingo",
+   "ours": "Word cards and translation only",
+   "state": "left-out",
+   "next": "A good free app exists"
+  },
+  {
+   "id": "track-films-books-games",
+   "area": "Media",
+   "what": "Track films, books, games",
+   "best": "Ryot: 19 sources",
+   "ours": "Plays your own; no watch list",
+   "state": "partly",
+   "next": "Only if you ask for it"
+  },
+  {
+   "id": "phone-photos-backed-up",
+   "area": "Media",
+   "what": "Phone photos backed up",
+   "best": "Google Photos, Immich, Ente",
+   "ours": "Shows photos; no automatic backup",
+   "state": "missing",
+   "next": "Use Ente or Immich; your server is too small"
+  },
+  {
+   "id": "control-lights-and-devices",
+   "area": "Home",
+   "what": "Control lights and devices",
+   "best": "Home Assistant: 1,000+ brands",
+   "ours": "A ready connection point, nothing connected",
+   "state": "partly",
+   "next": "Connect when you own a hub"
+  },
+  {
+   "id": "scam-check-on-messages",
+   "area": "Safety",
+   "what": "Scam check on messages",
+   "best": "Not found in the 14",
+   "ours": "Flags OTP and KYC tricks on the device",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "passwords-and-lost-phone",
+   "area": "Safety",
+   "what": "Passwords and lost phone",
+   "best": "Bitwarden",
+   "ours": "Own vault, recovery-code page that tests you",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "ai-that-reads-your-connected-apps",
+   "area": "AI",
+   "what": "AI that reads your connected apps",
+   "best": "Gemini: Gmail, Photos, off by default",
+   "ours": "A talk that remembers what was said, by a stronger AI or a private one",
+   "state": "partly",
+   "next": "Meaning search, then ask your own data"
+  },
+  {
+   "id": "ai-that-acts-with-approval",
+   "area": "AI",
+   "what": "AI that acts, with approval",
+   "best": "LifeOS, Notion agents, Alipay's Ah Bao",
+   "ours": "Approval rails built; few actions use them",
+   "state": "partly",
+   "next": "One approval list, planned 15 February"
+  },
+  {
+   "id": "use-your-data-from-any-ai-app",
+   "area": "AI",
+   "what": "Use your data from any AI app",
+   "best": "Monica, Dex (MCP)",
+   "ours": "Not built",
+   "state": "missing",
+   "next": "Read-only first, expiring permission; planned 15 January"
+  },
+  {
+   "id": "voice-conversation",
+   "area": "AI",
+   "what": "Voice conversation",
+   "best": "Gemini, Siri",
+   "ours": "Speaks and listens in its practice rooms",
+   "state": "partly",
+   "next": ""
+  },
+  {
+   "id": "your-data-on-your-machine",
+   "area": "Trust",
+   "what": "Your data on your machine",
+   "best": "Obsidian, Home Assistant",
+   "ours": "Offline first, sealed sync, sealed chat mode",
+   "state": "ahead",
+   "next": ""
+  },
+  {
+   "id": "take-everything-out",
+   "area": "Trust",
+   "what": "Take everything out",
+   "best": "Obsidian: plain files",
+   "ours": "Full copy and spreadsheet",
+   "state": "level",
+   "next": ""
+  },
+  {
+   "id": "languages",
+   "area": "Trust",
+   "what": "Languages",
+   "best": "Monica, Apple (10 for new Health)",
+   "ours": "18, mostly machine drafts",
+   "state": "partly",
+   "next": "Native reader for Hindi and Marathi"
+  },
+  {
+   "id": "home-screen-widgets-and-watch",
+   "area": "Reach",
+   "what": "Home-screen widgets and watch",
+   "best": "Todoist, Home Assistant",
+   "ours": "Icon shortcuts only",
+   "state": "missing",
+   "next": "After the store app"
+  },
+  {
+   "id": "alerts-on-the-phone",
+   "area": "Reach",
+   "what": "Alerts on the phone",
+   "best": "Everyone",
+   "ours": "Ring the phone; a test can be sent from the menu",
+   "state": "partly",
+   "next": "Open the app and send a test"
+  },
+  {
+   "id": "first-win-without-typing",
+   "area": "Reach",
+   "what": "First win without typing",
+   "best": "Specialists connect one account",
+   "ours": "A full example family, and a set-up that can be skipped",
+   "state": "partly",
+   "next": "One question at a time, when it is needed"
+  },
+  {
+   "id": "proven-by-many-users",
+   "area": "Reach",
+   "what": "Proven by many users",
+   "best": "All of them",
+   "ours": "Mostly one user",
+   "state": "missing",
+   "next": "Five outside testers, planned 31 January"
+  }
+ ]
+}

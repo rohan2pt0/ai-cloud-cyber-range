@@ -144,6 +144,7 @@
   "trainer-that-sees": {"from": "community", "uses": ["continuity"], "enterprise": "a wellness programme where only taking part is counted, never how anyone moves and never a picture"},
   "translate-here": {"from": "community", "uses": ["continuity", "residency"], "enterprise": "an organisation's own word list for its terms, and the languages of its own staff; nothing translated is ever reported"},
   "remember-for-good": {"from": "community", "uses": ["continuity", "export"], "enterprise": "an organisation's own cards (its incident steps, its policy in plain words) for everyone, with only the share who have done them reported"},
+  "health-book": {"from": "community", "uses": ["continuity", "export"], "enterprise": "a family office keeps one book for each family member, opened only by that person and the doctor they name"},
   "face-the-room": {"from": "community", "uses": ["continuity"], "enterprise": "rooms written by the organisation from its own crises and regulators' questions, for a team that rehearses together; how anyone spoke is never reported"},
   "people-who-answer": {"from": "community", "uses": ["identity", "policy", "metering", "residency", "continuity"], "enterprise": "councils and talks written by the organisation for its own decisions, on its own model; what anyone said is never reported"},
   "your-heart": {"from": "community", "uses": ["continuity"], "enterprise": "a calm room for a team before a hard hour, with no reading of anyone kept or seen by the employer"},

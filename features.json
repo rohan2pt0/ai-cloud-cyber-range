@@ -1338,6 +1338,22 @@
    "shows": "My SecuRAX: Find, then Remember for good; and one line on Today when something is due"
   },
   {
+   "id": "health-book",
+   "group": "Your own tools",
+   "icon": "heart",
+   "name": "My health book",
+   "added": "2027-01-02",
+   "what": "The medicines you take, with a word a week before they run out, and your blood test results side by side over time. Paste a lab report and it finds the results for you to check. One tap copies a page for the doctor. It never judges a number, and nothing leaves your device.",
+   "command": "lifeos",
+   "doc": "securax/14-GUIDING-MAP.md",
+   "open": {
+    "cmd": "./securax open",
+    "path": "/"
+   },
+   "outcome": "No medicine runs out unnoticed, and the doctor sees your last results in one look.",
+   "shows": "My SecuRAX: Find, then My health book; and one line on Today when a medicine is to be taken or bought"
+  },
+  {
    "id": "face-the-room",
    "group": "Your own tools",
    "icon": "book",

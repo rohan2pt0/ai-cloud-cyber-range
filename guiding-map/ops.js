@@ -2409,6 +2409,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var mo = function (v) { return v >= 120 ? "120+" : v.toFixed(1); };
     var row = function (lab, b, a, f) { var up = a > b, same = Math.abs(a - b) < 1e-9, cls = same ? "" : up ? "sx-state-good" : "sx-state-low";
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px"><span>' + lab + '</span><span>' + f(b) + ' → <b class="' + cls + '" style="padding:0 6px;border-radius:6px">' + f(a) + (same ? "" : up ? " ▲" : " ▼") + '</b></span></div>'; };
+    box.setAttribute("data-again", k);   // drawn again with today's numbers, never with old ones
     box.innerHTML = row("Buffer", r.before.months, r.after.months, function (v) { return mo(v) + " months"; })
       + row("Left after spending", r.before.save, r.after.save, function (v) { return v + "% of what comes in"; })
       + row("Net worth in 12 months", r.before.nw12, r.after.nw12, rs)
@@ -2419,7 +2420,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (!window.P || P.example || !gmWhatIf("raise10")) return "";
     return '<details class="road-col gm-wi" style="margin:10px 0"><summary style="cursor:pointer;font-weight:800;font-size:13.5px">What if…</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'
       + WHATIF.filter(function (x) { return x[0] !== "rentgap6" || gmMoney().rentPlan > 0; }).map(function (x) { return '<button type="button" class="btn-sm gm-wi-chip" data-k="' + x[0] + '" aria-pressed="false" data-onclick="gmWhatIfShow(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join("")
-      + '</div><div id="gmWiOut" aria-live="polite"></div></details>';
+      + '</div><div data-live id="gmWiOut" aria-live="polite"></div></details>';
   };
   // term cover one person needs: 10 years of their own take-home, plus the loans if they hold them (the first earner by default)
   // 10x yearly pay before tax (Indian planners say 10 to 15x) + the loans the person holds; take-home only if gross is unknown
@@ -3023,7 +3024,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     h += exampleWarn();
     h += gmDataChecksHTML() + gmMixHTML() + gmNumbersCard() + lifeInputs();
     if (profOK()) h += '<div style="margin:12px 0"><button type="button" class="gm-quiet gm-lifeev-btn" style="min-height:44px" data-gm="gmLifeEventShow">Something changed</button>'
-      + '<div id="gmLifeEvOut" hidden style="margin-top:6px"></div></div>';
+      + '<div data-live id="gmLifeEvOut" hidden style="margin-top:6px"></div></div>';
     if (!age || !inc) { h += '<div class="info" style="margin-top:12px">Enter at least your age and household income to generate the map.</div></div>'; return h; }
 
     var b = rp.ok ? band(rp.pot, rp.onTrackNow) : band(0, 0), behind = rp.ok && rp.pot < rp.onTrackNow * 0.6;
@@ -5188,7 +5189,9 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmPeopleSave = function () {
     var v = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
     var who = String(v("gmPplN")).trim().slice(0, 40);
-    if (gmPeopleAdd(v("gmPplN"), v("gmPplM"), v("gmPplD"))) { window.gmFold.saved("people", "Added: " + who); if (window.gmToast) gmToast("Saved. Their birthday will come up here."); renderAll(); }
+    if (gmPeopleAdd(v("gmPplN"), v("gmPplM"), v("gmPplD"))) { 
+      var ev = Math.round(+v("gmPplE")); if (ev >= 1 && ev <= 12 && window.gmInboxAdd) gmInboxAdd("Talk to " + who, "action", { due: ibDays(ev * 30), next: "Talk to " + who, from: "people", area: "Family", rep: { u: "m", n: ev } });
+      window.gmFold.saved("people", "Added: " + who); if (window.gmToast) gmToast(ev ? "Saved. You are asked to talk again in " + (ev > 1 ? ev + " months" : "a month") + "." : "Saved. Their birthday will come up here."); renderAll(); }
     else if (window.gmToast) gmToast("A name and a real day, please.");
   };
   function gmPeopleFormHTML() {
@@ -5199,6 +5202,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return '<details class="gm-ppl"' + window.gmFold.attrs("people") + ' style="margin-top:6px"><summary class="gm-inl" style="cursor:pointer;font-size:12.5px">' + esc(window.gmFold.line("people") || "+ Someone who matters") + '</summary>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><input id="gmPplN" aria-label="Name" placeholder="Name" maxlength="40" style="flex:1 1 140px;min-width:0">'
       + '<select id="gmPplD" aria-label="Day">' + dy + '</select><select id="gmPplM" aria-label="Month">' + mo + '</select>'
+      + '<select id="gmPplE" aria-label="Keep in touch"><option value="0">Birthday only</option><option value="1">Talk every month</option><option value="3">Talk every 3 months</option></select>'
       + '<button type="button" class="btn-sm" data-gm="gmPeopleSave">Save</button></div>'
       + (list ? '<div style="font-size:12px;color:var(--muted);margin-top:6px">' + list + '</div>' : '') + '</details>';
   }
@@ -9642,6 +9646,17 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function remN() { var o = G("gm_cards", null), t = ymd(); if (!o || !Array.isArray(o.c)) return 0; return Math.min(Math.max(0, 3 - (o.day && o.day.d === t ? o.day.n : 0)), o.c.filter(function (x) { return x && (!x.due || x.due <= t); }).length); }
   function remHTML() { var n = remN(); return n ? '<button type="button" class="gm-quiet" style="width:100%" data-gm="gmRemember">' + n + ' to recall, about a minute</button>' : ""; }
   function remLoad(go) { if (window.SXRemember) return go(); var s = document.createElement("script"); s.src = "remember.js"; s.onload = go; s.onerror = function () { s.remove(); gmToast("This part is not on this device yet. Connect once and try again"); }; document.head.appendChild(s); }
+  // My health book (book.js, fetched when opened; threat model health-book): medicines and test results. Today speaks only when something is to be taken or bought.
+  function hbHTML() {
+    var o = G("gm_health", null), t = ymd(), n = 0, buy = []; if (!o || !Array.isArray(o.m)) return "";
+    o.m.forEach(function (x) { if (!x || typeof x.n !== "string") return; if (x.tk !== t) n++; var r = hbLeft(x, t); if (r !== null && r <= 7) buy.push(x.n); });
+    return (buy.length ? '<button type="button" class="gm-quiet" style="width:100%" data-gm="gmHealth">Buy more soon: ' + esc(buy.slice(0, 3).join(", ")) + '</button>' : "") + (n ? '<button type="button" class="gm-quiet" style="width:100%" data-gm="gmHealthTaken">Medicines taken today (' + n + ')</button>' : "");
+  }
+  // Whole days of a medicine left, counted as if none was missed, so the reminder is never late. null: nobody said how many there are.
+  function hbLeft(x, t) { if (!(x.per > 0) || !(x.left >= 0) || !x.at) return null; return Math.floor(x.left / x.per) - Math.max(0, Math.round((new Date(t + "T00:00:00") - new Date(x.at + "T00:00:00")) / 864e5)); }
+  window.gmHealthLeft = hbLeft;
+  window.gmHealthTaken = function () { var o = G("gm_health", null), t = ymd(); if (!o || !Array.isArray(o.m)) return; gmSnap("ticked the medicines"); o.m.forEach(function (x) { if (x) x.tk = t; }); S_("gm_health", o); renderAll(); };
+  window.gmHealth = function () { var go = function () { window.SXBook.open(); }; if (window.SXBook) return go(); var s = document.createElement("script"); s.src = "book.js"; s.onload = go; s.onerror = function () { s.remove(); gmToast("This part is not on this device yet. Connect once and try again"); }; document.head.appendChild(s); };
   window.gmRemember = function () { remLoad(function () { window.SXRemember.open(); }); };
   window.gmRememberThis = function (q, a) { remLoad(function () { window.SXRemember.keep(q || "", a || "", "note"); }); };
   /* ── 40. Sunday Pulse auto-draft — confirm-and-annotate, not recall ── */
@@ -11027,16 +11042,66 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function askHdrs(stay) { var k = G("gm_ask_key", ""); var h = { "Content-Type": "application/json" }; if (stay) h["X-Ticket-Where"] = "local"; if (k) h.Authorization = "Bearer " + k; return h; }
   var ASK_RED = /aadhaar|\b[2-9]\d{3}\s?\d{4}\s?\d{4}\b|\b[A-Z]{5}\d{4}[A-Z]\b|customer|account\s*no|internal ip/i;
 
+  // The talk: [{ q, a (the words), err (an alert), who, seen, far }]. In memory and this tab's own session store only: a phone that drops the page brings it back; closing the tab ends it.
+  var _talk = [], TALK_K = "sx-talk", TALK_MOST = 12;
+  try { _talk = (JSON.parse(sessionStorage.getItem(TALK_K)) || []).filter(function (x) { return x && typeof x.q === "string"; }).slice(-TALK_MOST); } catch (e) { _talk = []; }
+  _talk.forEach(function (x) { if (!x.a && !x.err) x.err = askAlert("attention", "The page closed before the answer came", "Your question is kept. Tap Ask again."); });
+  (function () { var l = _talk[_talk.length - 1]; if (l && l.a) { lastAskQ = l.q; lastAskA = l.a; } })();
+  function talkKeep() { _talk = _talk.slice(-TALK_MOST); try { sessionStorage.setItem(TALK_K, JSON.stringify(_talk)); } catch (e) { console.warn("The talk is kept in memory only: " + e.name); } }
+  function askHome() { return askSealed() || !!G("gm_ask_home", 0); }   // this question stays on the person's own machine
+  function askPromiseHTML() {
+    if (gmDemoOn()) return "This is an example: the answers were written in advance, from the example family\u2019s numbers.";
+    if (askSealed()) return "Private: only your own AI answers. Nothing leaves your machines.";
+    return askHome() ? "Private: only your own AI answers; nothing leaves your machines." : "May use an outside AI. Choose Private and nothing leaves your machines.";
+  }
+  window.gmAskHome = function () { S_("gm_ask_home", G("gm_ask_home", 0) ? 0 : 1); var e = document.getElementById("askPromise"), b = document.getElementById("askHomeB"); if (e) e.innerHTML = askPromiseHTML(); if (b) b.outerHTML = askHomeBtn(); };
+  function askHomeBtn() { var on = askHome(); return '<button type="button" id="askHomeB" role="switch" aria-checked="' + on + '"' + (askSealed() ? " disabled" : "") + ' data-gm="gmAskHome" style="display:block;width:100%;text-align:start;min-height:56px;margin:2px 0 12px;padding:8px 14px;border:0;border-radius:16px;font:inherit;font-size:16px;color:var(--text);background:' + (on ? "var(--sx-sel-bg)" : "var(--cardAlt)") + '"><b>Private: ' + (on ? "on" : "off") + '</b><br><span style="font-size:14px;color:var(--muted)">' + (on ? "Only your own AI, on your own machine. Slower and simpler." : "The stronger AI answers, outside your machine.") + '</span></button>'; }
+  function talkHTML() {
+    return _talk.map(function (x, i) {
+      var last = i === _talk.length - 1;
+      return '<div class="gm-talk-q"' + (last ? ' id="askLast"' : "") + '>' + esc(x.q) + '</div>' + (x.a
+        ? '<div class="ask-md gm-talk-a">' + (x.seen || "") + ((x.who && x.who !== "General") || x.far ? '<div class="ask-who" style="text-transform:none;letter-spacing:0;font-weight:500">' + (x.who && x.who !== "General" ? "Answered as: " + esc(x.who) + (x.far ? " \u00b7 " : "") : "") + (x.far ? "The stronger AI, outside your machine" : "") + '</div>' : "") + mdLite(x.a) + '</div>' + (last ? "" : '<button type="button" class="gm-link gm-talk-c" data-gm="gmAskCopy" data-arg="' + i + '">Copy</button>')
+        : x.err ? '<div class="gm-talk-a">' + x.err + '</div>' + (last ? '<button type="button" class="btn btn-s" data-gm="gmAskAgain">Ask again</button>' : "")
+        : '<div class="gm-talk-a gm-talk-w" role="status">Thinking\u2026</div>');
+    }).join("");
+  }
+  function askFbHTML() {
+    var l = _talk[_talk.length - 1], on = l && l.a;
+    return '<div id="askFb" class="row" style="display:' + (on ? "flex" : "none") + ';flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 14px"><button class="btn btn-s" data-gm="gmAskCopy">Copy answer</button><button class="btn btn-s" data-gm="gmAskFb" data-arg="up" aria-label="Useful">\ud83d\udc4d</button><button class="btn btn-s" data-gm="gmAskFb" data-arg="down" aria-label="Not useful">\ud83d\udc4e</button><button class="gm-link" style="min-height:44px" data-gm="gmAskNew">New chat</button><span class="info" style="margin:0;padding:0" id="askFbMsg" role="status"></span></div>';
+  }
+  // Draw the talk where it stands now. The box is looked up each time: the screen may have been drawn again while the answer was on its way (owner 2027-01-02: "I don't see the answer").
+  function talkPaint(go) {
+    var out = document.getElementById("askOut"), fb = document.getElementById("askFb"), st = document.getElementById("askStarters"), askBtn = document.getElementById("askBtn"); if (!out) return false;
+    var wait = _talk.some(function (x) { return !x.a && !x.err; });
+    out.innerHTML = talkHTML(); out.style.display = _talk.length ? "block" : "none"; if (fb) fb.outerHTML = askFbHTML(); if (st) st.style.display = _talk.length ? "none" : "";
+    if (askBtn) { if (wait) askBtn.setAttribute("aria-busy", "true"); else askBtn.removeAttribute("aria-busy"); }
+    var l = document.getElementById("askLast"); if (go && l && l.scrollIntoView) { l.style.scrollMarginTop = "88px"; try { l.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) { l.scrollIntoView(); } }
+    return true;
+  }
+  window.gmAskNew = function () { _talk = []; lastAskQ = lastAskA = ""; talkKeep(); talkPaint(); var q = document.getElementById("askQ"); if (q) q.focus(); };
+  window.gmAskAgain = function () { var l = _talk.pop(), q = document.getElementById("askQ"); if (!l || !q) return; q.value = l.q; window.gmAsk(); };
+  function gmDemoOn() { return !!(window.SXKeep && SXKeep.demo); }
+  // The example life has no AI behind it: these answers are written here, with the example family's own numbers, and say so.
+  function demoAnswer(q) {
+    var t = q.toLowerCase(), C = window.gmCushion ? gmCushion("household") : null;
+    var has = C && C.exact > 0 ? C.exact.toFixed(1) : "4.6", gap = C && C.need > C.liquid ? rs(C.need - C.liquid) : "";
+    if (/emergency|cover|insur|fund|money|save|saving|unshak|invest/.test(t)) return "**You are close on savings, and short on life cover.**\n\n1. **Emergency money:** it would last **" + has + " months**. The aim is 6." + (gap ? " The gap is about **" + gap + "**." : "") + "\n2. **Life cover:** one plain term policy for each earner closes the biggest risk in this family.\n3. **Order:** cover first, because it costs little. Then a fixed amount to savings on pay day.\n\nNext step: open **Money** and tap *Show me how*.";
+    if (/2fa|password|hack|scam|safe|secur|otp/.test(t)) return "**Start with your e-mail, because every other account resets through it.**\n\n- Turn on two-step sign-in with an **authenticator app**, not SMS.\n- Do the bank and the broker next.\n- Keep the recovery codes on paper, in one place a trusted person knows.\n\nIt takes about ten minutes, once.";
+    if (/week|focus|goal|next step|plan|time|even/.test(t)) return "**One thing this week: pay Tara\u2019s school fee.** It falls due first.\n\n- Then compare two quotes for the car insurance.\n- Arun\u2019s passport can wait a few weeks.\n\nFor the evenings goal, the smallest step is phones away at dinner tonight.";
+    if (/name|who are you|what are you|hello|^hi\b/.test(t)) return "I am the AI inside SecuRAX. In this example my answers were written in advance. In your own app a real AI answers, and you choose whether it stays on your machine.";
+    return "In your own app, a real AI answers this. In this example I can show you three:\n\n- **Right-size my emergency fund and term cover**\n- **What should I focus on this week?**\n- **How do I keep my accounts safe?**";
+  }
   function askHTML() {
     var h = '<div class="section active gm-ask">';
     h += '<div class="cat-t">Ask</div>';
-    h += '<div class="info" id="askPromise">Your own AI answers; nothing leaves your machines.</div>';
+    h += '<div class="info" id="askPromise">' + askPromiseHTML() + '</div>';
+    // The talk so far stands above the box, as in any chat: what was asked, then the answer. It is kept in this tab's memory (_talk), so a screen that redraws itself never loses it.
+    h += '<div id="askOut" class="gm-talk" aria-live="polite"' + (_talk.length ? "" : ' style="display:none"') + '>' + talkHTML() + '</div>';
     h += '<textarea id="askQ" data-oninput="gmAskPick(this.value)" data-onkeydown="gmAskKey(event)" placeholder="Ask anything about your money, plans or safety" aria-label="Your question" class="gm-ask-q"></textarea>';
-    h += '<div class="gm-ask-row"><div id="askWhoLine">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" data-gm="gmAskChange">change</button></div>'
+    h += '<div class="gm-ask-row"><div id="askWhoLine">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" data-gm="gmAskChange">change, or private</button></div>'
       + '<button id="askBtn" class="sx-b-fill" data-gm="gmAsk">Send</button></div>';
+    h = h.replace('<textarea id="askQ"', askFbHTML() + '<textarea id="askQ"');
     h += askStartersHTML();
-    h += '<div id="askOut" class="info ask-md" style="display:none;margin-top:10px"></div>';
-    h += '<div id="askFb" class="row" style="display:none;gap:8px;align-items:center;margin-top:8px"><span class="info" style="margin:0;padding:0">Useful?</span><button class="btn btn-s" data-gm="gmAskFb" data-arg="up">👍</button><button class="btn btn-s" data-gm="gmAskFb" data-arg="down">👎</button><button class="btn btn-s" data-gm="gmAskCopy">Copy answer</button><span class="info" style="margin:0;padding:0" id="askFbMsg"></span></div>';
     // The status sits above the action that works now (kz1-ask-without-laptop, 2026-12-15): until a model is known to answer, the tab
     // opens in its no-laptop layout, so the first tap always works; gmAskPing then switches Send on.
     h += '<div id="askStatus" class="info" role="status" style="margin-top:10px;display:flex;align-items:center;gap:7px">' + askStatusHTML("muted", ASK_SAY.checking) + '</div>';
@@ -11050,17 +11115,17 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + '<div class="info">Write what you want to decide; it waits in Notes.</div>'
       + '<input id="intelQuestion" aria-label="What do you want to decide?" placeholder="What do you want to decide?" style="width:100%;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-intel-ask data-gm="gmIntelAsk" style="margin-top:8px">Keep this question</button>'
-      + '<div id="intelAskOut" style="margin-top:8px"></div>'
+      + '<div data-live id="intelAskOut" style="margin-top:8px"></div>'
       + '<details class="gm-intel-own" style="margin-top:10px"><summary>I have my own list</summary><div style="margin-top:8px">'
       + '<div class="info">Paste the top items you collected (Reddit Top/All-time, best-sellers, top videos) — one per line, best first. Get what the crowd agrees on. On-device.</div>'
       + '<textarea id="intelItems" placeholder="e.g.\nPassed CCSP! Pete Zerger videos + LEARNZAPP\nCCSP: Pete Zerger + LEARNZAPP, Sybex for depth" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
       + '<input id="intelVocab" placeholder="Names that repeated (optional)" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
-      + '<button class="btn btn-s" data-gm="gmIntelGo" style="margin-top:8px">Find the consensus</button><div id="intelOut" style="margin-top:8px"></div></div></details>'
+      + '<button class="btn btn-s" data-gm="gmIntelGo" style="margin-top:8px">Find the consensus</button><div data-live id="intelOut" style="margin-top:8px"></div></div></details>'
       + '</div></div>';
     h += '<div id="askGuardCard" class="gm-ask-tool"><h4>Check before you share</h4><div style="margin-top:8px">'
       + '<div class="info">Paste text about yourself. This device checks your footprint for over-shared details. Nothing is sent.</div>'
       + '<textarea id="guardQ" placeholder="Paste text about yourself…" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
-      + '<button class="btn btn-s" data-gm="gmGuardScan" style="margin-top:8px">Scan locally</button><div id="guardOut" style="margin-top:8px"></div></div></div>';
+      + '<button class="btn btn-s" data-gm="gmGuardScan" style="margin-top:8px">Scan locally</button><div data-live id="guardOut" style="margin-top:8px"></div></div></div>';
     // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02); the Connection fold below.
     h += '<div id="askOff" style="display:none;margin-top:12px">'
       + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button>' + '</div>';
@@ -11089,16 +11154,17 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // Up to three starters from the person's own state (2026-12-10), best-loved assistant pattern: the top risk on Today
   // (gmFocusCands ranks by risk), the first goal, then plain ones. A tap only fills the box; nothing is sent until Send.
   function askPlain(html) { return String(html || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim(); }
+  function askCut(t) { t = String(t || "").split(/\s+[\u2014\u2013]\s+/)[0].trim(); return t.length <= 60 ? t : t.slice(0, 60).replace(/\s+\S*$/, ""); }   // whole words only
   function askStarters() {
     var out = [], add = function (t) { t = String(t || "").replace(/\s+/g, " ").trim(); if (t && out.indexOf(t) < 0 && out.length < 3) out.push(t); };
-    try { var c = window.gmFocusCands ? window.gmFocusCands()[0] : null; if (c && c.text) add("Help me with: " + askPlain(c.text).slice(0, 60)); } catch (e) {}
-    try { var o = (S && S.okrs || []).filter(function (x) { return x && x.o && !x.parked; })[0]; if (o) add("My next step on: " + String(o.o).slice(0, 60)); } catch (e) {}
+    try { var c = window.gmFocusCands ? window.gmFocusCands()[0] : null; if (c && c.text) add("Help me with: " + askCut(askPlain(c.text))); } catch (e) {}
+    try { var o = (S && S.okrs || []).filter(function (x) { return x && x.o && !x.parked; })[0]; if (o) add("My next step on: " + askCut(o.o)); } catch (e) {}
     add("Right-size my emergency fund and term cover");
     add("What should I focus on this week?");
     return out;
   }
   function askStartersHTML() {
-    return '<div id="askStarters" class="gm-ask-starters">' + askStarters().map(function (t) {
+    return '<div id="askStarters" class="gm-ask-starters"' + (_talk.length ? ' style="display:none"' : "") + '>' + askStarters().map(function (t) {
       return '<button type="button" class="gm-chip-q" data-gm="gmAskStarter" data-arg="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div>';
   }
   // Recent questions, newest first, one tap to ask again (they never leave this device: gm_ask_hist).
@@ -11137,7 +11203,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // The four most used lead; the rest fold under one "More (n)", the Later (n) pattern (owner 2026-12-07, kz1-ask-advisor-chips).
   var ASK_TOP = ["general", "finance", "cfo", "legal"];
   window.gmAskChange = function () {
-    var h = '<div class="sx-sheet-t">Answer as</div>';
+    var h = '<div class="sx-sheet-t">How to answer</div>' + (gmDemoOn() ? "" : askHomeBtn()) + '<div class="info" style="margin:0 0 4px">Answer as</div>';
     var all = [{ k: "general", n: "General" }].concat(ADVISORS);
     var top = all.filter(function (a) { return ASK_TOP.indexOf(a.k) >= 0; });
     var rest = all.filter(function (a) { return ASK_TOP.indexOf(a.k) < 0; });
@@ -11152,11 +11218,13 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (window.gmSheet) window.gmSheet(h, { label: "Choose who answers" });
   };
   // Whether the estate's AI can be reached: reachable shows the box as usual; unreachable replaces it with one calm card.
+  var _askUp = false;
   window.gmAskReach = function (on) {
+    if (gmDemoOn()) on = true; if (on !== null) _askUp = on === true; else if (_askUp) on = true;   // once it has answered, a redraw does not fold the screen away while it looks again
     on = on === true;   // not yet known counts as no laptop: Send is never the primary until a model answers
     var sb = document.getElementById("askBtn"); if (sb) sb.className = on ? "sx-b-fill" : "btn btn-s";
     var there = !on && !!askOwn(); if (there) { on = true; if (sb) sb.className = "sx-b-fill"; }   // this page may not call it, but Send can take the question there
-    ["askPromise", "askQ", "askWhoLine", "askBtn", "askStarters"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on && !(there && id === "askWhoLine") ? "" : "none"; });
+    ["askPromise", "askQ", "askWhoLine", "askBtn", "askStarters"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on && !(there && id === "askWhoLine") && !(id === "askStarters" && _talk.length) ? "" : "none"; });
     var off = document.getElementById("askOff"); if (off) off.style.display = on ? "none" : "";
     // No laptop: the on-device tools open and lead, the decision tool first with its Keep as the one primary; a laptop:
     // they fold away as before (owner 2026-12-02; calm 2026-12-10).
@@ -11170,21 +11238,25 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var parts = String(src).split("```"), out = "";
     for (var p = 0; p < parts.length; p++) {
       if (p % 2) { out += "<pre><code>" + esc(parts[p].replace(/^[^\n]*\n/, "")) + "</code></pre>"; continue; }
-      var list = "";
+      var list = [], rows = null, gap = false, inl = function (x) { return esc(x).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"'<>]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'); };
+      var shut = function (n) { while (list.length > n) out += "</li></" + list.pop().t + ">"; };                 // lists may hold lists; each level is closed in turn
+      var table = function () { if (!rows) return; out += '<div style="overflow-x:auto"><table>' + rows.map(function (c, i) { return "<tr>" + c.map(function (v) { return (i ? "<td>" : "<th>") + inl(v) + (i ? "</td>" : "</th>"); }).join("") + "</tr>"; }).join("") + "</table></div>"; rows = null; };
       parts[p].split("\n").forEach(function (ln) {
-        var t = ln.trim(), m;
-        var inl = function (x) { return esc(x).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>"); };
-        if ((m = t.match(/^[*-]\s+(.*)$/)) || (m = t.match(/^\d+[.)]\s+(.*)$/))) {
-          var tag = /^\d/.test(t) ? "ol" : "ul";
-          if (list !== tag) { if (list) out += "</" + list + ">"; out += "<" + tag + ">"; list = tag; }
-          out += "<li>" + inl(m[1]) + "</li>"; return;
+        var t = ln.trim(), deep = /^\s*/.exec(ln)[0].replace(/\t/g, "    ").length, m;
+        if (/^\|.*\|$/.test(t)) { shut(0); if (/^[\s:|-]+$/.test(t)) return; (rows = rows || []).push(t.slice(1, -1).split("|").map(function (c) { return c.trim(); })); return; }
+        table(); if (!t) { gap = true; return; }                                                                // a blank line between two points does not start the numbers again
+        if ((m = /^(?:[*\u2022-]|(\d{1,3})[.)])\s+(.*)$/.exec(t))) {
+          var tag = m[1] ? "ol" : "ul"; while (list.length && deep < list[list.length - 1].d) shut(list.length - 1);
+          var l = list[list.length - 1]; if (l && deep < l.d + 2 && l.t !== tag && !(l.t === "ol" && gap === false && deep > l.d)) { shut(list.length - 1); l = list[list.length - 1]; }
+          if (!l || deep >= l.d + 2) { out += "<" + tag + (m[1] && +m[1] > 1 ? ' start="' + +m[1] + '"' : "") + ">"; list.push({ t: tag, d: deep }); } else out += "</li>";
+          out += "<li>" + inl(m[2]); gap = false; return;
         }
-        if (list) { out += "</" + list + ">"; list = ""; }
-        if (!t) return;
-        if ((m = t.match(/^#{1,6}\s+(.*)$/))) out += "<h4>" + inl(m[1]) + "</h4>";
-        else out += "<p>" + inl(t) + "</p>";
+        if (list.length && deep >= 2) { out += "<br>" + inl(t); gap = false; return; }                            // a line that belongs to the point above it
+        shut(0); gap = false;
+        if (/^(?:-{3,}|\*{3,})$/.test(t)) return void (out += "<hr>");
+        if ((m = t.match(/^#{1,6}\s+(.*)$/))) out += "<h4>" + inl(m[1]) + "</h4>"; else out += "<p>" + inl(t.replace(/^>\s?/, "")) + "</p>";
       });
-      if (list) out += "</" + list + ">";
+      table(); shut(0);
     }
     return out;
   }
@@ -11222,11 +11294,12 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     checking: "Looking for your laptop. These work on this phone now:",
     off: "Your laptop is off, so questions wait. These work on this phone:",
     starting: "Your AI is starting on your laptop (a few minutes). These work meanwhile:",
-    ready: "Ready: your own AI is on"
+    ready: "Ready"
   };
   var askRetry = 0;
   window.gmAskPing = function () {
     var el = document.getElementById("askStatus"); if (!el) return;
+    if (gmDemoOn()) { window.gmAskReach(true); el.innerHTML = ""; return; }
     var ctl = null, done = false;
     askScan().then(function () {
       try { ctl = new AbortController(); setTimeout(function () { if (!done && ctl) ctl.abort(); }, 4000); } catch (e) {}
@@ -11248,34 +11321,32 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       });
   };
   // An Ask error as an alert (premium.alerts): what happened as the title, why and the next step as the body.
-  function askFail(out, kind, title, msg) {
-    out.className = "gm-alert " + kind;
-    out.setAttribute("role", "alert");
+  function askAlert(kind, title, msg) {
     var body = String(msg);                                         // never say the title twice
     if (body.toLowerCase().indexOf(title.toLowerCase()) === 0) body = body.slice(title.length).replace(/^[\s\u2014\-:.,]+/, "");
     body = body.charAt(0).toUpperCase() + body.slice(1);
-    out.innerHTML = '<div class="t"><span class="ic" aria-hidden="true">' + (kind === "danger" ? "\u26A0" : "\u25D0") + '</span>' + esc(title) + '</div><div>' + esc(body) + '</div>';
+    return '<div class="gm-alert ' + kind + '" role="alert"><div class="t"><span class="ic" aria-hidden="true">' + (kind === "danger" ? "\u26A0" : "\u25D0") + '</span>' + esc(title) + '</div><div>' + esc(body) + '</div></div>';
   }
+  function askFail(out, kind, title, msg) { out.err = askAlert(kind, title, msg); }
   window.gmAsk = function () {
     var q = (document.getElementById("askQ").value || "").trim(); if (!q) return;
     var there = askOwn();
     if (there) { gmAskRemember(q); gmTouch("A question went to your own AI", askOwnName()); window.gmLeave(there + ":10000/?q=" + encodeURIComponent(q.slice(0, 4000))); return; }
-    var out = document.getElementById("askOut"); out.style.display = "block"; out.className = "info ask-md"; out.textContent = askSealed() ? "Thinking… (only your own AI, on your own machine)" : "Thinking… (the first AI you set up that answers; it may be in the cloud)";
-    var askBtn = document.querySelector('[data-gm="gmAsk"]');
-    if (askBtn && window.MutationObserver) {                      // busy until the answer (or a plain-words error) arrives
-      askBtn.setAttribute("aria-busy", "true");
-      var unbusy = function () { askBtn.removeAttribute("aria-busy"); if (mo) mo.disconnect(); };
-      var mo = new MutationObserver(function () { if (!/^Thinking/.test(out.textContent)) unbusy(); });
-      mo.observe(out, { childList: true, characterData: true, subtree: true });
-      setTimeout(unbusy, 120000);
-    }
-    document.getElementById("askFb").style.display = "none";
-    var msgs = [{ role: "system", content: askSystem(askAgent) + (inRecovery() ? RECOVERY_RULE : "") }, { role: "user", content: q }];
+    var box = document.getElementById("askQ"), stay = askHome(), turn = { q: q, who: askName(askAgent) }, before = _talk.filter(function (x) { return x.a; }).slice(-3);
+    if (_talk.some(function (x) { return !x.a && !x.err; })) { gmToast("One moment: the last answer is still coming."); return; }
+    var out = turn;   // where this question's answer, or what went wrong, is kept
+    var end = function () { talkKeep(); if (!talkPaint(true) && turn.a) gmToast("Your answer is ready under Ask."); };
     var seen = gmAskSeen(q); gmAskRemember(q);
-    var seenLine = seen.length ? '<div class="info" style="margin-bottom:8px">You have asked something like this ' + (seen.length === 1 ? "once" : seen.length + " times") + ' before ('
+    turn.seen = seen.length ? '<div class="info" style="margin-bottom:8px">You have asked something like this ' + (seen.length === 1 ? "once" : seen.length + " times") + ' before ('
       + seen.slice(-3).map(function (h) { return esc(new Date(h.t).toISOString().slice(0, 10)); }).join(", ") + '). Is this the same question, or has something changed?</div>' : "";
+    _talk.push(turn); box.value = ""; box.dispatchEvent(new Event("change", { bubbles: true })); talkKeep(); talkPaint(true);
+    if (gmDemoOn()) { setTimeout(function () { turn.seen = ""; turn.a = lastAskA = demoAnswer(q); lastAskQ = q; end(); }, 500); return; }
+    // What was said before goes along, so "and for my wife?" is understood: the last three answers, never more than 8,000 letters
+    var msgs = [{ role: "system", content: askSystem(askAgent) + (inRecovery() ? RECOVERY_RULE : "") }], room = 8000;
+    before.reverse().filter(function (x) { room -= x.q.length + x.a.length; return room > 0; }).reverse().forEach(function (x) { msgs.push({ role: "user", content: x.q }, { role: "assistant", content: x.a }); }); msgs.push({ role: "user", content: q });
     gmTouch("A question went to AI", "your estate AI gateway");
-    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(askSealed()), body: JSON.stringify({ model: askSealed() ? "bank-assistant-local" : "bank-assistant", messages: msgs }) }) : Promise.reject(new Error("no laptop")))
+    var ctl = null, late = false; if (window.AbortController) { ctl = new AbortController(); setTimeout(function () { if (!turn.a && !turn.err) { late = true; ctl.abort(); } }, 180000); }
+    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", Object.assign({ method: "POST", headers: askHdrs(stay), body: JSON.stringify({ model: stay ? "bank-assistant-local" : "bank-assistant", messages: msgs }) }, ctl ? { signal: ctl.signal } : {})) : Promise.reject(new Error("no laptop")))
       .then(function (r) {
         if (r.ok) return r.json();
         return r.text().then(function (t) {
@@ -11293,13 +11364,37 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
           return null;
         });
       })
-      .then(function (j) { if (!j) return; lastAskQ = q; lastAskA = gmRecoveryGuard((j.choices && j.choices[0].message.content) || JSON.stringify(j)); out.innerHTML = seenLine + '<div class="ask-who">Answered as: ' + esc(askName(askAgent)) + '</div>' + mdLite(lastAskA); document.getElementById("askFb").style.display = "flex"; })
-      .catch(function () { askFail(out, "attention", "AI is off right now", "AI is off right now — double-click START-HERE on your laptop to turn it on, then try again. (Nothing was sent.) If your estate is on another machine, set the gateway URL below."); });
+      .then(function (j) {
+        if (!j) return; var said = ((j.choices || [])[0] || {}).message, t = said && typeof said.content === "string" ? said.content.trim() : "";
+        if (!t) return askFail(out, "attention", "The AI sent an empty answer", "Ask again, or ask it another way.");
+        lastAskQ = q; turn.a = lastAskA = gmRecoveryGuard(t); turn.far = j.model === "chat-best" ? 1 : 0;
+      })
+      .catch(function () {
+        if (late) askFail(out, "attention", "It took too long", "No answer came in three minutes. Ask again, or make the question shorter.");
+        else if (DOOR_ORIGIN || TS_ORIGIN) askFail(out, "attention", "Your AI did not answer", "Check that this phone is connected, then ask again. Your question is kept.");
+        else askFail(out, "attention", "AI is off right now", "AI is off right now \u2014 double-click START-HERE on your laptop to turn it on, then try again. (Nothing was sent.) If your estate is on another machine, set the gateway URL below.");
+      })
+      .then(end);
   };
-  window.gmAskCopy = function () {
-    var m = document.getElementById("askFbMsg");
-    var done = function (ok) { if (m) m.textContent = ok ? "Copied." : "Copy failed: select the text instead."; };
-    try { navigator.clipboard.writeText(lastAskA).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  // Copy as the other chats do: headings, bold and lists arrive as such in a mail or a document, and as clean words (no stars or hashes) where only words fit.
+  window.gmPlainWords = function (md) {
+    return String(md || "").replace(/```[^\n]*\n?/g, "").split("\n").map(function (l) {
+      if (/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(l)) return null;
+      if (/^\s*\|.*\|\s*$/.test(l)) l = l.trim().slice(1, -1).split("|").map(function (c) { return c.trim(); }).join("\t");
+      return l.replace(/^\s*#{1,6}\s+/, "").replace(/^(\s*)[*-]\s+/, "$1\u2022 ").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1 ($2)").replace(/`([^`]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1$2").replace(/^\s*>\s?/, "");
+    }).filter(function (l) { return l !== null; }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  };
+  window.gmCopyRich = function (md) {
+    var plain = window.gmPlainWords(md), words = function () { return navigator.clipboard.writeText(plain); };
+    try {
+      if (!window.ClipboardItem || !navigator.clipboard.write) return words();
+      var b = function (t, k) { return new Blob([t], { type: k }); };
+      return navigator.clipboard.write([new ClipboardItem({ "text/html": b(mdLite(md), "text/html"), "text/plain": b(plain, "text/plain") })]).catch(words);
+    } catch (e) { try { return words(); } catch (x) { return Promise.reject(x); } }
+  };
+  window.gmAskCopy = function (i) {
+    var x = i === undefined || i === "" ? null : _talk[+i], done = function (ok) { gmToast(ok ? "Copied" : "Copying is blocked here. Press and hold the words instead"); };
+    window.gmCopyRich(x ? x.a : lastAskA).then(function () { done(true); }, function () { done(false); });
   };
   // A tab picked near the edge of the scrolling tab bar slides fully into view (phones show only 4-5 tabs).
   if (typeof document !== "undefined") document.addEventListener("click", function (e) {
@@ -12146,7 +12241,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return t2TodayHTML();   // Today, calm and risk-first (owner 2026-12-10); the older calm layout below is kept for reference
   }
   function calmTodayHTMLv15() {
-    var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML() + remHTML()) + msTodayHTML() + insightHTML() + estateHTML();
+    var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML() + remHTML()) + hbHTML() + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
     return '<div class="section active">' + greetHTML() + gmThoughtHTML() + gmNextFactHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' data-ontoggle="gmMoreToday(this.open)">'
@@ -16178,11 +16273,13 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       if (_read.r.suggest.area) extra.area = _read.r.suggest.area;
       extra.from = "lens";
     }
+    var wr = !extra.due && (!k || k.value === "action") && el.value.length < 200 && window.SXType ? SXType.when(el.value) : null;   // "water the plants every Monday" comes back by itself
+    if (wr && wr.rep && wr.rest) { extra.due = wr.date; extra.next = wr.rest + (wr.time ? " (" + wr.time + ")" : ""); extra.rep = wr.rep; }
     var it = gmInboxAdd(el.value, k ? k.value : "action", extra);
     if (it) {
       if (it.t) gmLensLearn(it.t, k ? k.value : "action");          // learn from your own choice, on this device
       el.value = ""; gmReadClear();
-      if (typeof gmToast === "function") gmToast("Captured. Decide it below when you are ready.");
+      if (typeof gmToast === "function") gmToast(it.rep ? "On your list " + wr.say + "." : "Captured. Decide it below when you are ready.");
       renderAll();
     }
   };
@@ -16986,7 +17083,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     if (window.SXType) (neTitle() + "\n" + neBody()).split("\n").some(function (l) { w = SXType.when(l.replace(/^\s*-\s\[[ x]\]\s*/i, "")); line = l; return !!(w && w.rest); });
     var bdy = document.getElementById("gmNoteBody"), p = bdy && !_cl ? bdy.selectionStart : 0, ln = p ? bdy.value.slice(bdy.value.lastIndexOf("\n", p - 1) + 1, p) : "", sm = /=\s*$/.test(ln) && window.SXType ? SXType.sum(ln.replace(/=\s*$/, "").replace(/^.*?(?=[\d(])/, "")) : null;
     if (sm) w = { rest: "=" };
-    if (w && !sm && w.date === ymd() && !w.time) w = null;   // "today" is being done, not to be reminded of
+    if (w && !sm && w.date === ymd() && !w.time && !w.rep) w = null;   // "today" is being done, not to be reminded of
     if (!w || !w.rest) { if (old) old.remove(); _neW = null; return; }
     _neW = sm ? { sum: sm.text, at: p, key: "" } : { line: line.replace(/^\s*-\s\[[ x]\]\s*/i, ""), key: w.date + w.rest };
     if (!old) { old = document.createElement("button"); old.type = "button"; old.id = "gmNoteWhen"; old.className = "gm-ne-tool"; old.style.cssText = "flex:0 0 auto;margin:8px 0;width:100%"; old.setAttribute("data-gm", "gmNoteRemind"); tools.parentNode.insertBefore(old, tools); }
@@ -17629,9 +17726,16 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     }
     ibSave(a); renderAll(); return true;
   };
-  window.gmInboxDone = function (id) {
-    var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) x.done = ymd(); }); ibSave(a); renderAll();
+  // Done. A thing with a rhythm is not finished: it goes away until its next day, and keeps the day it was last done. Every "done" comes through here.
+  window.gmInboxTick = function (x, day) {
+    var nx = x.rep && window.SXType ? SXType.next(x.rep, day) : ""; if (!nx) { x.done = day; return ""; }
+    x.due = nx; x.last = day; x.snoozed = ""; return nx;
   };
+  window.gmInboxDone = function (id) {
+    var a = ibAll(), nx = ""; a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) nx = gmInboxTick(x, ymd()); }); ibSave(a); renderAll();
+    if (nx && typeof gmToast === "function") gmToast("Done. It comes back " + gmShortDay(nx) + ".");
+  };
+  window.gmInboxOnce = function (id) { var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) delete x.rep; }); ibSave(a); renderAll(); if (typeof gmToast === "function") gmToast("It will not come back after this time."); };
   // Guilt-free deferral: a procrastinator's one honest button. "Later" pushes a thing 3 days out instead of letting it
   // rot undecided or glare as "late". It gives an undecided item a date (so it leaves the decide pile) and a next step of
   // its own text, so deferring is itself a one-tap decision. Procrastination is handled by the system, not punished.
@@ -17689,7 +17793,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var today = ymd(), late = x.due && x.due < today && !x.done;
     return '<div class="ibrow' + (late ? " late" : "") + '"><div class="ibt"><b>' + esc(x.next || x.t) + '</b>'
       + (x.next && x.next !== x.t ? '<div class="ibsub">' + esc(x.t) + '</div>' : "")
-      + '<div class="ibsub">' + esc(IB_KINDS[x.kind] || "Action") + (x.area ? " · " + esc(x.area) : "") + (x.due ? " · due " + esc(x.due) + (late ? " (late)" : "") : "") + '</div></div>'
+      + '<div class="ibsub">' + esc(IB_KINDS[x.kind] || "Action") + (x.area ? " · " + esc(x.area) : "") + (x.due ? " · due " + esc(x.due) + (late ? " (late)" : "") : "") + (x.rep && window.SXType ? " · " + esc(SXType.rhythm(x.rep)) + ' <button type="button" class="gm-inl" data-gm="gmInboxOnce" data-arg="' + ibSafe(x.id) + '">Stop repeating</button>' : "") + '</div></div>'
       + '<button class="btn" data-onclick="gmInboxDone(\'' + ibSafe(x.id) + '\')">Done</button>'
       + '<button class="btn" data-gm="gmInboxSnooze" data-arg="' + ibSafe(x.id) + '">Later</button>'
       + (x.sending ? '<span class="ibsub">Sending to To Do\u2026</span>' : (typeof gmMsSignedIn === "function" && gmMsSignedIn() && x.kind !== "note" ? '<button type="button" class="btn" data-td-send="' + ibSafe(x.id) + '">Send to To Do</button>' : ''))
@@ -18079,6 +18183,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + "html body #sections .gm-chip-q{display:inline-flex;align-items:center;width:auto;min-height:44px;margin:0;padding:6px 14px;border:1px solid var(--line);border-radius:22px;background:var(--sx-tile-bg);color:var(--text);font:inherit;font-size:14px;line-height:1.3;text-align:start;box-shadow:none;cursor:pointer}"
       + ".gm-nb-none{padding:14px 16px;color:var(--muted);font-size:15px}"
       // Ask, calm (2026-12-10): one box, one Send, up to three starters, everything else under two lines.
+      + ".gm-talk{margin:6px 0 10px}.gm-talk-q{width:fit-content;max-width:86%;margin:14px 0 12px auto;padding:10px 16px;border-radius:20px;background:var(--sx-sel-bg,var(--cardAlt));font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.gm-talk-a{font-size:16px;line-height:1.6;overflow-wrap:anywhere;margin-bottom:8px}.gm-talk-a p,.gm-talk-a ul,.gm-talk-a ol{margin-bottom:10px}.gm-talk-a li{margin:5px 0}.gm-talk-a h4{font-size:17px;margin:14px 0 6px}.gm-talk-a table{border-collapse:collapse;font-size:15px}.gm-talk-a td,.gm-talk-a th{padding:7px 12px 7px 0;text-align:start;border-bottom:1px solid var(--border);vertical-align:top}.gm-talk-a .ask-who,.gm-talk-w{color:var(--muted);font-size:14px;margin-bottom:6px}.gm-talk-c{min-height:44px;padding:0 4px}"
       + ".gm-ask .gm-ask-q{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:12px 14px;font-size:16px;font-weight:400;line-height:1.45;border:1px solid var(--line);border-radius:20px;background:var(--sx-tile-bg);color:var(--text);resize:vertical}"
       + ".gm-ask-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}#askWhoLine{font-size:13px;color:var(--muted);min-width:0}"
       + ".gm-ask-row .sx-b-fill{flex:0 0 auto;width:auto;margin:0;font-size:15px}"
@@ -18463,7 +18568,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     add(window.gmMatrixHTML ? gmMatrixHTML() : "", "matrix", "What to do first"); add(t2EnergyHTML(), "energy", "Energy today");
     add(window.gmTimeEnergyHTML ? gmTimeEnergyHTML() : "", "time", "Time and energy");
     var dueN = dueRituals().length + (quarterDue() ? 1 : 0) + Math.min(careerDue(7).length, 2);
-    add(dueNowHTML(true), "due", "Due now (" + dueN + ")"); add(inRecovery() ? "" : resHTML(), "lesson", "A lesson to check"); add(inRecovery() ? "" : remHTML(), "recall", "Remember for good");
+    add(dueNowHTML(true), "due", "Due now (" + dueN + ")"); add(inRecovery() ? "" : resHTML(), "lesson", "A lesson to check"); add(inRecovery() ? "" : remHTML(), "recall", "Remember for good"); add(hbHTML(), "health", "My health book");
     var cal = t2CalHTML();   // the whole day is under See all; otherwise the tasks (and a sign-in not already offered) wait here
     if (cal.indexOf("gm-t2-all") < 0) add(msTodayHTML(cal.indexOf("data-td-signin") >= 0), "tasks", "Calendar and tasks");
     add(insightHTML(), "week", "This week"); add(estateHTML(), "estate", "From your estate"); add(window.gmStartHereHTML ? gmStartHereHTML() : "", "start", "Start here");
@@ -19188,10 +19293,13 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       return;
     }
     _pendingRender = false;
+    // What the person asked a tool for stays on the screen when it is drawn again (data-live; owner 2027-01-02: "find all such instances"): a result may not vanish because a sync arrived.
+    var live = [].slice.call(document.querySelectorAll("#sections [data-live]")).filter(function (n) { return n.id && n.innerHTML; });
     try { _renderAll.apply(this, arguments); } catch (e) { console.log(e); }
     try { designFrame(); } catch (e) { console.log(e); }
     var box = document.getElementById("sections");
     if (!box) return;
+    setTimeout(function () { live.forEach(function (n) { var x = document.getElementById(n.id); if (!x || x === n || x.innerHTML || !x.parentNode) return; var k = n.getAttribute("data-again"); if (k) return void window.gmWhatIfShow(k); x.parentNode.replaceChild(n, x); }); }, 0);
     var old = document.getElementById("gmVitals");
     if (old) old.parentNode.removeChild(old);
     var simpleNow = G("gm_simple", true) !== false;   // start simple: the numbers wait under "More for today" (simpleToday)
@@ -19217,7 +19325,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     }
     else if (curTab === "today") {
       box.insertAdjacentHTML("afterbegin", greetHTML() + gmThoughtHTML() + gmNextFactHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
-        + (inRecovery() ? "" : driftHTML() + resHTML() + remHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
+        + (inRecovery() ? "" : driftHTML() + resHTML() + remHTML()) + hbHTML() + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
     }
     if (curTab === "today" && !calmOn()) { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }   // calm: a candidate for the next step
     if (curTab === "today" && G("gm_ms_needs_signin", false) === true && gmMsCfg() && msTok() && !msUnknown()) {   // only where this device was signed in
@@ -19501,7 +19609,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     var mk = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
     var bkRecent = (function () { var e = G("gm_last_export", null); if (!e) return false; var d = (Date.now() - new Date(e + "T00:00:00").getTime()) / 864e5; return isFinite(d) && d < 25; })();
     // A new person (set-up not done yet) has nothing to back up, and the toast would cover the set-up button: wait until it is done.
-    if (G("gm_mine_done", false) && new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
+    if (!(window.SXKeep && SXKeep.demo) && G("gm_mine_done", false) && new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
       S_("gm_backup_seen", mk);
       setTimeout(function () {
         if (document.getElementById("gmMineSheet")) return;
@@ -22840,8 +22948,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   };
   window.gmTypeRemind = function (q) {
     var w = window.SXType && SXType.when(q); if (!w || !w.rest) return null;
-    gmSnap("added a reminder"); var it = window.gmInboxAdd(w.rest + (w.time ? " (" + w.time + ")" : ""), "action", { due: w.date, next: w.rest, from: "find" });
-    renderAll(); gmToast("On your list for " + w.say); return it;
+    gmSnap("added a reminder"); var it = window.gmInboxAdd(w.rest + (w.time ? " (" + w.time + ")" : ""), "action", Object.assign({ due: w.date, next: w.rest, from: "find" }, w.rep ? { rep: w.rep } : {}));
+    renderAll(); gmToast("On your list " + (w.rep ? "" : "for ") + w.say); return it;
   };
   window.gmNumsOpen = function () { goTab("money"); setTimeout(function () { if (window.gmOpenNums) gmOpenNums(); }, 120); };
   window.gmCoverOpen = function () { goTab("risk"); };
@@ -22921,6 +23029,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       act("Hands that save", "Learn CPR in one minute with the phone on a cushion", "gmHands", "cpr first aid emergency cardiac arrest heart attack resuscitation chest compressions save life ambulance 112 defibrillator aed collapse");
       act("The atelier", "Dress a person in your own colours, cloths and patterns, and see them walk", "gmAtelier", "fashion design designer clothes outfit dress style colour color palette fabric cloth pattern model runway catwalk suit saree boutique tailor lookbook wardrobe");
       act("Translate", "Into another language of India or English, on this device", "gmTranslate", "translate translation language hindi marathi gujarati bengali tamil telugu kannada malayalam punjabi urdu odia english meaning interpreter");
+      act("My health book", "Your medicines, when to buy more, and your test results over time", "gmHealth", "medicine tablet pill dose refill prescription blood test report lab result hba1c sugar cholesterol thyroid vitamin pressure bp weight trend doctor");
       act("Remember for good", "Keep a fact, a word or a life-saving step; it comes back before you forget it", "gmRemember", "remember memory recall flashcard flash card spaced repetition anki learn study exam vocabulary quiz revise revision");
       act("Let the trainer watch you", "The phone counts your squats and push-ups, and puts one thing right", "gmTrainerSees", "camera count reps repetitions squat pushup push-up plank form posture exercise workout gym trainer watch");
       act("Face the room", "A hard meeting before the real one: three people ask, you answer aloud, and they change every time", "gmFaceRoom", "board meeting breach interview practice rehearse rehearsal public speaking fear presentation panel questions ciso crisis hologram vr ar xr 3d immersive voices music");
@@ -24050,7 +24159,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   function opsCalmHTML(html) {
     var sec = parse(html); if (!sec) return html;
     var f = call("gmOpsFacts", {}) || {};
-    f.healthLow = sec.querySelectorAll('.gm-ops-health [data-state="low"]').length;
+    f.healthLow = window.SXKeep && SXKeep.demo ? 0 : sec.querySelectorAll('.gm-ops-health [data-state="low"]').length;   // the example has no machine behind it, by design
     f.unsaved = call("gmUnsavedDays", null); f.quarterDue = !!call("gmQuarterDue", false);
     var next = window.gmOpsNext(f)[0], lockOn = call("gmLockOn", false), lang = call("gmLang", "en");
     var title = take(sec, ".cat-t"), status = take(sec, ".gm-ops-status"), pills = take(sec, ".gm-ops-pills"), hap = null;
@@ -24704,7 +24813,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   function short(t) { t = String(t || ""); return t.length > 60 ? t.slice(0, 57) + "…" : t; }
   function markDone(x, t0) {
-    if (x.src === "inbox") { var a = G("gm_inbox", []); a.forEach(function (y) { if (y && safe(y.id) === x.ref) y.done = t0; }); S("gm_inbox", a); }
+    if (x.src === "inbox") { var a = G("gm_inbox", []); a.forEach(function (y) { if (y && safe(y.id) === x.ref) { if (window.gmInboxTick) gmInboxTick(y, t0); else y.done = t0; } }); S("gm_inbox", a); }
     if (x.src === "stack") { var st = G("gm_stack", {}); st[x.layer] = st[x.layer] && typeof st[x.layer] === "object" ? st[x.layer] : {}; st[x.layer][x.idx] = true; S("gm_stack", st); }
     if (x.src === "vital") { var vt = G("gm_vital", {}); vt[x.key] = t0; S("gm_vital", vt); }
   }
@@ -25411,6 +25520,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       row.appendChild(btn("gmOneBack", "Back", "sx-b-text", list));
     } else {
       if (!last) row.appendChild(btn("gmOneNext", "Next", "sx-b-fill", forward));
+      if (i === 0 && !(window.P && !P.example)) { row.appendChild(btn("gmOneSkip", "Skip, start now", "sx-b-tone", function () { window.buildDash(); })); row.appendChild(btn("gmOneDemo", "See a full example first", "sx-b-tone", function () { window.gmDemo(); })); }
       if (i > 0) row.appendChild(btn("gmOneBack", "Back", "sx-b-text", function () { show(steps()[i - 1]); }));
       if (last || i > 0) keep.push(go);
       go.className = last ? "btn btn-p" : "sx-b-text";
@@ -25419,7 +25529,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     p.appendChild(row);
     if (!editing) {
       var n = document.createElement("div"); n.style.cssText = "font-size:14px;color:var(--muted)";
-      n.textContent = (el.closest(".kid-row") ? "Child " + (+el.closest(".kid-row").id.slice(1) + 1) + ". " : "") + (i + 1) + " of " + all.length + ". Leave any blank."; p.appendChild(n);
+      n.textContent = (el.closest(".kid-row") ? "Child " + (+el.closest(".kid-row").id.slice(1) + 1) + ". " : "") + (i + 1) + " of " + all.length + ". " + (i === 0 ? "All of it can wait: add things later, one at a time." : "Leave any blank."); p.appendChild(n);
     }
     only(keep);
     if (el.tagName === "INPUT") try { el.focus({ preventScroll: true }); } catch (e) {}
