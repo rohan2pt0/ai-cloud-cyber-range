@@ -52,6 +52,21 @@ inventions). Check the Patent Office's own pages for the current form and fee be
 
 Venues to weigh per paper: arXiv (cs.SE, cs.CR, cs.HC), IEEE and ACM conferences and workshops, and Indian security forums.
 
+## Papers that grow beside the work (owner 2027-01-02)
+
+The register is `governance/papers.json`: three papers, each a question, its claims and the queue items that measure them. Nobody does
+research twice: a trial we need anyway (which model finds a Marathi note) is also the paper's table.
+
+1. **Grow.** A claim is "to measure" with a day, or "measured" with its file. A new benchmark result fills it.
+2. **Draft.** When all claims are measured, a model drafts from them alone; code checks that every number in the text is in the register.
+3. **Five gates, in order:** patent decision, the person's own work terms, numbers that can be repeated, references that were opened, the owner's yes.
+4. **Send.** A person sends it; no program submits anything. arXiv bars authors for a year over unchecked AI text such as invented
+   references, and a first-time author there needs an endorsement, so the references gate is done by hand.
+5. **Reuse.** The same figures make a talk, a post and a build-in-public episode, after the paper is out.
+
+Rhythm: one paper ready every quarter at most. Venues carry the day they were checked; pay-to-publish and one-day "international" conferences are left out.
+`governance/tests/test_papers.py` holds it.
+
 ## Slices
 
 1. This spec, the template, the queue item and the rule in AGENTS.md (done 2026-11-18).
