@@ -1,0 +1,1 @@
+**/grill-me: questions before building.** Type it in a Claude chat with an idea: it asks a few plain questions at a time, each with a recommended answer, pushes back, and builds nothing until you say yes.
