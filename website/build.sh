@@ -32,6 +32,7 @@ python3 governance/cockpit.py --fast --static --quiet --out website/portal/cockp
 # both built from public repository files only, so the hosted Command Center opens them with every machine off.
 python3 tools/assurance_page.py website/assurance/index.html || echo "assurance results not ready: a calm page stands in (the site still builds)"   # the cyber range results, readable on a phone (queue assurance-on-pages)
 python3 tools/portal_publish.py website
+python3 governance/paper_shelf.py --public website/portal/papers/index.html   # the drafts are private: this page only says where they are
 python3 tools/linkcheck.py website        # every internal link and image on the built site must exist (doc 99)
 python3 tools/owner_words.py website        # nobody's name on a public page while the code is private (stops the build)
 echo "built: website/ (site) + website/docs/ (documentation) for ${SITE_URL:-<no address: set REPO_SLUG or SITE_DOMAIN>}"

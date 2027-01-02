@@ -54,7 +54,7 @@ Venues to weigh per paper: arXiv (cs.SE, cs.CR, cs.HC), IEEE and ACM conferences
 
 ## Papers that grow beside the work (owner 2027-01-02)
 
-The register is `governance/papers.json`: three papers, each a question, its claims and the queue items that measure them. Nobody does
+The register is `governance/papers.json`: eight papers, each a question, its claims and the queue items that measure them. Nobody does
 research twice: a trial we need anyway (which model finds a Marathi note) is also the paper's table.
 
 1. **Grow.** A claim is "to measure" with a day, or "measured" with its file. A new benchmark result fills it.
@@ -73,7 +73,10 @@ research twice: a trial we need anyway (which model finds a Marathi note) is als
   released so that another person can repeat it, and figures that read in black and white.
 - **The venue's own page decides** the page limit, paper size and dates; read it again on the day.
 
-Rhythm: one paper ready every quarter at most. Venues carry the day they were checked; pay-to-publish and one-day "international" conferences are left out.
+**New work asks to become a paper.** Finished work that measured something, and that no paper uses yet, is named on the person's own papers page
+(`./securax shelf`). It either joins a paper or goes into `not_a_paper`, so nothing interesting is forgotten and nobody has to remember to look.
+
+Rhythm (owner 2027-01-02: in parallel): several papers grow at once, and no two reach the person for reading within three weeks of each other. Venues carry the day they were checked; pay-to-publish and one-day "international" conferences are left out.
 `governance/tests/test_papers.py` holds it.
 
 ## Slices

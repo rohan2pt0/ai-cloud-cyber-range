@@ -3,7 +3,7 @@
  "gates": {
   "patent": "each idea in it is decided: file, publish or keep (section 31 protects only narrow cases; a preprint is not clearly one)",
   "employer": "the person has read their outside-work terms and has written approval where asked",
-  "numbers": "every claim is measured, and another person could measure it again from what is public",
+  "numbers": "every claim is measured, and another person could measure it again from what is public; where other people took part, they agreed in writing and an ethics committee said yes first",
   "references": "every source was opened and exists; a person has read every line",
   "owner": "the owner says yes to this paper, this name on it and this venue"
  },
@@ -52,7 +52,8 @@
      "state": "to measure",
      "by": "2027-03-31"
     }
-   ]
+   ],
+   "draft": "2027-01-02, first version, kept privately"
   },
   {
    "id": "gated-delegation",
@@ -88,7 +89,8 @@
      "state": "to measure",
      "by": "2027-05-31"
     }
-   ]
+   ],
+   "draft": "2027-01-02, early results: 23 tracked changes, 43% at the first try, 87% within four, a tenth of merged changes"
   },
   {
    "id": "gateway-indian-privacy",
@@ -121,7 +123,200 @@
      "state": "to measure",
      "by": "2027-06-30"
     }
+   ],
+   "draft": "2027-01-02, first version, kept privately"
+  },
+  {
+   "id": "keeps-working-when-models-fail",
+   "title": "It keeps working: AI services that fall back from a paid model to a free one, a local one and plain rules",
+   "reach": [
+    "international"
+   ],
+   "state": "growing",
+   "grows_from": [
+    "second-machine",
+    "machine-sense-4"
+   ],
+   "question": "When a model, a provider or the whole internet goes, what does a person still get, how fast, and how much worse is it?",
+   "draft_by": "2027-04-05",
+   "gates_open": [],
+   "claims": [
+    {
+     "claim": "Each step of the ladder is taken away in a drill; the share of questions still answered, and the wait",
+     "state": "to measure",
+     "by": "2027-03-15"
+    },
+    {
+     "claim": "How much worse the answer is at each step, on the same fixed questions",
+     "state": "to measure",
+     "by": "2027-03-20"
+    },
+    {
+     "claim": "What the last step, plain rules with no model, can still do",
+     "state": "to measure",
+     "by": "2027-03-20"
+    },
+    {
+     "claim": "Failures that no step covered, each one named",
+     "state": "to measure",
+     "by": "2027-03-25"
+    }
    ]
+  },
+  {
+   "id": "exercise-trainer-on-the-phone",
+   "title": "A trainer that sees: counting and correcting exercise on an ordinary phone, with the picture never leaving it",
+   "reach": [
+    "national",
+    "international"
+   ],
+   "state": "growing",
+   "grows_from": [
+    "trainer-that-sees",
+    "trainers-of-their-own"
+   ],
+   "question": "How well can a free body-tracking model count and correct home exercise on a cheap phone, and where does it fail?",
+   "draft_by": "2027-08-31",
+   "gates_open": [],
+   "claims": [
+    {
+     "claim": "Repetitions counted rightly, per move, on movements with a known count",
+     "state": "to measure",
+     "by": "2027-06-30"
+    },
+    {
+     "claim": "Wrong corrections given to a move done well",
+     "state": "to measure",
+     "by": "2027-07-31"
+    },
+    {
+     "claim": "Pictures per second, heat and battery on a small phone and on a large one",
+     "state": "to measure",
+     "by": "2027-06-30"
+    },
+    {
+     "claim": "What light, clothes, distance and a half-hidden body do to the count",
+     "state": "to measure",
+     "by": "2027-07-31"
+    }
+   ],
+   "people": "First on computer-drawn bodies and the person's own recordings. Anyone else only with written consent and an ethics committee's approval. No medical claim"
+  },
+  {
+   "id": "rooms-with-invented-people",
+   "title": "Practice rooms on a phone: realistic people who do not exist, and who fall back gracefully",
+   "reach": [
+    "international"
+   ],
+   "state": "growing",
+   "grows_from": [
+    "face-the-room-next",
+    "people-of-light",
+    "people-who-answer"
+   ],
+   "question": "Can a phone show believable invented people to practise hard talks with, without copying any real person's face and without failing on a weak device?",
+   "draft_by": "2027-09-30",
+   "gates_open": [],
+   "claims": [
+    {
+     "claim": "Size, time to appear and pictures per second at each level, from film to drawing",
+     "state": "to measure",
+     "by": "2027-07-31"
+    },
+    {
+     "claim": "The right level is chosen by itself on weak, middling and strong devices, and a broken one is replaced",
+     "state": "to measure",
+     "by": "2027-07-31"
+    },
+    {
+     "claim": "No invented face is closer to a real one in a public test set than two strangers are to each other",
+     "state": "to measure",
+     "by": "2027-08-31"
+    },
+    {
+     "claim": "Whether practice in the room helps: only with consenting people, else the paper does not claim it",
+     "state": "to measure",
+     "by": "2027-09-15"
+    }
+   ],
+   "people": "No real person's likeness, ever. A study with people needs written consent and an ethics committee's approval first"
+  },
+  {
+   "id": "council-of-models",
+   "title": "A council or one adviser: do several small models that disagree answer better than one, at the same cost?",
+   "reach": [
+    "international"
+   ],
+   "state": "growing",
+   "grows_from": [
+    "expert-council",
+    "giants-trials"
+   ],
+   "question": "With the same money, does a council of differing advisers give better and more honest answers than one model asked once, or asked several times?",
+   "draft_by": "2027-10-31",
+   "gates_open": [],
+   "claims": [
+    {
+     "claim": "Right answers on questions with a known answer: one model, the same model asked several times, and the council, at equal cost",
+     "state": "to measure",
+     "by": "2027-08-31"
+    },
+    {
+     "claim": "How often the council says it does not know when it should",
+     "state": "to measure",
+     "by": "2027-09-30"
+    },
+    {
+     "claim": "How often one confident wrong voice turns the others",
+     "state": "to measure",
+     "by": "2027-09-30"
+    },
+    {
+     "claim": "Cost and wait for each answer",
+     "state": "to measure",
+     "by": "2027-08-31"
+    }
+   ]
+  },
+  {
+   "id": "zero-trust-estate-of-one",
+   "title": "Security architecture for an AI estate run by one person: no single point of failure, shown by drills and not by diagrams",
+   "reach": [
+    "national",
+    "international"
+   ],
+   "state": "growing",
+   "grows_from": [
+    "second-machine",
+    "harness-improves-itself",
+    "pqc-swap-drill"
+   ],
+   "question": "How much of a large firm's security architecture can one person run on one small server, and what is honestly still missing?",
+   "draft_by": "2027-11-30",
+   "gates_open": [],
+   "claims": [
+    {
+     "claim": "Time to rebuild everything on an empty machine, over repeated drills",
+     "state": "to measure",
+     "by": "2027-09-30"
+    },
+    {
+     "claim": "Each single point of failure found, what was done, and the ones that remain",
+     "state": "to measure",
+     "by": "2027-10-31"
+    },
+    {
+     "claim": "Controls checked by code on every change, against those only written down",
+     "state": "to measure",
+     "by": "2027-10-31"
+    },
+    {
+     "claim": "Hours and rupees a month to keep it running",
+     "state": "to measure",
+     "by": "2027-10-31"
+    }
+   ],
+   "care": "Patterns and drill times only. No address, version or open weakness of a live system"
   }
  ],
  "venues": [
@@ -129,7 +324,8 @@
    "name": "ACL Rolling Review, next round after January 2027",
    "reach": "international",
    "fits": [
-    "small-models-indian-languages"
+    "small-models-indian-languages",
+    "council-of-models"
    ],
    "source": "https://www.aclweb.org/portal/content/acl-2027-first-call-papers",
    "checked": "2027-01-02",
@@ -157,6 +353,69 @@
    "source": "https://icetcis.org/",
    "checked": "2027-01-02",
    "note": "date still tentative; anonymous review"
+  },
+  {
+   "name": "ISACA Journal, July/August 2027 issue",
+   "reach": "international",
+   "fits": [
+    "gateway-indian-privacy",
+    "zero-trust-estate-of-one"
+   ],
+   "deadline": "2027-03-19",
+   "source": "https://www.isaca.org/resources/isaca-journal/editorial-calendar",
+   "checked": "2027-01-02",
+   "note": "2,000 to 3,000 words, practical, third person; membership is not needed; the estate paper waits for a later issue"
+  },
+  {
+   "name": "VULNCON 2027, talk",
+   "reach": "national",
+   "fits": [
+    "gateway-indian-privacy"
+   ],
+   "deadline": "2027-01-28",
+   "source": "https://vulncon.in/events/vulncon2027/cfp",
+   "checked": "2027-01-02",
+   "note": "only if the patent and work-terms gates are open by then"
+  },
+  {
+   "name": "ISSRE 2027, practical experience reports",
+   "reach": "international",
+   "fits": [
+    "keeps-working-when-models-fail"
+   ],
+   "deadline": "2027-04-16",
+   "abstract": "2027-04-09",
+   "source": "https://conf.researchr.org/track/issre-2027/issre-2027-papers",
+   "checked": "2027-01-02",
+   "note": "12 pages with references; anonymous review; an author presents in person in Macao in October, so count the travel cost first"
+  },
+  {
+   "name": "IEEE ISMAR 2027, posters and demonstrations",
+   "reach": "international",
+   "fits": [
+    "rooms-with-invented-people",
+    "exercise-trainer-on-the-phone"
+   ],
+   "source": "https://www.ieeeismar.net/2027/",
+   "checked": "2027-01-02",
+   "note": "date for posters not announced; full papers close about 15 March 2027, too soon for honest numbers, so the full paper waits for the 2028 call"
   }
- ]
+ ],
+ "desk": {
+  "about": "One finding, six outputs: paper, patent decision, professional journal, talk, newspaper article, own website. Nothing is sent by a program to a journal, a conference, a newspaper or the Patent Office; only the person's own website may publish by itself, after their yes and a native speaker's check of each language.",
+  "languages_first": [
+   "en",
+   "hi",
+   "mr"
+  ],
+  "languages_next": [
+   "gu",
+   "kn",
+   "ta",
+   "te",
+   "bn"
+  ],
+  "once": "one exclusive newspaper at a time; the same text is never sent to two"
+ },
+ "not_a_paper": []
 }

@@ -1522,6 +1522,10 @@ EOF2
     # What a mirror, a home hub or a home-built device may see and ask for: only ever the safer side.   ./securax things [state|describe|home|ask] ID
     shift; exec python3 "$ROOT/governance/things.py" "$@"
     ;;
+  shelf)
+    # Your papers as Word files, behind your sign-in.   ./securax shelf | shelf add FILE --title "..."
+    shift; exec python3 "$ROOT/governance/paper_shelf.py" "$@"
+    ;;
   desks)
     # The named desks of the estate: one per job, with its duties, limits, handbook and handover (no person's name in the public file).
     #   ./securax desks | list | show ID | can ID ACTION | handover ID | check
@@ -2877,6 +2881,7 @@ BUILD & KEEP IT HEALTHY
   map            the estate map: an interactive picture of every component and the shared platform it is built on (one HTML file)
   venture        is it paying its way? break-even, payback, unit economics (your time counted); log, plan, ask; guards: the monthly failure checks; licences: has a part changed its licence, and the way out
   pay            the payment hub: money in and out, home and abroad, budgets, bills due, and what you keep of a price on each route
+  shelf          your papers as Word files, one tap away behind your sign-in
   desks          named desks for every job: duties, limits, handbook, handover and who decides each action
   translate      any public text into many languages, checked twice and read back in English: FILE or "text" --to hi,ta,es
   progress       is it making you better off? your rhythm, how much stronger the estate got, the one next step
