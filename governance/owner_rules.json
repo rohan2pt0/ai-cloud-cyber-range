@@ -23,6 +23,7 @@
     {"id": "learn-from-the-giants", "ask": "Take the best practices of the world's largest companies and avoid their worst failures, as a guiding principle", "asked": 2, "state": "held", "check": "governance/tests/test_giants.py", "match": ["best practices used in these", "biggest companies", "avoid worst", "cues from these companies"]},
     {"id": "fits-the-machine", "ask": "Sense the hardware and adapt the whole estate to it by itself, as a guiding principle", "asked": 1, "state": "held", "check": "governance/tests/test_fits_the_machine.py", "match": ["detects what hardware", "available resources", "less resources", "scale as per"]},
     {"id": "open-and-close-strong", "ask": "A dramatic start and a dramatic end for every film, from what the best do", "asked": 1, "state": "held", "check": "guiding-map/tests/test_story_film.js", "match": ["dramatic", "hollywood", "goosebumps", "ending"]},
-    {"id": "measured-not-assumed", "ask": "Benchmark every component, above all the AI ones, as a guiding principle", "asked": 1, "state": "held", "check": "governance/tests/test_measured.py", "match": ["benchmark", "how good is", "measure the ai"]}
+    {"id": "measured-not-assumed", "ask": "Benchmark every component, above all the AI ones, as a guiding principle", "asked": 1, "state": "held", "check": "governance/tests/test_measured.py", "match": ["benchmark", "how good is", "measure the ai"]},
+    {"id": "a-system-that-mends-itself", "ask": "An autonomous system that sustains itself and grows stronger from failure: lessons must act, not only be written down", "asked": 2, "state": "held", "check": "governance/tests/test_reflex.py", "match": ["autonomous", "self sustain", "antifragile", "self-heal", "heals itself"]}
  ]
 }

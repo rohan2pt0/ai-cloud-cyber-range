@@ -169,6 +169,8 @@ def stronger(now: float) -> dict:
             "restores_proven": restores, "failures_learned": len(learned),
             "failures_recovered": sum(1 for v in learned.values() if not v.get("open")),
             "failures_open": sum(1 for v in learned.values() if v.get("open")),
+            "failures_held": sum(1 for v in learned.values() if v.get("held")), "failures_back": sum(v.get("came_back", 0) for v in learned.values()),
+            "mended_alone": sum(1 for v in learned.values() if v.get("healed") == "by itself"),
             "actions_open": len(open_actions), "actions_late": sum(1 for a in open_actions if a["problems"]),
             "weak_points": weak, "tabletops": len(tts), "adversary_closed": adv_closed, "adversary_repeat": adv_repeat}
 
@@ -291,7 +293,8 @@ def report(p: dict, say=print) -> None:
     say("\nStronger than before (each one really ran)")
     say(f"  drills passed: {s['drills_passed']}" + (f", failed: {s['drills_failed']} (each one is now a fix to make)" if s["drills_failed"] else ""))
     say(f"  restores proven: {s['restores_proven']} · tabletop exercises: {s['tabletops']}")
-    say(f"  failures the estate learned from: {s['failures_learned']}, recovered: {s['failures_recovered']}, still open: {s['failures_open']}")
+    say(f"  failures noticed: {s['failures_learned']}, running again: {s['failures_recovered']} ({s['mended_alone']} mended by the estate itself), "
+        f"proven to hold 7 days: {s['failures_held']}, came back: {s['failures_back']}, still open: {s['failures_open']}")
     say(f"  adversary findings closed (bounty/red-team), now permanently probed: {s['adversary_closed']}"
         + (f"  ·  repeat-class rate: {s['adversary_repeat']} (a class came back)" if s.get('adversary_repeat') else "  ·  none has come back"))
     say(f"  postmortem actions open: {s['actions_open']}" + (f" ({s['actions_late']} late or without an owner)" if s["actions_late"] else ""))
@@ -326,8 +329,8 @@ def short(p: dict) -> str:
     had = []                                                                  # the positive frame, led by what the estate really did FOR you
     if s["drills_passed"]:
         had.append(f"{s['drills_passed']} recovery drill(s) passed")
-    if s["failures_recovered"]:
-        had.append(f"{s['failures_recovered']} failure(s) turned into fixes")
+    if s.get("failures_held"):
+        had.append(f"{s['failures_held']} failure(s) mended and proven to hold")
     if s.get("restores_proven"):
         had.append(f"{s['restores_proven']} restore(s) proven")
     if s.get("adversary_closed"):

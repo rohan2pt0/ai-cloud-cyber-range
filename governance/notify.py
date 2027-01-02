@@ -200,8 +200,15 @@ def deliver(text: str, title: str = "SecuRAX", priority: str = "default") -> int
     if not chans:
         print("no alerts channel yet: open the Life OS on your phone and tap Allow alerts (nothing to install). "
               "Engineers can also set SECURAX_NOTIFY_WEBHOOK (Mattermost/Slack) in local/compose/.env")
+        # kept, not lost: the newest three wait for the first phone that allows alerts (an old flood would teach the person to ignore it)
+        waiting = _dlq_load()
+        _dlq_save([p for p in waiting if p.get("kind") != "any"] + ([p for p in waiting if p.get("kind") == "any"]
+                  + [{"kind": "any", "text": text, "title": title, "priority": priority}])[-3:])
         return 2
     rc, pending, still = 0, _dlq_load(), []
+    for p in pending:                                                         # said while no phone was listening: by the first way that opens
+        if p.get("kind") == "any":
+            p["kind"] = chans[0][0]
     for kind, url in chans:
         bad = None if kind == "push" else url_problem(url)
         if bad:

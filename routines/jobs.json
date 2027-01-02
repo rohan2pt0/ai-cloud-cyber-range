@@ -362,6 +362,7 @@
     "enabled": true,
     "kind": "guard"
   },
+  {"id": "reflex", "cron": "58 * * * *", "command": ["./securax", "reflex", "run"], "description": "Hourly, after autopilot-learn: a routine that failed gets one safe repair and is run again as the proof; three tries at most, one repair a round, never in a crisis. Seven green days close it; if it comes back, the same record opens again (doc 92).", "enabled": true, "kind": "guard"},
   {
     "id": "autopilot-drill",
     "cron": "40 3 * * *",

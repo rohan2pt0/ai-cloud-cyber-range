@@ -38,6 +38,7 @@ PROJECT_PREFIXES = ("vulnbank-range_", "vulnbank-range-")
 OWN_IMAGES = ("securax-exercise-gamebox",)          # images SecuRAX builds here, tagged by content: an old tag is never used again
 TIDY_BELOW_PCT = 20                                  # --auto cleans when free space is below this, or when a lot is reclaimable
 KEEP_CACHE = "2gb"                                   # build leftovers kept so the next update stays quick; the oldest go first
+FIRST_SEEN = HOME / "storage-first-seen.json"
 SETTLED_S = 48 * 3600                                # a new version runs this long before the one it replaced may go (the way back)
 ALERT_BELOW_PCT = 10                                 # ... and tells your phone if it is still below this afterwards
 UNIT = {"b": 1, "kb": 1e3, "mb": 1e6, "gb": 1e9, "tb": 1e12}
@@ -255,6 +256,24 @@ def replaced(images: list[dict], running: dict[str, str], since: dict[str, float
             if i.get("Repository") in settled and i.get("ID") and i["ID"] not in running and i.get("Tag") not in (None, "", "<none>")]
 
 
+def first_seen(stamps: dict[str, float | None], path: pathlib.Path | None = None, now: float | None = None) -> dict[str, float | None]:
+    """When each image in use was first seen here, in our own note. Docker's own date starts again at every update, so on a machine that
+    updates each day a replaced version was never two days old and 8.6 GB stayed for good (found on the real server, 2027-01-02)."""
+    path, now = path or FIRST_SEEN, now or time.time()
+    try:
+        old = json.loads(path.read_text("utf-8"))
+        old = old if isinstance(old, dict) else {}
+    except (OSError, ValueError):
+        old = {}
+    out = {i: (min(float(old.get(i, now)), t, now) if t else None) for i, t in stamps.items()}      # no date from Docker: a doubt, and a doubt keeps
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({i: t for i, t in out.items() if t}), "utf-8")
+    except OSError:
+        pass
+    return out
+
+
 def _replaced_now() -> list[str]:
     ids = (docker_json("ps", "-aq") or "").split()
     rows = [ln.split(" ", 1) for ln in (docker_json("inspect", "-f", "{{.Image}} {{.Config.Image}}", *ids) or "").splitlines() if " " in ln] if ids else []
@@ -264,6 +283,7 @@ def _replaced_now() -> list[str]:
     since = {}
     for i in running:                                                   # one by one: a rebuilt image may be gone, and must not hide the others
         since[i] = _stamp((docker_json("image", "inspect", "-f", "{{.Metadata.LastTagTime}}", i) or "").strip())
+    since = first_seen(since)
     images = [json.loads(ln) for ln in (docker_json("image", "ls", "--no-trunc", "--format", "{{json .}}") or "").splitlines() if ln.strip()]
     return replaced(images, running, since, time.time())
 
