@@ -44,11 +44,11 @@ def whats_new() -> str:
     release = next((p for p in parts if re.match(r"\[\d+\.\d+\.\d+\]", p)), "")
     name = release.split("\n", 1)[0].strip() if release else ""
     lines = ["## What's new", ""]
-    nxt = _titles(unreleased, 8)
+    nxt = _titles(unreleased, 3)
     if nxt:
         lines += ["**On main, in the next release:**", ""] + nxt + [""]
     if release:
-        lines += [f"**{name.replace('[', 'Release ').replace(']', '')}:**", ""] + _titles(release, 10) + [""]
+        lines += [f"**{name.replace('[', 'Release ').replace(']', '')}:**", ""] + _titles(release, 3) + [""]
     lines.append("Everything, with details: [`CHANGELOG.md`](CHANGELOG.md).")
     return "\n".join(lines)
 
@@ -63,8 +63,8 @@ def docs_index() -> str:
         head = re.sub(r"^\d+\s*[·—-]\s*", "", head)
         light = LIGHT.get((status.get(f"securax/{p.name}") or [""])[0], "")
         rows.append(f"[{head}](docs/securax/{p.name}){(' ' + light) if light else ''}")
-    return ("## All documentation\n\n" + " · ".join(rows) + "\n\n🟢 built · 🟡 partly built · 🔴 not built yet "
-            "([what the lights mean](docs/index.md#the-status-lights))")
+    return ("<details>\n<summary>Every page, by name</summary>\n\n" + " · ".join(rows) + "\n\n🟢 built · 🟡 partly built · 🔴 not built yet "
+            "([what the lights mean](docs/index.md#the-status-lights))\n\n</details>")
 
 
 def badge() -> str:
@@ -84,10 +84,10 @@ def site() -> str:
     import config
     url = config.values()["SITE_URL"]
     if not url:
-        return "> 📘 **Documentation:** in [`docs/`](docs/index.md). Every page is listed under [All documentation](#all-documentation) below."
+        return "> 📘 **Documentation:** in [`docs/`](docs/index.md). Every page is listed at the end."
     shown = url.split("://", 1)[1].rstrip("/")
-    return (f"> 🌐 **Product site:** [{shown}]({url}) · 📘 **Documentation:** [{shown}/docs]({url}docs/) (source in `docs/`, "
-            "built by `mkdocs.yml`). Every page is listed under [All documentation](#all-documentation) below.")
+    return (f"> 🌐 **Product site:** [{shown}]({url}) · 📱 **Try the Life OS, nothing to install:** [{shown}/app]({url}app/) · 📘 **Documentation:** [{shown}/docs]({url}docs/) (source in `docs/`, "
+            "built by `mkdocs.yml`). Every page is listed at the end.")
 
 
 PARTS = {"badge": badge, "site": site, "whats-new": whats_new, "docs": docs_index, "proofs": proofs}

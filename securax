@@ -508,12 +508,44 @@ case "$cmd" in
   go)
     # ONE command that makes everything work and keeps it working (the laptop runbook, automated). Safe to run any time:
     # every step checks first and only acts when something is missing. Ends with ONE screen: what works, and the 1 fix if not.
+    # Whatever goes on working after you close the window is asked first (2027-01-03): schedules, unattended updates, phones.
     #   ./securax go            ./securax go --no-open   (do not open the browser)
-    NOOPEN=0; for _a in "${@:2}"; do [ "$_a" = "--no-open" ] && NOOPEN=1; done
+    #   ./securax go --plan     say what it would set up, and change nothing
+    #   ./securax go --minimal  only start SecuRAX: no schedules, no updates, no phones     ./securax go --all   set up everything, unasked
+    NOOPEN=0; PLAN=0; EX=""
+    for _a in "${@:2}"; do case "$_a" in
+      --no-open) NOOPEN=1 ;; --plan) PLAN=1 ;; --minimal) EX=0 ;; --all) EX=1 ;;
+      *) C "go does not know $_a. Use --plan, --minimal, --all or --no-open."; exit 2 ;;
+    esac; done
     ENVF="$ROOT/local/compose/.env"; OKS=""; FIXES=""
     ok(){ OKS="$OKS\n  ✔ $*"; }; fix(){ FIXES="$FIXES\n  ✗ $*"; }
     # integrations.txt switches the optional parts on or off (like requirements.txt); the core always runs.
     on(){ python3 "$ROOT/governance/config.py" enabled "$1"; }; OFFS=""; off(){ OFFS="$OFFS $1"; }
+    go_background(){
+      echo "  • Schedules: one line in your crontab, run every minute. It takes backups, sends alerts and reads the regulators' public feeds."
+      echo "    Undo:  ./securax routines uninstall"
+      echo "  • Updates: the newest version from GitHub, now and each night, with a backup first and a way back if it does not start."
+      echo "  • Phones: only if Tailscale is installed here, the app is opened to your own Tailscale devices (never the internet)."
+      echo "    Undo:  tailscale serve --https=443 off   and   tailscale serve --https=10000 off"
+    }
+    if [ "$PLAN" = 1 ]; then
+      C "What ./securax go does. Nothing has been changed."
+      echo "Always:"; echo "  • Starts SecuRAX in Docker, answering on this machine only. Stop it:  ./securax down"
+      echo "  • Takes one backup into $(ev SECURAX_BACKUP_DIR "$ROOT/backups") when none is recent."
+      echo "Only if you say yes (it asks once):"; go_background
+      echo "Leave one part out for good: remove its line from integrations.txt. Start only:  ./securax go --minimal"
+      exit 0
+    fi
+    # The answer is kept. Someone whose schedules already run from this folder said yes long ago, and is not asked.
+    GO_NEW=0; [ -z "$EX" ] || GO_NEW=1
+    [ -n "$EX" ] || EX="$(ev SECURAX_GO_BACKGROUND)"
+    if [ -z "$EX" ] && crontab -l 2>/dev/null | grep -F "securax routines run" | grep -qF "$ROOT"; then EX=1; fi
+    if [ -z "$EX" ] && [ -t 0 ]; then
+      C "SecuRAX can look after itself in the background. That means:"; go_background
+      printf 'Set these up? [y/N]: '; read -r _yn || _yn=n
+      case "$_yn" in [Yy]*) EX=1 ;; *) EX=0 ;; esac; GO_NEW=1
+    fi
+    EX="${EX:-0}"
     C "SecuRAX go — getting everything working. Nothing you already set up is changed."
     # 1. Docker: without it nothing else can work, so stop here with the one fix.
     if ! docker info >/dev/null 2>&1; then
@@ -524,22 +556,27 @@ case "$cmd" in
       exit 1
     fi
     # 2. Latest code + start (update backs up first and rolls back by itself if the new version does not start).
-    timeout 8 git -C "$ROOT" fetch -q origin main 2>/dev/null || true
-    BEHIND="$(git -C "$ROOT" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)"
+    BEHIND=0
+    if [ "$EX" = 1 ]; then
+      timeout 8 git -C "$ROOT" fetch -q origin main 2>/dev/null || true
+      BEHIND="$(git -C "$ROOT" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)"
+    fi
     if [ "${BEHIND:-0}" -gt 0 ] && [ "$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)" = main ]; then
       C "→ $BEHIND update(s) available: updating safely (backup first, automatic rollback)…"
       "$0" update || { C "✗ The update did not finish; your previous version is running again. Run  ./securax why  and paste the output."; exit 1; }
     else
       "$0" up || { C "✗ Start-up failed (details above). Run  ./securax why  and paste the output."; exit 1; }
     fi
+    [ "$GO_NEW" = 0 ] || skv "$ENVF" SECURAX_GO_BACKGROUND "$EX"
     gcurl -fsS -m 5 "$(gw_url)/healthz" >/dev/null 2>&1 && ok "AI gateway running (every AI call is guarded)" || fix "AI gateway not answering yet → wait a minute, then  ./securax go"
     web_up hub 8088 && ok "SecuRAX app app running" || fix "SecuRAX app app not answering → ./securax why"
     # 3. Schedules (alerts, weekly backup, regulator watch). cron needs your Linux password once.
-    if ! on cron; then off cron
+    if [ "$EX" != 1 ]; then ok "Nothing runs in the background, as you chose (change it:  ./securax go --all)"
+    elif ! on cron; then off cron
     elif crontab -l 2>/dev/null | grep -F "securax routines run" | grep -qF "$ROOT" && pgrep -x cron >/dev/null 2>&1; then ok "Schedules running (backups, alerts, regulator watch)"
     else "$0" routines install && ok "Schedules installed (backups, alerts, regulator watch)" || fix "Schedules not running → ./securax routines install"; fi
     # 4. Phones over Tailscale: publish once if Tailscale is on and nothing is published yet.
-    TSX=""; if on tailscale; then for _c in tailscale.exe "/mnt/c/Program Files/Tailscale/tailscale.exe" tailscale; do
+    TSX=""; if [ "$EX" != 1 ]; then :; elif on tailscale; then for _c in tailscale.exe "/mnt/c/Program Files/Tailscale/tailscale.exe" tailscale; do
       if command -v "$_c" >/dev/null 2>&1 || [ -x "$_c" ]; then TSX="$_c"; break; fi; done; else off tailscale; fi
     TSN=""
     if [ -n "$TSX" ]; then
@@ -551,7 +588,7 @@ case "$cmd" in
         "$TSX" serve status 2>/dev/null | grep -q "$_SEEN" || { "$TSX" serve --bg "$_APP" >/dev/null 2>&1; "$TSX" serve --bg --https=10000 "$_CHAT" >/dev/null 2>&1; }
         "$TSX" serve status 2>/dev/null | grep -q "$_SEEN" && ok "Phones: https://$TSN (Chat: https://$TSN:10000), your devices only" || fix "Phones: could not publish → ./securax phones --apply"
       fi
-    elif on tailscale; then
+    elif [ "$EX" = 1 ] && on tailscale; then
       echo "  (phones: optional. Install Tailscale on Windows and your phone, sign in, then  ./securax go  again)"
     fi
     # 5. Phone alerts.
@@ -559,7 +596,7 @@ case "$cmd" in
     elif [ -n "$(ev SECURAX_NOTIFY_NTFY)$(ev SECURAX_NOTIFY_WEBHOOK)" ]; then ok "Phone alerts on"
     else echo "  (phone alerts: optional →  ./securax notify setup)"; fi
     # 6. Regulator watch baseline and a first backup, once.
-    if ! on regwatch; then off regwatch; else [ -f "$ROOT/vault/regwatch.json" ] || { python3 "$ROOT/governance/regwatch.py" fetch --quiet >/dev/null 2>&1 && ok "Regulator watch started (RBI, SEBI)"; }; fi
+    if [ "$EX" != 1 ]; then :; elif ! on regwatch; then off regwatch; else [ -f "$ROOT/vault/regwatch.json" ] || { python3 "$ROOT/governance/regwatch.py" fetch --quiet >/dev/null 2>&1 && ok "Regulator watch started (RBI, SEBI)"; }; fi
     # 6b. The control matrix: always built (the built-in starter library); a workbook of your own saved in Downloads replaces it by itself.
     _CL="$(python3 "$ROOT/governance/controls.py" auto 2>/dev/null | tail -1)"
     case "$_CL" in
@@ -864,6 +901,15 @@ URLS
       fi
       pgrep -x cron >/dev/null 2>&1 && C "✔ cron is running. Jobs: ./securax routines list" || { C "✗ cron did not start. Run:  sudo service cron start"; exit 1; }
       [ "$(ps -p 1 -o comm= 2>/dev/null)" = systemd ] || echo "  note: without systemd, cron stops when WSL restarts. Turn systemd on: doc 58."
+      exit 0
+    fi
+    if [ "${1:-}" = "uninstall" ]; then   # the way back from install: only this folder's line goes, every other line stays
+      CUR="$(crontab -l 2>/dev/null || true)"
+      if printf '%s\n' "$CUR" | grep -F 'securax routines run' | grep -qF "$ROOT"; then
+        { printf '%s\n' "$CUR" | awk -v r="$ROOT" '!(index($0, "securax routines run") && index($0, r))'; } | crontab -
+        C "✔ The schedule is gone: no more unattended backups, alerts or updates from this folder."
+      else C "No schedule runs from this folder."; fi
+      [ ! -f "$ROOT/local/compose/.env" ] || skv "$ROOT/local/compose/.env" SECURAX_GO_BACKGROUND 0
       exit 0
     fi
     ( cd "$ROOT" && python3 -m routines "${@:-list}" )
@@ -2787,7 +2833,8 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
 SecuRAX — one command, `./securax <command>`   (Windows: `.\securax.cmd <command>`)
 
 START HERE: one command does it all
-  ./securax go     start, update, schedules, phones, backup, sync, and ONE status screen (safe to run any time)
+  ./securax go     start, backup, sync and ONE status screen; asks once before schedules, updates and phones
+                   (go --plan shows it first and changes nothing; go --minimal only starts)
   ./securax next   lost? the ONE next thing to do, in plain words (the only command you must remember)
   ./securax open   the Command Center in your browser: every feature, with what it does and how to open it
   ./securax features   the same list, here in the terminal

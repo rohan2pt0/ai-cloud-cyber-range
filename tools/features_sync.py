@@ -282,8 +282,17 @@ def block_docs(data: dict) -> str:
 
 
 def block_readme(data: dict) -> str:
-    return ("## What you can do\n\n" + _latest(data, lambda d: "docs/" + d) + _table(data, lambda d: "docs/" + d)
-            + "\n\nThis list is generated from [`features.json`](features.json); the Command Center, the website and the docs home page show the same one.")
+    """One line per group: the full table is one tap away on the docs home page, so a newcomer meets a page, not a wall."""
+    li, out = lights(), []
+    for g in data["groups"]:
+        rows = [f for f in data["features"] if f["group"] == g]
+        built = [f for f in rows if li.get(f["doc"], "amber") == "green"]
+        pick = (built + [f for f in rows if f not in built])[:3]
+        names = ", ".join(f"[{f['name']}](docs/{f['doc']})" for f in pick)
+        out.append(f"- **{g}** ({len(rows)}, {len(built)} of them finished): {names}")
+    new = ", ".join(f"[{f['name']}](docs/{f['doc']})" for f in latest(data, 3))
+    return ("## What is in it\n\n" + "\n".join(out) + "\n\n**New in the estate:** " + new + "."
+            + "\n\nEvery feature, with the command that opens it: [the full list](docs/index.md) (made from [`features.json`](features.json)).")
 
 
 RENDER = {"html": block_html, "docs": block_docs, "readme": block_readme, "personal": block_personal}
