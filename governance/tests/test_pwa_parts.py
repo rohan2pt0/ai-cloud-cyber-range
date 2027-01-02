@@ -54,3 +54,15 @@ def test_the_thoughts_of_the_day_travel_beside_the_program(tmp_path):
     html = (tmp_path / "index.html").read_text("utf-8")
     assert len(names) == 1 and (tmp_path / names[0]).read_text("utf-8") == line and names[0] in html and "One step" not in html and "window.after = 1;" in html
     assert f'"./{names[0]}"' in (tmp_path / "sw.js").read_text("utf-8"), "kept for a day without a connection"
+
+
+def test_all_plain_words_travel_together_and_the_program_starts_without_them(tmp_path):
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "index.html").write_text('<script>\nvar a=1;\nwindow.GM_LEVERS = {"l":1};\nvar b=2;\nwindow.GM_COUNCIL = {"c":1};\nwindow.GM_THOUGHTS = {"t":1};\nvar d=3;\n</script>', "utf-8")
+    (app / "sw.js").write_text('["./hub.html"]', "utf-8")
+    names = pwa_publish._parts(app)
+    page, part = (app / "index.html").read_text("utf-8"), (app / names[0]).read_text("utf-8")
+    assert len(names) == 1 and page.count(names[0]) == 1 and names[0] in (app / "sw.js").read_text("utf-8")
+    assert all(k in part and f"window.{k} =" not in page for k in ("GM_LEVERS", "GM_COUNCIL", "GM_THOUGHTS"))
+    assert page.index("var a=1") < page.index(names[0]) < page.index("var b=2") < page.index("var d=3")
