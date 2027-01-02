@@ -8168,8 +8168,24 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   }
   // Paired, able to, and not on yet. Until 2026-12-28 the button sat three folds deep, so a server had nobody to tell that something was wrong.
   window.gmAlertsMay = function () { var sc = G("gm_sync_cfg", null); return !!(sc && sc.url && sc.key && !G("gm_push_on", false) && "serviceWorker" in navigator && "PushManager" in window); };
+  // What stands between this device and an alert: one word, or "" when one tap is enough. Until 2027-01-02 the offer was simply not drawn, so a
+  // person was told to tap a button that was not there. iPhone and iPad allow alerts only to an app on the Home Screen.
+  window.gmAlertsGap = function () {
+    var sc = G("gm_sync_cfg", null), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return ios ? "home" : "browser";
+    if (!(sc && sc.url && sc.key)) return "join";
+    return typeof Notification !== "undefined" && Notification.permission === "denied" ? "blocked" : "";
+  };
+  window.gmAlertsHelp = function () {
+    var gap = gmAlertsGap(), door = window.SXWay ? (SXWay.atDoor() ? location.origin : SXWay.front() || "") : "", here = !!door && door.indexOf(location.origin) === 0;
+    if (!gap) return gmPushOn();
+    if (gap === "join" && here && window.gmHomePair) return gmHomePair().then(function (ok) { if (ok && !gmAlertsGap()) return gmPushOn(); show(); });
+    show();
+    function show() { if (window.SXAlerts) gmSheet(SXAlerts(gap, esc(door), here), { label: "Get alerts on this device" }); else gmToast("One moment, then tap again."); }
+  };
   window.gmPushOn = function (via) {
     var sc = G("gm_sync_cfg", null);
+    if (via !== "worker" && !(sc && sc.url && sc.user)) return gmAlertsHelp();
     if (via !== "worker" && sc && sc.url && sc.user) {   // the folded engineer path passes "worker"
       // zero-setup: the estate makes its own VAPID key and stores the subscription; nothing to paste, no second app.
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
@@ -15896,7 +15912,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + row(SXI.size, "Text size", TEXTS[textAt()][0], "gmTextSize()")
       + (cfg() ? row(SXI.apps, "Sync", window.SXSealSync && SXSealSync.on() ? "sealed" : "", "gmClose();gmSyncOpen()") : "")
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
-      + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
+      + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmAlertsHelp()") : !G("gm_push_on", false) && (cfg() || (window.SXWay && (SXWay.atDoor() || SXWay.front()))) ? row(SXI.report, "Get alerts on this device", "one step first", "gmClose();gmAlertsHelp()") : "")
       + (window.SXEars && SXEars.any() ? row(SXI.note, "Speaking on this device", "what it is", "gmClose();gmAskFirst('gmEarsForget')") : "")
       + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "gmSecondOpen()") : "")
@@ -22884,7 +22900,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       place("All apps", "Theatre, Chat, Vault, Health and the rest", "hub.html", (gmTheatre() ? "" : "movie movies film films cinema tv ") + "command center centre apps vault passwords chat photos media health status server estate");
       act("Text size", "Bigger or smaller words everywhere", "gmTextSize", "font size letters bigger smaller large text zoom read eyes");
       act("Language", "English, Hindi, Marathi and more", "gmFindLang", "language marathi hindi gujarati tamil bhasha translate");
-      act("Allow alerts on this device", "One tap, no other app", "gmPushOn", "notifications alerts reminders push ring");
+      act("Allow alerts on this device", "Your server can tell you when something needs you", "gmAlertsHelp", "notifications alerts reminders push ring");
       act("Dates in my calendar", "Every date here, in the calendar you already use", "gmCalendarDated", "google calendar outlook apple calendar ics export dates reminders");
       add(0, "Resume and career", "Your path, offers and interview proofs", "career", null, "resume cv biodata interview job change offer notice period gratuity");
       add(0, "Scams and emergencies", "What to do, step by step", "risk", null, "otp scam fraud cheated hacked emergency contact first aid ambulance police earthquake flood fire disaster lost wallet stolen");

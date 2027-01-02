@@ -1,0 +1,33 @@
+// The owner looked for "Allow alerts" and it was not there (2027-01-02). A device of a server is never left without the offer: one tap, or the one missing step. Fake data only.
+const fs = require("fs"), path = require("path"), { JSDOM, VirtualConsole } = require("jsdom"), D = path.join(__dirname, "..");
+let P = 0, F = 0; const ok = (n, c, d) => { if (c) P++; else { F++; console.log("FAIL " + n + (d !== undefined ? " :: " + String(d).slice(0, 300) : "")); } };
+const html = fs.readFileSync(path.join(D, "index.html"), "utf8"), how = fs.readFileSync(path.join(D, "how.js"), "utf8"), sleep = ms => new Promise(r => setTimeout(r, ms));
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Version/26.1 Mobile/15E148 Safari/604.1";
+async function open(o) {
+  const calls = [], said = [];
+  const w = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://own.example.test/app/", virtualConsole: new VirtualConsole(), beforeParse(w) {
+    for (const [k, v] of Object.entries({ gm_mine_done: true, gm_intro_seen: true, ...o.store })) w.localStorage.setItem(k, JSON.stringify(v));
+    if (o.door) w.document.cookie = "sx_door=1"; if (o.ua) Object.defineProperty(w.navigator, "userAgent", { value: o.ua });
+    w.scrollTo = () => {}; w.alert = t => said.push(t); w.confirm = () => false; w.HTMLCanvasElement.prototype.getContext = () => null; w.WebSocket = function () { throw new Error("none"); };
+    if (o.push) { w.PushManager = function () {}; w.Notification = { permission: o.perm || "default", requestPermission: () => { calls.push("ask"); return Promise.resolve("denied"); } }; w.navigator.serviceWorker = { ready: new Promise(() => {}), addEventListener() {}, register: () => Promise.reject(new Error("none")), getRegistrations: () => Promise.resolve([]) }; }
+    w.fetch = u => { calls.push(String(u)); return /door\/pair/.test(u) && o.pair && calls.filter(c => /door\/pair/.test(c)).length >= o.pair ? Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ key: "fake", user: "me" }) }) : Promise.reject(new Error("offline")); }; } }).window;
+  await sleep(1500); const el = w.document.createElement("script"); el.textContent = how; w.document.head.appendChild(el);
+  w.gmMenu(); await sleep(100); const row = [...w.document.querySelectorAll(".sx-row")].find(r => /alerts on this device/i.test(r.textContent));
+  const tap = async () => { row.click(); await sleep(300); return w.document.body.textContent.replace(/\s+/g, " "); };
+  return { w, calls, said, row, tap };
+}
+(async () => {
+  const PAIR = { gm_sync_cfg: { url: "https://own.example.test/sync", key: "fake", user: "me" } };
+  const [iph, blocked, guest, late, on] = await Promise.all([open({ store: PAIR, ua: IPHONE, door: 1 }), open({ push: 1, perm: "denied", store: PAIR, door: 1 }), open({ push: 1, store: {} }), open({ push: 1, door: 1, pair: 2, store: {} }), open({ push: 1, door: 1, store: { ...PAIR, gm_push_on: true } })]);
+  ok("an iPhone in the browser still sees the offer", !!iph.row); const a = await iph.tap();
+  ok("and is told the one thing: the Home Screen", /Add to Home Screen/.test(a) && /Allow alerts on this device/.test(a) && !/Open your own SecuRAX address/.test(a) && !iph.said.length, iph.said.join());
+  const g = [...blocked.w.document.querySelectorAll(".sx-row")].length && blocked.w.gmAlertsGap(); blocked.w.gmAlertsHelp(); await sleep(200);
+  ok("switched off in the phone's settings: it says so, and does not ask in vain", g === "blocked" && /switched off in this device/.test(blocked.w.document.body.textContent) && !blocked.calls.includes("ask"));
+  ok("someone with no server is not bothered in the Menu", !guest.row); guest.w.gmAlertsHelp(); await sleep(200);
+  ok("who asks for it all the same gets an answer, never a request for an address to paste", /not joined to your server/.test(guest.w.document.body.textContent) && !guest.said.length);
+  ok("at the own front door, not joined yet: the tap joins and asks at once", !!late.row); await late.tap(); await sleep(300);
+  ok("joined and asked", !!late.w.localStorage.getItem("gm_sync_cfg") && late.calls.includes("ask"), late.calls.join());
+  ok("once on, the offer is gone", !on.row);
+  ok("the words hold no script from an address", !/javascript:/.test(iph.w.SXAlerts("home", "https://x.example/", false)) && /href="https:\/\/x.example\/"/.test(iph.w.SXAlerts("home", "https://x.example/", false)));
+  console.log("test_alerts_in_sight: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
+})().catch(e => { console.log("FAIL 1 " + e.stack); process.exit(1); });

@@ -1,0 +1,1 @@
+**The offer to allow alerts is always in sight on a device of your server.** One tap turns them on; when something stands in the way (an iPhone needs the app on its Home Screen, the device is not joined, or its settings say no), the same tap shows the one missing step.
