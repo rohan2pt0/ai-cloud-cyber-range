@@ -37,8 +37,21 @@ async function open(o) {
   w3.navigator.serviceWorker = Object.assign(reg(null), { addEventListener() {} }); await w3.gmPushCheck();
   ok("allowed once, but the address is gone: offered again", !w3.gmPushHere());
   w3.navigator.serviceWorker = Object.assign(reg({ endpoint: "https://fcm.example/1", toJSON() { return { endpoint: this.endpoint }; } }), { addEventListener() {} }); w3.localStorage.setItem("gm_push_via", '"estate"');
-  const sent = []; w3.fetch = (u, x) => { sent.push([u, x]); return Promise.resolve({ ok: true }); }; await w3.gmPushCheck(); await w3.gmPushCheck();
+  const sent = []; w3.fetch = (u, x) => { if (/push\/key/.test(u)) return Promise.resolve({ ok: true, json: () => Promise.resolve({ key: "BA" }) }); sent.push([u, x]); return Promise.resolve({ ok: true }); }; await w3.gmPushCheck(); await w3.gmPushCheck();
   ok("one that is on tells the server its address again, once a day", w3.gmPushHere() && sent.length === 1 && /push\/subscribe/.test(sent[0][0]) && sent[0][1].method === "POST", sent.length);
+  // The front door knows a person by a cookie (the owner's phone was refused, 2027-01-02): a server that wants it, as the real one does.
+  const door = await open({ push: 1, perm: "granted", door: 1, store: { ...PAIR, gm_push_on: true, gm_push_via: "estate" } }), dw = door.w, log = [], toast = [];
+  let ring = 200, keyNow = "AAEC", made = 0; const addr = k => ({ endpoint: "https://fcm.example/" + k, options: { applicationServerKey: new dw.Uint8Array([0, 1, 2]).buffer }, toJSON() { return { endpoint: this.endpoint }; }, unsubscribe: () => { made--; return Promise.resolve(true); } });
+  dw.navigator.serviceWorker = { addEventListener() {}, ready: Promise.resolve({ pushManager: { getSubscription: () => Promise.resolve(addr("old")), subscribe: () => { made += 10; return Promise.resolve(addr("new")); } } }) };
+  dw.gmToast = t => toast.push(t); dw.fetch = (u, x) => { const path = String(u).replace(/^.*\/sync/, "").replace(/\?.*/, ""), okd = x.credentials !== "omit" && /Bearer/.test(x.headers.Authorization); log.push([path, okd, x.body || ""]);
+    const st = !okd ? 401 : path === "/push/test" ? ring : 200; return Promise.resolve({ ok: st === 200, status: st, json: () => Promise.resolve({ key: keyNow }) }); };
+  await dw.gmPushTest();
+  ok("the sign-in goes along with every request about alerts, and a test rings", log.map(l => l[0]).join() === "/push/key,/push/subscribe,/push/test" && log.every(l => l[1]) && /Sent/.test(toast.join()), JSON.stringify(log) + toast.join());
+  ok("no request to the own server leaves the sign-in out", !/credentials: sc\.access \? "include" : "omit"/.test(html));
+  dw.gmMenu(); await sleep(100); ok("the Menu says they are on, and how to try", [...dw.document.querySelectorAll(".sx-row")].some(r => /Alerts are on/.test(r.textContent) && /send a test/.test(r.textContent)));
+  keyNow = "BBBB"; log.length = 0; await dw.gmPushCheck(true); ok("an address made for another server's key is made anew", made === 9 && /new/.test(log[1][2]), made + JSON.stringify(log)); keyNow = "AAEC";
+  ring = 429; await dw.gmPushTest(); ok("twice at once: it says to wait", /just sent/.test(toast.pop()));
+  dw.fetch = () => Promise.resolve({ ok: false, status: 401, json: () => Promise.resolve({}) }); await dw.gmPushCheck(true); ok("refused by the server: it no longer says on, and offers again", !dw.gmPushHere() && dw.gmAlertsMay());
   ok("the words hold no script from an address", !/javascript:/.test(iph.w.SXAlerts("home", "https://x.example/", false)) && /href="https:\/\/x.example\/"/.test(iph.w.SXAlerts("home", "https://x.example/", false)));
   console.log("test_alerts_in_sight: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
 })().catch(e => { console.log("FAIL 1 " + e.stack); process.exit(1); });
