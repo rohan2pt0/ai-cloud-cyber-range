@@ -159,6 +159,10 @@ The principles behind it:
   the part that will be needed again as one small engine with a plain contract, used by a real product; never an engine nobody uses yet.
   `governance/rails.json` lists each engine, who uses it, which outside parts it leans on and what we do the day each is gone. Look there
   before a new job; after it, ask which part to keep. Sovereign means replaceable, not isolated. Held by `governance/tests/test_rails.py`.
+- **Fits the machine (`fits-the-machine`, owner 2027-01-02):** one loop on every phone, laptop, server and fleet: sense, decide, adapt, prove. One place per
+  device answers how strong it is and how hard pressed it is now; nothing else asks the hardware. Three levels (Full, Light, Floor): each optional part names
+  its lighter form. Strain counts for more than core counts; down fast, up slowly. Ornament goes first, then extras, then AI size; safety, sign-in, backups
+  and saved data never go. What is not used sleeps. The full text is in `governance/principles.json`; queue `machine-sense-1` to `-5`.
 - **Fits by itself (`fits-by-itself`, owner 2026-12-27):** every film, picture, animation and sound takes the form of its device with nothing
   to set: shape, reading size, sound mix (phone speaker or full), weight, and the person's own wishes. One sense of place serves all:
   `guiding-map/studio/fit.js` (`SXFit()`); a new film or picture asks it, never its own guess. Prove it on six shapes: phone, phone sideways,
