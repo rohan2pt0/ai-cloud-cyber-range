@@ -164,6 +164,18 @@ def fetch_all(sources: dict, state: dict, getter=fetch_url, today: str | None = 
     return new, errors
 
 
+def gone_quiet(sources: dict, state: dict, days: int = 3) -> list[str]:
+    """Feeds that have not answered for three days. One bad morning is weather, and the next reading catches up by itself."""
+    today = dt.date.fromisoformat(state.get("last_fetch") or dt.date.today().isoformat())
+    since = state.setdefault("asked_since", {})
+    out = []
+    for f in sources.get("feeds", []):
+        last = state.get("last_ok", {}).get(f["id"]) or since.setdefault(f["id"], today.isoformat())
+        if (today - dt.date.fromisoformat(last)).days >= days:
+            out.append(f["id"])
+    return out
+
+
 def items_between(state: dict, start: str, end: str, regulator: str | None = None) -> list[dict]:
     """Items whose date (published, else first seen) falls in [start, end], newest first. Baseline items are included:
     they were genuinely published in that window, we just did not alert on them."""
@@ -237,6 +249,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.cmd == "fetch":
         new, errors = fetch_all(sources, state)
+        gone_quiet(sources, state)                                       # notes the first day a feed was asked for
         save_state(state)
         for e in errors:
             print(f"feed failed: {e}", file=sys.stderr)
@@ -246,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"nothing new ({len(state.get('items', {}))} items tracked)")
         if new and a.notify:
             _deliver(alert_text(new), "Regulator watch")
-        return 1 if errors else 0
+        return 1 if gone_quiet(sources, state) else 0
     if a.cmd == "list":
         end = dt.date.today()
         its = items_between(state, (end - dt.timedelta(days=a.days)).isoformat(), end.isoformat(), a.regulator)

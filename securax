@@ -1418,6 +1418,11 @@ EOF2
     #   ./securax progress | --send (to your phone) | --json
     shift; exec python3 "$ROOT/governance/progress.py" "$@"
     ;;
+  reflex)
+    # a failed routine: one safe repair, the proof, and seven days of watching before it counts as mended (doc 92)
+    #   ./securax reflex | run | on | off | --json
+    shift; exec python3 "$ROOT/governance/reflex.py" "$@"
+    ;;
   autopilot)
     # The estate learns from its own failures, drills itself nightly and forecasts trouble days ahead (doc 92).
     #   ./securax autopilot | learn | drill | forecast
@@ -2901,6 +2906,7 @@ BUILD & KEEP IT HEALTHY
   heartbeat      every connection between the parts, checked every minute and repaired by itself; off | on
   rebuild        a new machine takes the place of a lost one, with your data, from the off-site copy and two emergency codes
   watchman       from outside: tells your phone when this machine goes silent; test | setup | off
+  reflex         what failed, what the estate mended by itself, whether it held, and what still needs a change
   autopilot      what the estate learned from its own failures, which drills it ran by itself, what it foresees running out
   names          https://hub.securax.localhost style addresses instead of localhost:port, in one guided step
   passwords      the estate's password manager (start passwords, then status | lock | open)

@@ -106,20 +106,27 @@ def learn(history: dict | None = None, now: float | None = None, say=print, aler
     kinds = _kinds()
     did = {"new": [], "recurring": [], "recovered": []}
     for job, runs in sorted(history.items()):
-        if not runs or kinds.get(job, "guard") in ("report", "nudge") or job.startswith("autopilot-"):
+        quiet = kinds.get(job, "guard") in ("report", "nudge") and not (kinds.get(job) == "report" and runs and runs[-1].get("code", 0) > 2)
+        if not runs or quiet or job.startswith("autopilot-"):       # a report that crashed (over 2) did not find something: it broke
             continue                    # a report that finds things is doing its job; a reminder is not a check; never itself
         last = runs[-1]
         rec = seen.get(job)
         if last.get("code", 0) == 0:
             if rec and rec.get("open"):
-                rec["open"] = False
+                rec["open"], rec["closed"], rec["healed"] = False, last.get("t"), rec.get("healed") or "ran again"
                 did["recovered"].append(job)       # recorded; a recovery is reassurance, not a push (it rides the weekly progress, not your phone)
             continue
         week = [r for r in runs if r.get("code", 0) != 0 and _age_days(r.get("t", ""), now) <= 7]
         tail = (last.get("tail") or "").strip().splitlines()[-1:] or [""]
+        if rec and not rec.get("open") and rec.get("closed"):       # it came back: the same record opens again, so a repair that did not hold is seen
+            rec.update(open=True, came_back=rec.get("came_back", 0) + 1, count=rec.get("count", 1) + 1, last_t=last.get("t"), tries=[], escalated=False, line=tail[0])
+            rec.pop("held", None)
+            rec.pop("healed", None)
+            did["new"].append(job)
+            continue
         if not rec or not rec.get("open"):
             path = (draft or _draft)(job, last.get("code"), tail[0])
-            seen[job] = {"open": True, "first": last.get("t"), "count": 1, "postmortem": str(path), "escalated": False}
+            seen[job] = {"open": True, "first": last.get("t"), "count": 1, "postmortem": str(path), "escalated": False, "line": tail[0], "last_t": last.get("t")}
             did["new"].append(job)
             # A single failure of a routine that mostly self-heals (sync blip, a feed down for a minute) is not worth a
             # phone push — it draws a postmortem draft silently. You are alerted only once it KEEPS failing (below).

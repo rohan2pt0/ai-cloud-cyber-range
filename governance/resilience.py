@@ -83,7 +83,7 @@ def card(now: float | None = None) -> dict:
     checks = ["estate"]
     if any(env(k) for k in KEY_NAMES) or env("REMOTE_OLLAMA_BASE"):
         checks.append("strong_ai")
-    if env("CF_TUNNEL_TOKEN"):
+    if env("CF_TUNNEL_TOKEN") or (env("DOOR_ON") == "1" and env("DOOR_HOST") and env("DOOR_PUBLIC_IP")):   # a tunnel, or your own front door
         checks.append("online")
     if "passwords" in env("SECURAX_OPTIONAL").split():
         checks.append("passwords")

@@ -40,7 +40,8 @@ The principles behind it:
 - **Purpose (ikigai):** what they love, are good at, are valued for and the world needs. The Life OS wheel, OKRs and career
   compass carry it; never bury it under tooling.
 - **Antifragility:** every failure must leave the estate stronger. A lesson, a test and a drill come out of it, and
-  `progress` counts them.
+  `progress` counts them. Writing it down is not learning (owner 2027-01-02): a loop is notice, name the cause, try, prove, hold seven days; anything less is
+  counted as open (`./securax reflex`). And a clock that each update sets back never rings: test what must grow old with time really passing.
 - **One door, no passwords (`one-door`):** a person signs in once, with an account they already have (a passkey, Microsoft or
   Google), and that is the only door. A new feature that needs sign-in never builds its own login screen and never keeps a password:
   add one entry to `governance/identity.json` (what it needs, the narrowest permission, what works as a guest, how one switch takes

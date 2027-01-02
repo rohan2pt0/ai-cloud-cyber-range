@@ -1,0 +1,11 @@
+{
+  "about": "What the estate may do by itself when one of its own routines fails, in order: the first line whose words match the failure's last words is used. 'why' is the kind of cause. 'do' is one safe command that can be run again without harm; governance/reflex.py holds the only commands allowed. 'again' runs the routine once more, which is the proof. Nothing here deletes a person's data, changes a key, a sign-in or an AI model.",
+  "waits_h": [0, 6, 24],
+  "held_days": 7,
+  "reflexes": [
+    {"id": "room", "match": "no space left|disk is full|disk quota", "why": "room", "say": "The disk was full. Leftovers that can be made again were cleared.", "do": ["storage", "--auto"], "again": true},
+    {"id": "link", "match": "is the estate up|sync answered nothing|connection refused", "why": "link", "say": "One part could not reach another. The links were checked and joined again.", "do": ["heartbeat", "beat"], "again": true},
+    {"id": "outside", "match": "http error (?:403|404|408|425|429|5\\d\\d)|timed out|timeout|temporary failure|name or service|urlerror|feed failed|connection reset|re-sent with the next", "why": "outside", "say": "Something outside did not answer. It was asked again later.", "do": null, "again": true}
+  ],
+  "else": {"id": "ours", "why": "ours", "say": "The cause is in our own work and needs a change that is tested."}
+}

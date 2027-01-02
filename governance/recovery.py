@@ -134,12 +134,13 @@ def resolve(target: str | None, rows: list[dict], root: pathlib.Path = ROOT) -> 
 
 
 def check(rows: list[dict], root: pathlib.Path = ROOT) -> list[str]:
-    """Every recorded version still exists in git, and every recorded backup is still on disk. Changes nothing."""
+    """Every recorded version still exists in git, and the newest three still have the data of their time. Changes nothing.
+    An older version keeps its code; its data copy is let go by the backup rule on purpose, and is no fault."""
     out = []
-    for r in distinct(rows):
+    for n, r in enumerate(distinct(rows)):
         if git("cat-file", "-e", r["commit"] + "^{commit}", root=root)[0]:
             out.append(f"{r['when']} {r['commit'][:9]}: the code of this version is missing from this checkout")
-        if r.get("backup") and not pathlib.Path(r["backup"]).exists():
+        if n < 3 and r.get("backup") and not pathlib.Path(r["backup"]).exists():
             out.append(f"{r['when']} {r['commit'][:9]}: its data backup {r['backup']} is gone (the code can still be restored)")
     return out
 

@@ -196,28 +196,30 @@ def pick(*dirs: pathlib.Path, encrypted_only: bool = False) -> pathlib.Path | No
     return None
 
 
-def to_keep(files: list[pathlib.Path], keep: int, weeks: int = 4, months: int = 3) -> set[pathlib.Path]:
-    # Depth is anchored to AGE, not the calendar. Calendar buckets (newest-of-each-month) look
-    # right mid-month but collapse at a boundary: on the 1st, "the last 3 months" spans only ~32
-    # days, so the oldest clean copy a daily routine keeps is barely a month old — and a longer
-    # silent-encryption run could rotate the last clean copy out exactly when it matters. Instead,
-    # keep the newest clean copy at least 1..weeks weeks old and at least 1..months months old
-    # (30-day months), so the oldest clean copy is always ~weeks*7 / months*30 days deep whatever
-    # today's date is. A half-day slack keeps a daily backup taken at the same clock time each day
-    # from falling a few seconds short of a band.
+def to_keep(files: list[pathlib.Path], keep: int, weeks: int = 4, months: int = 3, now: float | None = None) -> set[pathlib.Path]:
+    """The newest `keep`, the last copy of each of the newest `keep` days, and the OLDEST copy left of each week and of each month.
+
+    Oldest, and in fixed blocks of 7 and 30 days counted from one day for ever, is what lets a copy grow old: once chosen it stays
+    chosen until its block leaves the window. The rule before (2026) asked for "the newest copy at least a week old", and no copy ever
+    became a week old: each was thrown away while it was still young. With 20 updates a day all seven copies were from one afternoon
+    (found on the real server, 2027-01-02). Blocks are not months of the calendar, so the 1st of a month changes nothing."""
     clean = [f for f in sorted(files, key=when, reverse=True) if not suspect(f)]
-    now = dt.datetime.now().timestamp()
-    kept = set(clean[:max(keep, 1)])
+    now = dt.datetime.now().timestamp() if now is None else now
+    kept, days = set(clean[:max(keep, 1)]), {}
+    for f in clean:
+        days.setdefault(dt.date.fromtimestamp(when(f)), f)
+    kept.update(list(days.values())[:max(keep, 1)])
 
-    def add_depth_bands(step_days: int, bands: int) -> None:
-        for i in range(1, bands + 1):
-            thresh = i * step_days - 0.5                                  # days; newest clean copy at least this old
-            pick = next((f for f in clean if (now - when(f)) / 86400 >= thresh), None)
-            if pick is not None:
-                kept.add(pick)
+    def oldest_of(step_days: int, blocks: range) -> None:
+        size, old = step_days * 86400, {}
+        for f in clean:                                                   # newest first, so the last one seen in a block is its oldest
+            old[int(now // size) - int(when(f) // size)] = f
+        kept.update(old[b] for b in blocks if b in old)
 
-    add_depth_bands(7, weeks)
-    add_depth_bands(30, months)
+    if weeks:
+        oldest_of(7, range(0, weeks + 1))
+    if months:
+        oldest_of(30, range(1, months + 1))
     kept.update(sorted((f for f in files if suspect(f)), key=when, reverse=True)[:MAX_SUSPECT])
     return kept
 
