@@ -4,7 +4,7 @@
   "patent": "each idea in it is decided: file, publish or keep (section 31 protects only narrow cases; a preprint is not clearly one)",
   "employer": "the person has read their outside-work terms and has written approval where asked",
   "numbers": "every claim is measured, and another person could measure it again from what is public; where other people took part, they agreed in writing and an ethics committee said yes first",
-  "references": "every source was opened and exists; a person has read every line",
+  "references": "every source was opened and exists; a person has read every line; the venue's own rule on AI help was read, and the paper keeps to it",
   "owner": "the owner says yes to this paper, this name on it and this venue"
  },
  "states": [
@@ -105,26 +105,27 @@
     "ai-harm-probes"
    ],
    "question": "How much do simple, readable rules catch before a model is needed, for Aadhaar, PAN, UPI and attacks written in Indian languages?",
-   "draft_by": "2027-07-31",
+   "draft_by": "2027-03-12",
    "gates_open": [],
    "claims": [
     {
      "claim": "Made-up Indian identifiers caught and wrongly flagged, by rules alone and with a model",
      "state": "to measure",
-     "by": "2027-05-31"
+     "by": "2027-02-20"
     },
     {
      "claim": "Attacks in Hindi, Marathi and mixed script stopped, and honest questions let through",
      "state": "to measure",
-     "by": "2027-06-30"
+     "by": "2027-02-28"
     },
     {
      "claim": "The time each layer adds",
      "state": "to measure",
-     "by": "2027-06-30"
+     "by": "2027-02-28"
     }
    ],
-   "draft": "2027-01-02, first version, kept privately"
+   "draft": "2027-01-02, first version, kept privately",
+   "first": "the next one to finish (owner 2027-01-02)"
   },
   {
    "id": "keeps-working-when-models-fail",
@@ -357,14 +358,11 @@
   {
    "name": "ISACA Journal, July/August 2027 issue",
    "reach": "international",
-   "fits": [
-    "gateway-indian-privacy",
-    "zero-trust-estate-of-one"
-   ],
+   "fits": [],
    "deadline": "2027-03-19",
-   "source": "https://www.isaca.org/resources/isaca-journal/editorial-calendar",
+   "source": "https://www.isaca.org/resources/isaca-journal/submit-an-article",
    "checked": "2027-01-02",
-   "note": "2,000 to 3,000 words, practical, third person; membership is not needed; the estate paper waits for a later issue"
+   "note": "takes only articles written and revised with no AI help at all, so none of our drafts can go there; open only to an article the person writes alone"
   },
   {
    "name": "VULNCON 2027, talk",
@@ -399,6 +397,19 @@
    "source": "https://www.ieeeismar.net/2027/",
    "checked": "2027-01-02",
    "note": "date for posters not announced; full papers close about 15 March 2027, too soon for honest numbers, so the full paper waits for the 2028 call"
+  },
+  {
+   "name": "Zenodo, public copy with a permanent number (DOI)",
+   "reach": "international",
+   "fits": [
+    "gateway-indian-privacy",
+    "zero-trust-estate-of-one",
+    "small-models-indian-languages",
+    "gated-delegation"
+   ],
+   "source": "https://about.zenodo.org/policies/",
+   "checked": "2027-01-02",
+   "note": "anyone may deposit; no review, so it is called a preprint and never a peer-reviewed paper; only after the patent gate, because publishing ends most patent rights, and some venues refuse a paper already public"
   }
  ],
  "desk": {

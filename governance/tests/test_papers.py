@@ -47,3 +47,8 @@ def test_a_paper_about_people_says_who_took_part_and_who_agreed():
     for p in R["papers"]:
         if {"trainer-that-sees", "face-the-room-next"} & set(p["grows_from"]):
             assert "consent" in p["people"] and "ethics" in p["people"], p["id"]
+
+
+def test_a_venue_that_forbids_ai_help_is_offered_to_none_of_our_drafts():
+    isaca = next(v for v in R["venues"] if v["name"].startswith("ISACA"))
+    assert isaca["fits"] == [] and "no AI help" in isaca["note"]

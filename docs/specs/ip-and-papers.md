@@ -71,6 +71,7 @@ research twice: a trial we need anyway (which model finds a Marathi note) is als
 - **ACL:** its own class, no author name or hint of one while it is reviewed, a Limitations section, and its checklist.
 - **Always:** intervals with every number, the test and the number of comparisons named, hardware and versions named, limits stated, data and code
   released so that another person can repeat it, and figures that read in black and white.
+- **Some venues take no AI help at all** ([ISACA Journal](https://www.isaca.org/resources/isaca-journal/submit-an-article)): a draft a model touched never goes there.
 - **The venue's own page decides** the page limit, paper size and dates; read it again on the day.
 
 **New work asks to become a paper.** Finished work that measured something, and that no paper uses yet, is named on the person's own papers page
