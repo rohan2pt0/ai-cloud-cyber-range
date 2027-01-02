@@ -220,3 +220,29 @@ def test_a_search_that_stops_answering_keeps_what_it_said():
     with pytest.raises(urllib.error.HTTPError):
         cp.patient(refusing(0, []), sleep=slept.append)("x")
     assert slept == [30, 60, 90, 300, 300, 300, 300]
+
+
+def test_a_marked_page_may_still_run_its_own_program(tmp_path, monkeypatch, capsys):
+    """29 December 2026 to 2 January 2027: the marks came after the safety policy, so every new visitor of the public copy met a dead form."""
+    import importlib
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+    csp = importlib.import_module("pages_csp")
+    cols = "".join(f"rgba({i},{i * 2},{i * 3},.{10 + i})|" for i in range(1, 60))
+    app = tmp_path / "app"
+    app.mkdir()
+    page = app / "index.html"
+    page.write_text(csp.stamp(f'<html><head><meta charset="utf-8"></head><body><script>var c="{cols}";start()</script></body></html>', "app/index.html"), "utf-8")
+    plain = page.read_text("utf-8")
+    assert csp.refused(plain) == [] and len(csp.refused(cp.mark(plain, b"k" * 32, "c" * 12)[0])) == 1, "a mark alone breaks the page"
+    monkeypatch.setattr(cp, "load_key", lambda create=False: b"k" * 32)
+    assert cp.main(["mark", str(page)]) == 0
+    now = page.read_text("utf-8")
+    assert now != plain and csp.refused(now) == [] and csp.main(["check", str(tmp_path)]) == 0
+    page.write_text(plain.replace("start()", "other()"), "utf-8")
+    assert csp.main(["check", str(tmp_path)]) == 1 and "cannot start" in capsys.readouterr().out
+
+
+def test_the_publish_step_looks_last_and_looks_again_at_the_live_page():
+    y = (pathlib.Path(__file__).resolve().parents[2] / ".github/workflows/docs.yml").read_text("utf-8")
+    assert y.index("copyproof.py mark") < y.index("pages_csp.py check website") < y.index("pages deploy website") < y.index("pages_csp.py check https://")

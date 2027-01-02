@@ -2,6 +2,7 @@
 """Write a Content-Security-Policy into every published page (GitHub Pages sends no security headers).
 
   python3 tools/pages_csp.py DIR       stamp every .html under DIR/app, DIR/vantage and DIR/command
+  python3 tools/pages_csp.py check DIR|PAGE|https://...   would each page run all of its own code? (the publish step asks before and after)
 
 GitHub Pages cannot send HTTP headers, so the policy goes in a <meta http-equiv> tag, the only place a static host lets
 us put one. For each page this module:
@@ -115,6 +116,36 @@ def policy(rel: str, html: str) -> str:
     ])
 
 
+def refused(html: str) -> list[str]:
+    """The inline scripts the page's own policy would refuse to run, by their first words. Empty is the only good answer."""
+    tag = _OLD_CSP.search(html)
+    content = tag and _CONTENT.search(tag.group(0))
+    rule = content and next((d for d in content.group(1).split(";") if d.strip().startswith("script-src ")), "")
+    if not rule or "'unsafe-inline'" in rule and "'sha256-" not in rule:
+        return []
+    return [" ".join(b.split())[:60] for b in inline_scripts(html) if b.strip() and _sha(b.replace("\r\n", "\n").replace("\r", "\n")) not in rule]
+
+
+def check(where: str) -> int:
+    """`where`: a built folder, a page, or the https address of a published one. 1 when a page would refuse its own code."""
+    if where.startswith("https://"):
+        import urllib.request
+        req = urllib.request.Request(where, headers={"User-Agent": "Mozilla/5.0 (SecuRAX page check)", "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 (https only, checked above)
+            pages = {where: r.read().decode("utf-8")}
+    else:
+        root = pathlib.Path(where)
+        pages = {str(f): f.read_text("utf-8") for f in ([root] if root.is_file() else sorted(f for a in APPS for f in (root / a).rglob("*.html")))}
+    bad = {n: x for n, h in pages.items() if (x := refused(h))}
+    for n, x in bad.items():
+        print(f"{n}: {len(x)} of its own scripts would be refused, so it cannot start. The first: {x[0]}")
+    if not pages:
+        print(f"{where}: no page found")
+    elif not bad:
+        print(f"{len(pages)} page(s) may run all of their own code.")
+    return 1 if bad or not pages else 0
+
+
 def stamp(html: str, rel: str) -> str:
     """Return `html` with exactly one policy tag (and a referrer policy) at the top of <head>."""
     kept = _OLD_CSP.search(html)
@@ -153,6 +184,8 @@ def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
         return 2
+    if argv[0] == "check":
+        return max([check(w) for w in argv[1:]] or [2])
     for rel in stamp_tree(pathlib.Path(argv[0])):
         print(f"policy written: {rel}")
     return 0

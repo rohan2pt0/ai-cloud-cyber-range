@@ -25472,7 +25472,22 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     window.gmMarkExample(blank);
     window.renderAll();
   };
-  if (!window.P && wiz.style.display !== "none") window.gmOneFact(false);
+  // The app shows its first page by itself, with an example home. Only when its main program did not run is nobody here to do that: then a form
+  // whose last button can never work is the worst thing to show (the public copy did, 2026-12-29 to 2027-01-02, thirty questions long).
+  window.gmNoStart = function () {
+    wiz.style.display = "block"; var b = body(); if (!b) return; b.textContent = "";
+    var t = document.createElement("p"), s = document.createElement("p"), go = btn("gmStartAgain", "Try again", "btn btn-p", function () {
+      go.disabled = true; go.textContent = "One moment";
+      var after = function () { location.reload(); }, sw = navigator.serviceWorker, fresh = [];   // only the saved copy of the program goes; nothing a person wrote is in it
+      if (sw && sw.getRegistrations) fresh.push(sw.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
+      if (window.caches) fresh.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }));
+      Promise.all(fresh).then(after, after);
+    });
+    t.style.cssText = "font-size:20px;font-weight:700;margin:24px 0 8px"; t.textContent = "SecuRAX could not start here";
+    s.style.cssText = "font-size:16px;line-height:1.5;margin:0 0 20px"; s.textContent = "The fault is ours, not yours. Anything you saved on this device is still here. Try again fetches a fresh copy of the app.";
+    b.appendChild(t); b.appendChild(s); b.appendChild(go);
+  };
+  if (!window.P && wiz.style.display !== "none") window.gmNoStart();
 })();
 /* ── Find work (owner 2026-12-25): from a resume to a signed offer, on this device ─────────────────────────────────────────
    One tab, one next step: say where you are now, bring your resume once, see the few open jobs that fit and why, copy each
