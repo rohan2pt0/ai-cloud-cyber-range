@@ -154,6 +154,7 @@
   "presence": {"from": "community", "uses": ["continuity"], "enterprise": "the same course for new joiners and officers, with the organisation's own dress, letters and hard moments; who practised is never reported"},
   "share-safely": {"from": "community", "uses": ["identity", "export"], "enterprise": "links by department with their own longest life, a required purpose, and a record of what was opened and when for the auditor"},
   "front-door": {"from": "community", "uses": ["identity", "audit"], "enterprise": "the same door for a team: the company's own sign-in beside passkeys, access by role, and the record of who opened what kept for the auditor"},
-  "theatre": {"from": "community", "uses": ["identity", "residency"], "enterprise": "an organisation's own training films and town halls: watched by people signed in with the company account, by team, with proof of who finished a required course and nothing sent to a video company"}
+  "theatre": {"from": "community", "uses": ["identity", "residency"], "enterprise": "an organisation's own training films and town halls: watched by people signed in with the company account, by team, with proof of who finished a required course and nothing sent to a video company"},
+  "giants": {"from": "community", "uses": ["export"], "enterprise": "the group view: each company answers the seven questions, the centre sees which step is weakest in each, and one failure is shared with all within a week"}
  }
 }

@@ -39,4 +39,19 @@
       + g[2].map(function (l) { return '<a class="gm-inl" href="' + l[1] + '"' + (/^https:/.test(l[1]) ? ' target="_blank" rel="noopener noreferrer"' : "") + ' style="display:inline-flex;align-items:center;min-height:44px;margin-inline-end:16px">' + l[0] + "</a>"; }).join("")
       + (g[4] || []).map(function (a) { return '<button type="button" class="btn-sm" data-gm="' + a[1] + '" style="min-height:44px">' + a[0] + "</button>"; }).join("") + "</details>";
   };
+  /* ── What the largest companies learned, for the one layer a person is on (owner 2027-01-02). Same words as governance/giants-stack.json; test_giants_stack.py holds them equal. */
+  var GIANT = {
+    "L0": ["One door without a second lock let strangers in. Close the small, known gap first.", "Could someone open your email with only a password?", "Turn on a second step for your email today."],
+    "L1": ["One half-broken part kept its spare from starting, and millions of payments failed. A spare counts only after it has been tried.", "If you could not work for a month, what would pay the bills?", "Name one thing your family leans on, and try its spare once."],
+    "L2": ["One faulty file went to everyone at once. Go in small steps, and say the truth early.", "Which bill or saving still waits for you to remember it?", "Let one bill pay itself, and look at the true total once a month."],
+    "L3": ["Sales targets led to two million false accounts. Grow what is real, not what is counted.", "Is your number going up because life is better, or only because you count it?", "Keep one measure that matters to you, and drop one that does not."],
+    "L4": ["Saying no too early lost the first iPhone chip. Keep small bets open, and listen before you change what people love.", "What have you said no to only because it is new?", "Give one new idea two hours, with a date to stop or go on."],
+    "legacy": ["When people were poisoned, one company pulled every bottle. People remember what you did when it cost you.", "Would your family find what they need without you?", "Write one page: where things are and whom to call. Tell one person."],
+    "all": ["Some break their own systems on purpose, and write down each cause without blame.", "What did the last bad week teach you?", "Write one line: what happened, and one thing you changed."]
+  };
+  root.SXGiant = function (id) {
+    var g = GIANT[id];
+    return g ? '<details class="gm-how"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">What big companies learned the hard way</summary>'
+      + '<p style="margin:0 0 8px">' + g[0] + '</p><p style="margin:0 0 8px"><b>Ask yourself:</b> ' + g[1] + '</p><p style="margin:0 0 8px"><b>Then:</b> ' + g[2] + "</p></details>" : "";
+  };
 })(window);

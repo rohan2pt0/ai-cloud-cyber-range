@@ -1,0 +1,43 @@
+{
+  "about": "The official feeds read each day for news of the 100 largest companies and for where the trade is moving. Titles and links only. 'role' failure: a regulator's feed, kept only when a title names one of the 100. 'role' practice: an engineering feed, kept only when a title is about a topic below. Left out on 2027-01-02: FTC and CSB (no feed answered), SEC filings and the US consumer bureau (refused).",
+  "feeds": [
+    {"id": "sec", "regulator": "US SEC", "role": "failure", "url": "https://www.sec.gov/news/pressreleases.rss", "link_hosts": ["sec.gov"]},
+    {"id": "doj", "regulator": "US Justice Department", "role": "failure", "url": "https://www.justice.gov/news/rss?type=press_release", "link_hosts": ["justice.gov"]},
+    {"id": "fda-recalls", "regulator": "US FDA", "role": "failure", "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml", "link_hosts": ["fda.gov"]},
+    {"id": "eu-commission", "regulator": "European Commission", "role": "failure", "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=en", "link_hosts": ["ec.europa.eu"]},
+    {"id": "cisa", "regulator": "US CISA", "role": "practice", "url": "https://www.cisa.gov/news.xml", "link_hosts": ["cisa.gov"]},
+    {"id": "meta-eng", "regulator": "Meta", "role": "practice", "url": "https://engineering.fb.com/feed/", "link_hosts": ["engineering.fb.com"]},
+    {"id": "google", "regulator": "Google", "role": "practice", "url": "https://blog.google/rss/", "link_hosts": ["blog.google"]},
+    {"id": "aws-arch", "regulator": "Amazon", "role": "practice", "url": "https://aws.amazon.com/blogs/architecture/feed/", "link_hosts": ["aws.amazon.com"]},
+    {"id": "microsoft-sec", "regulator": "Microsoft", "role": "practice", "url": "https://www.microsoft.com/en-us/security/blog/feed/", "link_hosts": ["microsoft.com"]},
+    {"id": "nvidia", "regulator": "NVIDIA", "role": "practice", "url": "https://blogs.nvidia.com/feed/", "link_hosts": ["blogs.nvidia.com"]},
+    {"id": "cloudflare", "regulator": "Cloudflare", "role": "practice", "url": "https://blog.cloudflare.com/rss/", "link_hosts": ["blog.cloudflare.com"]},
+    {"id": "crowdstrike", "regulator": "CrowdStrike", "role": "practice", "url": "https://www.crowdstrike.com/en-us/blog/feed/", "link_hosts": ["crowdstrike.com"]},
+    {"id": "apple-ml", "regulator": "Apple", "role": "practice", "url": "https://machinelearning.apple.com/rss.xml", "link_hosts": ["machinelearning.apple.com"]}
+  ],
+  "names": {
+    "Visa": "Visa Inc", "Arm": "Arm Holdings|Arm Ltd", "Meta": "Meta Platforms|Facebook|Instagram|Meta['’]s", "Shell": "Shell (?:plc|Oil|USA)", "Alphabet": "Alphabet|Google", "Linde": "Linde (?:plc|Inc)",
+    "Intel": "Intel Corp(?:oration)?|Intel['’]s", "Oracle": "Oracle (?:Corp|America)", "Amazon": "Amazon(?! (?:rainforest|River|basin|Conservation))", "Apple": "Apple(?! (?i:juice|cider|pie|sauce|butter|valley|slices|chips))",
+    "Disney": "Disney", "Merck": "Merck", "Gilead": "Gilead Sciences", "IHC": "International Holding Company", "Micron": "Micron Technology", "Anthropic": "Anthropic"
+  },
+  "kinds": {
+    "door": "breach|hack|intrusion|ransomware|stolen (?:key|credential)|vulnerabilit",
+    "data": "privacy|personal data|children['’]s data|location data|GDPR",
+    "rushed": "recall|defect|undeclared|contaminat",
+    "danger": "explosion|safety|injur|death|spill|fire",
+    "onepart": "supplier|supply chain|shortage",
+    "unchecked": "brib|insider|embezzl|launder|kickback|controls|sanction|export",
+    "squeeze": "antitrust|monopol|cartel|dominan|price[- ]fixing|digital markets act|junk fee",
+    "rights": "trade secret|copyright|patent|infring",
+    "truth": "mislead|misled|false|fraud|disclos|accounting|deceptive|charges|settle"
+  },
+  "topics": {
+    "agents": {"say": "AI helpers that act, and attacks that use them", "match": "\\bagents?\\b|agentic", "step": "protect", "held": ["governance/threat-models.json"]},
+    "quantum": {"say": "Locks that hold against quantum computers", "match": "quantum", "step": "protect", "held": ["guiding-map/keysafe/keysafe.js"]},
+    "sign-in": {"say": "Sign-in without passwords", "match": "passkey|passwordless|phishing|identity|credential|zero trust", "step": "protect", "held": ["governance/identity.json"]},
+    "privacy": {"say": "Keeping people's data private", "match": "privacy|anonymi[sz]|confidential comput", "step": "protect", "held": ["governance/threat-models.json"]},
+    "suppliers": {"say": "Trouble that comes in through a supplier", "match": "supply[- ]chain|third[- ]party|open[- ]source (?:package|attack)|\\bnpm\\b", "step": "floor", "held": ["lifecycle/vet.py"]},
+    "outage": {"say": "Outages, and standing up again", "match": "outage|post-?mortem|resilien|disaster|failover|recovery", "step": "floor", "held": ["governance/resilience.py"]},
+    "small-models": {"say": "AI that runs on your own machine", "match": "on-device|edge ai|small language model|open[- ]weight|open models|local ai", "step": "reach", "held": ["lifecycle/route.py"]}
+  }
+}

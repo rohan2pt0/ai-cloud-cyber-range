@@ -12,7 +12,7 @@ the lessons into the estate, not only into a document.
 (section 4). It found a real case on its first run: the site promised "Your private superintelligence", a claim nothing in the
 code proves. That is Builder.ai's failure in miniature, and the copy was changed the same day.
 
-Facts are from public reporting read on 2026-10-22 (section 9). Where sources disagree, or a fact is secondary reporting, it says
+Facts are from public reporting read on 2026-10-22 (section 10). Where sources disagree, or a fact is secondary reporting, it says
 so.
 
 ## 1. What took them to the top
@@ -287,7 +287,27 @@ The first four kinds are 65 of 96. Break-ins are 6. The largest firms were hurt 
 | 99 | MediaTek | [Gives small makers a ready design to start from](https://en.wikipedia.org/wiki/MediaTek) ✓ | [Accused of making phones look faster in tests; it disagreed](https://en.wikipedia.org/wiki/MediaTek) ✓ |
 | 100 | China Merchants Bank | [Service for ordinary savers first](https://en.wikipedia.org/wiki/China_Merchants_Bank) | [A former president convicted of bribes](https://www.chinadaily.com.cn/a/202402/05/WS65c0e330a3104efcbdae9cdc.html) ✓ |
 
-## 9. Sources
+## 9. As one stack: the order a life is built (2027-01-02)
+
+The lessons above stand in the same order as the Stack in the Life OS. A step counts only on the ones below it, so when two pieces of work compete, the lower step goes first. The words live in `governance/giants-stack.json`; the order is our judgment.
+
+| Step | What it learned from | You and your family | A team | A group of companies |
+|---|---|---|---|---|
+| 1. Protect | UnitedHealth, Home Depot, Chevron | Turn on a second step for your email today. | List every way in, and close one this week. | Ask each company for its list of ways in, suppliers included, and name an owner for each. |
+| 2. Build the floor | Visa, JPMorgan Chase, Abbott | Name one thing your family leans on, and try its spare once. | Switch to the spare for an hour, on a quiet day. | Have a second person look at the largest trusted role, and run one stop drill across companies. |
+| 3. Keep it steady and true | Toyota, CrowdStrike, Apple | Let one bill pay itself, and look at the true total once a month. | Send the next change to a few first, and wait a day. | Put the worst number first in the next board paper. |
+| 4. Grow | Wells Fargo, Amazon, Alibaba | Keep one measure that matters to you, and drop one that does not. | Try to cancel your own product, and mend what made it hard. | Pair each sales target with one measure of what the customer gained. |
+| 5. Reach further | Intel, Netflix, Coca-Cola | Give one new idea two hours, with a date to stop or go on. | Ask five customers before you change what they like, and write down whose work you build on. | Give it its own money and people, away from the one it may replace. |
+| 6. Leave something good | Johnson & Johnson, Gilead, SK Hynix | Write one page: where things are and whom to call. Tell one person. | Write down how they would take everything with them, and try it once. | Agree the answer, and who may say stop, before the day comes. |
+| 7. Grow stronger from shocks | Netflix, Alphabet, Meta | Write one line: what happened, and one thing you changed. | Run one small drill this month, and mend what it shows. | Share each cause, without names, with every company within a week. |
+
+**Where you meet it.** Your step is in the Stack, under the layer you are on. The group's questions are in the board pack. A builder gets the lesson that fits the work in the brief. `./securax giants` prints all of it.
+
+**How a trend is not missed.** Each day `giants watch` reads 13 official feeds: four of regulators (kept when a title names one of the 100) and nine of CISA and engineering teams (kept when the title is about a topic we follow). A topic is a trend when three different sources write about it within 30 days. At most one message goes out in seven days. Code counts; a person decides; nothing changes by itself.
+
+**What it cannot see.** Only titles are read, and mostly American and European sources in English. The US consumer bureau and SEC filings refuse a program, and the FTC and the chemical safety board had no working feed on 2 January 2027. A company named only inside a text is missed.
+
+## 10. Sources
 
 Read on 2026-10-22. Most are news and secondary reporting; the RBI and US Department of Justice releases are primary.
 - NVIDIA and CUDA: [Motley Fool](https://www.fool.com/terms/c/cuda-programming/), [btw.media](https://btw.media/en/jensen-huangs-long-cuda-bet-turned-the-gpu-into-a-computing-platform)

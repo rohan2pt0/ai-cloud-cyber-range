@@ -1257,6 +1257,11 @@ EOF2
     #   ./securax residency status|enable --jurisdiction IN|disable|check|region CLOUD REGION|attest CLOUD --ref REF
     shift; exec python3 "$ROOT/governance/residency.py" "$@"
     ;;
+  giants)
+    # what the 100 largest companies teach, in order (protect first), and a daily quiet watch of official feeds
+    #   ./securax giants [--level team|group] | for "TASK" | watch [--send] | trends [--days N]
+    shift; exec python3 "$ROOT/governance/giants.py" "$@"
+    ;;
   regwatch)
     # Regulator watch: new RBI/SEBI circulars, directions and press releases from their RSS feeds (titles + links only).
     #   ./securax regwatch fetch [--notify]|list [--days N]|digest [--month YYYY-MM] [--send]|sources
@@ -2845,6 +2850,7 @@ REGULATORY & EVIDENCE (any regulator: RBI, SEBI, CERT-In, IRDAI, DPDP, others as
   risks ...      risk register + treatment plans (V/T/R), linked to controls; overdue treatments; CII self-check
   finish         what is left to set up, with the steps (also on the Command Center)
   postmortem ... blameless postmortem after an outage; tracks the fix-it actions to done
+  giants ...     what the 100 largest companies teach you, a team or a group; 'giants trends' shows what is new
   regwatch ...   new RBI/SEBI circulars: fetch, list, monthly digest (titles + links only)
   news           the few stories that matter today, told on your TV each morning (news why: how they were chosen)
   intel threats  red-team your life from the news: live threats (honeytrap, digital arrest, cloned voice...) with drills

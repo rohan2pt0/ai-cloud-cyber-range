@@ -105,6 +105,7 @@
     "once": true,
     "kind": "guard"
   },
+  {"id": "giants-watch", "cron": "20 9 * * *", "command": ["./securax", "giants", "watch", "--send"], "description": "Daily 9:20am: read 13 official feeds for the 100 largest companies and for new trends, silently, into vault/giants-watch.json. At most one message in seven days, three lines, and only when there is news.", "enabled": true, "once": true, "kind": "guard"},
   {
     "id": "regwatch-digest",
     "cron": "50 8 1 * *",

@@ -34,6 +34,7 @@
     "presence": "none: what a person practises about themselves is private",
     "share-safely": "none: what you shared and whether it was opened is private",
     "front-door": "none: who opened your door and when is private, and a device in a room must not show it",
+    "giants": "none: the lessons are in the app itself, and the news goes to the owner only",
     "theatre": "none: what a person watches or hears is private, and no paired device needs it",
     "translation-engine": "none: it works on a file at the desk and has no state for a device to read"
   }

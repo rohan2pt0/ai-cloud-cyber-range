@@ -1511,6 +1511,22 @@ window.SECURAX_FEATURES = {
    "shows": "at your own front door: Scan papers and PDF tools have Share safely; the page lists what is out now",
    "light": "amber",
    "guide": "https://securax.pages.dev/docs/securax/140-YOUR-OWN-FRONT-DOOR/"
+  },
+  {
+   "id": "giants",
+   "group": "Comply and govern",
+   "icon": "book",
+   "name": "Lessons of the 100 largest companies, in the order a life is built",
+   "what": "Seven steps, protection first: what large companies learned the hard way, with one question and one small action for a person, a team or a group of companies. Official feeds are read every day, so a new trend is noticed.",
+   "cmd": "./securax giants",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2027-01-02",
+   "outcome": "You avoid a costly mistake another company already paid for, and hear of a change in the trade while there is time to act.",
+   "shows": "in the Life OS Stack under the layer you are on, in the board pack, and at most one message a week",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/108-HOW-GIANTS-ROSE-AND-FELL/"
   }
  ]
 };
