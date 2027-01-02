@@ -72,19 +72,26 @@ def again(job: str) -> tuple[int, str]:
     return code, out
 
 
+def version() -> str:
+    """The version now installed, or nothing when it cannot be read."""
+    import recovery
+    rc, head = recovery.git("rev-parse", "HEAD")
+    return "" if rc else head
+
+
 def may(job: str) -> bool:
     """Only a check may be run again: a reminder run twice is two messages."""
     return job not in NEVER_AGAIN and not job.startswith("autopilot-") and autopilot._kinds().get(job) == "guard"
 
 
-def run(now: float | None = None, history: dict | None = None, act=None, rerun=again, allowed=may, say=print, crisis=crisis_open) -> dict:
+def run(now: float | None = None, history: dict | None = None, act=None, rerun=again, allowed=may, say=print, crisis=crisis_open, head=version) -> dict:
     now, t, p = now or time.time(), table(), seen_path()
     seen = autopilot._load(p, {})
     history = autopilot._load(autopilot.HISTORY, {}) if history is None else history
     act = act or (lambda cmd: autopilot.securax(*cmd, timeout=600)[0])
     did = {"tried": [], "healed": [], "held": []}
     stamp = time.strftime("%Y-%m-%dT%H:%M", time.localtime(now))
-    resting = off_path().exists() or crisis()
+    resting, here = off_path().exists() or crisis(), head()
     for job, rec in sorted(seen.items()):
         runs = history.get(job) or []
         if not rec.get("open"):
@@ -105,7 +112,16 @@ def run(now: float | None = None, history: dict | None = None, act=None, rerun=a
         due = len(tries) < len(waits) and (not tries or autopilot._age_days(tries[-1]["t"], now) * 24 >= waits[len(tries)])
         if c.get("again") and len(tries) >= len(waits):
             rec["why"] = "ours"                                          # asked three times over more than a day: no longer a passing cloud
-        if c.get("again") and due and not resting and not did["tried"] and allowed(job):
+        newer = bool(here) and rec.setdefault("version", here) != here    # an update came: what needed a change is asked once more
+        if rec["why"] == "ours" and newer and not resting and not did["tried"] and allowed(job):
+            rec["version"] = here
+            code, _ = rerun(job)
+            tries.append({"t": stamp, "reflex": "after-update", "did": None, "rc": None, "ok": code == 0})
+            did["tried"].append(job)
+            if code == 0:
+                rec.update(open=False, closed=stamp, healed="by a change")
+                did["healed"].append(job)
+        elif c.get("again") and due and not resting and not did["tried"] and allowed(job):
             if c["do"] and tuple(c["do"]) not in ALLOWED:
                 raise ValueError(f"{c['id']}: this command is not allowed to run by itself")
             first = act(c["do"]) if c["do"] else None

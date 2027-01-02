@@ -198,7 +198,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Read {len(cfg['feeds']) - len(errors)} of {len(cfg['feeds'])} feeds, {len(new)} new." + (f" {said}" if said else ""))
     for e in errors:
         print(f"  could not read {e}", file=sys.stderr)
-    return 1 if len(errors) * 2 > len(cfg["feeds"]) else 0
+    silent = regwatch.gone_quiet(cfg, state)
+    regwatch.save_state(state, STATE)
+    if silent:                                                            # one bad morning is weather; three days is a source we no longer hear
+        print(f"no answer for three days or more from: {', '.join(silent)}. Find another official address in governance/giants-feeds.json")
+    return 1 if silent or len(errors) * 2 > len(cfg["feeds"]) else 0
 
 
 if __name__ == "__main__":

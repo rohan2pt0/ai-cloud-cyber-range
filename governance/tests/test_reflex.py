@@ -167,3 +167,30 @@ def test_it_runs_each_hour_after_the_learning():
     j = {x["id"]: x for x in json.loads((ROOT / "routines/jobs.json").read_text("utf-8"))}
     assert j["reflex"]["enabled"] and j["reflex"]["command"] == ["./securax", "reflex", "run"]
     assert int(j["reflex"]["cron"].split()[0]) > int(j["autopilot-learn"]["cron"].split()[0])
+
+
+def test_what_needed_a_change_is_asked_again_once_when_an_update_comes(home):
+    h = {"rollback-check": [{"t": at(0), "code": 1, "tail": "its data backup is gone"}]}
+    learn(h, 0)
+    runs = []
+
+    def go_at(d, head, code):
+        def rerun(job):
+            runs.append(d)
+            h[job].append({"t": at(d), "code": code})
+            return code, ""
+        return rx.run(now=T0 + d * DAY, history=h, act=lambda c: 0, rerun=rerun, say=lambda *_: None, crisis=lambda: False, head=lambda: head)
+    for d, head, code in ((0.1, "a", 1), (0.2, "a", 1), (0.3, "b", 1), (0.4, "b", 1), (0.5, "", 1), (0.6, "c", 0)):
+        go_at(d, head, code)
+    assert runs == [0.3, 0.6] and not rec("rollback-check")["open"] and rec("rollback-check")["healed"] == "by a change"
+
+
+def test_a_source_of_the_daily_watch_that_stays_silent_is_said(tmp_path, monkeypatch, capsys):
+    import giants
+    monkeypatch.setattr(giants, "STATE", tmp_path / "w.json")
+    monkeypatch.setattr(giants, "fetch", lambda cfg, state: ([], []))
+    ids = [f["id"] for f in giants.load(giants.FEEDS)["feeds"]]
+    for quiet, code in (("2027-01-09", 0), ("2027-01-02", 1)):
+        regwatch.save_state({"last_fetch": "2027-01-10", "last_ok": {i: "2027-01-10" for i in ids} | {"fda-recalls": quiet}}, tmp_path / "w.json")
+        assert giants.main(["watch"]) == code
+    assert "fda-recalls" in capsys.readouterr().out
