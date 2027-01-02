@@ -1,1 +1,1 @@
-**/grill-me: questions before building.** Type it in a Claude chat with an idea: it asks a few plain questions at a time, each with a recommended answer, pushes back, and builds nothing until you say yes.
+**/grill-me: one feature at a time.** Type it in a Claude chat with an idea: it asks a few plain questions, writes the project page and small stories, builds one, and waits while you use it. `/grill-me check me` then checks you understand it before the next story may start (`lifecycle/stories.py` holds it).
