@@ -1,0 +1,1519 @@
+{
+ "about": "Each of the 100 largest listed companies on a list shared by the owner on 2 January 2027: one way of working and one costly failure. confirmed is true only when the sentence behind it was read in the source, or in a search excerpt of it where the page would not open (2027-01-02); the rest is common knowledge not proven here and is never counted. Many sources are encyclopedia pages; a claim that was settled and not proven says accused or sued. The choice of one failure for each company, and its kind, is a judgment.",
+ "read_on": "2027-01-02",
+ "kinds": {
+  "truth": "Hid the truth or promised too much",
+  "unchecked": "Nobody checked a trusted insider",
+  "squeeze": "Squeezed or trapped the customer",
+  "onepart": "Leaned on one part or one supplier",
+  "door": "Left a door open to a break-in",
+  "data": "Used people's data against their wish",
+  "rushed": "Let out something not ready",
+  "danger": "Left a known danger",
+  "deaf": "Did not hear customers or the times",
+  "rights": "Took others' work",
+  "none": "None found"
+ },
+ "companies": [
+  {
+   "rank": 1,
+   "name": "Apple",
+   "do": {
+    "say": "Experts lead experts in each craft",
+    "source": "https://hbr.org/2020/11/how-apple-is-organized-for-innovation",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Slowed older iPhones without saying so; paid up to $500 million",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/Batterygate",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 2,
+   "name": "Alphabet",
+   "do": {
+    "say": "Written causes after every failure, without blame",
+    "source": "https://sre.google/sre-book/postmortem-culture/",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Paid to be the default search; a judge ruled it an illegal monopoly",
+    "kind": "squeeze",
+    "source": "https://en.wikipedia.org/wiki/United_States_v._Google_LLC_(2020)",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 3,
+   "name": "Microsoft",
+   "do": {
+    "say": "Security on by default, for everyone",
+    "source": "https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A stolen signing key opened government mail",
+    "kind": "door",
+    "source": "https://www.microsoft.com/en-us/msrc/blog/2023/09/results-of-major-technical-investigations-for-storm-0558-key-acquisition",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 4,
+   "name": "NVIDIA",
+   "do": {
+    "say": "Gave developers a free platform years before it paid",
+    "source": "https://en.wikipedia.org/wiki/CUDA",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Fined for not telling investors how much crypto mining drove sales",
+    "kind": "truth",
+    "source": "https://www.sec.gov/newsroom/press-releases/2022-79",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 5,
+   "name": "Amazon",
+   "do": {
+    "say": "Fast where it can be undone, slow where it cannot",
+    "source": "https://www.sec.gov/Archives/edgar/data/1018724/000119312516530910/d168744dex991.htm",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Accused of making Prime hard to leave; paid $2.5 billion",
+    "kind": "squeeze",
+    "source": "https://www.ftc.gov/news-events/news/press-releases/2025/09/ftc-secures-historic-25-billion-settlement-against-amazon",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 6,
+   "name": "SpaceX",
+   "do": {
+    "say": "Build, fly, break, mend, fly again",
+    "source": "https://en.wikipedia.org/wiki/SpaceX_Starship",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A strut from a supplier failed and a rocket was lost",
+    "kind": "onepart",
+    "source": "https://en.wikipedia.org/wiki/SpaceX_CRS-7",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 7,
+   "name": "Anthropic",
+   "do": {
+    "say": "Start simple; add parts only when needed",
+    "source": "https://www.anthropic.com/engineering/building-effective-agents",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Sued over pirated books; agreed to pay $1.5 billion",
+    "kind": "rights",
+    "source": "https://en.wikipedia.org/wiki/Bartz_v._Anthropic",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 8,
+   "name": "Broadcom",
+   "do": {
+    "say": "Buys leaders in a niche and keeps the few best products",
+    "source": "https://en.wikipedia.org/wiki/Broadcom",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Accused of forcing exclusive deals; ordered to stop",
+    "kind": "squeeze",
+    "source": "https://www.ftc.gov/news-events/news/press-releases/2021/11/ftc-approves-final-order-requiring-semiconductor-supplier-broadcom-cease-its-anticompetitive-conduct",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 9,
+   "name": "Meta",
+   "do": {
+    "say": "Trains for disaster and says openly what failed",
+    "source": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Let an app take people's data; $5 billion penalty",
+    "kind": "data",
+    "source": "https://www.ftc.gov/news-events/news/press-releases/2019/07/ftc-imposes-5-billion-penalty-sweeping-new-privacy-restrictions-facebook",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 10,
+   "name": "TSMC",
+   "do": {
+    "say": "Never competes with its customers",
+    "source": "https://www.tsmc.com/english/aboutTSMC/values",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A virus came in on a new tool and stopped factories",
+    "kind": "door",
+    "source": "https://pr.tsmc.com/english/news/1969",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 11,
+   "name": "Saudi Aramco",
+   "do": {
+    "say": "Split one job over several centres so one can fail",
+    "source": "https://en.wikipedia.org/wiki/Saudi_Aramco",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A virus wiped tens of thousands of its computers",
+    "kind": "door",
+    "source": "https://en.wikipedia.org/wiki/Shamoon",
+    "confirmed": false
+   }
+  },
+  {
+   "rank": 12,
+   "name": "Tesla",
+   "do": {
+    "say": "Improves the car after it is sold",
+    "source": "https://en.wikipedia.org/wiki/Tesla,_Inc.",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Over two million cars recalled: too little check that the driver was watching",
+    "kind": "rushed",
+    "source": "https://www.npr.org/2023/12/13/1219008292/tesla-recall-2-million-autopilot",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 13,
+   "name": "Berkshire Hathaway",
+   "do": {
+    "say": "Managers run their own firms; the centre asks for two things",
+    "source": "https://www.gsb.stanford.edu/faculty-research/case-studies/management-berkshire-hathaway",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A senior manager bought shares in a firm before pitching it to the owner",
+    "kind": "unchecked",
+    "source": "https://en.wikipedia.org/wiki/David_L._Sokol",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 14,
+   "name": "Eli Lilly",
+   "do": {
+    "say": "Puts a quarter of sales into research",
+    "source": "https://en.wikipedia.org/wiki/Eli_Lilly_and_Company",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Accused of selling a drug for uses never approved; $1.4 billion",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/Olanzapine",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 15,
+   "name": "Walmart",
+   "do": {
+    "say": "Shared sales data with suppliers to cut waste",
+    "source": "https://www.supermarketnews.com/retail-labor/data-collaboration",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Bribery controls missing; $282 million",
+    "kind": "unchecked",
+    "source": "https://www.sec.gov/newsroom/press-releases/2019-102",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 16,
+   "name": "Samsung",
+   "do": {
+    "say": "Puts rival teams on the same problem",
+    "source": "https://en.wikipedia.org/wiki/Samsung_Electronics",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Batteries caught fire twice; the phone was withdrawn",
+    "kind": "rushed",
+    "source": "https://en.wikipedia.org/wiki/Samsung_Galaxy_Note_7",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 17,
+   "name": "JPMorgan Chase",
+   "do": {
+    "say": "Keeps capital well above what it must",
+    "source": "https://en.wikipedia.org/wiki/JPMorgan_Chase",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "One desk lost $6.2 billion while its risk model was changed",
+    "kind": "unchecked",
+    "source": "https://en.wikipedia.org/wiki/2012_JPMorgan_Chase_trading_loss",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 18,
+   "name": "Visa",
+   "do": {
+    "say": "Stands in when a bank is silent",
+    "source": "https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.17301.html",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "One half-broken switch kept its spare from starting; 5.2 million payments failed",
+    "kind": "onepart",
+    "source": "https://www.computerweekly.com/news/252443325/Visa-reveals-rare-datacentre-switch-fault-as-root-cause-of-June-2018-outage",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 19,
+   "name": "Micron",
+   "do": {
+    "say": "Survived by cutting cost in every downturn",
+    "source": "https://en.wikipedia.org/wiki/Micron_Technology",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Took part in price fixing with rivals",
+    "kind": "squeeze",
+    "source": "https://en.wikipedia.org/wiki/DRAM_price_fixing_scandal",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 20,
+   "name": "AMD",
+   "do": {
+    "say": "Built big chips from small ones joined together",
+    "source": "https://en.wikipedia.org/wiki/Zen_(first_generation)",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Sued over how it described a chip, and settled",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/Bulldozer_(microarchitecture)",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 21,
+   "name": "ExxonMobil",
+   "do": {
+    "say": "One safety system for every site",
+    "source": "https://corporate.exxonmobil.com/who-we-are/technology-and-collaborations/energy-technologies/risk-management-and-safety/management-systems-standards-and-controls",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "An oil tanker ran aground with a tired, short crew",
+    "kind": "danger",
+    "source": "https://en.wikipedia.org/wiki/Exxon_Valdez_oil_spill",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 22,
+   "name": "Johnson & Johnson",
+   "do": {
+    "say": "Pulled every bottle when people were poisoned",
+    "source": "https://en.wikipedia.org/wiki/Chicago_Tylenol_murders",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Tens of thousands of claims over its talc",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/Johnson_&_Johnson",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 23,
+   "name": "SK Hynix",
+   "do": {
+    "say": "Built fast memory early and made it a shared standard",
+    "source": "https://en.wikipedia.org/wiki/High_Bandwidth_Memory",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A fire in one factory moved world prices",
+    "kind": "onepart",
+    "source": "https://www.computerworld.com/article/1393861/dram-prices-up-over-27-since-china-fab-fire.html",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 24,
+   "name": "Mastercard",
+   "do": {
+    "say": "Checks each payment in a blink",
+    "source": "https://en.wikipedia.org/wiki/Mastercard",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Fined €570 million in Europe for blocking cheaper card fees",
+    "kind": "squeeze",
+    "source": "https://en.wikipedia.org/wiki/Mastercard",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 25,
+   "name": "Cisco",
+   "do": {
+    "say": "Publishes its own faults on a fixed day",
+    "source": "https://sec.cloudapps.cisco.com/security/center/resources/security_vulnerability_policy.html",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Accused of selling cameras with known holes; $8.6 million",
+    "kind": "truth",
+    "source": "https://www.techtarget.com/searchunifiedcommunications/news/252467825/Cisco-security-flaw-leads-to-86M-payout-in-whistleblower-case",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 26,
+   "name": "ASML",
+   "do": {
+    "say": "Funded with its biggest customers",
+    "source": "https://en.wikipedia.org/wiki/ASML_Holding",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A worker was accused of taking its secrets",
+    "kind": "unchecked",
+    "source": "https://en.wikipedia.org/wiki/ASML_Holding",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 27,
+   "name": "AbbVie",
+   "do": {
+    "say": "Widened one good drug to many uses",
+    "source": "https://en.wikipedia.org/wiki/Adalimumab",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "165 patents on one medicine kept cheaper copies away",
+    "kind": "squeeze",
+    "source": "https://en.wikipedia.org/wiki/Adalimumab",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 28,
+   "name": "Palantir",
+   "do": {
+    "say": "Engineers sit with the customer",
+    "source": "https://en.wikipedia.org/wiki/Palantir_Technologies",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Criticised for whom its tools are used on",
+    "kind": "data",
+    "source": "https://en.wikipedia.org/wiki/Palantir_Technologies",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 29,
+   "name": "Costco",
+   "do": {
+    "say": "Thin margins, members who stay",
+    "source": "https://www.sec.gov/Archives/edgar/data/0000909832/000090983226000093/cost-20260830.htm",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Fined over berries that carried a virus",
+    "kind": "onepart",
+    "source": "https://en.wikipedia.org/wiki/Costco",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 30,
+   "name": "China Construction Bank",
+   "do": {
+    "say": "Lent for building under one rulebook",
+    "source": "https://en.wikipedia.org/wiki/China_Construction_Bank",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A former chairman jailed for bribes",
+    "kind": "unchecked",
+    "source": "https://www.chinadaily.com.cn/china/2006-11/03/content_724071.htm",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 31,
+   "name": "Palo Alto Networks",
+   "do": {
+    "say": "One platform in place of many tools",
+    "source": "https://en.wikipedia.org/wiki/Palo_Alto_Networks",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A hole in its own firewall was used to break in",
+    "kind": "door",
+    "source": "https://security.paloaltonetworks.com/CVE-2024-3400",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 32,
+   "name": "Chevron",
+   "do": {
+    "say": "Anyone may stop unsafe work",
+    "source": "https://www.chevron.com/-/media/shared-media/documents/OE-workforce-overview.pdf",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A pipe thinned by corrosion broke and the refinery burned",
+    "kind": "danger",
+    "source": "https://www.csb.gov/chevron-refinery-fire/",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 33,
+   "name": "Agricultural Bank of China",
+   "do": {
+    "say": "Served farmers when others left",
+    "source": "https://en.wikipedia.org/wiki/Agricultural_Bank_of_China",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Two vault managers stole millions",
+    "kind": "unchecked",
+    "source": "https://en.wikipedia.org/wiki/Agricultural_Bank_of_China_robbery",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 34,
+   "name": "Tencent",
+   "do": {
+    "say": "Let small teams compete; one made WeChat",
+    "source": "https://en.wikipedia.org/wiki/WeChat",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Children played so long that daily limits had to be set",
+    "kind": "squeeze",
+    "source": "https://www.engadget.com/tencent-limits-honor-of-kings-play-time-122045915.html",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 35,
+   "name": "Coca-Cola",
+   "do": {
+    "say": "Partners bottle; it keeps the recipe and brand",
+    "source": "https://en.wikipedia.org/wiki/The_Coca-Cola_Company",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Changed the taste without hearing loyal drinkers",
+    "kind": "deaf",
+    "source": "https://en.wikipedia.org/wiki/New_Coke",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 36,
+   "name": "Procter & Gamble",
+   "do": {
+    "say": "Took over a third of new products from outside ideas",
+    "source": "https://hbswk.hbs.edu/archive/5258.html",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Detergent pods looked like sweets",
+    "kind": "danger",
+    "source": "https://en.wikipedia.org/wiki/Consumption_of_Tide_Pods",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 37,
+   "name": "CXMT",
+   "do": {
+    "say": "Young firm that learned an old craft fast",
+    "source": "https://en.wikipedia.org/wiki/ChangXin_Memory_Technologies",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Linked to secrets stolen from a rival",
+    "kind": "rights",
+    "source": "https://en.wikipedia.org/wiki/ChangXin_Memory_Technologies",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 38,
+   "name": "Roche",
+   "do": {
+    "say": "Makes the test and the medicine",
+    "source": "https://en.wikipedia.org/wiki/Roche",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Held back full trial reports on a flu medicine for years",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/Oseltamivir",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 39,
+   "name": "ICBC",
+   "do": {
+    "say": "Built one central computer system early",
+    "source": "https://en.wikipedia.org/wiki/Industrial_and_Commercial_Bank_of_China",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A break-in by blackmailers at its US arm",
+    "kind": "door",
+    "source": "https://en.wikipedia.org/wiki/Industrial_and_Commercial_Bank_of_China",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 40,
+   "name": "GE Aerospace",
+   "do": {
+    "say": "Takes steps out of the work",
+    "source": "https://www.supplychaindive.com/news/ge-aerospace-trims-lead-times-by-60/826607",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Its old parent hid losses; $200 million",
+    "kind": "truth",
+    "source": "https://www.sec.gov/newsroom/press-releases/2020-312",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 41,
+   "name": "Oracle",
+   "do": {
+    "say": "Runs its own products on itself",
+    "source": "https://en.wikipedia.org/wiki/Oracle_Corporation",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Misled people about Java safety updates",
+    "kind": "truth",
+    "source": "https://www.ftc.gov/news-events/news/press-releases/2015/12/oracle-agrees-settle-ftc-charges-it-deceived-consumers-about-java-software-updates",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 42,
+   "name": "Merck",
+   "do": {
+    "say": "Gave a medicine away for as long as needed",
+    "source": "https://en.wikipedia.org/wiki/Mectizan_Donation_Program",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Withdrew a painkiller after heart harm; sold for years",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/Rofecoxib",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 43,
+   "name": "Bank of China",
+   "do": {
+    "say": "Oldest foreign-trade know-how kept in one house",
+    "source": "https://en.wikipedia.org/wiki/Bank_of_China",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Sold an oil product to 60,000 small savers who lost about $1.4 billion",
+    "kind": "squeeze",
+    "source": "https://www.caixinglobal.com/2020-12-05/bank-of-china-fined-77-million-after-crude-futures-carnage-101636213.html",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 44,
+   "name": "Bank of America",
+   "do": {
+    "say": "Help inside the app before the call",
+    "source": "https://en.wikipedia.org/wiki/Bank_of_America",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Paid $16.65 billion over risky home loans, many bought with other lenders",
+    "kind": "unchecked",
+    "source": "https://en.wikipedia.org/wiki/Bank_of_America",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 45,
+   "name": "Home Depot",
+   "do": {
+    "say": "Orange-apron staff who know the trade",
+    "source": "https://en.wikipedia.org/wiki/The_Home_Depot",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A supplier's password opened 56 million cards",
+    "kind": "door",
+    "source": "https://krebsonsecurity.com/2014/11/home-depot-hackers-stole-53m-email-addreses",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 46,
+   "name": "UnitedHealth",
+   "do": {
+    "say": "Uses health data to find care early",
+    "source": "https://en.wikipedia.org/wiki/UnitedHealth_Group",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "One server without a second sign-in step",
+    "kind": "door",
+    "source": "https://energycommerce.house.gov/posts/what-we-learned-change-healthcare-cyber-attack",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 47,
+   "name": "Intel",
+   "do": {
+    "say": "Goals with measured results for everyone",
+    "source": "https://en.wikipedia.org/wiki/Objectives_and_key_results",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Said no to the first iPhone chip",
+    "kind": "deaf",
+    "source": "https://www.engadget.com/2013-05-17-outgoing-intel-ceo-regrets-not-getting-intel-cpu-in-iphone.html",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 48,
+   "name": "Kweichow Moutai",
+   "do": {
+    "say": "Never hurries the product: a year and more",
+    "source": "https://en.wikipedia.org/wiki/Moutai",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A former chairman jailed for life for bribes",
+    "kind": "unchecked",
+    "source": "https://www.caixinglobal.com/2021-09-24/former-moutai-chief-gets-life-in-prison-for-taking-bribes-101776841.html",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 49,
+   "name": "Arista",
+   "do": {
+    "say": "One software image on every device",
+    "source": "https://en.wikipedia.org/wiki/Arista_Networks",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Paid a rival $400 million after a copying dispute",
+    "kind": "rights",
+    "source": "https://en.wikipedia.org/wiki/Arista_Networks",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 50,
+   "name": "Philip Morris",
+   "do": {
+    "say": "Moved buyers from its own best seller to a newer product",
+    "source": "https://en.wikipedia.org/wiki/IQOS",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A judge found its US sister firm and others had deceived the public for 50 years",
+    "kind": "truth",
+    "source": "https://www.scotusblog.com/2006/08/judge-tobacco-industry-violated-rico",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 51,
+   "name": "Novartis",
+   "do": {
+    "say": "Half the work is stopping early",
+    "source": "https://en.wikipedia.org/wiki/Novartis",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Told the regulator late that data had been manipulated",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/Onasemnogene_abeparvovec",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 52,
+   "name": "RTX",
+   "do": {
+    "say": "Tests engines far past their normal life",
+    "source": "https://en.wikipedia.org/wiki/Pratt_&_Whitney_PW1000G",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Impure metal powder in engines grounded many aircraft",
+    "kind": "onepart",
+    "source": "https://en.wikipedia.org/wiki/Pratt_&_Whitney_PW1000G",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 53,
+   "name": "Shell",
+   "do": {
+    "say": "Plans with several futures, not one",
+    "source": "https://en.wikipedia.org/wiki/Scenario_planning",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Overstated its oil reserves; $120 million",
+    "kind": "truth",
+    "source": "https://www.sec.gov/news/press/2004-116.htm",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 54,
+   "name": "CrowdStrike",
+   "do": {
+    "say": "Published the full cause within weeks",
+    "source": "https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "One faulty file to everyone at once",
+    "kind": "rushed",
+    "source": "https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 55,
+   "name": "AstraZeneca",
+   "do": {
+    "say": "Five questions; stop weak projects early",
+    "source": "https://www.nature.com/articles/nrd.2017.244.pdf",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A measuring error gave some trial volunteers half a dose",
+    "kind": "rushed",
+    "source": "https://www.bmj.com/content/371/bmj.m4564.short",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 56,
+   "name": "Thermo Fisher",
+   "do": {
+    "say": "One improvement system in every bought firm",
+    "source": "https://en.wikipedia.org/wiki/Thermo_Fisher_Scientific",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Criticised after police used its DNA kits on a minority",
+    "kind": "data",
+    "source": "https://en.wikipedia.org/wiki/Thermo_Fisher_Scientific",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 57,
+   "name": "IBM",
+   "do": {
+    "say": "Kept whole and sold answers, not boxes",
+    "source": "https://en.wikipedia.org/wiki/Louis_V._Gerstner_Jr.",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Sold cancer advice by AI that did not deliver",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/IBM_Watson",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 58,
+   "name": "HSBC",
+   "do": {
+    "say": "Spread over many countries",
+    "source": "https://en.wikipedia.org/wiki/HSBC",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Laundered drug money; $1.9 billion",
+    "kind": "unchecked",
+    "source": "https://en.wikipedia.org/wiki/HSBC",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 59,
+   "name": "Caterpillar",
+   "do": {
+    "say": "98% of parts orders filled within a day, by its own count",
+    "source": "https://www.cat.com/en_US/by-industry/industrial-power/parts.html",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Bought a firm with false books; lost $580 million",
+    "kind": "unchecked",
+    "source": "https://www.worldcoal.com/mining/18012013/caterpillar_takes_-580_million_dollar_write_down_on_siwei_acquisition-171",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 60,
+   "name": "Toyota",
+   "do": {
+    "say": "Stop at the first fault",
+    "source": "https://global.toyota/en/company/vision-and-philosophy/production-system/",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Admitted misleading people about a safety fault; $1.2 billion",
+    "kind": "truth",
+    "source": "https://www.justice.gov/opa/pr/2014/March/14-ag-286.html",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 61,
+   "name": "Texas Instruments",
+   "do": {
+    "say": "Makes its own long-lived simple parts",
+    "source": "https://en.wikipedia.org/wiki/Texas_Instruments",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Lost a price war in home computers",
+    "kind": "deaf",
+    "source": "https://en.wikipedia.org/wiki/Texas_Instruments_TI-99/4A",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 62,
+   "name": "Nestlé",
+   "do": {
+    "say": "Makes products to local taste",
+    "source": "https://en.wikipedia.org/wiki/Nestl%C3%A9",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Boycotted for how it sold baby milk in poor countries",
+    "kind": "squeeze",
+    "source": "https://en.wikipedia.org/wiki/1977_Nestl%C3%A9_boycott",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 63,
+   "name": "L'Oréal",
+   "do": {
+    "say": "Many brands, one lab",
+    "source": "https://en.wikipedia.org/wiki/L'Or%C3%A9al",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Accused of skin claims it could not prove; settled",
+    "kind": "truth",
+    "source": "https://www.ftc.gov/news-events/news/press-releases/2014/06",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 64,
+   "name": "Morgan Stanley",
+   "do": {
+    "say": "Moved to steady fees after the crash",
+    "source": "https://en.wikipedia.org/wiki/Morgan_Stanley",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Old disks with customers' data were sold on; $35 million",
+    "kind": "data",
+    "source": "https://www.sec.gov/newsroom/press-releases/2022-168",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 65,
+   "name": "Amgen",
+   "do": {
+    "say": "Chose targets by human genes",
+    "source": "https://en.wikipedia.org/wiki/Amgen",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Pleaded guilty over how it sold a drug; $762 million",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/Amgen",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 66,
+   "name": "Netflix",
+   "do": {
+    "say": "Breaks its own systems on purpose",
+    "source": "https://en.wikipedia.org/wiki/Chaos_engineering",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Split and renamed its service, then took it back within weeks",
+    "kind": "deaf",
+    "source": "https://en.wikipedia.org/wiki/Qwikster",
+    "confirmed": false
+   }
+  },
+  {
+   "rank": 67,
+   "name": "Royal Bank of Canada",
+   "do": {
+    "say": "Diverse earnings, steady for decades",
+    "source": "https://en.wikipedia.org/wiki/Royal_Bank_of_Canada",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Criticised for replacing staff with outside workers",
+    "kind": "squeeze",
+    "source": "https://en.wikipedia.org/wiki/Royal_Bank_of_Canada",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 68,
+   "name": "SAP",
+   "do": {
+    "say": "One set of books for the whole firm",
+    "source": "https://en.wikipedia.org/wiki/SAP",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Bribes in several countries; over $220 million",
+    "kind": "unchecked",
+    "source": "https://www.justice.gov/opa/pr/sap-pay-over-220m-resolve-foreign-bribery-investigations",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 69,
+   "name": "PetroChina",
+   "do": {
+    "say": "Long supply lines from many countries",
+    "source": "https://en.wikipedia.org/wiki/PetroChina",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A safety valve was taken off; a gas well blew and killed 243",
+    "kind": "danger",
+    "source": "https://www.aljazeera.com/news/2003/12/25/deadly-gas-explosion-in-china",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 70,
+   "name": "Wells Fargo",
+   "do": {
+    "say": "Many small homes' loans, known well",
+    "source": "https://en.wikipedia.org/wiki/Wells_Fargo",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Sales targets led to two million false accounts",
+    "kind": "squeeze",
+    "source": "https://www.consumerfinance.gov/about-us/newsroom/consumer-financial-protection-bureau-fines-wells-fargo-100-million-widespread-illegal-practice-secretly-opening-unauthorized-accounts/",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 71,
+   "name": "Linde",
+   "do": {
+    "say": "Builds the plant at the customer's gate",
+    "source": "https://en.wikipedia.org/wiki/Linde_plc",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A giant job in one country; about $1.15 billion frozen when politics changed",
+    "kind": "onepart",
+    "source": "https://www.insurancejournal.com/news/international/2024/08/14/788410.htm",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 72,
+   "name": "Goldman Sachs",
+   "do": {
+    "say": "Partners' own money at risk",
+    "source": "https://en.wikipedia.org/wiki/Goldman_Sachs",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Helped raise money that was stolen; over $2.9 billion",
+    "kind": "unchecked",
+    "source": "https://www.justice.gov/usao-edny/pr/goldman-sachs-resolves-foreign-bribery-case-and-agrees-pay-over-29-billion",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 73,
+   "name": "Disney",
+   "do": {
+    "say": "One story used in many places",
+    "source": "https://en.wikipedia.org/wiki/The_Walt_Disney_Company",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Accused of letting children's data be taken; $10 million",
+    "kind": "data",
+    "source": "https://www.ftc.gov/news-events/news/press-releases/2025/09/disney-pay-10-million-settle-ftc-allegations-company-enabled-unlawful-collection-childrens-personal",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 74,
+   "name": "Applied Materials",
+   "do": {
+    "say": "Service contracts that outlast the sale",
+    "source": "https://en.wikipedia.org/wiki/Applied_Materials",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Shipped tools to a barred firm without a licence; $252 million",
+    "kind": "unchecked",
+    "source": "https://www.bis.gov/press-release/applied-materials-pay-252-million-penalty-bis-illegally-exporting-semiconductor-manufacturing-equipment",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 75,
+   "name": "Dell",
+   "do": {
+    "say": "Built only what was ordered",
+    "source": "https://en.wikipedia.org/wiki/Dell",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Did not tell investors that payments from a supplier met its targets; $100 million",
+    "kind": "truth",
+    "source": "https://www.sec.gov/news/press/2010/2010-131.htm",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 76,
+   "name": "China Mobile",
+   "do": {
+    "say": "Built services for the countryside",
+    "source": "https://en.wikipedia.org/wiki/China_Mobile",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A former vice chairman convicted of bribes",
+    "kind": "unchecked",
+    "source": "https://www.theregister.com/2011/07/25/china_mobile_exec_gets_death/",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 77,
+   "name": "Shopify",
+   "do": {
+    "say": "Helps the small seller win",
+    "source": "https://en.wikipedia.org/wiki/Shopify",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Two staff took customers' records",
+    "kind": "unchecked",
+    "source": "https://en.wikipedia.org/wiki/Shopify",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 78,
+   "name": "Siemens",
+   "do": {
+    "say": "Copies each machine in software first",
+    "source": "https://en.wikipedia.org/wiki/Digital_twin",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Bribes as a business system; $1.6 billion",
+    "kind": "unchecked",
+    "source": "https://en.wikipedia.org/wiki/Siemens",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 79,
+   "name": "Lam Research",
+   "do": {
+    "say": "Engineers live beside the customer's line",
+    "source": "https://en.wikipedia.org/wiki/Lam_Research",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "About a third of sales came from one country under export limits",
+    "kind": "onepart",
+    "source": "https://www.zacks.com/stock/news/2817050/will-lrcxs-china-revenue-drop-below-30-hurt-2026-growth-outlook",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 80,
+   "name": "MUFG",
+   "do": {
+    "say": "Stood by a partner in a crisis",
+    "source": "https://en.wikipedia.org/wiki/Mitsubishi_UFJ_Financial_Group",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "One worker with the spare keys emptied customers' safe boxes",
+    "kind": "unchecked",
+    "source": "https://www.bk.mufg.jp/global/newsroom/news2024/pdf/newse1216.pdf",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 81,
+   "name": "Verizon",
+   "do": {
+    "say": "Shares yearly what breaks companies",
+    "source": "https://www.verizon.com/about/news/breach-industry-wide-dbir-finds",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Fined nearly $47 million for sharing customers' location",
+    "kind": "data",
+    "source": "https://en.wikipedia.org/wiki/Verizon_Communications",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 82,
+   "name": "GE Vernova",
+   "do": {
+    "say": "Repeats one design many times",
+    "source": "https://en.wikipedia.org/wiki/GE_Vernova",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A turbine blade broke and closed six beaches",
+    "kind": "rushed",
+    "source": "https://en.wikipedia.org/wiki/Vineyard_Wind",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 83,
+   "name": "Alibaba",
+   "do": {
+    "say": "Held the money until goods arrived",
+    "source": "https://en.wikipedia.org/wiki/Alipay",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Fined $2.8 billion for forcing shops to choose one side",
+    "kind": "squeeze",
+    "source": "https://en.wikipedia.org/wiki/Alibaba_Group",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 84,
+   "name": "Gilead",
+   "do": {
+    "say": "Let others make cheap copies for poor lands",
+    "source": "https://en.wikipedia.org/wiki/Gilead_Sciences",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A cure priced at $84,000",
+    "kind": "squeeze",
+    "source": "https://en.wikipedia.org/wiki/Sofosbuvir",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 85,
+   "name": "McDonald's",
+   "do": {
+    "say": "The same work written down everywhere",
+    "source": "https://en.wikipedia.org/wiki/McDonald's",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Onions from one supplier were the likely cause of 104 illnesses",
+    "kind": "onepart",
+    "source": "https://cdc.gov/media/releases/2024/a1030-onions-mcdonalds.html",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 86,
+   "name": "American Express",
+   "do": {
+    "say": "Service people stay for",
+    "source": "https://en.wikipedia.org/wiki/American_Express",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Accused of misleading small firms about cards; about $230 million, denied",
+    "kind": "truth",
+    "source": "https://www.nbcnews.com/business/business-news/american-express-pay-230-million-settle-doj-fraud-probe-deceptive-mark-rcna188031",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 87,
+   "name": "Inditex",
+   "do": {
+    "say": "Small batches, twice a week",
+    "source": "https://en.wikipedia.org/wiki/Zara_(retailer)",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Workers of a supplier left notes in clothes: we were not paid",
+    "kind": "onepart",
+    "source": "https://en.wikipedia.org/wiki/Zara_(retailer)",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 88,
+   "name": "BHP",
+   "do": {
+    "say": "Split off what did not fit and kept the core",
+    "source": "https://en.wikipedia.org/wiki/BHP",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A mine dam broke and killed 19",
+    "kind": "danger",
+    "source": "https://en.wikipedia.org/wiki/Mariana_dam_disaster",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 89,
+   "name": "Allianz",
+   "do": {
+    "say": "Spreads risk over the world",
+    "source": "https://en.wikipedia.org/wiki/Allianz",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A US unit hid a fund's risk from investors; pleaded guilty",
+    "kind": "truth",
+    "source": "https://www.sec.gov/news/press-release/2022-84",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 90,
+   "name": "Abbott",
+   "do": {
+    "say": "Four lines so one can fail",
+    "source": "https://en.wikipedia.org/wiki/Abbott_Laboratories",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "One factory shut, and baby milk ran short",
+    "kind": "onepart",
+    "source": "https://en.wikipedia.org/wiki/2022_United_States_infant_formula_shortage",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 91,
+   "name": "LVMH",
+   "do": {
+    "say": "Each house runs itself",
+    "source": "https://en.wikipedia.org/wiki/LVMH",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "A court stepped in over exploited workers at small suppliers",
+    "kind": "onepart",
+    "source": "https://fortune.com/europe/2024/06/11/lvmh-italian-dior-maker-investigation-luxury-goods-labor-exploitation-workers/",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 92,
+   "name": "Welltower",
+   "do": {
+    "say": "Chooses sites with data",
+    "source": "https://en.wikipedia.org/wiki/Welltower",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Leaned for ten years on one operator that ran into trouble",
+    "kind": "onepart",
+    "source": "https://www.yahoo.com/now/welltower-cuts-ties-troubled-nursing-040400999.html",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 93,
+   "name": "PepsiCo",
+   "do": {
+    "say": "Brought its own store visits",
+    "source": "https://en.wikipedia.org/wiki/PepsiCo",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A large shop chain threw it out over price rises",
+    "kind": "deaf",
+    "source": "https://www.cnbc.com/2024/01/05/some-carrefour-stores-in-europe-pull-pepsico-products-over-price-hikes.html",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 94,
+   "name": "Amphenol",
+   "do": {
+    "say": "Each general manager decides close to the customer",
+    "source": "https://amphenol.com/docs/annual-report",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "No large failure found in what could be read",
+    "kind": "none",
+    "source": "https://en.wikipedia.org/wiki/Amphenol",
+    "confirmed": false
+   }
+  },
+  {
+   "rank": 95,
+   "name": "TotalEnergies",
+   "do": {
+    "say": "Early and wide into power",
+    "source": "https://en.wikipedia.org/wiki/TotalEnergies",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "An old tanker it hired broke and fouled the coast",
+    "kind": "danger",
+    "source": "https://en.wikipedia.org/wiki/Erika_(tanker)",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 96,
+   "name": "IHC",
+   "do": {
+    "say": "Buys widely, very fast",
+    "source": "https://en.wikipedia.org/wiki/International_Holding_Company",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Share price up 42,000% in five years; no failure found",
+    "kind": "none",
+    "source": "https://en.wikipedia.org/wiki/International_Holding_Company",
+    "confirmed": false
+   }
+  },
+  {
+   "rank": 97,
+   "name": "Arm",
+   "do": {
+    "say": "Sells the design and lets all build",
+    "source": "https://en.wikipedia.org/wiki/Arm_Holdings",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Sued its own customer; the court sided with the customer",
+    "kind": "squeeze",
+    "source": "https://www.theregister.com/2025/10/01/arms_last_legal_claim_against/",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 98,
+   "name": "Citigroup",
+   "do": {
+    "say": "Cut 14 countries to be simpler",
+    "source": "https://en.wikipedia.org/wiki/Citigroup",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "Sent $900 million by mistake",
+    "kind": "rushed",
+    "source": "https://en.wikipedia.org/wiki/Citigroup",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 99,
+   "name": "MediaTek",
+   "do": {
+    "say": "Gives small makers a ready design to start from",
+    "source": "https://en.wikipedia.org/wiki/MediaTek",
+    "confirmed": true
+   },
+   "avoid": {
+    "say": "Accused of making phones look faster in tests; it disagreed",
+    "kind": "truth",
+    "source": "https://en.wikipedia.org/wiki/MediaTek",
+    "confirmed": true
+   }
+  },
+  {
+   "rank": 100,
+   "name": "China Merchants Bank",
+   "do": {
+    "say": "Service for ordinary savers first",
+    "source": "https://en.wikipedia.org/wiki/China_Merchants_Bank",
+    "confirmed": false
+   },
+   "avoid": {
+    "say": "A former president convicted of bribes",
+    "kind": "unchecked",
+    "source": "https://www.chinadaily.com.cn/a/202402/05/WS65c0e330a3104efcbdae9cdc.html",
+    "confirmed": true
+   }
+  }
+ ]
+}

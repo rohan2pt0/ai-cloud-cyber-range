@@ -44,3 +44,16 @@ def test_every_practice_is_weighed_the_same_way_and_the_top_ones_have_a_step():
         assert r.get("step") is None or r["step"] in ids, r["id"]
         assert r["score"] < s["cut"] or r.get("step"), f"{r['id']}: worth doing now, and no step is queued"
     assert sum(x >= s["cut"] for x in scores) <= len(scores) * 0.3, "the vital few only"
+
+
+def test_all_one_hundred_are_there_and_nothing_unread_is_counted():
+    d = json.loads((ROOT / "governance/giants-100.json").read_text("utf-8"))
+    c = d["companies"]
+    assert [r["rank"] for r in c] == list(range(1, 101)) and len({r["name"] for r in c}) == 100
+    for r in c:
+        for part in (r["do"], r["avoid"]):
+            assert part["say"] and part["source"].startswith("https://") and isinstance(part["confirmed"], bool), r["name"]
+        assert r["avoid"]["kind"] in d["kinds"] and not (r["avoid"]["kind"] == "none" and r["avoid"]["confirmed"]), r["name"]
+    counted = [r["avoid"]["kind"] for r in c if r["avoid"]["confirmed"]]
+    rule = next(p["text"] for p in json.loads((ROOT / "governance/principles.json").read_text("utf-8"))["principles"] if p["id"] == "learn-from-the-giants")
+    assert f"{counted.count('truth')} of {len(counted)} failures hid the truth" in rule and f"only {counted.count('door')} were break-ins" in rule

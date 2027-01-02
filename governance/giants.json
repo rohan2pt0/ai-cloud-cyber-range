@@ -206,6 +206,20 @@
     "step": "few-at-once"
    },
    {
+    "id": "a-second-look",
+    "who": "18 of the 100, from Siemens to MUFG",
+    "do": "Nobody, however trusted, changes the sensitive parts alone",
+    "number": "18 of 96 failures were a trusted insider nobody checked; 6 were break-ins",
+    "source": "https://www.bk.mufg.jp/global/newsroom/news2024/pdf/newse1216.pdf",
+    "here": "Of our last 50 merged changes 9 touched sign-in, keys, sync or the gateway; none has a second look on record",
+    "impact": 5,
+    "evidence": 3,
+    "gap": 3,
+    "effort": 3,
+    "score": 15.0,
+    "step": "a-second-look"
+   },
+   {
     "id": "no-silent-errors",
     "who": "Yahoo, Facebook and others' data systems (University of Toronto study)",
     "do": "An error is never swallowed without a word",
@@ -272,6 +286,20 @@
      "stories": 25,
      "points": 5251
     }
+   },
+   {
+    "id": "bad-news-first",
+    "who": "21 of the 100, from Toyota to Shell",
+    "do": "Say the bad news first, with its number",
+    "number": "21 of 96 failures were a hidden truth or a promise too big: the most common kind",
+    "source": "https://www.justice.gov/opa/pr/2014/March/14-ag-286.html",
+    "here": "Claims are checked monthly; one flattering number (0% of changes needed a fix) was found and mended, the others are not yet looked at",
+    "impact": 5,
+    "evidence": 3,
+    "gap": 1,
+    "effort": 2,
+    "score": 7.5,
+    "step": "bad-news-first"
    },
    {
     "id": "say-what-happens-if-we-stop",
@@ -478,6 +506,7 @@
     "effort": 5,
     "score": 0.0
    }
-  ]
+  ],
+  "companies_read": "governance/giants-100.json"
  }
 }
