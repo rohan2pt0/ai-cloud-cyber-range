@@ -18,7 +18,7 @@ async function open(o) {
 }
 (async () => {
   const PAIR = { gm_sync_cfg: { url: "https://own.example.test/sync", key: "fake", user: "me" } };
-  const [iph, blocked, guest, late, on] = await Promise.all([open({ store: PAIR, ua: IPHONE, door: 1 }), open({ push: 1, perm: "denied", store: PAIR, door: 1 }), open({ push: 1, store: {} }), open({ push: 1, door: 1, pair: 2, store: {} }), open({ push: 1, door: 1, store: { ...PAIR, gm_push_on: true } })]);
+  const [iph, blocked, guest, late, on] = await Promise.all([open({ store: PAIR, ua: IPHONE, door: 1 }), open({ push: 1, perm: "denied", store: PAIR, door: 1 }), open({ push: 1, store: {} }), open({ push: 1, door: 1, pair: 2, store: {} }), open({ push: 1, perm: "granted", door: 1, store: { ...PAIR, gm_push_on: true } })]);
   ok("an iPhone in the browser still sees the offer", !!iph.row); const a = await iph.tap();
   ok("and is told the one thing: the Home Screen", /Add to Home Screen/.test(a) && /Allow alerts on this device/.test(a) && !/Open your own SecuRAX address/.test(a) && !iph.said.length, iph.said.join());
   const g = [...blocked.w.document.querySelectorAll(".sx-row")].length && blocked.w.gmAlertsGap(); blocked.w.gmAlertsHelp(); await sleep(200);
@@ -28,6 +28,17 @@ async function open(o) {
   ok("at the own front door, not joined yet: the tap joins and asks at once", !!late.row); await late.tap(); await sleep(300);
   ok("joined and asked", !!late.w.localStorage.getItem("gm_sync_cfg") && late.calls.includes("ask"), late.calls.join());
   ok("once on, the offer is gone", !on.row);
+  ok("whether alerts are on stays on its own device", ["gm_push_on", "gm_push_via"].every(on.w.gmStaysHere));
+  // another device's "on" came with the sync; this phone was never asked (the owner's own phone, 2027-01-02)
+  const two = await open({ push: 1, door: 1, store: { ...PAIR, gm_push_on: true, gm_push_via: "estate" } });
+  ok("a copied \"on\" hides nothing on a phone that was never asked", !!two.row && /^Allow alerts on this device/.test(two.row.textContent.trim()), two.row && two.row.textContent);
+  await two.tap(); ok("and the tap asks", two.calls.includes("ask"));
+  const reg = sub => ({ ready: Promise.resolve({ pushManager: { getSubscription: () => Promise.resolve(sub) } }) }), w3 = on.w;
+  w3.navigator.serviceWorker = Object.assign(reg(null), { addEventListener() {} }); await w3.gmPushCheck();
+  ok("allowed once, but the address is gone: offered again", !w3.gmPushHere());
+  w3.navigator.serviceWorker = Object.assign(reg({ endpoint: "https://fcm.example/1", toJSON() { return { endpoint: this.endpoint }; } }), { addEventListener() {} }); w3.localStorage.setItem("gm_push_via", '"estate"');
+  const sent = []; w3.fetch = (u, x) => { sent.push([u, x]); return Promise.resolve({ ok: true }); }; await w3.gmPushCheck(); await w3.gmPushCheck();
+  ok("one that is on tells the server its address again, once a day", w3.gmPushHere() && sent.length === 1 && /push\/subscribe/.test(sent[0][0]) && sent[0][1].method === "POST", sent.length);
   ok("the words hold no script from an address", !/javascript:/.test(iph.w.SXAlerts("home", "https://x.example/", false)) && /href="https:\/\/x.example\/"/.test(iph.w.SXAlerts("home", "https://x.example/", false)));
   console.log("test_alerts_in_sight: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
 })().catch(e => { console.log("FAIL 1 " + e.stack); process.exit(1); });
