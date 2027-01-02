@@ -269,8 +269,8 @@ def first_seen(stamps: dict[str, float | None], path: pathlib.Path | None = None
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({i: t for i, t in out.items() if t}), "utf-8")
-    except OSError:
-        pass
+    except OSError as e:
+        print(f"could not note when programs arrived ({e.strerror}): a replaced version stays a while longer", file=sys.stderr)
     return out
 
 
